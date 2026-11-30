@@ -44,10 +44,19 @@ export class Rooms {
   /** userId → room code (a player is in at most one room). */
   private readonly byUser = new Map<string, string>();
 
+  /** Called with a room's code whenever it changes or goes away (to save it). */
+  onChange: (code: string) => void = () => {};
+
   constructor(
     private readonly maxPlayers: number,
     private readonly now: () => number = Date.now,
   ) {}
+
+  /** Puts back a room saved before a restart. */
+  restore(room: Room): void {
+    this.rooms.set(room.code, room);
+    for (const m of room.members) this.byUser.set(m.userId, room.code);
+  }
 
   get size(): number {
     return this.rooms.size;
@@ -80,6 +89,7 @@ export class Rooms {
     const room: Room = { code, hostId: host.userId, members: [{ ...host }], state: "waiting", createdAt: this.now() };
     this.rooms.set(code, room);
     this.byUser.set(host.userId, code);
+    this.onChange(code);
     return room;
   }
 
@@ -90,6 +100,7 @@ export class Rooms {
     if (existing) {
       // Re-joining (a refresh): just update name and career.
       if (room.state === "waiting") Object.assign(existing, { name: member.name, career: member.career, ...(member.dream ? { dream: member.dream } : {}), ...(member.flaw ? { flaw: member.flaw } : {}), ...(member.pronouns ? { pronouns: member.pronouns } : {}) });
+      this.onChange(room.code);
       return { ok: true, room };
     }
     if (room.state !== "waiting") return { ok: false, error: "started" };
@@ -97,6 +108,7 @@ export class Rooms {
     this.leave(member.userId);
     room.members.push({ ...member });
     this.byUser.set(member.userId, room.code);
+    this.onChange(room.code);
     return { ok: true, room };
   }
 
@@ -105,6 +117,7 @@ export class Rooms {
     const me = room?.members.find((m) => m.userId === userId);
     if (!room || !me || room.state !== "waiting") return undefined;
     Object.assign(me, change);
+    this.onChange(room.code);
     return room;
   }
 
@@ -114,6 +127,7 @@ export class Rooms {
     this.byUser.delete(userId);
     if (!room) return undefined;
     room.members = room.members.filter((m) => m.userId !== userId);
+    this.onChange(room.code);
     if (room.members.length === 0) {
       this.rooms.delete(room.code);
       return undefined;
@@ -129,13 +143,17 @@ export class Rooms {
     if (room.hostId !== userId) return { ok: false, error: "not_host" };
     if (room.state !== "waiting") return { ok: false, error: "started" };
     room.state = "playing";
+    this.onChange(room.code);
     return { ok: true, room };
   }
 
   /** The life is over: everyone still in the room is back in its waiting room (T17: play again). */
   finished(code: string): Room | undefined {
     const room = this.get(code);
-    if (room) room.state = "waiting";
+    if (room) {
+      room.state = "waiting";
+      this.onChange(room.code);
+    }
     return room;
   }
 }

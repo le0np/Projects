@@ -10,15 +10,15 @@ import { Server as SocketServer, type Socket } from "socket.io";
 import { z } from "zod";
 import { Rng, type ChapterContent } from "@lifesim/core";
 import { loadChapters, type ContentBundle } from "@lifesim/content";
-import { ChapterLife, DEFAULT_CONFIG, formatLifeLog, formatLog, type LifeLogEntry } from "@lifesim/engine";
+import { ChapterLife, DEFAULT_CONFIG, formatLifeLog, formatLog, replayLife, type LifeLogEntry } from "@lifesim/engine";
 import { randomUUID } from "node:crypto";
 import type { ServerConfig } from "./config";
 import type { Database } from "./db/database";
 import { LiveSession, type Seat } from "./live-session";
 import { Matchmaker, type Ticket } from "./matchmaking";
 import { Repo, type UserRow } from "./repo";
-import { GroupLife } from "./group-life";
-import { Rooms } from "./rooms";
+import { GroupLife, type GroupSnapshot } from "./group-life";
+import { Rooms, type Room } from "./rooms";
 
 export interface App {
   http: FastifyInstance;
@@ -27,6 +27,9 @@ export interface App {
   matchmaker: Matchmaker;
   rooms: Rooms;
   live: ReadonlyMap<string, LiveSession>;
+  /** What came back from `live_state` on start (lives, group lives and rooms in play before a restart). */
+  restored: { lives: number; groups: number; rooms: number; dropped: number };
+  /** Stops timers and sockets and saves what is still in play. */
   close(): Promise<void>;
 }
 
@@ -132,6 +135,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
   };
   /** A group's lives changed: save finished ones, show everyone the new state, and free the room when all are done. */
   const groupChanged = (g: GroupLife) => {
+    markGroup(g);
     for (const [userId, member] of g.members) {
       // Saved once per life, also for a member who went back to the lobby (the town played it to the end).
       saveIfDone(member);
@@ -143,6 +147,103 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (room) broadcastRoom(g.code);
     }
   };
+
+  // ------------------------------------------------------------------ surviving a restart
+  // Lives, groups and rooms in play are saved to `live_state` (what changed, at most once a second, and
+  // on shutdown). A life is saved as its log and replayed on start, so it continues exactly where it was.
+  const dirty = new Set<string>();
+  const markLife = (userId: string) => dirty.add(`life:${userId}`);
+  const markGroup = (g: GroupLife) => dirty.add(`group:${g.code}`);
+  rooms.onChange = (code) => dirty.add(`room:${code}`);
+  const groupByCode = (code: string) => [...groups].find((g) => g.code === code);
+  const snapshotOf = (key: string): unknown => {
+    const sep = key.indexOf(":");
+    const kind = key.slice(0, sep);
+    const id = key.slice(sep + 1);
+    if (kind === "life") {
+      const e = lives.get(id);
+      return e && !e.group ? { lifeId: e.id, log: e.life.log } : null;
+    }
+    if (kind === "group") return groupByCode(id)?.snapshot() ?? null;
+    if (kind === "room") return rooms.get(id) ?? null;
+    return null;
+  };
+  let flushing: Promise<void> = Promise.resolve();
+  const flush = () => {
+    flushing = flushing.then(async () => {
+      const keys = [...dirty];
+      dirty.clear();
+      for (const key of keys) {
+        const data = snapshotOf(key);
+        try {
+          if (data === null) await opts.db.query("DELETE FROM live_state WHERE key = $1", [key]);
+          else
+            await opts.db.query(
+              "INSERT INTO live_state (key, data, updated_at) VALUES ($1, $2, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()",
+              [key, JSON.stringify(data)],
+            );
+        } catch (err) {
+          http.log.error(err);
+          dirty.add(key);
+        }
+      }
+    });
+    return flushing;
+  };
+  const flushTimer = setInterval(() => {
+    if (dirty.size > 0) void flush();
+  }, 1000);
+
+  /** Puts back what was being played before the server stopped. A life whose log no longer replays (content changed) is dropped. */
+  const restored = { lives: 0, groups: 0, rooms: 0, dropped: 0 };
+  {
+    const { rows } = await opts.db.query<{ key: string; data: unknown }>("SELECT key, data FROM live_state ORDER BY key");
+    const drop = (key: string, err: unknown) => {
+      restored.dropped++;
+      http.log.warn(`live state ${key} could not be restored: ${err instanceof Error ? err.message : String(err)}`);
+      dirty.add(key);
+    };
+    for (const { key, data } of rows.filter((r) => r.key.startsWith("room:"))) {
+      try {
+        rooms.restore(data as Room);
+        restored.rooms++;
+      } catch (err) {
+        drop(key, err);
+      }
+    }
+    for (const { key, data } of rows.filter((r) => r.key.startsWith("group:"))) {
+      try {
+        const g = GroupLife.restore(data as GroupSnapshot, chapters, Date.now, config.afkSeconds * 1000);
+        groups.add(g);
+        for (const [userId, m] of g.members) if (!m.left) lives.set(userId, { id: m.lifeId, userId, life: m.life, saved: false, group: g });
+        restored.groups++;
+      } catch (err) {
+        drop(key, err);
+      }
+    }
+    for (const { key, data } of rows.filter((r) => r.key.startsWith("life:"))) {
+      const userId = key.slice(5);
+      try {
+        const d = data as { lifeId: string; log: LifeLogEntry[] };
+        if (lives.has(userId)) throw new Error("already in a group life");
+        lives.set(userId, { id: d.lifeId, userId, life: replayLife(chapters, d.log), saved: false });
+        restored.lives++;
+      } catch (err) {
+        drop(key, err);
+      }
+    }
+    // A room whose group life could not come back is a waiting room again.
+    for (const { key } of rows.filter((r) => r.key.startsWith("room:"))) {
+      const room = rooms.get(key.slice(5));
+      if (room?.state === "playing" && !groupByCode(room.code)) rooms.finished(room.code);
+    }
+    // A life that ended just before the stop may not be in the history yet (saving it twice is harmless).
+    for (const e of lives.values()) saveIfDone(e);
+    for (const g of groups) for (const m of g.members.values()) saveIfDone(m);
+    if (dirty.size > 0) await flush();
+  }
+
+  let closing = false;
   let groupTicks = 0;
   const groupTimer = setInterval(() => {
     groupTicks++;
@@ -368,6 +469,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     const leaveLife = () => {
       const e = lives.get(user.id);
       lives.delete(user.id);
+      markLife(user.id);
       if (e?.group) {
         e.group.leave(user.id);
         groupChanged(e.group);
@@ -384,6 +486,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       leaveLife();
       const entry: LifeEntry = { id, userId: user.id, life: new ChapterLife(chapters, { name: name.trim(), dream, flaw, career }, id), saved: false };
       lives.set(user.id, entry);
+      markLife(user.id);
       ack({ ok: true, ...lifeState(entry) });
       socket.to(`user:${user.id}`).emit("life:state", lifeState(entry));
     });
@@ -402,6 +505,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       }
       const error = entry.life.act(body.data);
       if (error) return ack({ ok: false, error, ...lifeState(entry) });
+      markLife(user.id);
       saveIfDone(entry);
       ack({ ok: true, ...lifeState(entry) });
       socket.to(`user:${user.id}`).emit("life:state", lifeState(entry));
@@ -516,7 +620,10 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
         const group = new GroupLife(res.room.code, chapters, players, Date.now, config.afkSeconds * 1000);
         for (const p of players) {
           const old = lives.get(p.userId);
-          if (old?.group) old.group.leave(p.userId);
+          if (old?.group) {
+            old.group.leave(p.userId);
+            markGroup(old.group);
+          }
           lives.set(p.userId, { id: p.lifeId, userId: p.userId, life: group.members.get(p.userId)!.life, saved: false, group });
         }
         groups.add(group);
@@ -605,7 +712,8 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
         // An absent player should not be matched; a running session keeps their seat (defaults apply).
         matchmaker.cancel(user.id);
         // T14: someone who left the waiting room for good is out of it (a refresh joins again via the link).
-        if (rooms.roomOf(user.id)?.state === "waiting") leaveRoom();
+        // Not when the server is stopping: the room is saved and is there again after the restart.
+        if (!closing && rooms.roomOf(user.id)?.state === "waiting") leaveRoom();
       }
       broadcastLobby();
     });
@@ -618,12 +726,16 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     matchmaker,
     rooms,
     live,
+    restored,
     async close() {
+      closing = true;
       clearInterval(matchTimer);
       clearInterval(groupTimer);
+      clearInterval(flushTimer);
       for (const s of [...live.values()]) s.cancel();
       await new Promise<void>((resolve) => io.close(() => resolve()));
       await http.close().catch(() => {});
+      await flush();
     },
   };
 }

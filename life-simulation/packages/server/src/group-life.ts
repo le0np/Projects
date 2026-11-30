@@ -7,7 +7,7 @@
  * simulations), and everybody sees that.
  */
 import { CAST_ROLES, CHAPTER_AGES, FINALE_CHAPTER, Rng, type CastRole, type ChapterContent, type LifeView } from "@lifesim/core";
-import { ChapterLife, botAction, type LifeAction, type LifeSetup, type PlayerInRole } from "@lifesim/engine";
+import { ChapterLife, botAction, replayLife, type LifeAction, type LifeLogEntry, type LifeSetup, type PlayerInRole } from "@lifesim/engine";
 
 export interface GroupMemberView {
   userId: string;
@@ -51,6 +51,13 @@ interface Member {
   left: boolean;
 }
 
+/** What is saved of a group life so it survives a server restart (lives are replayed from their logs). */
+export interface GroupSnapshot {
+  code: string;
+  members: { userId: string; lifeId: string; log: LifeLogEntry[]; left: boolean }[];
+  feed: string[];
+}
+
 export class GroupLife {
   readonly members = new Map<string, Member>();
   private readonly feed: string[] = [];
@@ -86,6 +93,27 @@ export class GroupLife {
     );
     players = players.map((p) => (casts.has(p.userId) ? { ...p, setup: { ...p.setup, cast: casts.get(p.userId) } } : p));
     for (const p of players) this.members.set(p.userId, { userId: p.userId, id: p.lifeId, saved: false, lifeId: p.lifeId, life: new ChapterLife(content, p.setup, p.lifeId), lastActionAt: now(), left: false });
+  }
+
+  snapshot(): GroupSnapshot {
+    return {
+      code: this.code,
+      members: [...this.members.values()].map((m) => ({ userId: m.userId, lifeId: m.lifeId, log: m.life.log, left: m.left })),
+      feed: [...this.feed],
+    };
+  }
+
+  /**
+   * Puts a group back after a restart: every life is replayed from its log (throws if the content no
+   * longer matches). Everyone gets a fresh 90 s, and open questions start their 90 s again.
+   */
+  static restore(snap: GroupSnapshot, content: ChapterContent, now: () => number = Date.now, afkMs = 90_000): GroupLife {
+    const g = new GroupLife(snap.code, content, [], now, afkMs);
+    for (const m of snap.members)
+      g.members.set(m.userId, { userId: m.userId, id: m.lifeId, saved: false, lifeId: m.lifeId, life: replayLife(content, m.log), lastActionAt: now(), left: m.left });
+    g.feed.push(...snap.feed.slice(-40));
+    for (const m of g.members.values()) for (const a of m.life.openAsks()) g.askedAt.set(`${m.userId}:${a.id}`, now());
+    return g;
   }
 
   get finished(): boolean {
