@@ -228,6 +228,8 @@ export class Repo {
   async chapterLifeFinished(input: { id: string; userId: string; seed: string; content: ChapterContent; log: LifeLogEntry[]; recap: ChapterRecap; career: string }): Promise<void> {
     const { content, recap } = input;
     await this.db.transaction(async (tx) => {
+      // Already stored (a life that ended just before a restart is offered again on start).
+      if ((await tx.query("SELECT 1 FROM sessions WHERE id = $1", [input.id])).rows.length > 0) return;
       await tx.query("INSERT INTO content_versions (hash, bundle) VALUES ($1, $2) ON CONFLICT (hash) DO NOTHING", [
         `chapters-${content.hash}`,
         JSON.stringify({ mode: "chapters", setup: { ...content, events: undefined, hash: undefined }, events: content.events }),
