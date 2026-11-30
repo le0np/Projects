@@ -48,7 +48,8 @@ const CharacterName = z
   .regex(/^[\p{L}][\p{L} '-]*$/u);
 const FindMatch = z.object({ career: z.string(), name: CharacterName.optional() });
 const RoomCode = z.string().trim().regex(/^[A-Za-z0-9]{4}$/).transform((c) => c.toUpperCase());
-const Picks = { dream: z.string().max(32).optional(), flaw: z.string().max(32).optional() };
+const Picks = { dream: z.string().max(32).optional(), flaw: z.string().max(32).optional(), pronouns: z.enum(["he", "she", "none"]).optional() };
+const LifeAnswer = z.object({ key: z.string().max(200), help: z.boolean() });
 const RoomCreate = z.object({ career: z.string(), name: CharacterName, ...Picks });
 const RoomJoin = z.object({ code: RoomCode, career: z.string(), name: CharacterName, ...Picks });
 const RoomUpdate = z.object({ career: z.string().optional(), name: CharacterName.optional(), ...Picks });
@@ -406,6 +407,17 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       socket.to(`user:${user.id}`).emit("life:state", lifeState(entry));
     });
 
+    /** T26: you answer a question another player asked you (you play a role in their life). */
+    socket.on("life:answer", (raw: unknown, ack: Ack = () => {}) => {
+      const entry = lives.get(user.id);
+      const body = LifeAnswer.safeParse(raw);
+      if (!entry?.group || !body.success) return ack({ ok: false, error: "invalid" });
+      const error = entry.group.answer(user.id, body.data.key, body.data.help);
+      if (error) return ack({ ok: false, error });
+      ack({ ok: true });
+      groupChanged(entry.group);
+    });
+
     /** Back to the lobby: the life is over (or abandoned). */
     socket.on("life:leave", (_raw: unknown, ack: Ack = () => {}) => {
       leaveLife();
@@ -429,6 +441,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       ...(b.dream && chapters.dreams.some((d) => d.id === b.dream) ? { dream: b.dream } : {}),
       ...(b.flaw && chapters.flaws.some((f) => f.id === b.flaw) ? { flaw: b.flaw } : {}),
     });
+    const validRoomPicks = (b: { dream?: string; flaw?: string; pronouns?: "he" | "she" | "none" }) => ({ ...validPicks(b), ...(b.pronouns ? { pronouns: b.pronouns } : {}) });
     const enterRoom = (code: string) => io.in(`user:${user.id}`).socketsJoin(`room:${code}`);
     const leaveRoom = () => {
       const before = rooms.roomOf(user.id);
@@ -445,7 +458,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (liveByUser.has(user.id)) return ack({ ok: false, error: "already_in_session" });
       leaveRoom();
       matchmaker.cancel(user.id);
-      const room = rooms.create({ userId: user.id, name: body.data.name, career: body.data.career, ...validPicks(body.data) });
+      const room = rooms.create({ userId: user.id, name: body.data.name, career: body.data.career, ...validRoomPicks(body.data) });
       enterRoom(room.code);
       ack({ ok: true, room: rooms.view(room) });
       broadcastRoom(room.code);
@@ -458,7 +471,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (liveByUser.has(user.id)) return ack({ ok: false, error: "already_in_session" });
       if (rooms.roomOf(user.id)?.code !== body.data.code) leaveRoom();
       matchmaker.cancel(user.id);
-      const res = rooms.join(body.data.code, { userId: user.id, name: body.data.name, career: body.data.career, ...validPicks(body.data) });
+      const res = rooms.join(body.data.code, { userId: user.id, name: body.data.name, career: body.data.career, ...validRoomPicks(body.data) });
       if (!res.ok) return ack(res);
       enterRoom(res.room.code);
       ack({ ok: true, room: rooms.view(res.room) });
@@ -468,8 +481,8 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     socket.on("room:update", (raw: unknown, ack: Ack = () => {}) => {
       const body = RoomUpdate.safeParse(raw);
       if (!body.success || (body.data.career && !content.careers.has(body.data.career))) return ack({ ok: false, error: "invalid" });
-      const { dream: _d, flaw: _f, ...rest } = body.data;
-      const room = rooms.update(user.id, { ...rest, ...validPicks(body.data) });
+      const { dream: _d, flaw: _f, pronouns: _p, ...rest } = body.data;
+      const room = rooms.update(user.id, { ...rest, ...validRoomPicks(body.data) });
       if (!room) return ack({ ok: false, error: "not_in_room" });
       ack({ ok: true });
       broadcastRoom(room.code);
@@ -495,6 +508,10 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
             flaw: m.flaw ?? rng.pick(chapters.flaws).id,
             career: chapters.careers.some((c) => c.id === m.career) ? m.career : rng.pick(chapters.careers).id,
           },
+          // T26: who said how to refer to them appears in the others' lives (as friend, crush or rival).
+          ...(m.pronouns === "he" || m.pronouns === "she"
+            ? { inRoles: { name: m.name, pronouns: m.pronouns, color: chapters.careers.find((c) => c.id === m.career)?.color ?? "#b0a18f" } }
+            : {}),
         }));
         const group = new GroupLife(res.room.code, chapters, players, Date.now, config.afkSeconds * 1000);
         for (const p of players) {

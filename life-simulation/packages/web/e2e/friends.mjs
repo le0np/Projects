@@ -4,6 +4,8 @@
  * the waiting room, the host starts. Each chapter is a shared turn: whoever is ahead sees
  * "Waiting for …" and Meanwhile; the friend then stops for a while and the town plays their year
  * (AFK, 3 s here instead of 90 s). Both get their own recap; back in the room they could play again.
+ * T26: both agree to appear in each other's lives, so each is a friend, crush or rival in the other's
+ * life; when Mila picks a choice where Luka decides, Luka gets the question and answers it.
  *
  *   npm run web:build && node packages/web/e2e/friends.mjs      (part of `npm run e2e`)
  */
@@ -39,14 +41,21 @@ const visible = (loc) => loc.isVisible().catch(() => false);
 /** Clicks if it can within a moment (buttons are disabled while an action is on its way). */
 const tap = (loc) => loc.click({ timeout: 2_000 }).catch(() => {});
 
-/** One step of a life: "recap", "waiting" or "acted". */
-async function step(page) {
+const asked = { offered: 0, answered: 0 };
+/** One step of a life: "recap", "waiting" or "acted". Prefers choices where the other player decides (T26). */
+async function step(page, other) {
+  const ask = page.getByRole("button", { name: /^Help / });
+  if (await visible(ask)) return (await tap(ask), asked.answered++, "acted");
   if (await visible(page.getByRole("button", { name: "Copy my life" }))) return "recap";
   if (await visible(page.getByRole("heading", { name: /^Waiting for / }))) return "waiting";
   if (await visible(page.getByRole("button", { name: "Begin" }))) return (await tap(page.getByRole("button", { name: "Begin" })), "acted");
   if (await visible(page.getByText("What is this part of your life about?"))) return (await tap(page.locator(".lf-pick").first()), "acted");
   const choices = page.locator(".lf-choice");
-  if ((await choices.count()) > 0 && (await choices.first().isEnabled().catch(() => false))) return (await tap(choices.first()), "acted");
+  if ((await choices.count()) > 0 && (await choices.first().isEnabled().catch(() => false))) {
+    const theirs = other ? choices.filter({ hasText: `${other} decides too` }) : null;
+    if (theirs && (await theirs.count()) > 0) return (await tap(theirs.first()), asked.offered++, "acted");
+    return (await tap(choices.first()), "acted");
+  }
   if (await visible(page.getByRole("button", { name: "Skip" }))) return (await tap(page.getByRole("button", { name: "Skip" })), "acted");
   const next = page.locator(".lf-card .lf-btn").filter({ hasText: /^(Go to age \d+|Continue|See your life)$/ });
   if (await visible(next)) return (await tap(next), "acted");
@@ -82,6 +91,7 @@ try {
   const link = await host.getByLabel("Room link").inputValue();
   if (!/\/r\/[A-Z0-9]{4}$/.test(link)) throw new Error(`no room link: ${link}`);
   await host.locator(".room-members li", { hasText: "Get rich" }).waitFor({ timeout: 10_000 });
+  await host.getByRole("radiogroup", { name: "In your friends' lives" }).getByRole("radio", { name: "Call me “she”" }).click();
 
   // The friend opens the link on a phone, as a guest, and picks a dream in the waiting room.
   const friend = await open(playwright.devices["iPhone 13"]);
@@ -89,15 +99,20 @@ try {
   await friend.getByLabel("Your character's name").fill("Luka");
   await friend.getByRole("button", { name: "Join the room" }).click();
   await friend.getByRole("radiogroup", { name: "Dream" }).getByRole("radio", { name: /Become mayor/ }).click();
+  await friend.getByRole("radiogroup", { name: "In your friends' lives" }).getByRole("radio", { name: "Call me “he”" }).click();
   await host.locator(".room-members li", { hasText: "Become mayor" }).waitFor({ timeout: 10_000 });
   await host.getByRole("button", { name: "Start the life" }).click();
   await host.getByRole("heading", { name: "These three will be there the whole way." }).waitFor({ timeout: 10_000 });
   await friend.getByRole("heading", { name: "These three will be there the whole way." }).waitFor({ timeout: 10_000 });
-  if (!(await visible(host.getByRole("region", { name: "Your town" }).getByText("Luka")))) throw new Error("the host does not see Luka in the town");
+  if (!(await visible(host.getByRole("region", { name: "Your town" }).getByText("Luka").first()))) throw new Error("the host does not see Luka in the town");
+  // T26: they are in each other's lives.
+  const roleLine = await host.getByRole("region", { name: "Your town" }).getByText(/^In your life: Luka is your/).innerText();
+  await friend.getByRole("region", { name: "Your town" }).getByText(/^In your life: Mila is your/).waitFor();
+  if (!(await visible(host.locator(".lf-person", { hasText: "Luka" }).first()))) throw new Error("Luka is not among the people in Mila's life");
 
   // Shared turns: the host plays ahead and has to wait for Luka.
   let hostWaited = false;
-  for (let i = 0; i < 40 && !hostWaited; i++) hostWaited = (await step(host)) === "waiting";
+  for (let i = 0; i < 40 && !hostWaited; i++) hostWaited = (await step(host, "Luka")) === "waiting";
   if (!hostWaited) throw new Error("the host never had to wait");
   if (process.env.SHOTS) await host.screenshot({ path: `${process.env.SHOTS}/friends-waiting.png`, fullPage: true });
   const meanwhile = await host.getByRole("region", { name: "Your town" }).innerText();
@@ -106,11 +121,11 @@ try {
   // Luka plays his first chapter, then goes quiet: the town plays for him after the AFK time.
   let lukaWaits = false;
   for (let i = 0; i < 40 && !lukaWaits; i++) {
-    const s = await step(friend);
+    const s = await step(friend, "Mila");
     lukaWaits = s === "waiting";
     if (!lukaWaits) await friend.waitForTimeout(80);
   }
-  for (let i = 0; i < 40 && (await step(host)) !== "waiting"; i++) await host.waitForTimeout(80);
+  for (let i = 0; i < 40 && (await step(host, "Luka")) !== "waiting"; i++) await host.waitForTimeout(80);
   await host.getByRole("region", { name: "Your town" }).getByText(/Luka is away\. The town plays their year\./).waitFor({ timeout: 20_000 });
   if (process.env.SHOTS) await friend.screenshot({ path: `${process.env.SHOTS}/friends-phone.png`, fullPage: true });
 
@@ -118,7 +133,7 @@ try {
   const done = { host: false, friend: false };
   const deadline = Date.now() + 150_000;
   while (Date.now() < deadline && !(done.host && done.friend)) {
-    for (const [who, page] of [["host", host], ["friend", friend]]) if (!done[who]) done[who] = (await step(page)) === "recap";
+    for (const [who, page, other] of [["host", host, "Luka"], ["friend", friend, "Mila"]]) if (!done[who]) done[who] = (await step(page, other)) === "recap";
     await host.waitForTimeout(60);
   }
   if (!done.host || !done.friend) throw new Error(`no recap for ${done.host ? "" : "the host "}${done.friend ? "" : "the friend"}`);
@@ -130,7 +145,9 @@ try {
   await host.getByRole("button", { name: "Live another life" }).click();
   await host.getByRole("button", { name: "Start the life" }).waitFor({ timeout: 10_000 });
   if (errors.length) throw new Error(`console errors:\n${errors.join("\n")}`);
-  console.log(`✓ friends in a room: two browsers lived their lives in shared chapters (Mila “${t1}”, Luka “${t2}”), Waiting + Meanwhile, the town played the AFK year, back in the room afterwards`);
+  console.log(
+    `✓ friends in a room: two browsers lived their lives in shared chapters (Mila “${t1}”, Luka “${t2}”), Waiting + Meanwhile, the town played the AFK year, back in the room afterwards; T26: ${roleLine.replace(/^In your life: /, "")}, ${asked.offered} question(s) asked to the other player, ${asked.answered} answered by them`,
+  );
   await browser.close();
 } catch (err) {
   console.error(`✗ ${err instanceof Error ? err.message : err}`);

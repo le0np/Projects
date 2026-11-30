@@ -1,6 +1,6 @@
 /** Sprint 5: helpers for bot lives in "Life in chapters". */
 import type { ChapterContent, LifeStep } from "@lifesim/core";
-import { ChapterLife, type LifeLogEntry } from "@lifesim/engine";
+import { ChapterLife, actionOf, type LifeLogEntry } from "@lifesim/engine";
 
 const WORDS_PER_SECOND = 3.5;
 const words = (...texts: (string | undefined)[]) => texts.filter(Boolean).join(" ").split(/\s+/).filter(Boolean).length;
@@ -29,7 +29,7 @@ export function estimateLifeSeconds(content: ChapterContent, log: LifeLogEntry[]
   let total = 60 + stepSeconds(life.view().step);
   for (const e of log.slice(1)) {
     if (e.t === "start") break;
-    life.act(e.t === "next" ? { t: "next" } : { t: e.t, id: e.id });
+    life.act(actionOf(e));
     total += stepSeconds(life.view().step);
   }
   return total;

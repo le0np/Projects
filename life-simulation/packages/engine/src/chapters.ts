@@ -34,15 +34,42 @@ import {
   type PersonRef,
 } from "@lifesim/core";
 
+/** T26: a real player in one of your roles (instead of a bot character). */
+export interface PlayerInRole {
+  /** Who plays it (a user id); asks are routed to them. */
+  player: string;
+  name: string;
+  color: string;
+  pronouns: "he" | "she";
+}
+
 export interface LifeSetup {
   name: string;
   dream: string;
   flaw: string;
   career: string;
+  cast?: Partial<Record<CastRole, PlayerInRole>>;
 }
 
-export type LifeAction = { t: "next" } | { t: "focus"; id: string } | { t: "choose"; id: string };
+/**
+ * `answer` comes from the other player (T26): their answer to something you asked them, or `null`
+ * when they did not answer in time (then your relationship decides).
+ */
+export type LifeAction = { t: "next" } | { t: "focus"; id: string } | { t: "choose"; id: string } | { t: "answer"; id: string; help: boolean | null };
 export type LifeLogEntry = { t: "start"; seed: string; setup: LifeSetup; contentHash: string } | (LifeAction & { roll?: number; ok?: boolean });
+
+/** T26: something you asked a real player; they answer in their own turn. */
+export interface LifeAsk {
+  id: string;
+  role: CastRole;
+  player: string;
+  /** Your name, the event and what you asked, as the other player sees it. */
+  from: string;
+  title: string;
+  label: string;
+  answer?: { help: boolean; byRelationship: boolean };
+  delivered: boolean;
+}
 
 interface Secret {
   id: string;
@@ -99,6 +126,8 @@ interface Active {
   target?: CastRole;
   secret?: Secret;
   finaleOdds?: number;
+  /** T26: the answer to an ask decides, not a roll. */
+  forcedOk?: boolean;
 }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -140,7 +169,14 @@ export class ChapterLife {
     this.rngCast = rng.fork("cast-decides");
     this.rngFlaw = rng.fork("flaw");
     const members = {} as Record<CastRole, CastMember>;
-    for (const role of CAST_ROLES) members[role] = rngPick.pick(content.cast.filter((c) => c.role === role));
+    for (const role of CAST_ROLES) {
+      const bot = rngPick.pick(content.cast.filter((c) => c.role === role));
+      const human = setup.cast?.[role];
+      // T26: a real player takes the role; they start where the bot would have started.
+      members[role] = human
+        ? { id: `player-${role}`, role, name: human.name, trait: "A real person, living their own life in your town.", color: human.color, pronouns: human.pronouns, helpsAtZero: 0.5, start: bot.start }
+        : bot;
+    }
     this.members = members;
     const per = (v: number) => ({ friend: v, crush: v, rival: v });
     this.state = {
@@ -187,7 +223,52 @@ export class ChapterLife {
   act(a: LifeAction): string | null {
     if (a.t === "next") return this.next();
     if (a.t === "focus") return this.chooseFocus(a.id);
+    if (a.t === "answer") return this.answer(a.id, a.help);
     return this.choose(a.id);
+  }
+
+  // ------------------------------------------------------------------ T26: asking a real player
+
+  private readonly asks: (LifeAsk & { choice: LifeChoice; ctx: Pick<Active, "target" | "secret">; eventTitle: string; kind: string })[] = [];
+
+  /** What you asked real players that they have not answered yet (the server shows it to them). */
+  openAsks(): LifeAsk[] {
+    return this.asks.filter((a) => !a.answer).map(({ id, role, player, from, title, label, delivered }) => ({ id, role, player, from, title, label, delivered }));
+  }
+
+  /** The other player's answer (or `null`: they did not answer, so your relationship decides). */
+  answer(id: string, help: boolean | null): string | null {
+    const ask = this.asks.find((a) => a.id === id);
+    if (!ask) return "no such question";
+    if (ask.answer) return "already answered";
+    const byRelationship = help === null;
+    const helped = help ?? this.castHelps(ask.role);
+    ask.answer = { help: helped, byRelationship };
+    this.log.push({ t: "answer", id, help, ok: helped });
+    // At a focus choice the answer arrives right away; otherwise at the start of your next turn.
+    if (this.step.kind === "focus") this.deliverAnswer(ask);
+    return null;
+  }
+
+  private deliverAnswer(ask: (typeof this.asks)[number]): void {
+    ask.delivered = true;
+    const m = this.members[ask.role];
+    const c = ask.choice;
+    const helped = ask.answer!.help;
+    this.changes = [];
+    this.active = {
+      id: `answer_${ask.id}`,
+      kind: "answer",
+      auto: true,
+      title: `${m.name}'s answer`,
+      text: ask.answer!.byRelationship
+        ? `You asked ${m.name}: “${ask.label}” (${ask.eventTitle}). ${m.name} never answered, so it went the way things stood between you.`
+        : `You asked ${m.name}: “${ask.label}” (${ask.eventTitle}). ${m.name} has decided.`,
+      choices: [{ def: { id: "see", label: "See what happened", ok: c.ok, fail: c.fail ?? c.ok }, view: { id: "see", label: "See what happened", notes: [] } }],
+      forcedOk: helped,
+      ...ask.ctx,
+    };
+    this.showEvent();
   }
 
   next(): string | null {
@@ -233,12 +314,17 @@ export class ChapterLife {
     const c = picked.def;
     let roll: { roll: number; odds: number; ok: boolean } | undefined;
     let ok = true;
-    if (picked.view.odds !== undefined) {
+    const castRole = c.cast ? this.person(c.cast, active) : undefined;
+    if (active.forcedOk !== undefined) {
+      ok = active.forcedOk;
+    } else if (castRole && this.state.setup.cast?.[castRole]) {
+      return this.ask(active, picked, castRole);
+    } else if (picked.view.odds !== undefined) {
       const r = this.rngRolls.int(1, 100);
       ok = r <= picked.view.odds;
       roll = { roll: r, odds: picked.view.odds, ok };
     } else if (c.cast) {
-      ok = this.castHelps(this.person(c.cast, active));
+      ok = this.castHelps(castRole);
     }
     this.log.push({ t: "choose", id, ...(roll ? { roll: roll.roll } : {}), ok });
     if (c.tags?.includes("lie")) this.state.lies++;
@@ -301,12 +387,60 @@ export class ChapterLife {
     return null;
   }
 
+  /** T26: the person who decides is a real player: they get the question, you hear back later. */
+  private ask(active: Active, picked: Active["choices"][number], role: CastRole): null {
+    const m = this.members[role];
+    const human = this.state.setup.cast![role]!;
+    this.log.push({ t: "choose", id: picked.def.id });
+    if (picked.def.tags?.includes("lie")) this.state.lies++;
+    this.asks.push({
+      id: `${this.state.chapter}-${active.id}-${picked.def.id}`,
+      role,
+      player: human.player,
+      from: this.state.setup.name,
+      title: active.title,
+      label: picked.view.label,
+      delivered: false,
+      choice: picked.def,
+      ctx: { ...(active.target ? { target: active.target } : {}), ...(active.secret ? { secret: active.secret } : {}) },
+      eventTitle: active.title,
+      kind: active.kind,
+    });
+    this.moment(`${active.title}: asked ${m.name} — “${picked.view.label}”.`, [role]);
+    const ch = Math.min(this.state.chapter, FINALE_CHAPTER);
+    this.state.years[ch] = "📨";
+    const nextAge = CHAPTER_AGES[Math.min(this.state.chapter + 1, FINALE_CHAPTER)];
+    this.step = {
+      kind: "outcome",
+      age: CHAPTER_AGES[ch] as number,
+      title: active.title,
+      choiceLabel: picked.view.label,
+      cast: { name: m.name, color: m.color, did: `got your question and will answer in ${m.pronouns === "he" ? "his" : "her"} own time`, tone: "good" },
+      text: `It's up to ${m.name} now. You'll hear back at the start of your next turn.`,
+      emoji: "📨",
+      changes: this.changes,
+      next: `Go to age ${nextAge}`,
+      finale: false,
+    };
+    return null;
+  }
+
   // ------------------------------------------------------------------ the turn
 
   private turn(): void {
     this.changes = [];
     const s = this.state;
-    if (s.chapter >= FINALE_CHAPTER) return this.startFinale();
+    // T26: answers from real players arrive first; before the finale, whoever did not answer is decided by the relationship.
+    const answered = this.asks.find((a) => a.answer && !a.delivered);
+    if (answered) return this.deliverAnswer(answered);
+    if (s.chapter >= FINALE_CHAPTER) {
+      const open = this.asks.find((a) => !a.answer);
+      if (open) {
+        open.answer = { help: this.castHelps(open.role), byRelationship: true };
+        return this.deliverAnswer(open);
+      }
+      return this.startFinale();
+    }
     const due = s.secrets.filter((x) => x.due <= s.chapter).sort((a, b) => a.due - b.due)[0];
     if (due) return this.startReveal(due);
     if (s.chapter === TWIST_CHAPTER && !s.twistDone) {
@@ -868,6 +1002,13 @@ export class ChapterLife {
   }
 }
 
+/** The action a log entry records (what the player, or the other player, did). */
+export function actionOf(e: Exclude<LifeLogEntry, { t: "start" }>): LifeAction {
+  if (e.t === "next") return { t: "next" };
+  if (e.t === "answer") return { t: "answer", id: e.id, help: e.help };
+  return { t: e.t, id: e.id };
+}
+
 /** Replays a life from its log; throws if a recorded roll differs (the log does not match the content). */
 export function replayLife(content: ChapterContent, log: LifeLogEntry[]): ChapterLife {
   const start = log[0];
@@ -875,7 +1016,7 @@ export function replayLife(content: ChapterContent, log: LifeLogEntry[]): Chapte
   const life = new ChapterLife(content, start.setup, start.seed);
   for (const e of log.slice(1)) {
     if (e.t === "start") throw new Error("second start entry");
-    const err = life.act(e.t === "next" ? { t: "next" } : { t: e.t, id: e.id });
+    const err = life.act(actionOf(e));
     if (err) throw new Error(`replay: ${err}`);
     const last = life.log[life.log.length - 1]!;
     if (last.t === "choose" && e.t === "choose" && (last.roll !== e.roll || last.ok !== e.ok)) throw new Error(`replay differs at choice ${e.id}`);
@@ -922,9 +1063,10 @@ export function formatLifeLog(content: ChapterContent, log: LifeLogEntry[]): str
   for (const e of log.slice(1)) {
     if (e.t === "start") break;
     const before = life.view().step;
-    life.act(e.t === "next" ? { t: "next" } : { t: e.t, id: e.id });
+    life.act(actionOf(e));
     const after = life.view().step;
     if (e.t === "focus") lines.push(`Age ${before.kind === "focus" ? before.age : "?"}: focus ${e.id}`);
+    if (e.t === "answer") lines.push(`  (answer to “${e.id}”: ${e.ok ? "they helped" : "they did not"}${e.help === null ? ", decided by your relationship" : ""})`);
     if (e.t === "choose" && before.kind === "event" && after.kind === "outcome") {
       const label = before.choices.find((c) => c.id === e.id)?.label ?? e.id;
       lines.push(`  ${before.title}: “${label}”${after.roll ? ` — rolled ${after.roll.roll} (needed ≤ ${after.roll.odds}): ${after.roll.ok ? "worked" : "failed"}` : ""}`);

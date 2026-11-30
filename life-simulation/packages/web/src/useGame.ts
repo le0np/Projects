@@ -55,6 +55,9 @@ export interface LifeState {
     members: { userId: string; name: string; age: number; chapter: number; status: "playing" | "waiting" | "done" | "away"; years: (string | null)[] }[];
     waitingFor: string[];
     meanwhile: string[];
+    /** T26: questions from players whose lives you are in, and who plays which role in yours. */
+    asks: { key: string; from: string; role: "friend" | "crush" | "rival"; title: string; label: string }[];
+    roles: { role: "friend" | "crush" | "rival"; name: string }[];
   };
 }
 type LifeAck = { ok: boolean; error?: string; lifeId?: string; view?: LifeView; group?: LifeState["group"] };
@@ -116,7 +119,7 @@ export interface GameState {
 export interface RoomView {
   code: string;
   hostId: string;
-  members: { userId: string; name: string; career: string; dream?: string; flaw?: string; isHost: boolean }[];
+  members: { userId: string; name: string; career: string; dream?: string; flaw?: string; pronouns?: "he" | "she" | "none"; isHost: boolean }[];
   state: "waiting" | "playing";
   maxPlayers: number;
 }
@@ -405,7 +408,7 @@ export function useGame(token: string | null, onUnauthorized: () => void) {
     if (res?.room) setRoom(res.room);
     return res;
   }, []);
-  const updateRoom = useCallback(async (change: { name?: string; career?: string; dream?: string; flaw?: string }) => (await socketRef.current?.emitWithAck("room:update", change)) as RoomAck, []);
+  const updateRoom = useCallback(async (change: { name?: string; career?: string; dream?: string; flaw?: string; pronouns?: "he" | "she" | "none" }) => (await socketRef.current?.emitWithAck("room:update", change)) as RoomAck, []);
   const leaveRoom = useCallback(async () => {
     await socketRef.current?.emitWithAck("room:leave", {});
     setRoom(null);
@@ -420,6 +423,7 @@ export function useGame(token: string | null, onUnauthorized: () => void) {
     if (res?.view) setLife({ lifeId: res.lifeId!, view: res.view, ...(res.group ? { group: res.group } : {}) });
     return res;
   }, []);
+  const answerAsk = useCallback(async (key: string, help: boolean) => (await socketRef.current?.emitWithAck("life:answer", { key, help })) as { ok: boolean; error?: string } | undefined, []);
   const leaveLife = useCallback(async () => {
     await socketRef.current?.emitWithAck("life:leave", {});
     setLife(null);
@@ -428,5 +432,5 @@ export function useGame(token: string | null, onUnauthorized: () => void) {
 
   const leaveGame = useCallback(() => setGame(null), []);
 
-  return { connected, lobby, match, searching, game, findMatch, cancelMatch, decide, playMischief, previewScheme, boostScheme, guess, ghostAction, leaveGame, room, userId, life, startLife, lifeAct, leaveLife, createRoom, joinRoom, updateRoom, leaveRoom, startRoom };
+  return { connected, lobby, match, searching, game, findMatch, cancelMatch, decide, playMischief, previewScheme, boostScheme, guess, ghostAction, leaveGame, room, userId, life, startLife, lifeAct, leaveLife, answerAsk, createRoom, joinRoom, updateRoom, leaveRoom, startRoom };
 }

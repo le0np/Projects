@@ -73,3 +73,100 @@ describe("T25: shared turns in a room", () => {
     expect(g.finished).toBe(true);
   });
 });
+
+describe("T26: real players in each other's roles", () => {
+  const four = ["a", "b", "c", "d"].map((id, i) => ({
+    userId: id,
+    lifeId: `life-${id}`,
+    setup: { name: ["Ana", "Ben", "Cid", "Dea"][i]!, dream: "love", flaw: "coward", career: "doctor" },
+    inRoles: { name: ["Ana", "Ben", "Cid", "Dea"][i]!, color: "#abcdef", pronouns: (i % 2 ? "he" : "she") as "he" | "she" },
+  }));
+
+  it("every pair shares one role, and nobody has the same role twice", () => {
+    const g = new GroupLife("ROLE", content, four, () => 0);
+    for (const m of g.members.values()) {
+      const cast = m.life.state.setup.cast!;
+      expect(Object.keys(cast).sort()).toEqual(["crush", "friend", "rival"]);
+      for (const [role, p] of Object.entries(cast)) expect(g.members.get(p!.player)!.life.state.setup.cast![role as "friend"]!.player).toBe(m.userId);
+      expect(
+        m.life
+          .view()
+          .board.cast.map((c) => c.name)
+          .sort(),
+      ).toEqual(["Ana", "Ben", "Cid", "Dea"].filter((n) => n !== m.life.state.setup.name).sort());
+    }
+    // Someone who stays out keeps the bot characters.
+    const mixed = new GroupLife("MIX", content, [four[0]!, { ...four[1]!, inRoles: undefined }], () => 0);
+    expect(mixed.members.get("a")!.life.state.setup.cast).toBeUndefined();
+  });
+
+  it("when your role is a real player, they get the question; their answer arrives at your next turn; silence lets the relationship decide", () => {
+    let now = 0;
+    const g = new GroupLife("ASKS", content, four.slice(0, 2), () => now, 90_000);
+    const ana = g.members.get("a")!.life;
+    const role = Object.entries(ana.state.setup.cast!)[0]![0];
+    // Find a choice where Ben decides: play Ana with the bot, but always pick a "decides too" choice when there is one.
+    const rng = new Rng("asks");
+    let asked = false;
+    for (let i = 0; i < 300 && !asked && !ana.finished; i++) {
+      const v = g.memberView("a")!;
+      if (v.group.waitingFor.length > 0) {
+        const bv = g.memberView("b")!;
+        expect(g.act("b", botAction(bv.view, ["love"], rng))).toBeNull();
+        continue;
+      }
+      const step = v.view.step;
+      const ben = step.kind === "event" ? step.choices.find((c) => c.cast?.name === "Ben") : undefined;
+      expect(g.act("a", ben ? { t: "choose", id: ben.id } : botAction(v.view, ["love"], rng))).toBeNull();
+      asked = !!ben;
+    }
+    expect(asked).toBe(true);
+    const out = g.memberView("a")!.view.step;
+    expect(out.kind === "outcome" && out.text).toContain("It's up to Ben now");
+    const inbox = g.memberView("b")!.group.asks;
+    expect(inbox).toHaveLength(1);
+    expect(inbox[0]!.from).toBe("Ana");
+    expect(inbox[0]!.role).toBe(role === "friend" || role === "crush" || role === "rival" ? inbox[0]!.role : "?");
+    expect(g.answer("a", inbox[0]!.key, true)).toBe("not your question");
+    expect(g.answer("b", inbox[0]!.key, true)).toBeNull();
+    expect(g.memberView("b")!.group.asks).toHaveLength(0);
+    // Ana's next turn opens with Ben's answer.
+    for (let i = 0; i < 50; i++) {
+      const s = g.memberView("a")!;
+      if (s.view.step.kind === "event" && s.view.step.eventKind === "answer") break;
+      if (s.group.waitingFor.length > 0) g.act("b", botAction(g.memberView("b")!.view, ["love"], rng));
+      else g.act("a", { t: "next" });
+    }
+    const ans = g.memberView("a")!.view.step;
+    expect(ans.kind === "event" && ans.title).toBe("Ben's answer");
+    // And her life still replays identically (the answer is in her log).
+    expect(JSON.stringify(replayLife(content, ana.log).state)).toBe(JSON.stringify(ana.state));
+  });
+
+  it("a question nobody answers for 90 s is decided by the relationship", () => {
+    let now = 0;
+    // Some lives never offer a choice where Ben decides; try rooms until one does.
+    let g = new GroupLife("SILENT0", content, four.slice(0, 2), () => now, 90_000);
+    let ana = g.members.get("a")!.life;
+    const rng = new Rng("silent");
+    for (let room = 0; room < 20 && g.memberView("b")!.group.asks.length === 0; room++) {
+      g = new GroupLife(`SILENT${room}`, content, four.slice(0, 2), () => now, 90_000);
+      ana = g.members.get("a")!.life;
+      for (let i = 0; i < 300 && g.memberView("b")!.group.asks.length === 0 && !ana.finished; i++) {
+        const v = g.memberView("a")!;
+        if (v.group.waitingFor.length > 0) {
+          g.act("b", botAction(g.memberView("b")!.view, ["love"], rng));
+          continue;
+        }
+        const step = v.view.step;
+        const ben = step.kind === "event" ? step.choices.find((c) => c.cast?.name === "Ben") : undefined;
+        g.act("a", ben ? { t: "choose", id: ben.id } : botAction(v.view, ["love"], rng));
+      }
+    }
+    expect(g.memberView("b")!.group.asks).toHaveLength(1);
+    now = 91_000;
+    g.tick();
+    expect(g.memberView("b")!.group.asks).toHaveLength(0);
+    expect(ana.log.some((e) => e.t === "answer" && e.help === null)).toBe(true);
+  });
+});

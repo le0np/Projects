@@ -635,13 +635,20 @@ Projekt je bio pauziran do vlasnikovog suda o 5a. Vlasnik je u chatu s developer
 - **Web:** ekran stvaranja lika ima „Play with friends” („Create a room for friends”, kod + „Join”). Čekaonica pokazuje san, manu i posao svakog člana. U igri je ispod priče kartica „Your town · room KX4P” (članovi s dobi, stanjem playing/waiting/away/done i emojijima godina, „Meanwhile”), a kad čekaš, umjesto priče stoji „Waiting for Luka…”.
 - **Testovi:** `server/test/group-life.test.ts` (redoslijed poteza, Meanwhile bez tajni, replay svakog života, AFK nakon 90 s, odlazak), `server/test/life.test.ts` (soba preko socketa: odabiri, start, čekanje, AFK) i e2e `packages/web/e2e/friends.mjs` (dva preglednika, desktop i iPhone 13: soba, link kao gost, izbor sna u čekaonici, zajednička poglavlja, AFK, oba recapa, povratak u sobu). Testovi sobe iz T14 sada eksplicitno koriste stari način (`legacyTown: true`).
 
+### T26: pravi igrači u ulogama jedni drugih (developer)
+
+- **Uloge:** u čekaonici svatko bira „In your friends' lives”: „Call me he”, „Call me she” ili „Leave me out” (zadano). Oni koji pristanu dobiju uloge u životima jedni drugih: svaki par dijeli jednu ulogu (prijatelji, simpatije ili suparnici jedno drugome), a nitko nema istu ulogu dvaput (za 4 ljudi to je bojenje bridova K4 s 3 boje; uloge se miješaju po sobi). Pravi igrač zamjenjuje bot-lika te uloge (ime, boja posla, zamjenice) i kreće s istim početnim odnosom. Tko je „Leave me out”, svi njegovi likovi ostaju botovi.
+- **Pitanja:** kad izabereš izbor u kojem „odlučuje i on/ona”, a to je pravi igrač, dobiješ „It's up to Luka now” (📨), a Luka dobije karticu „Mila asks you: …” s „Help Mila” / „Say no” (vidi je i dok čeka). Odgovor stiže na početku tvog sljedećeg poteza (ili odmah ako baš biraš fokus) kao „Luka's answer” s pravim ishodom. Ako ne odgovori za 90 s (`AFK_SECONDS`) ili je otišao, odlučuje odnos (kao kod botova); neodgovorena pitanja se prije finala riješe po odnosu.
+- **Determinizam:** odgovor je akcija u logu onoga tko je pitao (`{ t: "answer", id, help }`), pa se njegov život i dalje ponavlja identično (`replayLife`, test).
+- **Testovi:** `group-life.test.ts` (svaki par jedna uloga i nitko istu dvaput; tko ostane van ima botove; pitanje, odgovor, dostava i replay; šutnja 90 s → odnos). e2e `friends.mjs` oboje pristane, provjerava „In your life: Luka is your …” i Luku među ljudima u Milinom životu, a kad se pojavi izbor u kojem Luka odlučuje, bira ga i Luka odgovara. Taj izbor ne dođe u svakom životu, pa ga e2e ne može uvijek pokriti; logiku pokrivaju testovi.
+
 ## Zadnja automatizirana provjera
 
-Provedeno 30. studenog 2026. (nakon T25):
+Provedeno 30. studenog 2026. (nakon T26):
 
 | Provjera | Rezultat |
 | --- | --- |
-| `npm run check` | typecheck čist; 75 eventa (stari način) i 34 eventa poglavlja, 0 grešaka, 0 upozorenja; **169/169 testova** |
+| `npm run check` | typecheck čist; 75 eventa (stari način) i 34 eventa poglavlja, 0 grešaka, 0 upozorenja; **172/172 testova** |
 | `npm run sim:chapters` | 50 po snu: 32–54 %; `--lives 300 --seed qa3`: 33–61 %; povratnih poziva min 2 (1800/1800), prosjek 4,6; 0 ponovljenih eventa; replay 18/18 identičan; procjena 5,9–7,4 min |
 | `npm run e2e` (dodatno) | ✓ prijatelji u sobi (T25): dva preglednika, zajednička poglavlja, Waiting + Meanwhile, AFK, povratak u sobu |
 | `npm run e2e` | ✓ život u poglavljima na desktopu i iPhone 13 (gost → lik → 5 fokusa → finale → recap → log → povijest, bez horizontalnog skrolanja); ✓ privatna soba: domaćin + gost preko linka (1 klik + ime), isti život, gost spremi račun; ✓ desktop i ✓ iPhone 13 (spletka, kartica lika, cijela sesija, recap s titulom i „Copy my life”, kolekcija titula u lobbyju); ✓ strana žrtve spletke; ✓ duh (oporuka pročitana u recapu); ✓ 133 kartice bez skrolanja na 1280×800 i 390×664; ✓ 0 gramatičkih grešaka |
@@ -655,7 +662,7 @@ Provedeno 30. studenog 2026. (nakon T25):
 - Botovi odlučuju u dijelu roka, pa je tempo u simulaciji gušći nego što će biti s ljudima. Tempo (rokovi, odmor između eventa) treba podesiti s pravim igračima.
 - Nakon kraja sesije log otkriva sve tuđe odluke. To je namjerno „otkrivanje“ nakon igre, ali vlasnik možda želi drukčije.
 - Restart servera prekida sesije u tijeku (označe se kao `cancelled`). Život u poglavljima koji je u tijeku drži se samo u memoriji, pa se restartom izgubi (gotovi životi su u bazi).
-- U sobi (T25) svatko živi svoj život s vlastitim stalnim likovima (botovima); drugi igrači još ne preuzimaju uloge (to je T26). „Find a life” (matchmaking sa strancima) postoji samo u starom načinu (`LEGACY_TOWN=1`).
+- Odgovor na pitanje (T26) mijenja samo život onoga tko je pitao; onome tko odgovara ne mijenja ništa (osim što vidi pitanje). „Find a life” (matchmaking sa strancima) postoji samo u starom načinu (`LEGACY_TOWN=1`).
 - Zajednička igra drži se u memoriji servera kao i solo život; restart je prekida.
 - Trajanje života (6–10 min) je procjena iz broja riječi, ne mjerenje s ljudima.
 - Botovi u `sim:chapters` biraju napola nasumično, pa je uspješnost snova kod ljudi vjerojatno nešto viša.
@@ -671,7 +678,7 @@ Provedeno 30. studenog 2026. (nakon T25):
 
 ## Sljedeći koraci
 
-1. **Sprint 5b na vlasnikov zahtjev:** T25 je gotov; slijede T26 (pravi igrač u ulozi stalnog lika drugog igrača) i T27 (40–60 eventa, spletke kao „Revenge”, balans).
+1. **Sprint 5b na vlasnikov zahtjev:** T25 i T26 su gotovi; slijedi T27 (40–60 eventa, spletke kao „Revenge”, balans).
 2. Nakon toga, po planu §9: M12 Sadržaj (humorističan ton, životne faze) i M13 Balans; QA je dodao istraživanje tržišta (`docs/research/market-research-2026-11-27.md`) s prijedlogom MVP-a za izlazak.
 
 ## Handoff za novi chat

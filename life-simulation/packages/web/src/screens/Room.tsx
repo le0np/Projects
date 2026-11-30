@@ -11,7 +11,7 @@ import type { LifeOptions } from "./Life";
 interface Props {
   room: RoomView;
   myUserId: string | null;
-  update: (change: { name?: string; career?: string; dream?: string; flaw?: string }) => Promise<unknown>;
+  update: (change: { name?: string; career?: string; dream?: string; flaw?: string; pronouns?: "he" | "she" | "none" }) => Promise<unknown>;
   leave: () => Promise<void>;
   start: () => Promise<{ ok: boolean; error?: string } | undefined>;
 }
@@ -129,6 +129,33 @@ export function RoomScreen({ room, myUserId, update, leave, start }: Props) {
                 </div>
               </div>
             ))}
+          {chapters && (
+            <div>
+              <h3>In your friends' lives</h3>
+              <p className="muted small">
+                You can appear in the others' lives as their friend, crush or rival, and decide things for them. How should their stories call you?
+              </p>
+              <div className="career-grid" role="radiogroup" aria-label="In your friends' lives">
+                {(
+                  [
+                    ["he", "Call me “he”"],
+                    ["she", "Call me “she”"],
+                    ["none", "Leave me out"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    role="radio"
+                    aria-checked={(me.pronouns ?? "none") === id}
+                    className={(me.pronouns ?? "none") === id ? "career active" : "career"}
+                    onClick={() => void update({ pronouns: id })}
+                  >
+                    <strong>{label}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {chapters && <h3>Your job</h3>}
           <div className="career-grid" role="radiogroup" aria-label="Career">
             {careers.map((c) => (

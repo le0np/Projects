@@ -128,3 +128,4 @@ body:has(main.lf) { background: #e9eef5; }
 .lf-dream > button { cursor: pointer; }
 .lf-dream .lf-factors { width: 100%; max-width: 460px; }
 .lf-member { align-items: center; flex-wrap: wrap; }
+.lf-ask { border-color: var(--lf-sky); box-shadow: 4px 4px 0 var(--lf-sky); }

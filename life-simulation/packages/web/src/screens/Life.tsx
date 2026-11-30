@@ -220,7 +220,19 @@ export function LifeCreate({
 
 // ------------------------------------------------------------------ the life
 
-export function LifeScreen({ life, act, leave, token }: { life: LifeState; act: Act; leave: () => Promise<void>; token: string }) {
+export function LifeScreen({
+  life,
+  act,
+  leave,
+  answer,
+  token,
+}: {
+  life: LifeState;
+  act: Act;
+  leave: () => Promise<void>;
+  answer?: (key: string, help: boolean) => Promise<{ ok: boolean; error?: string } | undefined>;
+  token: string;
+}) {
   const { board, step } = life.view;
   // T25: in a room you play the next chapter when everyone has finished this one.
   const waiting = !!life.group && life.group.waitingFor.length > 0 && step.kind !== "done";
@@ -253,6 +265,7 @@ export function LifeScreen({ life, act, leave, token }: { life: LifeState; act: 
             </button>
           )}
         </div>
+        {answer && life.group?.asks.map((a) => <AskCard key={a.key} ask={a} answer={answer} />)}
         {step.kind !== "done" && <Board board={board} />}
         {waiting ? (
           <Waiting group={life.group!} age={board.age} />
@@ -276,6 +289,35 @@ export function LifeScreen({ life, act, leave, token }: { life: LifeState; act: 
   );
 }
 
+/** T26: someone whose life you are in asks you to decide. */
+function AskCard({ ask, answer }: { ask: NonNullable<LifeState["group"]>["asks"][number]; answer: NonNullable<Parameters<typeof LifeScreen>[0]["answer"]> }) {
+  const [busy, setBusy] = useState(false);
+  const role = ask.role === "friend" ? "best friend" : ask.role;
+  const send = async (help: boolean) => {
+    setBusy(true);
+    await answer(ask.key, help);
+    setBusy(false);
+  };
+  return (
+    <section className="lf-card lf-ask" aria-label={`${ask.from} asks you`} role="alert">
+      <p className="lf-eyebrow">
+        📨 In {ask.from}'s life you are their {role} · {ask.title}
+      </p>
+      <h2>{ask.from} asks you:</h2>
+      <p className="lf-lead">“{ask.label}”</p>
+      <div className="lf-chips">
+        <button className="lf-btn" disabled={busy} onClick={() => void send(true)}>
+          Help {ask.from}
+        </button>
+        <button className="lf-btn alt" disabled={busy} onClick={() => void send(false)}>
+          Say no
+        </button>
+      </div>
+      <p className="small muted">Your answer decides how it goes in {ask.from}'s life. If you don't answer in 90 seconds, how you two get on decides.</p>
+    </section>
+  );
+}
+
 /** T25: you finished this chapter before the others. */
 function Waiting({ group, age }: { group: NonNullable<LifeState["group"]>; age: number }) {
   const names = group.waitingFor;
@@ -295,6 +337,9 @@ function Town({ group }: { group: NonNullable<LifeState["group"]> }) {
   return (
     <section className="lf-card" aria-label="Your town">
       <h3>Your town · room {group.code}</h3>
+      {group.roles.length > 0 && (
+        <p className="small muted">In your life: {group.roles.map((r) => `${r.name} is your ${r.role === "friend" ? "best friend" : r.role}`).join(", ")}.</p>
+      )}
       <div className="lf-rows">
         {group.members.map((m) => (
           <div key={m.userId} className="lf-row lf-member">

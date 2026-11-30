@@ -6,8 +6,8 @@
  * Someone who keeps the others waiting for 90 s is played by the town (the same bot as in the
  * simulations), and everybody sees that.
  */
-import { CHAPTER_AGES, FINALE_CHAPTER, Rng, type ChapterContent, type LifeView } from "@lifesim/core";
-import { ChapterLife, botAction, type LifeAction, type LifeSetup } from "@lifesim/engine";
+import { CAST_ROLES, CHAPTER_AGES, FINALE_CHAPTER, Rng, type CastRole, type ChapterContent, type LifeView } from "@lifesim/core";
+import { ChapterLife, botAction, type LifeAction, type LifeSetup, type PlayerInRole } from "@lifesim/engine";
 
 export interface GroupMemberView {
   userId: string;
@@ -18,9 +18,22 @@ export interface GroupMemberView {
   years: (string | null)[];
 }
 
+/** T26: a question another player asked you (you play a role in their life). */
+export interface GroupAsk {
+  key: string;
+  from: string;
+  /** Your role in their life ("friend", "crush", "rival"). */
+  role: CastRole;
+  title: string;
+  label: string;
+}
+
 export interface GroupView {
   code: string;
   members: GroupMemberView[];
+  asks: GroupAsk[];
+  /** T26: who plays which role in your life. */
+  roles: { role: CastRole; name: string }[];
   /** Names of the people you are waiting for (empty = it is your turn). */
   waitingFor: string[];
   meanwhile: string[];
@@ -41,17 +54,37 @@ interface Member {
 export class GroupLife {
   readonly members = new Map<string, Member>();
   private readonly feed: string[] = [];
+  /** T26: when each question was asked (for the 90 s rule). */
+  private readonly askedAt = new Map<string, number>();
   private readonly rng: Rng;
 
   constructor(
     readonly code: string,
     private readonly content: ChapterContent,
-    players: { userId: string; lifeId: string; setup: LifeSetup }[],
+    players: { userId: string; lifeId: string; setup: LifeSetup; inRoles?: { name: string; color: string; pronouns: "he" | "she" } }[],
     private readonly now: () => number = Date.now,
     /** How long someone may keep the others waiting before the town plays for them. */
     private readonly afkMs = 90_000,
   ) {
     this.rng = new Rng(`group-${code}-${players.map((p) => p.lifeId).join("-")}`);
+    // T26: the people who agreed to appear in the others' lives take roles in them. Every pair gets
+    // one role for both (friends, crushes or rivals of each other), and nobody has the same role twice
+    // (3 roles are enough for 4 people: the pairs of 4 split into 3 groups of 2 that share no one).
+    const inRoles = players.filter((p) => p.inRoles).slice(0, 4);
+    const roles = this.rng.shuffle(CAST_ROLES);
+    const COLOURS: Record<string, number> = { "0-1": 0, "2-3": 0, "0-2": 1, "1-3": 1, "0-3": 2, "1-2": 2 };
+    const colour = (i: number, j: number) => COLOURS[`${Math.min(i, j)}-${Math.max(i, j)}`] as number;
+    const casts = new Map<string, Partial<Record<CastRole, PlayerInRole>>>();
+    inRoles.forEach((a, i) =>
+      inRoles.forEach((b, j) => {
+        if (i === j) return;
+        const role = roles[colour(i, j)] as CastRole;
+        const cast = casts.get(a.userId) ?? {};
+        cast[role] = { player: b.userId, ...b.inRoles! };
+        casts.set(a.userId, cast);
+      }),
+    );
+    players = players.map((p) => (casts.has(p.userId) ? { ...p, setup: { ...p.setup, cast: casts.get(p.userId) } } : p));
     for (const p of players) this.members.set(p.userId, { userId: p.userId, id: p.lifeId, saved: false, lifeId: p.lifeId, life: new ChapterLife(content, p.setup, p.lifeId), lastActionAt: now(), left: false });
   }
 
@@ -88,6 +121,34 @@ export class GroupLife {
     if (action.t === "choose" && after.kind === "outcome" && !after.finale && before.kind === "event" && before.eventKind !== "secret") this.say(`${name}: ${after.title} ${after.emoji}`);
     if (after.kind === "outcome" && after.finale) this.say(`${name}'s dream (${m.life.view().board.dream.label}): ${after.emoji} ${m.life.state.dreamDone ? "it came true!" : "not this time."}`);
     if (before.kind === "event" && before.eventKind === "secret" && after.kind === "outcome") this.say(`🤫 One of ${name}'s secrets came out.`);
+    for (const a of m.life.openAsks())
+      if (!this.askedAt.has(`${userId}:${a.id}`)) {
+        this.askedAt.set(`${userId}:${a.id}`, this.now());
+        const to = this.members.get(a.player);
+        if (to) this.say(`📨 ${name} asked ${to.life.state.setup.name} something.`);
+      }
+    return null;
+  }
+
+  /** T26: questions other players asked this member. */
+  inbox(userId: string): GroupAsk[] {
+    const out: GroupAsk[] = [];
+    for (const from of this.members.values())
+      for (const a of from.life.openAsks()) if (a.player === userId) out.push({ key: `${from.userId}:${a.id}`, from: a.from, role: a.role, title: a.title, label: a.label });
+    return out;
+  }
+
+  /** T26: a member answers a question (`null`: nobody answered in time, the relationship decides). */
+  answer(userId: string | null, key: string, help: boolean | null): string | null {
+    const sep = key.indexOf(":");
+    const from = this.members.get(key.slice(0, sep));
+    const id = key.slice(sep + 1);
+    const ask = from?.life.openAsks().find((a) => a.id === id);
+    if (!from || !ask) return "no such question";
+    if (userId !== null && ask.player !== userId) return "not your question";
+    const err = from.life.act({ t: "answer", id, help });
+    if (err) return err;
+    if (userId !== null) this.members.get(userId)!.lastActionAt = this.now();
     return null;
   }
 
@@ -103,6 +164,15 @@ export class GroupLife {
   tick(): string[] {
     const changed: string[] = [];
     const all = [...this.members.values()];
+    // T26: a question nobody answers for `afkMs` (or whose player left) is decided by the relationship.
+    for (const from of all)
+      for (const a of from.life.openAsks()) {
+        const to = this.members.get(a.player);
+        const at = this.askedAt.get(`${from.userId}:${a.id}`) ?? this.now();
+        if (to?.left || this.now() - at >= this.afkMs) {
+          if (!this.answer(null, `${from.userId}:${a.id}`, null)) changed.push(from.userId);
+        }
+      }
     for (const m of all) {
       if (m.life.finished) continue;
       const someoneWaits = all.some((o) => o !== m && this.blockers(o).includes(m));
@@ -148,6 +218,11 @@ export class GroupLife {
         }),
         waitingFor,
         meanwhile: this.feed.slice(-12),
+        asks: this.inbox(userId),
+        roles: CAST_ROLES.flatMap((role) => {
+          const p = m.life.state.setup.cast?.[role];
+          return p ? [{ role, name: p.name }] : [];
+        }),
       },
     };
   }
