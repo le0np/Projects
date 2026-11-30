@@ -26,6 +26,8 @@ export interface GroupAsk {
   role: CastRole;
   title: string;
   label: string;
+  /** T30: what they say to you (context and the request). */
+  text: string;
 }
 
 export interface GroupView {
@@ -137,16 +139,21 @@ export class GroupLife {
     if (!m) return "not_in_group";
     if (this.blockers(m).length > 0) return "waiting_for_others";
     const before = m.life.view().step;
+    const waiting = [...this.members.values()].filter((o) => o !== m && this.blockers(o).length > 0);
     const error = m.life.act(action);
     if (error) return error;
     if (!auto) m.lastActionAt = this.now();
+    // T30 B1: whoever was waiting and can play now gets their full AFK time from now, not from their last click.
+    for (const o of waiting) if (this.blockers(o).length === 0) o.lastActionAt = this.now();
     const name = m.life.state.setup.name;
     const after = m.life.view().step;
     if (action.t === "focus" && before.kind === "focus") {
       const card = before.cards.find((c) => c.id === action.id);
       if (card) this.say(`${name} (${before.age}) chose ${card.icon} ${card.label}${auto ? " — the town chose for them" : ""}.`);
     }
-    if (action.t === "choose" && after.kind === "outcome" && !after.finale && before.kind === "event" && before.eventKind !== "secret") this.say(`${name}: ${after.title} ${after.emoji}`);
+    // T30 F3: an answer from another player shows as "heard back", without what happened (it is their life).
+    if (action.t === "choose" && after.kind === "outcome" && before.kind === "event" && before.eventKind === "answer") this.say(`${name} heard back from ${before.title.replace(/'s answer$/, "")} ${after.emoji}`);
+    else if (action.t === "choose" && after.kind === "outcome" && !after.finale && before.kind === "event" && before.eventKind !== "secret") this.say(`${name}: ${after.title} ${after.emoji}`);
     if (after.kind === "outcome" && after.finale) this.say(`${name}'s dream (${m.life.view().board.dream.label}): ${after.emoji} ${m.life.state.dreamDone ? "it came true!" : "not this time."}`);
     if (before.kind === "event" && before.eventKind === "secret" && after.kind === "outcome") this.say(`🤫 One of ${name}'s secrets came out.`);
     for (const a of m.life.openAsks())
@@ -162,7 +169,7 @@ export class GroupLife {
   inbox(userId: string): GroupAsk[] {
     const out: GroupAsk[] = [];
     for (const from of this.members.values())
-      for (const a of from.life.openAsks()) if (a.player === userId) out.push({ key: `${from.userId}:${a.id}`, from: a.from, role: a.role, title: a.title, label: a.label });
+      for (const a of from.life.openAsks()) if (a.player === userId) out.push({ key: `${from.userId}:${a.id}`, from: a.from, role: a.role, title: a.title, label: a.label, text: a.text });
     return out;
   }
 

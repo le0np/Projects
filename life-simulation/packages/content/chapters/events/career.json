@@ -336,6 +336,7 @@
       {
         "id": "together",
         "label": "Ask {friend} to pitch it together with you",
+        "ask": "I'm pitching my big idea to the boss. Pitch it with me?",
         "cast": "friend",
         "ok": {
           "text": "{friend} agrees. You pitch it as a duo. You both get promoted and hug in front of HR.",
@@ -529,6 +530,7 @@
       {
         "id": "call_friend",
         "label": "Call {friend} to help",
+        "ask": "I'm stuck on a night shift and it's falling apart. Can you come and help?",
         "cast": "friend",
         "ok": {
           "text": "{friend} arrives in pyjamas with a mop and a bag of crisps. Best night shift ever.",
@@ -726,6 +728,7 @@
       {
         "id": "karaoke",
         "label": "Drag {rival} to karaoke for a duet",
+        "ask": "The office party has karaoke and I need a duet partner. Sing with me?",
         "cast": "rival",
         "ok": {
           "text": "You and {rival} sing a power ballad. It's terrible. Everyone loves it. {rival} almost smiles.",
@@ -895,6 +898,7 @@
       {
         "id": "team_up",
         "label": "Suggest to the boss that you and {rival} share the job",
+        "ask": "We're both up for the same promotion. Share the job with me instead of fighting for it?",
         "cast": "rival",
         "ok": {
           "text": "{rival} agrees, then turns out to be great to work with. Who knew? You're both promoted.",

@@ -311,7 +311,7 @@
         ],
         "base": 60,
         "ok": {
-          "text": "By lunch, the whole town knows. By dinner, {target} has been offered a cooking show.",
+          "text": "By lunch, the whole town knows. {target} can't buy bread without the baker patting {target.his} hand.",
           "emoji": "🥐",
           "effects": [
             {
@@ -319,16 +319,19 @@
               "n": -1
             },
             {
-              "remember": "Started a rumour about {target}. It backfired, kind of."
+              "remember": "Started a rumour about {target}. It stuck."
             }
           ]
         },
         "fail": {
-          "text": "The baker says “oh, everyone cries at that show” and starts crying. Nothing happens.",
-          "emoji": "😭",
+          "text": "By lunch, the whole town knows. By dinner, {target} has been offered a cooking show.",
+          "emoji": "🎬",
           "effects": [
             {
               "rep": -5
+            },
+            {
+              "remember": "Started a rumour about {target}. It backfired, kind of."
             }
           ]
         }
@@ -342,7 +345,7 @@
         ],
         "base": 75,
         "ok": {
-          "text": "Mrs Kovač does the rest. Nobody ever finds out it started with you.",
+          "text": "You buy Mrs Kovač a coffee cake. She does the rest. Nobody ever finds out it started with you.",
           "emoji": "🤫",
           "effects": [
             {
@@ -374,6 +377,7 @@
       {
         "id": "accomplice",
         "label": "Ask {friend} to start it for you",
+        "ask": "I want to get back at {target}. Will you start a rumour for me?",
         "cast": "friend",
         "ok": {
           "text": "{friend} spreads it with real talent. You stay clean. {target} never knows.",

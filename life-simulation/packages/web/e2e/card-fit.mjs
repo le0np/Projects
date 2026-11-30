@@ -1,7 +1,8 @@
 /**
  * T6b M2: renders the event card of EVERY event and role with the built CSS (long names, the most
  * choices one player can see) and checks that the public text, what only you know and all choices
- * fit without scrolling, on a 1280×800 desktop and an iPhone 13 screen.
+ * fit without scrolling, on a 1280×800 desktop and an iPhone 13 screen. T30: also every chapter event and
+ * every "X asks you" card (real components, see chapter-cards.ts).
  *
  *   npm run web:build && node packages/web/e2e/card-fit.mjs      (part of `npm run e2e`)
  */
@@ -82,6 +83,54 @@ for (const [id, m] of worst) console.log("   ", id, JSON.stringify(m));
 failed += bad;
 await page.close();
 }
+
+// T30 F4: every chapter event (52, all choices a career can see, real players with long names in the
+// roles) and every "X asks you" card, drawn by the real components and CSS from the build. The card
+// must fit on one screen (title to the last choice) and nothing may scroll sideways.
+const { execFileSync } = await import("node:child_process");
+const lifeCards = JSON.parse(execFileSync("npx", ["tsx", "packages/web/e2e/chapter-cards.ts"], { cwd: root, maxBuffer: 64 << 20 }).toString());
+const webDist = join(root, "packages/web/dist");
+for (const [label, ctx] of [["1280×800", { viewport: { width: 1280, height: 800 } }], ["iPhone 13", pw.devices["iPhone 13"]]]) {
+  const context = await browser.newContext(ctx);
+  await context.route("http://fit.local/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const file = join(webDist, path === "/" ? "index.html" : path);
+    const type = file.endsWith(".js") ? "text/javascript" : file.endsWith(".css") ? "text/css" : file.endsWith(".html") ? "text/html" : file.endsWith(".woff2") ? "font/woff2" : "application/octet-stream";
+    try {
+      return route.fulfill({ body: readFileSync(file), contentType: type });
+    } catch {
+      return route.fulfill({ status: 404, body: "" });
+    }
+  });
+  const page = await context.newPage();
+  await page.goto("http://fit.local/#lf-preview");
+  const bad = [];
+  let tallest = 0;
+  for (const c of lifeCards) {
+    await page.evaluate((life) => {
+      window.__lfPreview = life;
+      window.dispatchEvent(new Event("lf-preview"));
+    }, c.life);
+    const isAsk = c.id.includes("/ask:");
+    await page.locator(isAsk ? ".lf-ask" : ".lf-choice").first().waitFor({ timeout: 5_000 });
+    const m = await page.evaluate((isAsk) => {
+      const card = isAsk ? document.querySelector(".lf-ask") : document.querySelector(".lf-choice").closest(".lf-card");
+      const r = card.getBoundingClientRect();
+      const inside = [...card.querySelectorAll("button")].every((b) => {
+        const x = b.getBoundingClientRect();
+        return x.right <= r.right + 0.5 && x.bottom <= r.bottom + 0.5;
+      });
+      return { h: Math.round(r.height), vh: innerHeight, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, inside };
+    }, isAsk);
+    tallest = Math.max(tallest, m.h);
+    if (m.h > m.vh || m.side > 1 || !m.inside) bad.push([c.id, m]);
+  }
+  console.log(`${bad.length ? "✗" : "✓"} ${label}: ${lifeCards.length} chapter cards (${lifeCards.filter((c) => c.id.includes("/ask:")).length} “asks you”), ${bad.length} too tall or cut, tallest ${tallest}px`);
+  for (const [id, m] of bad.slice(0, 20)) console.log("   ", id, JSON.stringify(m));
+  failed += bad.length;
+  await context.close();
+}
+
 await browser.close();
 console.log(`${grammar.length ? "✗" : "✓"} grammar: ${grammar.length} texts with "X and Y is/has/was"`);
 for (const g of grammar) console.log("   ", g);

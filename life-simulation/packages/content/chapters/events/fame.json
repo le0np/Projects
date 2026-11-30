@@ -112,6 +112,7 @@
       {
         "id": "roast",
         "label": "Roast {rival}, who is filming",
+        "ask": "I'm doing an open mic tonight and I'm roasting you while you film. Play along?",
         "cast": "rival",
         "ok": {
           "text": "The bar loves it. {rival} laughs and posts the clip {rival.him}self.",
@@ -374,6 +375,7 @@
       {
         "id": "bring_rival",
         "label": "Bring {rival} along, for the rivalry",
+        "ask": "A reality show wants me, and they love a rivalry. Come on the show with me?",
         "cast": "rival",
         "ok": {
           "text": "You and {rival} on screen together are electric. The show is renamed after you both. {rival} pretends to hate it.",
@@ -554,6 +556,7 @@
       {
         "id": "rival_ad",
         "label": "Suggest {rival} does it with you as a double act",
+        "ask": "I'm in a local advert and it needs a double act. Do it with me?",
         "cast": "rival",
         "ok": {
           "text": "You and {rival} bicker about carpets on TV. It's a hit. You do six more adverts together.",

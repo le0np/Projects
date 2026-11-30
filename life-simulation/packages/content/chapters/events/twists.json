@@ -3,7 +3,7 @@
     "id": "flood",
     "kind": "twist",
     "title": "The Great Flood",
-    "text": "The river decides to visit town. Your street is under a metre of water. {crush}'s cat is on a roof. {rival}'s jet ski is floating past, unattended.",
+    "text": "The river pays the town a visit. Your street is under water. {crush}'s cat is on a roof. {rival}'s jet ski is floating past, unattended.",
     "choices": [
       {
         "id": "things",
@@ -53,7 +53,7 @@
       },
       {
         "id": "jetski",
-        "label": "Borrow {rival}'s jet ski and rescue everyone",
+        "label": "Borrow {rival}'s jet ski, rescue everyone",
         "tags": [
           "brave"
         ],
@@ -93,7 +93,8 @@
       },
       {
         "id": "canoe",
-        "label": "Wave to {friend}, who is paddling past in {friend.his} canoe",
+        "label": "Wave to {friend}, paddling past in a canoe",
+        "ask": "The street is flooded and I'm waving at you from the window. Paddle over in your canoe?",
         "cast": "friend",
         "ok": {
           "text": [
@@ -162,7 +163,7 @@
       },
       {
         "id": "pump",
-        "label": "Restart the broken flood pump at the waterworks",
+        "label": "Restart the flood pump at the waterworks",
         "career": "engineer",
         "ok": {
           "text": "You fix it with a bicycle chain and a lot of swearing. The water goes down. You're the town hero.",

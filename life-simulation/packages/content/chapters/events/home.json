@@ -53,6 +53,7 @@
       {
         "id": "friend_flat",
         "label": "Move in with {friend} and the angry cat",
+        "ask": "I need a flat and you have a spare room (and an angry cat). Can I move in with you?",
         "cast": "friend",
         "ok": {
           "text": "{friend} says yes. The cat says no, every night, on your face.",
@@ -254,6 +255,7 @@
       {
         "id": "crush_help",
         "label": "Ask {crush} what to do",
+        "ask": "My neighbour is driving me mad. What should I do?",
         "cast": "crush",
         "ok": {
           "text": "{crush} brings the drummer a cake and asks about his feelings. He moves out a week later, crying, happy.",
@@ -474,6 +476,7 @@
       {
         "id": "rival_invite",
         "label": "Invite {rival}, to show off the new place",
+        "ask": "I'm having a housewarming at my new place. Will you come?",
         "cast": "rival",
         "ok": {
           "text": "{rival} looks round the house, says “nice”, and means it. It's the nicest thing {rival.he}'s ever said.",

@@ -82,6 +82,22 @@ describe("T26: real players in each other's roles", () => {
     inRoles: { name: ["Ana", "Ben", "Cid", "Dea"][i]!, color: "#abcdef", pronouns: (i % 2 ? "he" : "she") as "he" | "she" },
   }));
 
+  it("T30 B1: someone who waited long for the others gets the full AFK time once they can play", () => {
+    let now = 0;
+    const g = new GroupLife("QAQA", content, players, () => now, 90_000);
+    const rng = new Rng("b1");
+    playUntilBlocked(g, "a", rng, ["fame"]); // Ana is done with chapter 1 at 0 s
+    now = 95_000;
+    playUntilBlocked(g, "b", rng, ["town"]); // Ben with chapter 1 at 95 s: Ana may play now
+    now = 100_000;
+    playUntilBlocked(g, "b", rng, ["town"]); // Ben with chapter 2 at 100 s, waits for Ana
+    expect(g.memberView("b")!.group.waitingFor).toEqual(["Ana"]);
+    expect(g.tick()).not.toContain("a");
+    expect(g.memberView("b")!.group.members.find((m) => m.userId === "a")!.status).toBe("playing");
+    now = 95_000 + 90_000;
+    expect(g.tick()).toContain("a");
+  });
+
   it("every pair shares one role, and nobody has the same role twice", () => {
     const g = new GroupLife("ROLE", content, four, () => 0);
     for (const m of g.members.values()) {
@@ -126,6 +142,10 @@ describe("T26: real players in each other's roles", () => {
     const inbox = g.memberView("b")!.group.asks;
     expect(inbox).toHaveLength(1);
     expect(inbox[0]!.from).toBe("Ana");
+    // T30 F1: Ben reads Ana speaking to him, never his own name in the third person.
+    expect(inbox[0]!.text).not.toContain("Ben");
+    expect(inbox[0]!.text).toMatch(/\?$/);
+    expect(g.memberView("a")!.view.board.years).toContain("📨");
     expect(inbox[0]!.role).toBe(role === "friend" || role === "crush" || role === "rival" ? inbox[0]!.role : "?");
     expect(g.answer("a", inbox[0]!.key, true)).toBe("not your question");
     expect(g.answer("b", inbox[0]!.key, true)).toBeNull();
@@ -139,6 +159,11 @@ describe("T26: real players in each other's roles", () => {
     }
     const ans = g.memberView("a")!.view.step;
     expect(ans.kind === "event" && ans.title).toBe("Ben's answer");
+    // T30 F2/F3: once it has arrived, the year shows what happened, not 📨; Meanwhile says "heard back".
+    for (let i = 0; i < 50 && g.memberView("a")!.group.waitingFor.length > 0; i++) g.act("b", botAction(g.memberView("b")!.view, ["love"], rng));
+    expect(g.act("a", { t: "choose", id: "see" })).toBeNull();
+    expect(g.memberView("a")!.view.board.years).not.toContain("📨");
+    expect(g.memberView("b")!.group.meanwhile.at(-1)).toMatch(/^Ana heard back from Ben /);
     // And her life still replays identically (the answer is in her log).
     expect(JSON.stringify(replayLife(content, ana.log).state)).toBe(JSON.stringify(ana.state));
   });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { loadToken, saveToken } from "./api";
 import { AuthScreen } from "./screens/Auth";
 import { GameScreen } from "./screens/Game";
-import { LifeScreen } from "./screens/Life";
+import { LifePreview, LifeScreen } from "./screens/Life";
 import { LobbyScreen, roomErrorText } from "./screens/Lobby";
 import { RoomScreen } from "./screens/Room";
 import { RecapScreen } from "./screens/Recap";
@@ -45,6 +45,7 @@ export function App() {
     if (window.location.pathname !== path && !pendingCode) window.history.replaceState(null, "", path);
   }, [room, game.game, pendingCode]);
 
+  if (window.location.hash === "#lf-preview") return <LifePreview />;
   if (!token) return <AuthScreen onAuthenticated={login} roomCode={pendingCode} />;
   // Sprint 5: your life in chapters (the default game).
   if (game.life) return <LifeScreen life={game.life} act={game.lifeAct} leave={game.leaveLife} answer={game.answerAsk} token={token} />;

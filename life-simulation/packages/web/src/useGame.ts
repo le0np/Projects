@@ -56,7 +56,7 @@ export interface LifeState {
     waitingFor: string[];
     meanwhile: string[];
     /** T26: questions from players whose lives you are in, and who plays which role in yours. */
-    asks: { key: string; from: string; role: "friend" | "crush" | "rival"; title: string; label: string }[];
+    asks: { key: string; from: string; role: "friend" | "crush" | "rival"; title: string; label: string; text: string }[];
     roles: { role: "friend" | "crush" | "rival"; name: string }[];
   };
 }

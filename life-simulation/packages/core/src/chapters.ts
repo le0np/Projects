@@ -149,6 +149,8 @@ export const LifeChoiceSchema = z
     mods: z.array(z.object({ when: LifeCondSchema, add: z.number().int(), note: z.string().min(1) }).strict()).optional(),
     /** The person decides: `ok` if they help, `fail` if they don't (friends help, the people you hurt don't). */
     cast: z.enum(PERSON_REFS).optional(),
+    /** T30: what a real player in that role reads: you, speaking to them (context + the request, “Come along as my wingman?”). */
+    ask: LifeTextSchema.optional(),
     /** If it fails because of your flaw, you end up doing this other choice instead ("you said yes anyway"). */
     failTo: Id.optional(),
     ok: LifeOutcomeSchema,
@@ -248,6 +250,8 @@ export const CastMemberSchema = z
     id: Id,
     role: z.enum(CAST_ROLES),
     name: z.string(),
+    /** T30: used when a player (or a real player in another role) already has this name. */
+    altName: z.string().optional(),
     trait: z.string(),
     color: z.string(),
     pronouns: z.enum(["he", "she"]),

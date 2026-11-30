@@ -187,6 +187,7 @@
       {
         "id": "gift",
         "label": "Bring a thoughtful gift",
+        "ask": "I'm bringing you a gift to call a truce. Will you take it?",
         "cast": "rival",
         "ok": {
           "text": "{rival} opens your gift: a framed photo of {rival.him} beating you at sports day. {Rival.he} laughs for real. Truce.",
@@ -484,6 +485,7 @@
       {
         "id": "drag_friend",
         "label": "Bring {friend} and work the room together",
+        "ask": "The school reunion is tonight. Come with me and work the room together?",
         "cast": "friend",
         "ok": {
           "text": "{friend} tells everyone about your achievements, including two you didn't know about. Great night.",

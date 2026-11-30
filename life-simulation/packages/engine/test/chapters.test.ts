@@ -185,4 +185,20 @@ describe("Sprint 5: life in chapters", () => {
     for (const e of content.events) for (const c of e.choices) if (c.career) counts.set(c.career, (counts.get(c.career) ?? 0) + 1);
     for (const c of content.careers) expect(counts.get(c.id) ?? 0).toBeGreaterThanOrEqual(2);
   });
+
+  it("T30 B2: no bot has your name or the name of a real player in one of your roles", () => {
+    for (let i = 0; i < 40; i++) {
+      for (const name of ["Luka", "ana", "Vera"]) {
+        const names = (new ChapterLife(content, { ...setup, name }, `b2-${i}`).view().step as { cast: { name: string }[] }).cast.map((c) => c.name.toLowerCase());
+        expect(names).not.toContain(name.toLowerCase());
+        expect(new Set(names).size).toBe(3);
+      }
+      // Both crushes are taken (you are Ana, a real player Luka is your friend): the crush gets a spare name.
+      const life = new ChapterLife(content, { ...setup, name: "Ana", cast: { friend: { player: "u2", name: "Luka", color: "#000", pronouns: "he" } } }, `b2x-${i}`);
+      const names = (life.view().step as { cast: { name: string }[] }).cast.map((c) => c.name);
+      expect(names.filter((n) => n === "Luka")).toHaveLength(1);
+      expect(names).not.toContain("Ana");
+      expect(new Set(names).size).toBe(3);
+    }
+  });
 });

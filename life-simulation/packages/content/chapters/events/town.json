@@ -271,6 +271,7 @@
       {
         "id": "friend_manager",
         "label": "Make {friend} your campaign manager",
+        "ask": "I'm running for the town council. Will you be my campaign manager?",
         "cast": "friend",
         "ok": {
           "text": "{friend} prints 5,000 leaflets with your face on them. Your face is everywhere. It's working.",
@@ -662,6 +663,7 @@
       {
         "id": "handshake",
         "label": "Shake {rival}'s hand on stage and agree on one thing",
+        "ask": "At the debate tonight I want us to shake hands and agree on one thing. Will you?",
         "cast": "rival",
         "ok": {
           "text": "You both agree the pothole was a disgrace. The town is so moved it gives you both a standing ovation.",

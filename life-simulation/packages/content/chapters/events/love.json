@@ -108,6 +108,7 @@
       {
         "id": "wingman",
         "label": "Bring {friend} along as your wingman",
+        "ask": "I have a first date tonight and I'm panicking. Come along as my wingman?",
         "cast": "friend",
         "ok": {
           "text": "{friend} tells stories that make you sound like a hero. {crush} kisses you at the door.",
@@ -240,6 +241,7 @@
       {
         "id": "surprise",
         "label": "Plan a huge surprise and let {friend} organise it",
+        "ask": "I want to propose with a huge surprise. Will you organise it?",
         "cast": "friend",
         "ok": {
           "text": "Fireworks, a brass band, a goat in a bow tie. {crush} cries. The goat eats the ring box.",
@@ -569,6 +571,7 @@
       {
         "id": "bring",
         "label": "Bring {crush} along to meet them",
+        "ask": "My ex is back in town and wants to meet. Come with me?",
         "cast": "crush",
         "ok": {
           "text": "{crush} and your ex get on brilliantly. Too brilliantly. They now have a book club.",

@@ -46,6 +46,7 @@
       {
         "id": "crush_partner",
         "label": "Go into business with {crush}",
+        "ask": "I want to start a little business on the side. Go into it with me?",
         "cast": "crush",
         "ok": {
           "text": "You sell {crush}'s bread and your nonsense. It works. You both pretend it's only business.",
@@ -222,6 +223,7 @@
       {
         "id": "ask_rival",
         "label": "Ask {rival} to vouch for you",
+        "ask": "The bank wants someone to vouch for me, and you know everyone. Will you vouch for me?",
         "cast": "rival",
         "ok": {
           "text": "{rival} calls {rival.his} uncle: “Give it to them. I want to watch.” You get the loan.",
@@ -492,6 +494,7 @@
       {
         "id": "friend_help",
         "label": "Hire {friend} to help",
+        "ask": "I just got the biggest order of my life and can't do it alone. Come work for me this week?",
         "cast": "friend",
         "ok": {
           "text": "{friend} turns up with four cousins and a van. You deliver early. You split the money and become a team.",

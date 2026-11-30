@@ -147,6 +147,7 @@
       {
         "id": "call_crush",
         "label": "Call {crush} for help",
+        "ask": "I'm babysitting and it's chaos. Can you come and help?",
         "cast": "crush",
         "ok": {
           "text": "{crush} arrives with a bag of tricks and a whistle. The kids adore {crush.him}. So, suddenly, do you.",
@@ -305,6 +306,7 @@
       {
         "id": "invite_friend",
         "label": "Invite {friend} to help",
+        "ask": "The family holiday needs a second adult. Come and help me survive it?",
         "cast": "friend",
         "ok": {
           "text": "{friend} brings a gazebo, a guitar and a terrible sense of direction. Best trip of your life.",

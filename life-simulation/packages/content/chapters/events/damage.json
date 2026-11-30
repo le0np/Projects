@@ -215,6 +215,7 @@
       {
         "id": "crush_cover",
         "label": "Kick {crush} under the table for help",
+        "ask": "Dinner is going badly and I just kicked you under the table. Save me?",
         "cast": "crush",
         "ok": {
           "text": "{crush} starts a long story about {crush.his} cousin's divorce. Nobody ever gets back to yours.",

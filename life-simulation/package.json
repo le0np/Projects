@@ -18,7 +18,7 @@
     "web:dev": "vite --config packages/web/vite.config.ts",
     "web:build": "vite build --config packages/web/vite.config.ts",
     "start": "npm run web:build && npm run server",
-    "e2e": "node packages/web/e2e/life.mjs && node packages/web/e2e/friends.mjs && node packages/web/e2e/play.mjs && node packages/web/e2e/room.mjs && node packages/web/e2e/scheme-victim.mjs && node packages/web/e2e/ghost.mjs && node packages/web/e2e/card-fit.mjs && node packages/web/e2e/restart.mjs"
+    "e2e": "npm run web:build && node packages/web/e2e/life.mjs && node packages/web/e2e/friends.mjs && node packages/web/e2e/play.mjs && node packages/web/e2e/room.mjs && node packages/web/e2e/scheme-victim.mjs && node packages/web/e2e/ghost.mjs && node packages/web/e2e/card-fit.mjs && node packages/web/e2e/restart.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

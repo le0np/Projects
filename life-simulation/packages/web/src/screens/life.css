@@ -85,6 +85,12 @@ main.lf { max-width: none; margin: 0; padding: 0; display: block; }
   .lf { font-size: 16px; }
   .lf-wrap { gap: 12px; padding-top: 12px; }
   .lf-card { padding: 14px; gap: 10px; }
+  /* T30 F4: a card with every choice fits on an iPhone 13 screen. */
+  .lf-lead { font-size: 1.02rem; }
+  .lf-card { gap: 8px; }
+  .lf-choices { gap: 8px; }
+  .lf-choice { padding: 9px 12px; gap: 4px; }
+  .lf-choice .lf-chip { font-size: 0.76rem; padding: 1px 8px; }
   .lf-board { gap: 10px; align-items: start; }
   .lf-board > .bean { width: 40px; height: 46px; }
   .lf-who h2 { font-size: 1.2rem; }

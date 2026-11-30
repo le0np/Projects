@@ -304,7 +304,7 @@ function AskCard({ ask, answer }: { ask: NonNullable<LifeState["group"]>["asks"]
         📨 In {ask.from}'s life you are their {role} · {ask.title}
       </p>
       <h2>{ask.from} asks you:</h2>
-      <p className="lf-lead">“{ask.label}”</p>
+      <p className="lf-lead">“{ask.text}”</p>
       <div className="lf-chips">
         <button className="lf-btn" disabled={busy} onClick={() => void send(true)}>
           Help {ask.from}
@@ -801,3 +801,21 @@ export function ChapterRecapView({ recap }: { recap: ChapterRecap }) {
     </div>
   );
 }
+
+/**
+ * T30 F4: `#lf-preview` shows a life state that a test puts in `window.__lfPreview` (and changes with a
+ * `lf-preview` event), so `e2e/card-fit.mjs` can check every chapter card with the real components and CSS.
+ */
+export function LifePreview() {
+  const read = () => (window as unknown as { __lfPreview?: LifeState }).__lfPreview ?? null;
+  const [life, setLife] = useState<LifeState | null>(read);
+  useEffect(() => {
+    const on = () => setLife(read());
+    window.addEventListener("lf-preview", on);
+    return () => window.removeEventListener("lf-preview", on);
+  }, []);
+  if (!life) return null;
+  const noop = async () => ({ ok: true });
+  return <LifeScreen life={life} act={noop} leave={async () => {}} answer={noop} token="" />;
+}
+

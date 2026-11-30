@@ -67,6 +67,8 @@ export interface LifeAsk {
   from: string;
   title: string;
   label: string;
+  /** T30: what the asked player reads (you speaking to them). */
+  text: string;
   answer?: { help: boolean; byRelationship: boolean };
   delivered: boolean;
 }
@@ -169,9 +171,17 @@ export class ChapterLife {
     this.rngCast = rng.fork("cast-decides");
     this.rngFlaw = rng.fork("flaw");
     const members = {} as Record<CastRole, CastMember>;
+    // T30 B2: no bot shares a name with you or with a real player in one of your roles.
+    const taken = new Set([setup.name, ...CAST_ROLES.flatMap((r) => (setup.cast?.[r] ? [setup.cast[r]!.name] : []))].map((n) => n.trim().toLowerCase()));
     for (const role of CAST_ROLES) {
-      const bot = rngPick.pick(content.cast.filter((c) => c.role === role));
       const human = setup.cast?.[role];
+      const all = content.cast.filter((c) => c.role === role);
+      const free = all.filter((c) => !taken.has(c.name.toLowerCase()));
+      let bot = rngPick.pick(free.length > 0 && !human ? free : all);
+      if (!human && taken.has(bot.name.toLowerCase())) {
+        const alt = all.map((c) => c.altName).find((n) => n && !taken.has(n.toLowerCase()));
+        bot = { ...bot, name: alt ?? `${bot.name} Jr.` };
+      }
       // T26: a real player takes the role; they start where the bot would have started.
       members[role] = human
         ? { id: `player-${role}`, role, name: human.name, trait: "A real person, living their own life in your town.", color: human.color, pronouns: human.pronouns, helpsAtZero: 0.5, start: bot.start }
@@ -233,7 +243,7 @@ export class ChapterLife {
 
   /** What you asked real players that they have not answered yet (the server shows it to them). */
   openAsks(): LifeAsk[] {
-    return this.asks.filter((a) => !a.answer).map(({ id, role, player, from, title, label, delivered }) => ({ id, role, player, from, title, label, delivered }));
+    return this.asks.filter((a) => !a.answer).map(({ id, role, player, from, title, label, text, delivered }) => ({ id, role, player, from, title, label, text, delivered }));
   }
 
   /** The other player's answer (or `null`: they did not answer, so your relationship decides). */
@@ -365,7 +375,11 @@ export class ChapterLife {
     }
     // The year's emoji: what you chose; a revealed secret only fills an empty year.
     const ch = Math.min(this.state.chapter, FINALE_CHAPTER);
-    if (active.kind !== "secret" || !this.state.years[ch]) this.state.years[ch] = emoji;
+    // T30 F2: an answer from a real player fills the year it was asked in (📨 only while you wait).
+    if (active.kind === "answer") {
+      const asked = Number.parseInt(active.id.slice("answer_".length), 10);
+      if (this.state.years[asked] === "📨") this.state.years[asked] = emoji;
+    } else if (active.kind !== "secret" || !this.state.years[ch]) this.state.years[ch] = emoji;
     const good = this.changes.filter((x) => x.tone === "good").length;
     const bad = this.changes.filter((x) => x.tone === "bad").length;
     this.state.mood = good > bad ? "good" : bad > good ? "bad" : "ok";
@@ -400,6 +414,7 @@ export class ChapterLife {
       from: this.state.setup.name,
       title: active.title,
       label: picked.view.label,
+      text: picked.def.ask ? this.render(picked.def.ask, active, false) : `${this.state.setup.name} wants to: “${picked.view.label.replaceAll(m.name, "you")}”`,
       delivered: false,
       choice: picked.def,
       ctx: { ...(active.target ? { target: active.target } : {}), ...(active.secret ? { secret: active.secret } : {}) },

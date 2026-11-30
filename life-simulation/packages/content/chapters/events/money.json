@@ -468,6 +468,7 @@
       {
         "id": "sell",
         "label": "Sell the envelope unopened to {rival}",
+        "ask": "I inherited a mystery envelope. Want to buy it from me unopened?",
         "cast": "rival",
         "ok": {
           "text": "{rival} pays 500 € for the mystery. It's the goat. {Rival.he} never forgives you, but 500 € is 500 €.",
