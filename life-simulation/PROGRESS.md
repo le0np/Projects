@@ -624,14 +624,26 @@ Procjena trajanja zbraja čitanje (3,5 riječi/s) i klikove po ekranu, uz 60 s z
 - **F5 izgled:** fontovi Fredoka i Atkinson Hyperlegible su u projektu (`@fontsource`, Vite ih pakira, bez CDN-a). U recapu lica stalnih likova prate odnos.
 - **Povratni pozivi:** svaki odigrani event ostavlja trenutak (ako sadržaj nije napisao `remember`, trenutak je sam ishod), a „život ti proleti pred očima” uvijek pokaže 2 trenutka. Na `qa3` sada svih 1800 života ima barem 2 poziva (prije 1798).
 
+## Sprint 5b (nastavljeno na izričit zahtjev vlasnika, 30. 11. 2026.)
+
+Projekt je bio pauziran do vlasnikovog suda o 5a. Vlasnik je u chatu s developerom napisao „nastavi rad i provjere”, pa developer nastavlja s 5b redom (T25 → T26 → T27) i to je zapisao i u `INSTRUCTIONS_FOR_AGENT.md`.
+
+### T25: zajednički potez u sobi (developer)
+
+- **Server** (`server/src/group-life.ts`, `GroupLife`): svaki član sobe živi svoj život (vlastiti `ChapterLife`, log i replay), a poglavlja su zajednički potez: poglavlje N možeš igrati tek kad su svi ostali završili poglavlje N−1 (`waiting_for_others`). „Meanwhile” prikazuje tko je odabrao koji fokus, naslov i emoji njegove godine, otkrivene tajne (samo da su izašle, bez sadržaja) i ishod sna; nikad tajne ni izbore. AFK: tko druge drži dulje od `AFK_SECONDS` (zadano 90), za njega igra grad (isti bot kao u simulaciji), jednu akciju u sekundi dok ih ne sustigne, i to piše u Meanwhile („Luka is away. The town plays their year.”). Tko ode u lobby, za njega grad igra odmah. Gotovi životi spremaju se pojedinačno (i za onoga tko je otišao); kad svi završe, soba se vraća u čekaonicu.
+- **Sobe:** u novom načinu soba ima najviše 4 čovjeka; član u čekaonici bira i san i manu (posao je ista lista karijera); što ne odabere, bira se nasumično na startu. Link `/r/KX4P` pamti odabire iz lobbyja (`lifesim.dream/flaw/career`).
+- **Web:** ekran stvaranja lika ima „Play with friends” („Create a room for friends”, kod + „Join”). Čekaonica pokazuje san, manu i posao svakog člana. U igri je ispod priče kartica „Your town · room KX4P” (članovi s dobi, stanjem playing/waiting/away/done i emojijima godina, „Meanwhile”), a kad čekaš, umjesto priče stoji „Waiting for Luka…”.
+- **Testovi:** `server/test/group-life.test.ts` (redoslijed poteza, Meanwhile bez tajni, replay svakog života, AFK nakon 90 s, odlazak), `server/test/life.test.ts` (soba preko socketa: odabiri, start, čekanje, AFK) i e2e `packages/web/e2e/friends.mjs` (dva preglednika, desktop i iPhone 13: soba, link kao gost, izbor sna u čekaonici, zajednička poglavlja, AFK, oba recapa, povratak u sobu). Testovi sobe iz T14 sada eksplicitno koriste stari način (`legacyTown: true`).
+
 ## Zadnja automatizirana provjera
 
-Provedeno 27. studenog 2026. (nakon T28):
+Provedeno 30. studenog 2026. (nakon T25):
 
 | Provjera | Rezultat |
 | --- | --- |
-| `npm run check` | typecheck čist; 75 eventa (stari način) i 34 eventa poglavlja, 0 grešaka, 0 upozorenja; **166/166 testova** |
+| `npm run check` | typecheck čist; 75 eventa (stari način) i 34 eventa poglavlja, 0 grešaka, 0 upozorenja; **169/169 testova** |
 | `npm run sim:chapters` | 50 po snu: 32–54 %; `--lives 300 --seed qa3`: 33–61 %; povratnih poziva min 2 (1800/1800), prosjek 4,6; 0 ponovljenih eventa; replay 18/18 identičan; procjena 5,9–7,4 min |
+| `npm run e2e` (dodatno) | ✓ prijatelji u sobi (T25): dva preglednika, zajednička poglavlja, Waiting + Meanwhile, AFK, povratak u sobu |
 | `npm run e2e` | ✓ život u poglavljima na desktopu i iPhone 13 (gost → lik → 5 fokusa → finale → recap → log → povijest, bez horizontalnog skrolanja); ✓ privatna soba: domaćin + gost preko linka (1 klik + ime), isti život, gost spremi račun; ✓ desktop i ✓ iPhone 13 (spletka, kartica lika, cijela sesija, recap s titulom i „Copy my life”, kolekcija titula u lobbyju); ✓ strana žrtve spletke; ✓ duh (oporuka pročitana u recapu); ✓ 133 kartice bez skrolanja na 1280×800 i 390×664; ✓ 0 gramatičkih grešaka |
 | `npm run sim:batch -- --sessions 200 --seed sprint3` | brojke gore; replay 3/3 identičan |
 | Svjež `git clone` grane `dev` (`38d7ef9`) + `npm install` + `npm run check` + `web:build` + server | 149/149, build čist, `/api/health` i web stranica rade |
@@ -643,7 +655,8 @@ Provedeno 27. studenog 2026. (nakon T28):
 - Botovi odlučuju u dijelu roka, pa je tempo u simulaciji gušći nego što će biti s ljudima. Tempo (rokovi, odmor između eventa) treba podesiti s pravim igračima.
 - Nakon kraja sesije log otkriva sve tuđe odluke. To je namjerno „otkrivanje“ nakon igre, ali vlasnik možda želi drukčije.
 - Restart servera prekida sesije u tijeku (označe se kao `cancelled`). Život u poglavljima koji je u tijeku drži se samo u memoriji, pa se restartom izgubi (gotovi životi su u bazi).
-- Poglavlja (5a) su samo za jednog igrača; stalni likovi su botovi. Više igrača dolazi u 5b (T25/T26). Sobe (T14) i „Find a life” rade samo u starom načinu (`LEGACY_TOWN=1`).
+- U sobi (T25) svatko živi svoj život s vlastitim stalnim likovima (botovima); drugi igrači još ne preuzimaju uloge (to je T26). „Find a life” (matchmaking sa strancima) postoji samo u starom načinu (`LEGACY_TOWN=1`).
+- Zajednička igra drži se u memoriji servera kao i solo život; restart je prekida.
 - Trajanje života (6–10 min) je procjena iz broja riječi, ne mjerenje s ljudima.
 - Botovi u `sim:chapters` biraju napola nasumično, pa je uspješnost snova kod ljudi vjerojatno nešto viša.
 - Limit gostiju po IP-u je u memoriji, pa se poništi restartom servera i ne dijeli se između više instanci. Napušteni gostinjski računi se zasad ne brišu.
@@ -658,7 +671,7 @@ Provedeno 27. studenog 2026. (nakon T28):
 
 ## Sljedeći koraci
 
-1. **Sprint 5a (T20–T24) QA je prihvatio, T28 je gotov; čeka se vlasnikov test.** Nakon prihvaćanja slijedi 5b: zajednički potez za 1–4 čovjeka u sobama (T25), pravi igrač u ulozi stalnog lika (T26) i 40–60 eventa sa spletkama kao „Revenge” (T27).
+1. **Sprint 5b na vlasnikov zahtjev:** T25 je gotov; slijede T26 (pravi igrač u ulozi stalnog lika drugog igrača) i T27 (40–60 eventa, spletke kao „Revenge”, balans).
 2. Nakon toga, po planu §9: M12 Sadržaj (humorističan ton, životne faze) i M13 Balans; QA je dodao istraživanje tržišta (`docs/research/market-research-2026-11-27.md`) s prijedlogom MVP-a za izlazak.
 
 ## Handoff za novi chat

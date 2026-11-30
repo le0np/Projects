@@ -13,6 +13,9 @@ export interface RoomMember {
   userId: string;
   name: string;
   career: string;
+  /** T25: life in chapters (picked at random at the start if missing). */
+  dream?: string;
+  flaw?: string;
 }
 
 export interface Room {
@@ -84,7 +87,7 @@ export class Rooms {
     const existing = room.members.find((m) => m.userId === member.userId);
     if (existing) {
       // Re-joining (a refresh): just update name and career.
-      if (room.state === "waiting") Object.assign(existing, { name: member.name, career: member.career });
+      if (room.state === "waiting") Object.assign(existing, { name: member.name, career: member.career, ...(member.dream ? { dream: member.dream } : {}), ...(member.flaw ? { flaw: member.flaw } : {}) });
       return { ok: true, room };
     }
     if (room.state !== "waiting") return { ok: false, error: "started" };
@@ -95,7 +98,7 @@ export class Rooms {
     return { ok: true, room };
   }
 
-  update(userId: string, change: Partial<Pick<RoomMember, "name" | "career">>): Room | undefined {
+  update(userId: string, change: Partial<Pick<RoomMember, "name" | "career" | "dream" | "flaw">>): Room | undefined {
     const room = this.roomOf(userId);
     const me = room?.members.find((m) => m.userId === userId);
     if (!room || !me || room.state !== "waiting") return undefined;

@@ -31,7 +31,7 @@ describe("T14: rooms over sockets", () => {
   beforeAll(async () => {
     db = await openPglite();
     await migrate(db);
-    app = await buildApp({ db, content: loadContent(), config: { ...configFromEnv({}), sessionSize: 4, maxHumans: 1, fillAfterSeconds: 60, sessionDurationSeconds: 60, timeScale: 30, paceScale: 0.05 } });
+    app = await buildApp({ db, content: loadContent(), config: { ...configFromEnv({}), legacyTown: true, sessionSize: 4, maxHumans: 1, fillAfterSeconds: 60, sessionDurationSeconds: 60, timeScale: 30, paceScale: 0.05 } });
     await app.http.listen({ port: 0, host: "127.0.0.1" });
     const addr = app.http.server.address();
     base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;

@@ -245,7 +245,7 @@ Radi u dva dijela. **5a** ide prvo i završava vlasnikovim testom. **5b** počin
 - **F5 (izgled):** Naslovi u novoj igri nisu u fontu iz prototipa (Fredoka), pa izgleda generičnije. Fontovi neka budu u samom projektu (ne s CDN-a), ako ih već nemaš. U recapu su lica stalnih likova neutralna i kad je netko „Best friend”; neka lice prati odnos kao na ploči.
 
 ### Sprint 5b — više igrača i više sadržaja (tek nakon prihvaćenog 5a)
-- **T25:** zajednički potez za 1–4 čovjeka u postojećim sobama (T14/T15): svi biraju fokus istovremeno, poglavlje završava kad svi završe, „Meanwhile” pokazuje što su drugi odabrali (bez tajni), AFK zaštita 90 s.
+- [x] **T25:** zajednički potez za 1–4 čovjeka u postojećim sobama (T14/T15): svi biraju fokus istovremeno, poglavlje završava kad svi završe, „Meanwhile” pokazuje što su drugi odabrali (bez tajni), AFK zaštita 90 s.
 - **T26:** pravi igrač preuzima ulogu (friend/crush/rival) drugog igrača; „cast decides” postaje njegova mala kartica u sljedećem potezu, a ako ne odgovori, odlučuje odnos.
 - **T27:** sadržaj do 40–60 eventa, spletke kao fokus „Revenge”, balans.
 

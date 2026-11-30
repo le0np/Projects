@@ -17,6 +17,7 @@ import type { Database } from "./db/database";
 import { LiveSession, type Seat } from "./live-session";
 import { Matchmaker, type Ticket } from "./matchmaking";
 import { Repo, type UserRow } from "./repo";
+import { GroupLife } from "./group-life";
 import { Rooms } from "./rooms";
 
 export interface App {
@@ -47,9 +48,10 @@ const CharacterName = z
   .regex(/^[\p{L}][\p{L} '-]*$/u);
 const FindMatch = z.object({ career: z.string(), name: CharacterName.optional() });
 const RoomCode = z.string().trim().regex(/^[A-Za-z0-9]{4}$/).transform((c) => c.toUpperCase());
-const RoomCreate = z.object({ career: z.string(), name: CharacterName });
-const RoomJoin = z.object({ code: RoomCode, career: z.string(), name: CharacterName });
-const RoomUpdate = z.object({ career: z.string().optional(), name: CharacterName.optional() });
+const Picks = { dream: z.string().max(32).optional(), flaw: z.string().max(32).optional() };
+const RoomCreate = z.object({ career: z.string(), name: CharacterName, ...Picks });
+const RoomJoin = z.object({ code: RoomCode, career: z.string(), name: CharacterName, ...Picks });
+const RoomUpdate = z.object({ career: z.string().optional(), name: CharacterName.optional(), ...Picks });
 /** Sprint 5: a life in chapters. */
 const LifeStart = z.object({ name: CharacterName, dream: z.string(), flaw: z.string(), career: z.string() });
 const LifeAct = z.union([z.object({ t: z.literal("next") }), z.object({ t: z.enum(["focus", "choose"]), id: z.string().max(64) })]);
@@ -65,13 +67,17 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
   const { content, config } = opts;
   const chapters = opts.chapters ?? loadChapters();
   /** Sprint 5: each player's current life in chapters (solo, in memory until they go back to the lobby). */
-  const lives = new Map<string, { id: string; life: ChapterLife; saved: boolean }>();
+  type LifeEntry = { id: string; userId: string; life: ChapterLife; saved: boolean; group?: GroupLife };
+  const lives = new Map<string, LifeEntry>();
+  /** T25: rooms living their lives together. */
+  const groups = new Set<GroupLife>();
   const repo = new Repo(opts.db);
   const http = Fastify({ logger: opts.logger ?? false });
   const io = new SocketServer(http.server, { cors: { origin: true } });
 
   const live = new Map<string, LiveSession>(); // sessionId → session
-  const rooms = new Rooms(config.sessionSize);
+  // T25: in life in chapters a room is 1–4 people (the cast are bots); the old town fills seats up to the session size.
+  const rooms = new Rooms(config.legacyTown ? config.sessionSize : 4);
   const roomOfSession = new Map<string, string>(); // sessionId → room code (T14)
   const liveByUser = new Map<string, LiveSession>();
   const sockets = new Map<string, Set<string>>(); // userId → socket ids
@@ -110,6 +116,41 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     const room = rooms.get(code);
     if (room) io.to(`room:${code}`).emit("room:state", rooms.view(room));
   };
+
+  // ------------------------------------------------------------------ Sprint 5: lives in chapters
+
+  const lifeStateOf = (e: LifeEntry) => (e.group ? e.group.memberView(e.userId) : { lifeId: e.id, view: e.life.view() });
+  const saveIfDone = (e: Pick<LifeEntry, "id" | "userId" | "life" | "saved">) => {
+    if (!e.life.finished || e.saved) return;
+    e.saved = true;
+    const step = e.life.view().step;
+    if (step.kind === "done")
+      void repo
+        .chapterLifeFinished({ id: e.id, userId: e.userId, seed: e.life.seed, content: chapters, log: e.life.log, recap: step.recap, career: e.life.state.setup.career })
+        .catch((err) => http.log.error(err));
+  };
+  /** A group's lives changed: save finished ones, show everyone the new state, and free the room when all are done. */
+  const groupChanged = (g: GroupLife) => {
+    for (const [userId, member] of g.members) {
+      // Saved once per life, also for a member who went back to the lobby (the town played it to the end).
+      saveIfDone(member);
+      const e = lives.get(userId);
+      if (e?.group === g) toUser(userId, "life:state", lifeStateOf(e));
+    }
+    if (g.finished && groups.delete(g)) {
+      const room = rooms.finished(g.code);
+      if (room) broadcastRoom(g.code);
+    }
+  };
+  let groupTicks = 0;
+  const groupTimer = setInterval(() => {
+    groupTicks++;
+    for (const g of [...groups]) {
+      const changed = g.tick();
+      // Also refresh now and then, so "away" shows up for the people waiting.
+      if (changed.length > 0 || groupTicks % 5 === 0) groupChanged(g);
+    }
+  }, 1000);
 
   async function startSession(tickets: Ticket[], roomCode?: string): Promise<void> {
     const seats: Seat[] = tickets.map((t) => ({ kind: "human", userId: t.userId, name: t.name, career: t.career }));
@@ -321,8 +362,16 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     // ---------------------------------------------------------------- Sprint 5: life in chapters
 
     const mine = lives.get(user.id);
-    if (mine) socket.emit("life:state", { lifeId: mine.id, view: mine.life.view() });
-    const lifeState = (entry: { id: string; life: ChapterLife }) => ({ lifeId: entry.id, view: entry.life.view() });
+    if (mine) socket.emit("life:state", lifeStateOf(mine));
+    const lifeState = lifeStateOf;
+    const leaveLife = () => {
+      const e = lives.get(user.id);
+      lives.delete(user.id);
+      if (e?.group) {
+        e.group.leave(user.id);
+        groupChanged(e.group);
+      }
+    };
 
     socket.on("life:start", (raw: unknown, ack: Ack = () => {}) => {
       const body = LifeStart.safeParse(raw);
@@ -331,7 +380,8 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (!chapters.dreams.some((d) => d.id === dream) || !chapters.flaws.some((f) => f.id === flaw) || !chapters.careers.some((c) => c.id === career))
         return ack({ ok: false, error: "unknown_choice" });
       const id = randomUUID();
-      const entry = { id, life: new ChapterLife(chapters, { name: name.trim(), dream, flaw, career }, id), saved: false };
+      leaveLife();
+      const entry: LifeEntry = { id, userId: user.id, life: new ChapterLife(chapters, { name: name.trim(), dream, flaw, career }, id), saved: false };
       lives.set(user.id, entry);
       ack({ ok: true, ...lifeState(entry) });
       socket.to(`user:${user.id}`).emit("life:state", lifeState(entry));
@@ -342,23 +392,23 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (!entry) return ack({ ok: false, error: "no_life" });
       const body = LifeAct.safeParse(raw);
       if (!body.success) return ack({ ok: false, error: "invalid" });
+      if (entry.group) {
+        const error = entry.group.act(user.id, body.data);
+        if (error) return ack({ ok: false, error, ...lifeState(entry) });
+        ack({ ok: true, ...lifeState(entry) });
+        groupChanged(entry.group);
+        return;
+      }
       const error = entry.life.act(body.data);
       if (error) return ack({ ok: false, error, ...lifeState(entry) });
-      if (entry.life.finished && !entry.saved) {
-        entry.saved = true;
-        const step = entry.life.view().step;
-        if (step.kind === "done")
-          void repo
-            .chapterLifeFinished({ id: entry.id, userId: user.id, seed: entry.life.seed, content: chapters, log: entry.life.log, recap: step.recap, career: entry.life.state.setup.career })
-            .catch((err) => http.log.error(err));
-      }
+      saveIfDone(entry);
       ack({ ok: true, ...lifeState(entry) });
       socket.to(`user:${user.id}`).emit("life:state", lifeState(entry));
     });
 
     /** Back to the lobby: the life is over (or abandoned). */
     socket.on("life:leave", (_raw: unknown, ack: Ack = () => {}) => {
-      lives.delete(user.id);
+      leaveLife();
       ack({ ok: true });
       socket.to(`user:${user.id}`).emit("life:state", null);
     });
@@ -375,6 +425,10 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
 
     // ---------------------------------------------------------------- T14: private rooms
 
+    const validPicks = (b: { dream?: string; flaw?: string }) => ({
+      ...(b.dream && chapters.dreams.some((d) => d.id === b.dream) ? { dream: b.dream } : {}),
+      ...(b.flaw && chapters.flaws.some((f) => f.id === b.flaw) ? { flaw: b.flaw } : {}),
+    });
     const enterRoom = (code: string) => io.in(`user:${user.id}`).socketsJoin(`room:${code}`);
     const leaveRoom = () => {
       const before = rooms.roomOf(user.id);
@@ -391,7 +445,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (liveByUser.has(user.id)) return ack({ ok: false, error: "already_in_session" });
       leaveRoom();
       matchmaker.cancel(user.id);
-      const room = rooms.create({ userId: user.id, name: body.data.name, career: body.data.career });
+      const room = rooms.create({ userId: user.id, name: body.data.name, career: body.data.career, ...validPicks(body.data) });
       enterRoom(room.code);
       ack({ ok: true, room: rooms.view(room) });
       broadcastRoom(room.code);
@@ -404,7 +458,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (liveByUser.has(user.id)) return ack({ ok: false, error: "already_in_session" });
       if (rooms.roomOf(user.id)?.code !== body.data.code) leaveRoom();
       matchmaker.cancel(user.id);
-      const res = rooms.join(body.data.code, { userId: user.id, name: body.data.name, career: body.data.career });
+      const res = rooms.join(body.data.code, { userId: user.id, name: body.data.name, career: body.data.career, ...validPicks(body.data) });
       if (!res.ok) return ack(res);
       enterRoom(res.room.code);
       ack({ ok: true, room: rooms.view(res.room) });
@@ -414,7 +468,8 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     socket.on("room:update", (raw: unknown, ack: Ack = () => {}) => {
       const body = RoomUpdate.safeParse(raw);
       if (!body.success || (body.data.career && !content.careers.has(body.data.career))) return ack({ ok: false, error: "invalid" });
-      const room = rooms.update(user.id, body.data);
+      const { dream: _d, flaw: _f, ...rest } = body.data;
+      const room = rooms.update(user.id, { ...rest, ...validPicks(body.data) });
       if (!room) return ack({ ok: false, error: "not_in_room" });
       ack({ ok: true });
       broadcastRoom(room.code);
@@ -428,6 +483,31 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     socket.on("room:start", (_raw: unknown, ack: Ack = () => {}) => {
       const res = rooms.start(user.id);
       if (!res.ok) return ack(res);
+      if (!config.legacyTown) {
+        // T25: everyone in the room lives a life in chapters, in shared turns. Missing picks are random.
+        const rng = new Rng(`room-${res.room.code}-${Date.now()}`);
+        const players = res.room.members.map((m) => ({
+          userId: m.userId,
+          lifeId: randomUUID(),
+          setup: {
+            name: m.name,
+            dream: m.dream ?? rng.pick(chapters.dreams).id,
+            flaw: m.flaw ?? rng.pick(chapters.flaws).id,
+            career: chapters.careers.some((c) => c.id === m.career) ? m.career : rng.pick(chapters.careers).id,
+          },
+        }));
+        const group = new GroupLife(res.room.code, chapters, players, Date.now, config.afkSeconds * 1000);
+        for (const p of players) {
+          const old = lives.get(p.userId);
+          if (old?.group) old.group.leave(p.userId);
+          lives.set(p.userId, { id: p.lifeId, userId: p.userId, life: group.members.get(p.userId)!.life, saved: false, group });
+        }
+        groups.add(group);
+        ack({ ok: true });
+        broadcastRoom(res.room.code);
+        groupChanged(group);
+        return;
+      }
       const tickets: Ticket[] = res.room.members
         .filter((m) => !liveByUser.has(m.userId))
         .map((m) => ({ userId: m.userId, name: m.name, career: m.career, enqueuedAt: Date.now() }));
@@ -523,6 +603,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     live,
     async close() {
       clearInterval(matchTimer);
+      clearInterval(groupTimer);
       for (const s of [...live.values()]) s.cancel();
       await new Promise<void>((resolve) => io.close(() => resolve()));
       await http.close().catch(() => {});

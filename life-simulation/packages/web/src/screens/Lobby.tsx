@@ -15,8 +15,8 @@ interface Props {
   searching: boolean;
   findMatch: (career: string, name: string) => Promise<{ ok: boolean; error?: string } | undefined>;
   startLife: Parameters<typeof LifeCreate>[0]["startLife"];
-  createRoom: (name: string, career: string) => Promise<{ ok: boolean; error?: string } | undefined>;
-  joinRoom: (code: string, name: string, career: string) => Promise<{ ok: boolean; error?: string } | undefined>;
+  createRoom: (name: string, career: string, picks?: { dream?: string; flaw?: string }) => Promise<{ ok: boolean; error?: string } | undefined>;
+  joinRoom: (code: string, name: string, career: string, picks?: { dream?: string; flaw?: string }) => Promise<{ ok: boolean; error?: string } | undefined>;
   /** T14: why opening a room link did not work, if it did not. */
   roomError?: string | null;
   cancelMatch: () => Promise<void>;
@@ -151,7 +151,10 @@ export function LobbyScreen({
 
       {profile?.isGuest && <SaveAccount token={token} onSaved={(p) => setProfile((old) => (old ? { ...old, ...p, isGuest: false } : old))} />}
 
-      {options && !legacy && <LifeCreate options={options} connected={connected} startLife={startLife} />}
+      {options && !legacy && (
+        <LifeCreate options={options} connected={connected} startLife={startLife} createRoom={createRoom} joinRoom={joinRoom} roomErrorText={roomErrorText} />
+      )}
+      {!legacy && roomError && <p className="error">{roomError}</p>}
       {!legacy && error && <p className="error">{error}</p>}
 
       {legacy && (

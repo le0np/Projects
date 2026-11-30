@@ -127,3 +127,4 @@ body:has(main.lf) { background: #e9eef5; }
 .lf-dream { display: grid; gap: 6px; justify-items: start; }
 .lf-dream > button { cursor: pointer; }
 .lf-dream .lf-factors { width: 100%; max-width: 460px; }
+.lf-member { align-items: center; flex-wrap: wrap; }

@@ -34,7 +34,8 @@ export function App() {
       }
     };
     setPendingCode(null);
-    void joinRoom(pendingCode, stored("lifesim.name", "Guest").trim(), stored("lifesim.career", "civilian")).then((r) => {
+    const picks = { ...(stored("lifesim.dream", "") ? { dream: stored("lifesim.dream", "") } : {}), ...(stored("lifesim.flaw", "") ? { flaw: stored("lifesim.flaw", "") } : {}) };
+    void joinRoom(pendingCode, stored("lifesim.name", "Guest").trim(), stored("lifesim.career", "civilian"), picks).then((r) => {
       if (!r?.ok) setRoomError(roomErrorText(r?.error));
     });
   }, [token, connected, pendingCode, joinRoom, game.game]);

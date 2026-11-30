@@ -49,8 +49,15 @@ export interface Snapshot {
 export interface LifeState {
   lifeId: string;
   view: LifeView;
+  /** T25: living together with a room. */
+  group?: {
+    code: string;
+    members: { userId: string; name: string; age: number; chapter: number; status: "playing" | "waiting" | "done" | "away"; years: (string | null)[] }[];
+    waitingFor: string[];
+    meanwhile: string[];
+  };
 }
-type LifeAck = { ok: boolean; error?: string; lifeId?: string; view?: LifeView };
+type LifeAck = { ok: boolean; error?: string; lifeId?: string; view?: LifeView; group?: LifeState["group"] };
 
 export interface MatchStatus {
   position: number;
@@ -109,7 +116,7 @@ export interface GameState {
 export interface RoomView {
   code: string;
   hostId: string;
-  members: { userId: string; name: string; career: string; isHost: boolean }[];
+  members: { userId: string; name: string; career: string; dream?: string; flaw?: string; isHost: boolean }[];
   state: "waiting" | "playing";
   maxPlayers: number;
 }
@@ -388,29 +395,29 @@ export function useGame(token: string | null, onUnauthorized: () => void) {
 
   // T14: private rooms.
   type RoomAck = { ok: boolean; error?: string; room?: RoomView } | undefined;
-  const createRoom = useCallback(async (name: string, career: string) => {
-    const res = (await socketRef.current?.emitWithAck("room:create", { name, career })) as RoomAck;
+  const createRoom = useCallback(async (name: string, career: string, picks: { dream?: string; flaw?: string } = {}) => {
+    const res = (await socketRef.current?.emitWithAck("room:create", { name, career, ...picks })) as RoomAck;
     if (res?.room) setRoom(res.room);
     return res;
   }, []);
-  const joinRoom = useCallback(async (code: string, name: string, career: string) => {
-    const res = (await socketRef.current?.emitWithAck("room:join", { code, name, career })) as RoomAck;
+  const joinRoom = useCallback(async (code: string, name: string, career: string, picks: { dream?: string; flaw?: string } = {}) => {
+    const res = (await socketRef.current?.emitWithAck("room:join", { code, name, career, ...picks })) as RoomAck;
     if (res?.room) setRoom(res.room);
     return res;
   }, []);
-  const updateRoom = useCallback(async (change: { name?: string; career?: string }) => (await socketRef.current?.emitWithAck("room:update", change)) as RoomAck, []);
+  const updateRoom = useCallback(async (change: { name?: string; career?: string; dream?: string; flaw?: string }) => (await socketRef.current?.emitWithAck("room:update", change)) as RoomAck, []);
   const leaveRoom = useCallback(async () => {
     await socketRef.current?.emitWithAck("room:leave", {});
     setRoom(null);
   }, []);
   const startLife = useCallback(async (setup: { name: string; dream: string; flaw: string; career: string }) => {
     const res = (await socketRef.current?.emitWithAck("life:start", setup)) as LifeAck | undefined;
-    if (res?.ok && res.view) setLife({ lifeId: res.lifeId!, view: res.view });
+    if (res?.ok && res.view) setLife({ lifeId: res.lifeId!, view: res.view, ...(res.group ? { group: res.group } : {}) });
     return res;
   }, []);
   const lifeAct = useCallback(async (action: { t: "next" } | { t: "focus" | "choose"; id: string }) => {
     const res = (await socketRef.current?.emitWithAck("life:act", action)) as LifeAck | undefined;
-    if (res?.view) setLife({ lifeId: res.lifeId!, view: res.view });
+    if (res?.view) setLife({ lifeId: res.lifeId!, view: res.view, ...(res.group ? { group: res.group } : {}) });
     return res;
   }, []);
   const leaveLife = useCallback(async () => {

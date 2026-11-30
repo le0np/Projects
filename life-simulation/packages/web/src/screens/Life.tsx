@@ -52,15 +52,25 @@ export function Bean({ color, mood = "ok", size = 56 }: { color: string; mood?: 
 
 // ------------------------------------------------------------------ character creation (in the lobby)
 
+type RoomCall = (name: string, career: string, picks: { dream?: string; flaw?: string }) => Promise<{ ok: boolean; error?: string } | undefined>;
+
 export function LifeCreate({
   options,
   connected,
   startLife,
+  createRoom,
+  joinRoom,
+  roomErrorText,
 }: {
   options: LifeOptions;
   connected: boolean;
   startLife: (s: { name: string; dream: string; flaw: string; career: string }) => Promise<{ ok: boolean; error?: string } | undefined>;
+  /** T25: play with friends in a room (each lives their own life, in shared turns). */
+  createRoom?: RoomCall;
+  joinRoom?: (code: string, ...rest: Parameters<RoomCall>) => ReturnType<RoomCall>;
+  roomErrorText?: (error?: string) => string;
 }) {
+  const [code, setCode] = useState("");
   const [name, setName] = useState(() => {
     try {
       return localStorage.getItem("lifesim.name") ?? "";
@@ -68,11 +78,41 @@ export function LifeCreate({
       return "";
     }
   });
-  const [pick, setPick] = useState<{
+  const [pick, setPickState] = useState<{
     dream?: string;
     flaw?: string;
     career?: string;
-  }>({});
+  }>(() => {
+    // Remembered picks (also used when a room link is opened).
+    const out: { dream?: string; flaw?: string; career?: string } = {};
+    try {
+      for (const k of ["dream", "flaw", "career"] as const) {
+        const v = localStorage.getItem(`lifesim.${k}`);
+        const list = k === "dream" ? options.dreams : k === "flaw" ? options.flaws : options.careers;
+        if (v && list.some((o) => o.id === v)) out[k] = v;
+      }
+    } catch {
+      /* nothing remembered */
+    }
+    return out;
+  });
+  const setPick = (f: (p: typeof pick) => typeof pick) =>
+    setPickState((p) => {
+      const next = f(p);
+      try {
+        for (const k of ["dream", "flaw", "career"] as const) if (next[k]) localStorage.setItem(`lifesim.${k}`, next[k]!);
+      } catch {
+        /* not remembered */
+      }
+      return next;
+    });
+  const remember = () => {
+    try {
+      localStorage.setItem("lifesim.name", name.trim());
+    } catch {
+      /* not remembered */
+    }
+  };
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const nameOk = /^\p{L}[\p{L} '-]{1,15}$/u.test(name.trim());
@@ -120,11 +160,7 @@ export function LifeCreate({
           onClick={async () => {
             setBusy(true);
             setError(null);
-            try {
-              localStorage.setItem("lifesim.name", name.trim());
-            } catch {
-              /* not remembered */
-            }
+            remember();
             const r = await startLife({
               name: name.trim(),
               dream: pick.dream!,
@@ -138,6 +174,45 @@ export function LifeCreate({
           Start your life
         </button>
         {!ready && <p className="small muted">Pick a name, a dream, a flaw and a job.</p>}
+        {createRoom && joinRoom && (
+          <div className="lf-rows" aria-label="Play with friends">
+            <h3>Play with friends</h3>
+            <p className="small muted">Up to 4 people, each living their own life in the same town, one chapter at a time.</p>
+            <div className="lf-chips">
+              <button
+                className="lf-btn alt"
+                disabled={!nameOk || !connected || busy}
+                onClick={async () => {
+                  remember();
+                  const r = await createRoom(name.trim(), pick.career ?? "civilian", { dream: pick.dream, flaw: pick.flaw });
+                  if (!r?.ok) setError("Could not create a room.");
+                }}
+              >
+                Create a room for friends
+              </button>
+              <input
+                type="text"
+                aria-label="Room code"
+                placeholder="Code"
+                maxLength={4}
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                style={{ width: "7em" }}
+              />
+              <button
+                className="lf-btn alt"
+                disabled={!nameOk || !connected || code.length !== 4}
+                onClick={async () => {
+                  remember();
+                  const r = await joinRoom(code, name.trim(), pick.career ?? "civilian", { dream: pick.dream, flaw: pick.flaw });
+                  if (!r?.ok) setError(roomErrorText?.(r?.error) ?? "Could not join.");
+                }}
+              >
+                Join
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
@@ -147,6 +222,8 @@ export function LifeCreate({
 
 export function LifeScreen({ life, act, leave, token }: { life: LifeState; act: Act; leave: () => Promise<void>; token: string }) {
   const { board, step } = life.view;
+  // T25: in a room you play the next chapter when everyone has finished this one.
+  const waiting = !!life.group && life.group.waitingFor.length > 0 && step.kind !== "done";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const run = async (a: Parameters<Act>[0]) => {
@@ -177,13 +254,18 @@ export function LifeScreen({ life, act, leave, token }: { life: LifeState; act: 
           )}
         </div>
         {step.kind !== "done" && <Board board={board} />}
-        <div key={`${step.kind}-${board.chapter}-${step.kind === "event" ? step.eventId : ""}`} className="lf-fade">
-          {step.kind === "intro" && <Intro step={step} onNext={() => run({ t: "next" })} busy={busy} />}
-          {step.kind === "focus" && <Focus step={step} onPick={(id) => run({ t: "focus", id })} busy={busy} />}
-          {step.kind === "event" && <EventCard step={step} onPick={(id) => run({ t: "choose", id })} busy={busy} />}
-          {step.kind === "outcome" && <Outcome step={step} onNext={() => run({ t: "next" })} busy={busy} />}
-          {step.kind === "done" && <Done recap={step.recap} lifeId={life.lifeId} token={token} onAgain={leave} />}
-        </div>
+        {waiting ? (
+          <Waiting group={life.group!} age={board.age} />
+        ) : (
+          <div key={`${step.kind}-${board.chapter}-${step.kind === "event" ? step.eventId : ""}`} className="lf-fade">
+            {step.kind === "intro" && <Intro step={step} onNext={() => run({ t: "next" })} busy={busy} />}
+            {step.kind === "focus" && <Focus step={step} onPick={(id) => run({ t: "focus", id })} busy={busy} />}
+            {step.kind === "event" && <EventCard step={step} onPick={(id) => run({ t: "choose", id })} busy={busy} />}
+            {step.kind === "outcome" && <Outcome step={step} onNext={() => run({ t: "next" })} busy={busy} />}
+            {step.kind === "done" && <Done recap={step.recap} lifeId={life.lifeId} token={token} onAgain={leave} />}
+          </div>
+        )}
+        {life.group && <Town group={life.group} />}
         {error && (
           <p className="lf-error" role="alert">
             {error}
@@ -191,6 +273,56 @@ export function LifeScreen({ life, act, leave, token }: { life: LifeState; act: 
         )}
       </div>
     </main>
+  );
+}
+
+/** T25: you finished this chapter before the others. */
+function Waiting({ group, age }: { group: NonNullable<LifeState["group"]>; age: number }) {
+  const names = group.waitingFor;
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return (
+    <section className="lf-card" aria-label="Waiting for the others" aria-live="polite">
+      <p className="lf-eyebrow">Age {age} · the whole town moves on together</p>
+      <h2>Waiting for {list}…</h2>
+      <p className="muted">You go on when everyone has finished their year. Someone who keeps you waiting for 90 seconds gets their year played by the town.</p>
+    </section>
+  );
+}
+
+/** T25: the people in your room and what they are up to (never their secrets). */
+function Town({ group }: { group: NonNullable<LifeState["group"]> }) {
+  const status = { playing: "playing", waiting: "waiting", done: "done", away: "away" } as const;
+  return (
+    <section className="lf-card" aria-label="Your town">
+      <h3>Your town · room {group.code}</h3>
+      <div className="lf-rows">
+        {group.members.map((m) => (
+          <div key={m.userId} className="lf-row lf-member">
+            <b>{m.name}</b>
+            <span className="small muted">{m.status === "done" ? "lived their life" : `${m.age}`}</span>
+            <span className={`lf-chip ${m.status === "away" ? "bad" : m.status === "waiting" ? "warn" : m.status === "done" ? "good" : ""}`}>
+              {status[m.status]}
+            </span>
+            <span aria-label={`${m.name}'s years`}>{m.years.filter(Boolean).join("")}</span>
+          </div>
+        ))}
+      </div>
+      {group.meanwhile.length > 0 && (
+        <>
+          <p className="small">
+            <b>Meanwhile</b>
+          </p>
+          <ul className="lf-moments small" aria-live="polite">
+            {[...group.meanwhile]
+              .reverse()
+              .slice(0, 6)
+              .map((l, i) => (
+                <li key={`${group.meanwhile.length}-${i}`}>{l}</li>
+              ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 

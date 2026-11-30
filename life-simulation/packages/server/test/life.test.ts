@@ -72,3 +72,64 @@ describe("Sprint 5: a life in chapters over the socket", () => {
     s2.disconnect();
   });
 });
+
+describe("T25: a room lives in chapters together", () => {
+  let db: Database;
+  let app: App;
+  let base: string;
+  beforeAll(async () => {
+    db = await openPglite();
+    await migrate(db);
+    app = await buildApp({ db, content: loadContent(), config: { ...configFromEnv({}), afkSeconds: 2 } });
+    await app.http.listen({ port: 0, host: "127.0.0.1" });
+    const addr = app.http.server.address();
+    base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
+  });
+  afterAll(async () => {
+    await app.close();
+    await db.close();
+  });
+
+  const guest = async (name: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const g: any = await (await fetch(`${base}/api/guest`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name }) })).json();
+    const s = connect(base, { auth: { token: g.token }, transports: ["websocket"], forceNew: true });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const states: any[] = [];
+    s.on("life:state", (st) => states.push(st));
+    await new Promise<void>((r) => s.once("connect", () => r()));
+    const call = (event: string, body: unknown) => new Promise<any>((r) => s.emit(event, body, r)); // eslint-disable-line @typescript-eslint/no-explicit-any
+    return { s, call, states, token: g.token as string };
+  };
+
+  it("host and friend start from the room, take turns chapter by chapter, and one who stops is played by the town", async () => {
+    const host = await guest("Mila");
+    const friend = await guest("Luka");
+    const room = await host.call("room:create", { name: "Mila", career: "lawyer", dream: "rich", flaw: "showoff" });
+    expect(room.ok).toBe(true);
+    expect(room.room.maxPlayers).toBe(4);
+    expect((await friend.call("room:join", { code: room.room.code, name: "Luka", career: "nope" })).ok).toBe(false);
+    expect((await friend.call("room:join", { code: room.room.code, name: "Luka", career: "mechanic", dream: "business" })).ok).toBe(true);
+    expect((await host.call("room:start", {})).ok).toBe(true);
+    for (let i = 0; i < 50 && (host.states.length === 0 || friend.states.length === 0); i++) await new Promise((r) => setTimeout(r, 20));
+    const h0 = host.states.at(-1);
+    expect(h0.group.members.map((m: { name: string }) => m.name).sort()).toEqual(["Luka", "Mila"]);
+    expect(h0.view.board.dream.id).toBe("rich");
+    expect(friend.states.at(-1).view.board.career.id).toBe("mechanic");
+
+    // The host plays to the end of chapter 1, then has to wait for Luka.
+    const rng = new Rng("room-bot");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let st: any = h0;
+    for (let i = 0; i < 30 && st.group.waitingFor.length === 0; i++) st = await host.call("life:act", botAction(st.view, ["money"], rng));
+    expect(st.group.waitingFor).toEqual(["Luka"]);
+    expect((await host.call("life:act", { t: "next" })).error).toBe("waiting_for_others");
+
+    // Luka does nothing: after the AFK time (2 s here) the town plays his year and Mila can go on.
+    for (let i = 0; i < 100 && host.states.at(-1).group.waitingFor.length > 0; i++) await new Promise((r) => setTimeout(r, 100));
+    expect(host.states.at(-1).group.waitingFor).toEqual([]);
+    expect(host.states.at(-1).group.meanwhile.join("\n")).toMatch(/Luka is away/);
+    host.s.disconnect();
+    friend.s.disconnect();
+  }, 30_000);
+});
