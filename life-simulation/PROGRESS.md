@@ -654,14 +654,22 @@ Projekt je bio pauziran do vlasnikovog suda o 5a. Vlasnik je u chatu s developer
 - Ako se log ne može ponoviti (npr. promijenjen sadržaj eventa nakon deploya), taj život se odbaci i zapiše se upozorenje; soba čija igra nije vraćena postaje čekaonica. Gašenje servera ne izbacuje ljude iz čekaonice.
 - Testovi: `server/test/restart.test.ts`, e2e `packages/web/e2e/restart.mjs` (pravi SIGTERM i novi server na istoj bazi).
 
+### T30: popravci iz QA Sprinta 5b (developer, 30. 11. 2026.)
+
+- AFK se računa od trenutka kad igrač može igrati, ne od zadnjeg klika (tko je čekao druge više ne dobije odmah „away”).
+- Bot nikad nema ime igrača ni pravog igrača u nekoj ulozi; rezervna imena (`altName`) su u `setup.json`.
+- Pitanje drugom igraču piše se njemu, u prvom licu i s kontekstom (polje `ask` na izborima s `cast`); godina dobije emoji odgovora umjesto 📨; Meanwhile „X heard back from Y”.
+- `npm run e2e` sam radi build; `card-fit.mjs` provjerava i 52 eventa poglavlja i kartice „asks you” (desktop i iPhone 13). The Rumour: uspjeh i neuspjeh zamijenjeni gdje je trebalo.
+
 ## Zadnja automatizirana provjera
 
-Provedeno 30. studenog 2026. (nakon T29):
+Provedeno 30. studenog 2026. (nakon T30):
 
 | Provjera | Rezultat |
 | --- | --- |
-| `npm run check` | typecheck čist; 75 eventa (stari način) i 52 eventa poglavlja, 0 grešaka, 0 upozorenja; **174/174 testova** |
+| `npm run check` | typecheck čist; 75 eventa (stari način) i 52 eventa poglavlja, 0 grešaka, 0 upozorenja; **176/176 testova** |
 | `npm run sim:chapters` | 50 po snu: 32–54 %; `--lives 300 --seed qa3`: 33–61 %; povratnih poziva min 2 (1800/1800), prosjek 4,6; 0 ponovljenih eventa; replay 18/18 identičan; procjena 5,9–7,4 min |
+| `npm run e2e` (T30) | ✓ 103 kartice poglavlja (52 eventa + 35 „asks you”) stanu na 1280×800 i iPhone 13; e2e sam radi build |
 | `npm run e2e` (T29) | ✓ restart: život u tijeku vraćen nakon SIGTERM-a i novog servera (ista kartica nakon ponovnog spajanja i reloada), odigran do recapa |
 | `npm run e2e` (dodatno) | ✓ prijatelji u sobi (T25): dva preglednika, zajednička poglavlja, Waiting + Meanwhile, AFK, povratak u sobu |
 | `npm run e2e` | ✓ život u poglavljima na desktopu i iPhone 13 (gost → lik → 5 fokusa → finale → recap → log → povijest, bez horizontalnog skrolanja); ✓ privatna soba: domaćin + gost preko linka (1 klik + ime), isti život, gost spremi račun; ✓ desktop i ✓ iPhone 13 (spletka, kartica lika, cijela sesija, recap s titulom i „Copy my life”, kolekcija titula u lobbyju); ✓ strana žrtve spletke; ✓ duh (oporuka pročitana u recapu); ✓ 133 kartice bez skrolanja na 1280×800 i 390×664; ✓ 0 gramatičkih grešaka |
