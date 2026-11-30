@@ -17,7 +17,7 @@
       "finale": {
         "title": "The Talent Show Final",
         "text": "The town talent show final. The whole town is watching, plus a man from national TV who looks bored.",
-        "base": 21,
+        "base": 17,
         "factors": [
           {
             "label": "Your fame ★{fame}",
@@ -266,7 +266,7 @@
             "text": "{crush} is moving to another city tomorrow. You have one evening."
           }
         ],
-        "base": 21,
+        "base": 18,
         "factors": [
           {
             "label": "You're married to {crush}",
@@ -607,7 +607,7 @@
       "finale": {
         "title": "The Big Family Lunch",
         "text": "Sunday lunch at yours: everyone you love, around one table that is too small. The gravy is already a problem.",
-        "base": 10,
+        "base": 16,
         "factors": [
           {
             "label": "You're married to {crush}",

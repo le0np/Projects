@@ -402,5 +402,124 @@
         }
       }
     ]
+  },
+  {
+    "id": "reunion",
+    "kind": "friends",
+    "title": "The School Reunion",
+    "text": [
+      {
+        "when": {
+          "stats": {
+            "jobLevel": {
+              "min": 2
+            }
+          }
+        },
+        "text": "Your ten-year school reunion. You're {job} now, which you plan to mention a normal amount. {rival} is there. So is everyone you ever embarrassed yourself in front of."
+      },
+      {
+        "text": "Your ten-year school reunion. {rival} is there, looking successful. So is everyone you ever embarrassed yourself in front of."
+      }
+    ],
+    "choices": [
+      {
+        "id": "honest",
+        "label": "Be honest about how your life is going",
+        "tags": [
+          "modest"
+        ],
+        "ok": {
+          "text": "You say “honestly, it's a bit of a mess”. Everyone sighs with relief. It's the best night anyone has had.",
+          "emoji": "🥂",
+          "effects": [
+            {
+              "rep": 5
+            },
+            {
+              "rel": "friend",
+              "n": 1
+            },
+            {
+              "remember": "Was honest at the school reunion. Everyone relaxed."
+            }
+          ]
+        }
+      },
+      {
+        "id": "exaggerate",
+        "label": "Exaggerate everything a little",
+        "tags": [
+          "lie"
+        ],
+        "ok": {
+          "text": "Somewhere in the evening you become an astronaut. People are impressed. It's going to be hard to keep up.",
+          "emoji": "🚀",
+          "effects": [
+            {
+              "fame": 1
+            },
+            {
+              "secret": {
+                "id": "astronaut",
+                "text": "You told your whole class you're an astronaut",
+                "years": 2,
+                "reveal": {
+                  "text": "The reunion group chat asks you to “say hi from space”. You are at Kwik Mart. Someone sees you.",
+                  "emoji": "🛰️",
+                  "effects": [
+                    {
+                      "rep": -10
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "remember": "Told your whole school class you're an astronaut."
+            }
+          ]
+        }
+      },
+      {
+        "id": "drag_friend",
+        "label": "Bring {friend} and work the room together",
+        "cast": "friend",
+        "ok": {
+          "text": "{friend} tells everyone about your achievements, including two you didn't know about. Great night.",
+          "emoji": "🍻",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": 1
+            },
+            {
+              "rep": 5
+            },
+            {
+              "remember": "Worked the school reunion with {friend}."
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "bigged you up all night"
+          }
+        },
+        "fail": {
+          "text": "{friend} spends the evening with {friend.his} old crush in the corner. You talk to the caretaker. He's nice.",
+          "emoji": "🧹",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": -1
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "abandoned you for an old crush"
+          }
+        }
+      }
+    ]
   }
 ]

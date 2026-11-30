@@ -60,7 +60,7 @@ Validacija drugog direktorija sa sadržajem: `npm run validate -- <putanja>`. Ak
 - Igra s prijateljima (T25): soba za 1–4 ljudi („Create a room for friends”, link `/r/KX4P`), svatko živi svoj život u istom gradu, a poglavlja su zajednički potez („Waiting for …”, „Meanwhile”); tko kasni 90 s (`AFK_SECONDS`), za njega igra grad.
 - Pravi igrači u ulogama (T26): tko u čekaonici pristane („Call me he/she”), postaje prijatelj, simpatija ili suparnik u životima ostalih; kad treba „njegova” odluka, dobije karticu s pitanjem, a ako ne odgovori za 90 s, odlučuje odnos.
 - Recap: titula prema snu i životu, emoji po poglavlju, ključni trenuci, ljudi (pomogao/povrijedio), „Copy my life”, cijeli log; život se sprema u povijest i kolekciju titula.
-- Sadržaj je JSON u `packages/content/chapters/` (34 eventa), a validator provjerava tokene (`{friend}`, `{crush.he}`…), tagove, uloge, tajne i pokrivenost (svaki san ≥ 2 eventa, svaka mana mijenja tekst, svaki posao ima poseban izbor u ≥ 2 eventa).
+- Sadržaj je JSON u `packages/content/chapters/` (52 eventa), a validator provjerava tokene (`{friend}`, `{crush.he}`…), tagove, uloge, tajne i pokrivenost (svaki san ≥ 2 eventa, svaka mana mijenja tekst, svaki posao ima poseban izbor u ≥ 2 eventa).
 
 **Stari način (grad u stvarnom vremenu, `LEGACY_TOWN=1`):**
 

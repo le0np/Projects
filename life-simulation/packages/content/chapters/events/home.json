@@ -422,5 +422,138 @@
         }
       }
     ]
+  },
+  {
+    "id": "housewarming",
+    "kind": "home",
+    "title": "The Housewarming",
+    "when": {
+      "homeStart": false
+    },
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "carried_piano"
+          ]
+        },
+        "text": "Your housewarming party. {friend} arrives first, with a piano-shaped cake, “to say thanks for the piano”.",
+        "callback": true
+      },
+      {
+        "text": "Your housewarming party. You've invited everyone. Your new neighbours are already looking over the fence."
+      }
+    ],
+    "choices": [
+      {
+        "id": "neighbours",
+        "label": "Invite the neighbours too",
+        "base": 75,
+        "ok": {
+          "text": "The neighbours bring wine, a cheese board and a ladder you'll need later. You're accepted.",
+          "emoji": "🧀",
+          "effects": [
+            {
+              "rep": 10
+            },
+            {
+              "remember": "Invited the neighbours to your housewarming. They brought a ladder."
+            }
+          ]
+        },
+        "fail": {
+          "text": "The neighbours bring their own music and their own speaker. The party becomes their party.",
+          "emoji": "🔊",
+          "effects": [
+            {
+              "rep": -5
+            }
+          ]
+        }
+      },
+      {
+        "id": "rival_invite",
+        "label": "Invite {rival}, to show off the new place",
+        "cast": "rival",
+        "ok": {
+          "text": "{rival} looks round the house, says “nice”, and means it. It's the nicest thing {rival.he}'s ever said.",
+          "emoji": "🏡",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": 2
+            },
+            {
+              "remember": "Showed {rival} your new home. {Rival.he} said “nice”."
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "said “nice” and meant it"
+          }
+        },
+        "fail": {
+          "text": "{rival} finds the damp patch within four minutes and tells everyone about it for the rest of the night.",
+          "emoji": "💧",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": -1
+            },
+            {
+              "rep": -5
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "found the damp patch"
+          }
+        }
+      },
+      {
+        "id": "small",
+        "label": "Keep it small: just close friends and a cake",
+        "tags": [
+          "modest"
+        ],
+        "base": 95,
+        "ok": {
+          "text": "Six people, one cake, no drama. It's lovely. Nobody remembers it, which is the point.",
+          "emoji": "🎂",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": 1
+            }
+          ]
+        },
+        "fail": {
+          "text": "You plan a small party, then hire a DJ, a chocolate fountain and a man who makes balloon animals.",
+          "emoji": "🦚",
+          "effects": [
+            {
+              "money": -15
+            },
+            {
+              "fame": 1
+            }
+          ],
+          "byFlaw": {
+            "showoff": {
+              "text": "You plan something small, then add a DJ, a chocolate fountain and a balloon man. The balloon man is booked for two more parties.",
+              "emoji": "🎈",
+              "effects": [
+                {
+                  "money": -20
+                },
+                {
+                  "fame": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   }
 ]

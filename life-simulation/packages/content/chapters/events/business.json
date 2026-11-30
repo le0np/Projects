@@ -434,5 +434,294 @@
         }
       }
     ]
+  },
+  {
+    "id": "big_order",
+    "kind": "business",
+    "title": "The Big Order",
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "side_hustle"
+          ]
+        },
+        "text": "Your side hustle gets an order that's ten times bigger than anything before: the town fair wants 2,000 of whatever you make, by Saturday.",
+        "callback": true
+      },
+      {
+        "text": "The town fair needs 2,000 cupcakes by Saturday and their baker just quit. They ask you, because you once said you could bake."
+      }
+    ],
+    "choices": [
+      {
+        "id": "all_nighter",
+        "label": "Take it and work three nights straight",
+        "tags": [
+          "effort"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "2,000 delivered at 9:59. You sleep through Sunday. The money is very real.",
+          "emoji": "🧁",
+          "effects": [
+            {
+              "money": 30
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Delivered 2,000 orders for the town fair in three nights."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You deliver 1,200. The fair pays for 1,200 and tells everyone about the other 800.",
+          "emoji": "😮‍💨",
+          "effects": [
+            {
+              "money": 10
+            },
+            {
+              "rep": -10
+            }
+          ]
+        }
+      },
+      {
+        "id": "friend_help",
+        "label": "Hire {friend} to help",
+        "cast": "friend",
+        "ok": {
+          "text": "{friend} turns up with four cousins and a van. You deliver early. You split the money and become a team.",
+          "emoji": "🚐",
+          "effects": [
+            {
+              "money": 20
+            },
+            {
+              "rel": "friend",
+              "n": 1
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Delivered the big order with {friend} and four cousins."
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "brought four cousins and a van"
+          }
+        },
+        "fail": {
+          "text": "{friend} eats 300 of them. You deliver 1,700 and a very full {friend}.",
+          "emoji": "😋",
+          "effects": [
+            {
+              "money": 10
+            },
+            {
+              "rel": "friend",
+              "n": -1
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "ate the profits"
+          }
+        }
+      },
+      {
+        "id": "shop_bought",
+        "label": "Buy them from the supermarket and relabel them",
+        "tags": [
+          "lie"
+        ],
+        "ok": {
+          "text": "Nobody notices. You make a fortune for a week's work of peeling stickers.",
+          "emoji": "🏷️",
+          "effects": [
+            {
+              "money": 35
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "secret": {
+                "id": "relabel",
+                "text": "You relabelled supermarket cupcakes as your own",
+                "years": 2,
+                "reveal": {
+                  "text": "Someone at the fair finds a supermarket sticker under yours. Then everyone checks theirs.",
+                  "emoji": "🏷️",
+                  "effects": [
+                    {
+                      "money": -20
+                    },
+                    {
+                      "rep": -15
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "remember": "Relabelled 2,000 supermarket cupcakes as your own."
+            }
+          ]
+        }
+      },
+      {
+        "id": "forecast",
+        "label": "Turn it into a proper supply chain with three suppliers",
+        "career": "entrepreneur",
+        "ok": {
+          "text": "Spreadsheets, three suppliers, one van. You deliver early and sign a contract for every fair next year.",
+          "emoji": "📊",
+          "effects": [
+            {
+              "money": 30
+            },
+            {
+              "flag": "business_loan"
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Built a supply chain overnight for the town fair."
+            }
+          ]
+        }
+      },
+      {
+        "id": "staff",
+        "label": "Bring in your whole Kwik Mart shift to help",
+        "career": "civilian",
+        "ok": {
+          "text": "Eight shop assistants, one weekend, perfect stock rotation. They want a staff discount forever. Fair enough.",
+          "emoji": "🛒",
+          "effects": [
+            {
+              "money": 25
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Delivered the big order with your whole Kwik Mart shift."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "partner",
+    "kind": "business",
+    "title": "The Business Partner",
+    "text": "{friend} wants to go into business with you: “You've got the brains, I've got… enthusiasm.” {Friend.he} has drawn the logo already. It's a duck.",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Say yes and shake on it",
+        "tags": [
+          "brave"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "The duck logo becomes famous. You fight about money twice and about the duck once. It works.",
+          "emoji": "🦆",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": 2
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "money": 10
+            },
+            {
+              "remember": "Went into business with {friend}. The duck logo stayed."
+            }
+          ]
+        },
+        "fail": {
+          "text": "{friend}'s enthusiasm runs out in week three. The duck logo stays on the van for years.",
+          "emoji": "🦆",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": -1
+            },
+            {
+              "money": -10
+            }
+          ]
+        }
+      },
+      {
+        "id": "contract",
+        "label": "Say yes, but with a proper contract",
+        "tags": [
+          "effort",
+          "calm"
+        ],
+        "base": 75,
+        "ok": {
+          "text": "{friend} is offended for exactly one day, then signs. Five years later the contract saves you both.",
+          "emoji": "📝",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": 1
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Went into business with {friend}, with a contract."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You start drafting the contract and get carried away. It's 40 pages. {friend} goes into business with {friend.his} cousin instead.",
+          "emoji": "📚",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "no",
+        "label": "Say no: business and friendship don't mix",
+        "tags": [
+          "refuse"
+        ],
+        "failTo": "yes",
+        "ok": {
+          "text": "{friend} is hurt, then relieved. Two years later {friend.he} thanks you. {Friend.his} duck business collapsed.",
+          "emoji": "🙅",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": -1
+            },
+            {
+              "remember": "Turned down {friend}'s duck business. Wisely."
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

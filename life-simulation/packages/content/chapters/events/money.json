@@ -423,5 +423,243 @@
         }
       }
     ]
+  },
+  {
+    "id": "inheritance",
+    "kind": "money",
+    "title": "The Inheritance",
+    "text": "A great-aunt you met once at a wedding has left you something in her will. The lawyer says it's “either a fortune or a goat”. It's sealed.",
+    "choices": [
+      {
+        "id": "open",
+        "label": "Open it in front of the whole family",
+        "base": 50,
+        "ok": {
+          "text": "It's 3,000 € and a goat. The goat is called Gary. Gary bites your cousin. Best day ever.",
+          "emoji": "🐐",
+          "effects": [
+            {
+              "money": 30
+            },
+            {
+              "flag": "got_goat"
+            },
+            {
+              "remember": "Inherited 3,000 € and a goat called Gary."
+            }
+          ]
+        },
+        "fail": {
+          "text": "It's just the goat. Gary bites you. The family laughs for the rest of the afternoon.",
+          "emoji": "🐐",
+          "effects": [
+            {
+              "flag": "got_goat"
+            },
+            {
+              "rep": -5
+            },
+            {
+              "remember": "Inherited only a goat called Gary."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sell",
+        "label": "Sell the envelope unopened to {rival}",
+        "cast": "rival",
+        "ok": {
+          "text": "{rival} pays 500 € for the mystery. It's the goat. {Rival.he} never forgives you, but 500 € is 500 €.",
+          "emoji": "💶",
+          "effects": [
+            {
+              "money": 10
+            },
+            {
+              "rel": "rival",
+              "n": -1
+            },
+            {
+              "remember": "Sold your mystery inheritance to {rival}. It was a goat."
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "couldn't resist the mystery"
+          }
+        },
+        "fail": {
+          "text": "{rival} refuses. “I know it's a goat,” {rival.he} says. It is a goat.",
+          "emoji": "🐐",
+          "effects": [
+            {
+              "flag": "got_goat"
+            }
+          ]
+        }
+      },
+      {
+        "id": "share",
+        "label": "Share whatever it is with your cousins",
+        "tags": [
+          "modest"
+        ],
+        "ok": {
+          "text": "You split 3,000 € between six cousins. They love you. Gary the goat goes on a rota.",
+          "emoji": "🤝",
+          "effects": [
+            {
+              "money": 5
+            },
+            {
+              "rep": 10
+            },
+            {
+              "remember": "Shared your inheritance with your cousins."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "pyramid",
+    "kind": "money",
+    "title": "The Opportunity",
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "dog_coin_rich"
+          ]
+        },
+        "text": "After the dog coin, people think you're a genius with money. A man in a shiny suit invites you to an “exclusive wealth evening”. There's a pyramid on the flyer.",
+        "callback": true
+      },
+      {
+        "text": "A man in a shiny suit invites you to an “exclusive wealth evening”. There's a pyramid on the flyer. He says that's “just a logo”."
+      }
+    ],
+    "choices": [
+      {
+        "id": "join",
+        "label": "Join and recruit your friends",
+        "tags": [
+          "lie"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "You recruit {friend} and twelve others. You make money for two months. Then it all collapses onto {friend}.",
+          "emoji": "🔺",
+          "effects": [
+            {
+              "money": 25
+            },
+            {
+              "rel": "friend",
+              "n": -2
+            },
+            {
+              "secret": {
+                "id": "pyramid",
+                "text": "You got {friend} into the pyramid scheme",
+                "years": 2,
+                "reveal": {
+                  "text": "{friend} finds the recruitment video. You're in it. You're wearing the shiny suit.",
+                  "emoji": "🔺",
+                  "effects": [
+                    {
+                      "rel": "friend",
+                      "n": -2
+                    },
+                    {
+                      "rep": -10
+                    }
+                  ]
+                },
+                "about": "friend"
+              }
+            },
+            {
+              "remember": "Made money in a pyramid scheme at {friend}'s expense."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You recruit nobody. You owe the man in the suit 200 € for the “starter pack”.",
+          "emoji": "🔺",
+          "effects": [
+            {
+              "money": -15
+            },
+            {
+              "remember": "Bought a pyramid scheme starter pack. Recruited nobody."
+            }
+          ]
+        }
+      },
+      {
+        "id": "expose",
+        "label": "Go undercover and expose him",
+        "tags": [
+          "brave"
+        ],
+        "base": 55,
+        "mods": [
+          {
+            "when": {
+              "career": [
+                "journalist",
+                "police_officer"
+              ]
+            },
+            "add": 25,
+            "note": "This is your job"
+          }
+        ],
+        "ok": {
+          "text": "You film everything. The Gazette runs it on the front page. The man in the shiny suit leaves town in a hurry.",
+          "emoji": "🕵️",
+          "effects": [
+            {
+              "fame": 2
+            },
+            {
+              "rep": 10
+            },
+            {
+              "remember": "Exposed a pyramid scheme from the inside."
+            }
+          ]
+        },
+        "fail": {
+          "text": "He catches you filming and makes you buy two starter packs to leave. You do.",
+          "emoji": "🧾",
+          "effects": [
+            {
+              "money": -20
+            }
+          ]
+        }
+      },
+      {
+        "id": "no",
+        "label": "Politely say no",
+        "tags": [
+          "refuse"
+        ],
+        "failTo": "join",
+        "ok": {
+          "text": "He looks genuinely sad, then tries the person behind you. You have saved yourself a lot of money and a suit.",
+          "emoji": "🙅",
+          "effects": [
+            {
+              "remember": "Said no to a pyramid scheme."
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

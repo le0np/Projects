@@ -642,13 +642,19 @@ Projekt je bio pauziran do vlasnikovog suda o 5a. Vlasnik je u chatu s developer
 - **Determinizam:** odgovor je akcija u logu onoga tko je pitao (`{ t: "answer", id, help }`), pa se njegov život i dalje ponavlja identično (`replayLife`, test).
 - **Testovi:** `group-life.test.ts` (svaki par jedna uloga i nitko istu dvaput; tko ostane van ima botove; pitanje, odgovor, dostava i replay; šutnja 90 s → odnos). e2e `friends.mjs` oboje pristane, provjerava „In your life: Luka is your …” i Luku među ljudima u Milinom životu, a kad se pojavi izbor u kojem Luka odlučuje, bira ga i Luka odgovara. Taj izbor ne dođe u svakom životu, pa ga e2e ne može uvijek pokriti; logiku pokrivaju testovi.
 
+### T27: sadržaj, spletke kao „Revenge” i balans (developer)
+
+- **Sadržaj: 34 → 52 eventa** u istom tonu. Posao: The Promotion Race (suparnik, sabotaža prezentacije kao tajna), The Strike. Ljubav: The Ex Returns, Valentine's Day. Obitelj: The Sleepless Year, The In-Laws Move In. Novac: The Inheritance (koza Gary), The Opportunity (piramida; novinar i policajac imaju bolje izglede). Posao za sebe: The Big Order, The Business Partner. Slava: The Local Advert. Vijećnica: The Neighbourhood Watch, Debate Night. Prijatelji: The School Reunion. Dom: The Housewarming. Uz to nove varijante teksta koje se pozivaju na ranije izbore, nove `byFlaw` poante i posebni izbori za posao.
+- **Spletke kao „Revenge”:** uz Payback i The Group Chat sada su tu i The Rumour, The Review i The Wedding Speech. U njima su tri pojačanja iz starih spletki: „cover your tracks” (sigurnije, ali košta), „wait for the right moment” (rizičnije, ali jače) i „ask {friend}” (suučesnik koji odlučuje sam i može te izdati). Svaka ima i izlaz bez osvete (oprost, pet zvjezdica, lijep govor), koji može okončati neprijateljstvo.
+- **Balans:** baza finala family 10 → 16, fame 21 → 17, love 21 → 18. `--lives 300` na seedovima qa3, qa4 i s5: fame 55–58, rich 36–37, love 49–60, mayor 50–56, business 33–38, family 30–33 %. Povratni pozivi min 2, prosjek 4,6; 0 ponovljenih eventa; procjena trajanja 6,1–7,3 min.
+
 ## Zadnja automatizirana provjera
 
-Provedeno 30. studenog 2026. (nakon T26):
+Provedeno 30. studenog 2026. (nakon T27):
 
 | Provjera | Rezultat |
 | --- | --- |
-| `npm run check` | typecheck čist; 75 eventa (stari način) i 34 eventa poglavlja, 0 grešaka, 0 upozorenja; **172/172 testova** |
+| `npm run check` | typecheck čist; 75 eventa (stari način) i 52 eventa poglavlja, 0 grešaka, 0 upozorenja; **172/172 testova** |
 | `npm run sim:chapters` | 50 po snu: 32–54 %; `--lives 300 --seed qa3`: 33–61 %; povratnih poziva min 2 (1800/1800), prosjek 4,6; 0 ponovljenih eventa; replay 18/18 identičan; procjena 5,9–7,4 min |
 | `npm run e2e` (dodatno) | ✓ prijatelji u sobi (T25): dva preglednika, zajednička poglavlja, Waiting + Meanwhile, AFK, povratak u sobu |
 | `npm run e2e` | ✓ život u poglavljima na desktopu i iPhone 13 (gost → lik → 5 fokusa → finale → recap → log → povijest, bez horizontalnog skrolanja); ✓ privatna soba: domaćin + gost preko linka (1 klik + ime), isti život, gost spremi račun; ✓ desktop i ✓ iPhone 13 (spletka, kartica lika, cijela sesija, recap s titulom i „Copy my life”, kolekcija titula u lobbyju); ✓ strana žrtve spletke; ✓ duh (oporuka pročitana u recapu); ✓ 133 kartice bez skrolanja na 1280×800 i 390×664; ✓ 0 gramatičkih grešaka |
@@ -665,6 +671,7 @@ Provedeno 30. studenog 2026. (nakon T26):
 - Odgovor na pitanje (T26) mijenja samo život onoga tko je pitao; onome tko odgovara ne mijenja ništa (osim što vidi pitanje). „Find a life” (matchmaking sa strancima) postoji samo u starom načinu (`LEGACY_TOWN=1`).
 - Zajednička igra drži se u memoriji servera kao i solo život; restart je prekida.
 - Trajanje života (6–10 min) je procjena iz broja riječi, ne mjerenje s ljudima.
+- Eventi doma nakon selidbe (The Neighbour From Hell, The Housewarming) su rijetki: u 50 bot-života po snu ponekad se ne odigraju nijednom, a u 300 da.
 - Botovi u `sim:chapters` biraju napola nasumično, pa je uspješnost snova kod ljudi vjerojatno nešto viša.
 - Limit gostiju po IP-u je u memoriji, pa se poništi restartom servera i ne dijeli se između više instanci. Napušteni gostinjski računi se zasad ne brišu.
 - Nema prijevoda sučelja; tekstovi igre su na engleskom (odluka D5).
@@ -678,7 +685,7 @@ Provedeno 30. studenog 2026. (nakon T26):
 
 ## Sljedeći koraci
 
-1. **Sprint 5b na vlasnikov zahtjev:** T25 i T26 su gotovi; slijedi T27 (40–60 eventa, spletke kao „Revenge”, balans).
+1. **Sprint 5b je gotov** (T25, T26, T27, nastavljeno na vlasnikov zahtjev). Čeka se QA i vlasnikov test igre u sobi s prijateljima. Mogući sljedeći koraci: trajno spremanje života u tijeku (da prežive restart), još sadržaja za rijetke fokuse (dom nakon selidbe), pa Sprint 4 T16–T19 (postavke domaćina, ponovna igra, metrike, deploy) prilagođen novoj jezgri.
 2. Nakon toga, po planu §9: M12 Sadržaj (humorističan ton, životne faze) i M13 Balans; QA je dodao istraživanje tržišta (`docs/research/market-research-2026-11-27.md`) s prijedlogom MVP-a za izlazak.
 
 ## Handoff za novi chat

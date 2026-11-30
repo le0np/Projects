@@ -766,5 +766,336 @@
         }
       }
     ]
+  },
+  {
+    "id": "promotion_race",
+    "kind": "career",
+    "title": "The Promotion Race",
+    "when": {
+      "hasJob": true,
+      "stats": {
+        "jobLevel": {
+          "max": 1
+        }
+      }
+    },
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "rival_grudge"
+          ]
+        },
+        "text": "There's one promotion at {workplace} and two names on the shortlist: yours and {rival}'s. {Rival.he} still hasn't forgiven you for the interview stunt.",
+        "callback": true
+      },
+      {
+        "text": "There's one promotion at {workplace} and two names on the shortlist: yours and {rival}'s. The boss says “may the best one win”, looking at {rival}."
+      }
+    ],
+    "choices": [
+      {
+        "id": "work",
+        "label": "Work every weekend until the decision",
+        "tags": [
+          "effort"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "You live at your desk for a month. You win the promotion and a mild back problem.",
+          "emoji": "📈",
+          "effects": [
+            {
+              "job": 2
+            },
+            {
+              "money": 10
+            },
+            {
+              "remember": "Out-worked {rival} for the promotion."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You work every weekend. {rival} plays golf with the boss. Guess who wins.",
+          "emoji": "⛳",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": -1
+            },
+            {
+              "remember": "Worked every weekend. {rival} played golf with the boss and got promoted."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sabotage",
+        "label": "Leave {rival}'s presentation on the bus",
+        "tags": [
+          "lie",
+          "brave"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "{rival} presents from memory and forgets the middle. You get the job.",
+          "emoji": "🚌",
+          "effects": [
+            {
+              "job": 2
+            },
+            {
+              "rel": "rival",
+              "n": -1
+            },
+            {
+              "secret": {
+                "id": "bus",
+                "text": "You left {rival}'s presentation on the bus",
+                "years": 2,
+                "reveal": {
+                  "text": "The bus driver hands the presentation back to {rival}, with a description of who left it. It's you. The description is very accurate.",
+                  "emoji": "🚌",
+                  "effects": [
+                    {
+                      "rel": "rival",
+                      "n": -2
+                    },
+                    {
+                      "rep": -10
+                    },
+                    {
+                      "job": 1
+                    }
+                  ]
+                },
+                "about": "rival"
+              }
+            },
+            {
+              "remember": "Lost {rival}'s presentation on purpose and got promoted."
+            }
+          ]
+        },
+        "fail": {
+          "text": "{rival} has a backup on a memory stick shaped like a trophy. {Rival.he} wins. You lose a bus ticket.",
+          "emoji": "🏆",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": -1
+            },
+            {
+              "remember": "Tried to lose {rival}'s presentation. {Rival.he} had a backup."
+            }
+          ]
+        }
+      },
+      {
+        "id": "team_up",
+        "label": "Suggest to the boss that you and {rival} share the job",
+        "cast": "rival",
+        "ok": {
+          "text": "{rival} agrees, then turns out to be great to work with. Who knew? You're both promoted.",
+          "emoji": "🤝",
+          "effects": [
+            {
+              "job": 2
+            },
+            {
+              "rel": "rival",
+              "n": 2
+            },
+            {
+              "remember": "Shared a promotion with {rival}. It worked."
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "agreed, suspiciously quickly"
+          }
+        },
+        "fail": {
+          "text": "{rival} tells the boss it was “a cry for help”. {Rival.he} gets the job and you get a leaflet about stress.",
+          "emoji": "📄",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": -1
+            },
+            {
+              "rep": -5
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "used it against you"
+          }
+        }
+      },
+      {
+        "id": "case",
+        "label": "Win an impossible case for the firm the week before",
+        "career": "lawyer",
+        "ok": {
+          "text": "You win a case about a cow that sued a farmer. Somehow. Partner by Friday.",
+          "emoji": "🐄",
+          "effects": [
+            {
+              "job": 2
+            },
+            {
+              "rep": 10
+            },
+            {
+              "remember": "Won the famous cow case and made partner."
+            }
+          ]
+        }
+      },
+      {
+        "id": "therapy",
+        "label": "Notice the boss just needs someone to listen",
+        "career": "psychologist",
+        "ok": {
+          "text": "You listen to the boss for three lunches. He promotes you and calls you “the only one who gets me”.",
+          "emoji": "🛋️",
+          "effects": [
+            {
+              "job": 2
+            },
+            {
+              "remember": "Got promoted by listening to the boss's feelings."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "strike",
+    "kind": "career",
+    "title": "The Strike",
+    "when": {
+      "hasJob": true
+    },
+    "text": "Everyone at {workplace} is going on strike over the coffee machine, which has been broken since 2019. They want you to lead it.",
+    "choices": [
+      {
+        "id": "lead",
+        "label": "Lead the strike with a megaphone",
+        "tags": [
+          "brave"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "Three days, one megaphone, zero coffee. Management caves. You're a workplace legend.",
+          "emoji": "📣",
+          "effects": [
+            {
+              "rep": 10
+            },
+            {
+              "fame": 1
+            },
+            {
+              "remember": "Led the great coffee machine strike and won."
+            }
+          ]
+        },
+        "fail": {
+          "text": "Management offers tea instead. Everyone accepts. You are holding a megaphone alone in the car park.",
+          "emoji": "🫖",
+          "effects": [
+            {
+              "rep": -5
+            },
+            {
+              "remember": "Led a strike that ended in tea."
+            }
+          ]
+        }
+      },
+      {
+        "id": "scab",
+        "label": "Keep working and quietly tell the boss who organised it",
+        "tags": [
+          "lie"
+        ],
+        "ok": {
+          "text": "You get a bonus and a parking space. Nobody at work speaks to you again, which is restful.",
+          "emoji": "🅿️",
+          "effects": [
+            {
+              "money": 15
+            },
+            {
+              "rep": -10
+            },
+            {
+              "secret": {
+                "id": "snitch",
+                "text": "You told the boss who organised the strike",
+                "years": 2,
+                "reveal": {
+                  "text": "The boss's email about “our friend inside” is forwarded to everyone by accident. Your parking space is now a flower bed.",
+                  "emoji": "📧",
+                  "effects": [
+                    {
+                      "rep": -15
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "remember": "Snitched on the coffee strike for a parking space."
+            }
+          ]
+        }
+      },
+      {
+        "id": "fix",
+        "label": "Fix the coffee machine yourself",
+        "tags": [
+          "effort"
+        ],
+        "base": 65,
+        "mods": [
+          {
+            "when": {
+              "career": [
+                "engineer",
+                "mechanic"
+              ]
+            },
+            "add": 30,
+            "note": "You fix things for a living"
+          }
+        ],
+        "ok": {
+          "text": "It takes a screwdriver and twelve minutes. You are carried round the office like a king.",
+          "emoji": "☕",
+          "effects": [
+            {
+              "rep": 15
+            },
+            {
+              "remember": "Ended a strike by fixing the coffee machine."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You fix it. It now makes soup. Nobody wanted soup.",
+          "emoji": "🍲",
+          "effects": [
+            {
+              "rep": -5
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

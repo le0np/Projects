@@ -502,5 +502,230 @@
         }
       }
     ]
+  },
+  {
+    "id": "ex_returns",
+    "kind": "love",
+    "title": "The Ex Returns",
+    "when": {
+      "partner": "crush"
+    },
+    "text": "Your ex is back in town, and somehow looks better than before. They want “a coffee, just to talk”. {crush} is cooking dinner for you tonight.",
+    "choices": [
+      {
+        "id": "decline",
+        "label": "Say no and go home to {crush}",
+        "tags": [
+          "refuse"
+        ],
+        "failTo": "coffee",
+        "ok": {
+          "text": "You go home. {crush} made lasagne. It's slightly burnt and absolutely perfect.",
+          "emoji": "🍝",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": 1
+            },
+            {
+              "remember": "Turned down your ex and went home to {crush}."
+            }
+          ]
+        }
+      },
+      {
+        "id": "coffee",
+        "label": "Have “just one coffee”",
+        "tags": [
+          "lie"
+        ],
+        "ok": {
+          "text": "One coffee becomes three. Nothing happens. You still feel like you need a shower.",
+          "emoji": "☕",
+          "effects": [
+            {
+              "secret": {
+                "id": "ex_coffee",
+                "text": "You had coffee with your ex",
+                "years": 2,
+                "reveal": {
+                  "text": "Your ex posts a photo of “catching up with an old flame ☕”. {crush} sees it before the coffee is cold.",
+                  "emoji": "📸",
+                  "effects": [
+                    {
+                      "rel": "crush",
+                      "n": -2
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "remember": "Had “just one coffee” with your ex. Didn't tell {crush}."
+            }
+          ]
+        }
+      },
+      {
+        "id": "bring",
+        "label": "Bring {crush} along to meet them",
+        "cast": "crush",
+        "ok": {
+          "text": "{crush} and your ex get on brilliantly. Too brilliantly. They now have a book club.",
+          "emoji": "📚",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": 1
+            },
+            {
+              "remember": "Introduced {crush} to your ex. They started a book club."
+            }
+          ],
+          "cast": {
+            "who": "crush",
+            "did": "came along, curious"
+          }
+        },
+        "fail": {
+          "text": "{crush} says “why would I want to meet your ex?” and has a point. You stay home. It's tense.",
+          "emoji": "😬",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": -1
+            }
+          ],
+          "cast": {
+            "who": "crush",
+            "did": "found it very strange"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "valentine",
+    "kind": "love",
+    "title": "Valentine's Day",
+    "text": [
+      {
+        "when": {
+          "partner": "crush"
+        },
+        "text": "Valentine's Day. {crush} says “let's not make a fuss this year”. Every person in history who said that wanted a fuss."
+      },
+      {
+        "text": "Valentine's Day. You could finally tell {crush} how you feel. Or you could stay home with a pizza shaped like a heart."
+      }
+    ],
+    "choices": [
+      {
+        "id": "big",
+        "label": "Make a huge romantic gesture",
+        "tags": [
+          "brave"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "Rose petals, a violinist, a banner. {crush} cries happy tears. The violinist cries for a different reason.",
+          "emoji": "🌹",
+          "effects": [
+            {
+              "money": -10
+            },
+            {
+              "rel": "crush",
+              "n": 2
+            },
+            {
+              "partner": "crush"
+            },
+            {
+              "remember": "Made a huge Valentine's gesture for {crush}."
+            }
+          ]
+        },
+        "fail": {
+          "text": "The banner says “I LUVE YOU”. The violinist plays the funeral march by mistake. {crush} laughs, but kindly.",
+          "emoji": "🎻",
+          "effects": [
+            {
+              "money": -10
+            },
+            {
+              "rel": "crush",
+              "n": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "small",
+        "label": "Something small and personal",
+        "tags": [
+          "modest"
+        ],
+        "base": 90,
+        "ok": {
+          "text": "A handwritten note and {crush}'s favourite crisps. {crush} keeps the note forever. The crisps last four minutes.",
+          "emoji": "💌",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": 2
+            },
+            {
+              "remember": "Gave {crush} a handwritten Valentine's note."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You write a beautiful note, then you also hire a plane to fly a banner. The note gets lost in the noise.",
+          "emoji": "🦚",
+          "effects": [
+            {
+              "money": -15
+            },
+            {
+              "rel": "crush",
+              "n": 1
+            }
+          ],
+          "byFlaw": {
+            "showoff": {
+              "text": "You write a beautiful note, then also hire a plane to fly a banner over town. The note gets lost. So does the plane.",
+              "emoji": "🛩️",
+              "effects": [
+                {
+                  "money": -15
+                },
+                {
+                  "rel": "crush",
+                  "n": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pizza",
+        "label": "Stay home with a heart-shaped pizza",
+        "tags": [
+          "calm"
+        ],
+        "ok": {
+          "text": "The pizza is great. {crush} posts a photo of a candlelit dinner with someone else. The pizza is less great now.",
+          "emoji": "🍕",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": -1
+            }
+          ]
+        }
+      }
+    ]
   }
 ]

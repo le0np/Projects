@@ -463,5 +463,136 @@
         }
       }
     ]
+  },
+  {
+    "id": "advert",
+    "kind": "fame",
+    "title": "The Local Advert",
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "posted_video"
+          ]
+        },
+        "text": "The carpet shop wants you in their TV advert, because of “that viral video”. You have to say “Carpets! Carpets! Carpets!” with real joy.",
+        "callback": true
+      },
+      {
+        "text": "The carpet shop wants a local face for their TV advert. You have to say “Carpets! Carpets! Carpets!” with real joy."
+      }
+    ],
+    "choices": [
+      {
+        "id": "go",
+        "label": "Give it everything",
+        "tags": [
+          "brave"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "Your “Carpets!” becomes the town catchphrase. Children shout it at you. You are famous, carpet-famous.",
+          "emoji": "🧶",
+          "effects": [
+            {
+              "fame": 3
+            },
+            {
+              "money": 10
+            },
+            {
+              "remember": "Became famous for shouting “Carpets!” in an advert."
+            }
+          ]
+        },
+        "fail": {
+          "text": "Your “Carpets!” sounds like a cry for help. They use it anyway. People ask if you're okay.",
+          "emoji": "😟",
+          "effects": [
+            {
+              "fame": 1
+            },
+            {
+              "money": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "dignity",
+        "label": "Say it with quiet dignity",
+        "tags": [
+          "modest",
+          "calm"
+        ],
+        "base": 65,
+        "ok": {
+          "text": "The director loves the “prestige drama” vibe. The advert wins a local award. You are serious-famous.",
+          "emoji": "🎬",
+          "effects": [
+            {
+              "fame": 2
+            },
+            {
+              "rep": 5
+            },
+            {
+              "remember": "Starred in an award-winning carpet advert."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You whisper “carpets” like a tragic poet. The shop owner cries. Not in the good way.",
+          "emoji": "🎭",
+          "effects": [
+            {
+              "fame": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "rival_ad",
+        "label": "Suggest {rival} does it with you as a double act",
+        "cast": "rival",
+        "ok": {
+          "text": "You and {rival} bicker about carpets on TV. It's a hit. You do six more adverts together.",
+          "emoji": "📺",
+          "effects": [
+            {
+              "fame": 3
+            },
+            {
+              "rel": "rival",
+              "n": 2
+            },
+            {
+              "remember": "Did carpet adverts with {rival}. Six of them."
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "turned out to be a natural"
+          }
+        },
+        "fail": {
+          "text": "{rival} does it alone and it's better. You're in the background, rolled up in a rug.",
+          "emoji": "🫥",
+          "effects": [
+            {
+              "fame": 1
+            },
+            {
+              "rel": "rival",
+              "n": -1
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "stole the advert"
+          }
+        }
+      }
+    ]
   }
 ]

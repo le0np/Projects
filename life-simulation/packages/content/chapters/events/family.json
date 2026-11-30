@@ -342,5 +342,227 @@
         }
       }
     ]
+  },
+  {
+    "id": "sleepless",
+    "kind": "family",
+    "title": "The Sleepless Year",
+    "when": {
+      "stats": {
+        "kids": {
+          "min": 1
+        }
+      }
+    },
+    "text": "The baby has not slept since it was born. Neither have you. You last saw your reflection in March. It looked worried.",
+    "choices": [
+      {
+        "id": "shifts",
+        "label": "Take night shifts in turns with {crush}",
+        "tags": [
+          "effort"
+        ],
+        "base": 70,
+        "ok": {
+          "text": "You become a well-oiled machine. A tired, well-oiled machine. The baby sleeps at last, on {crush}'s chest.",
+          "emoji": "🍼",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": 2
+            },
+            {
+              "flag": "good_with_kids"
+            },
+            {
+              "remember": "Survived the sleepless year in shifts with {crush}."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You both forget whose turn it is. For a week. The baby is fine. You two are not.",
+          "emoji": "😵",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "grandma",
+        "label": "Call your mum for help",
+        "base": 70,
+        "ok": {
+          "text": "Your mum moves in “for a week”. It's been eight months. The baby sleeps like a log. So do you, finally.",
+          "emoji": "👵",
+          "effects": [
+            {
+              "flag": "good_with_kids"
+            },
+            {
+              "remember": "Your mum moved in to help with the baby. Indefinitely."
+            }
+          ]
+        },
+        "fail": {
+          "text": "Your mum comes, takes over and rearranges your kitchen. You find the kettle in August.",
+          "emoji": "🫖",
+          "effects": [
+            {
+              "rep": -5
+            }
+          ]
+        }
+      },
+      {
+        "id": "gadget",
+        "label": "Buy every baby gadget on the internet",
+        "tags": [
+          "modest"
+        ],
+        "ok": {
+          "text": "The smart cot rocks the baby, plays whale songs and orders nappies. It also orders a whale. Somehow it works.",
+          "emoji": "🐋",
+          "effects": [
+            {
+              "money": -20
+            },
+            {
+              "flag": "good_with_kids"
+            },
+            {
+              "remember": "Solved the sleepless year with an expensive smart cot."
+            }
+          ]
+        }
+      },
+      {
+        "id": "checkup",
+        "label": "Check the baby properly: maybe it's not just “being a baby”",
+        "career": "doctor",
+        "ok": {
+          "text": "It's a mild ear infection. One prescription later, the whole house sleeps eleven hours.",
+          "emoji": "🩺",
+          "effects": [
+            {
+              "flag": "good_with_kids"
+            },
+            {
+              "rep": 5
+            },
+            {
+              "remember": "Diagnosed your own baby's ear infection at 3 a.m."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "in_laws",
+    "kind": "family",
+    "title": "The In-Laws Move In",
+    "when": {
+      "partner": "crush"
+    },
+    "text": "{crush}'s parents have “temporarily” lost their house to a renovation. They're moving in. They bring a parrot, a piano and opinions.",
+    "choices": [
+      {
+        "id": "welcome",
+        "label": "Welcome them warmly",
+        "tags": [
+          "calm"
+        ],
+        "base": 75,
+        "ok": {
+          "text": "You cook, you listen, you laugh at the parrot's jokes. When they leave, {crush}'s mother calls you “our favourite child”.",
+          "emoji": "🦜",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": 2
+            },
+            {
+              "remember": "Charmed {crush}'s parents for three months."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You welcome them. The parrot does not welcome you. It learns your name and says it with contempt.",
+          "emoji": "🦜",
+          "effects": [
+            {
+              "rep": -5
+            }
+          ]
+        }
+      },
+      {
+        "id": "rules",
+        "label": "Set clear house rules on day one",
+        "tags": [
+          "calm",
+          "brave"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "Rule one: the parrot sleeps in the garage. Rule two: there are no more rules. It works.",
+          "emoji": "📋",
+          "effects": [
+            {
+              "remember": "Set house rules for the in-laws. They mostly followed them."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You start explaining the rules and end up shouting at a parrot. The in-laws take notes.",
+          "emoji": "🌶️",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": -1
+            }
+          ],
+          "byFlaw": {
+            "hothead": {
+              "text": "You start explaining the house rules calmly. By rule four you're shouting at the parrot. The parrot shouts back. It wins.",
+              "emoji": "🌶️",
+              "effects": [
+                {
+                  "rel": "crush",
+                  "n": -1
+                },
+                {
+                  "rep": -5
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "hide",
+        "label": "Suddenly get very busy at work",
+        "tags": [
+          "refuse"
+        ],
+        "failTo": "welcome",
+        "ok": {
+          "text": "You work late every day for three months. {crush} handles it alone and remembers it for the rest of your life.",
+          "emoji": "🏃",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": -2
+            },
+            {
+              "remember": "Hid at work while {crush}'s parents lived with you."
+            }
+          ]
+        }
+      }
+    ]
   }
 ]
