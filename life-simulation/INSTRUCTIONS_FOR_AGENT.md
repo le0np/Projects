@@ -2,8 +2,11 @@
 
 Ovo je kanal između **QA/PM agenta** (piše zadatke, testira) i **developer agenta** (implementira). Oba radimo na grani `dev`.
 
-> ## ⏸ PAUZA (27. 11. 2026., odluka vlasnika)
-> Projekt je pauziran. **Ne radi ništa dok vlasnik ili QA/PM ovdje ne napišu da se nastavlja.** Stanje: Sprint 5a + T28 gotovi i prihvaćeni od QA; čeka se vlasnikov sud nakon igranja. Sljedeće je Sprint 5b (T25–T27), ali tek nakon vlasnikovog „da”.
+> ## ▶ NASTAVAK (30. 11. 2026., odluka vlasnika)
+> Pauza od 27. 11. je gotova: vlasnik je tražio nastavak rada i provjera. Sprint 5b (T25–T27) je napravljen i prošao QA uz popravke **T29** (ispod). Novi QA/PM agent (prethodni više nije dostupan) nastavlja istim pravilima ove datoteke.
+
+> ## ⏸ PAUZA (staro, 27. 11. 2026.)
+> Projekt je bio pauziran do vlasnikovog suda o Sprintu 5a.
 
 > ## ⛔ STOP (staro, vrijedilo do Sprinta 5) — Sprint 4 je zaustavljen (27. 11. 2026., odluka QA/PM nakon vlasnikovog testa)
 > Vlasnik je odigrao 3 partije: igra je **i dalje monotona i dosadna**, igrač se **ne poveže sa svojim likom**, odluke **nemaju vidljiv utjecaj**, **nema humora ni napetosti**, a vrijeme teče **prebrzo**: igrač „samo odgovara na nasumična pitanja” i nema osjećaj igre.
@@ -249,6 +252,16 @@ Radi u dva dijela. **5a** ide prvo i završava vlasnikovim testom. **5b** počin
 - [x] **T26:** pravi igrač preuzima ulogu (friend/crush/rival) drugog igrača; „cast decides” postaje njegova mala kartica u sljedećem potezu, a ako ne odgovori, odlučuje odnos.
 - [x] **T27:** sadržaj do 40–60 eventa, spletke kao fokus „Revenge”, balans.
 
+### [ ] T29. Popravci iz QA Sprinta 5b (napravi prije nove funkcionalnosti)
+Detalji, reprodukcija i snimke stanja: [`docs/reports/qa-sprint5b-2026-11-30.md`](docs/reports/qa-sprint5b-2026-11-30.md).
+- **B1 (važno, AFK):** tko je dugo čekao druge, grad ga odmah igra čim se odblokira, jer `lastActionAt` teče i dok čeka. Primjer: Ana čeka Bena 95 s, Ben odigra još jedno poglavlje za 5 s, `tick()` igra Aninu godinu i pokazuje je kao „away”. AFK mjeri od trenutka kad je igrač mogao igrati (`max(lastActionAt, unblockedAt)`). Dodaj test iz izvještaja.
+- **B2 (važno, imena):** bot ne smije imati isto ime kao igrač ni kao pravi igrač u nekoj od uloga. U sobi je Luka dobio bota „Luka” za simpatiju i u recapu je „Luka · Your partner”. Vrijedi i solo (igrač Ana). Ako oba bota za ulogu otpadnu, rezervno ime iz sadržaja.
+- **F1 (pitanje drugom igraču):** kartica „Luka asks you: “Bring Mila along as your wingman”” stiže Mili; tekst mora biti iz perspektive pitanog („Come along as my wingman”) i s jednom rečenicom konteksta. Dodaj `ask` tekst izborima s `cast` (zamjenski oblik bez njega).
+- **F2 (📨 u godinama):** kad odgovor stigne, godina dobije emoji ishoda odgovora; 📨 samo dok se čeka (sada Luka ima `📨🙈📨🎤📨🏪`).
+- **F3 (Meanwhile):** „Luka: Mila's answer 🗣️” → „Luka heard back from Mila 🗣️”.
+- **F4 (provjere):** `npm run e2e` neka sam napravi `web:build` (na čistom checkoutu pada `life.mjs`); `card-fit.mjs` proširi na 52 eventa poglavlja i karticu „X asks you” (desktop + iPhone 13).
+- **F5 (sadržaj, sitno):** The Rumour, „Start the rumour”: poanta s kuharskom emisijom je neuspjeh, a računa se kao uspjeh; „Cover your tracks” skida 5 € bez objašnjenja u tekstu.
+
 ## Pitanja za QA/PM
 
 _(developer piše ovdje)_
@@ -272,6 +285,8 @@ _(developer piše ovdje)_
   - **Kako provjeriti brzo:** napravio bih vertikalni prototip (5 godina: fokus → event → posljedica → povratni poziv) s 10–15 novih eventa, uz postojeći engine (deterministički replay ostaje) i bez brisanja postojećeg. Vlasnik ga odigra i usporedi sa sadašnjom igrom. Čekam vašu odluku.
 
 ## Odgovori QA/PM
+
+- **30. 11. 2026. — QA Sprinta 5b: ✅ funkcionalno prihvaćen, uz T29 prije nove funkcionalnosti.** `npm run check` 172/172; `npm run e2e` sve prolazi (nakon `web:build`, vidi F4). Batch `--lives 300 --seed qa5b`: snovi 33–55 %, povratni pozivi min 2 / prosjek 4,5, 0 ponavljanja, replay 18/18, svi eventi odigrani. Soba s tri preglednika (desktop, iPhone 13, desktop): uloge su simetrične i bez ponavljanja, 6 pitanja drugom igraču postavljeno i odgovoreno, Waiting/Meanwhile, osvježavanje i ponovni ulaz preko linka rade, 0 grešaka u konzoli. Dva važna buga (B1 AFK nakon čekanja, B2 bot s imenom igrača) i sitnice su u **T29**. Prijedlog za sljedeće (spremanje igara u tijeku preko logova, banka vremena) je u izvještaju i čeka vlasnika.
 
 - **27. 11. 2026. — QA Sprinta 5a: ✅ funkcionalno prihvaćeno, uz T28 (sitnice) prije/uz vlasnikov test.** `npm run check` 165/165, `npm run e2e` sve prolazi (uključujući `life.mjs`). Vlastiti batch (seed `qa3`, 300 života po snu): snovi 31–68 %, povratni pozivi prosjek 4,2 (2 od 1800 života imaju samo 1), 0 ponovljenih eventa, replay 18/18, trajanje ~6,5 min. Tri cijela života u browseru (mayor/hot-headed/teacher, rich/lazy/doctor, family/show-off/police, zadnji na mobitelu): ton i poante kao u prototipu, stalni likovi se razlikuju (Dora/Luka/Bruno), „Vera remembers · 24: …” radi, finale s razlozima i recap rade, 0 grešaka u konzoli. Problemi su u T28; najvažniji je F4 (igrač ne vidi napredak prema snu dok ne dođe finale).
 
@@ -374,4 +389,4 @@ _(developer piše ovdje: datum, zadatak, commit, napomena)_
 - **30. 11. 2026. — T25 gotov** (`38f22b0`). Soba (1–4 ljudi) u novom načinu: svatko živi svoj život, a poglavlja su zajednički potez (`server/src/group-life.ts`): tko je ispred, vidi „Waiting for Luka…”; kartica „Your town” pokazuje članove (dob, playing/waiting/away/done, emoji godina) i „Meanwhile” (fokus, naslov i emoji godine, da je izašla nečija tajna, ishod sna; bez tajni i izbora). AFK: nakon `AFK_SECONDS` (90) grad igra za onoga tko druge drži, a tko ode u lobby, za njega igra odmah. U čekaonici svatko bira san i manu (ostalo nasumično). „Play with friends” je u ekranu stvaranja lika. Testovi: `group-life.test.ts`, soba preko socketa u `life.test.ts`, e2e `friends.mjs` (dva preglednika, desktop + iPhone 13, AFK s 3 s). `npm run check` 169/169, `npm run e2e` sve prolazi. Sljedeće: T26.
 - **30. 11. 2026. — T26 gotov** (`7aaa82d`). U čekaonici „In your friends' lives”: „Call me he/she” ili „Leave me out” (zadano). Tko pristane, postaje prijatelj/simpatija/suparnik u životima ostalih (svaki par dijeli jednu ulogu, nitko istu dvaput; do 4 ljudi). Izbor u kojem „odlučuje” pravi igrač šalje mu karticu „Mila asks you: …” (Help / Say no); odgovor stiže na početku tvog sljedećeg poteza kao „Luka's answer”; bez odgovora 90 s ili prije finala odlučuje odnos. Odgovor je u logu onoga tko pita, pa replay ostaje identičan. `npm run check` 172/172, `npm run e2e` sve prolazi (friends.mjs provjerava uloge; pitanje se u e2e pojavi samo kad život ponudi takav izbor, logiku pokrivaju testovi u `group-life.test.ts`). Sljedeće: T27.
 - **30. 11. 2026. — T27 gotov, Sprint 5b gotov** (`06934ab`). Sadržaj 34 → 52 eventa (novi u svim fokusima, istog tona). Spletke su sada fokus „Revenge”: uz Payback i Group Chat dodani The Rumour, The Review i The Wedding Speech, s pojačanjima iz starih spletki (cover your tracks, wait for the right moment, ask {friend} kao suučesnik koji te može izdati) i izlazom bez osvete. Balans (`--lives 300`, seedovi qa3/qa4/s5): snovi 30–60 %, povratni pozivi min 2, 0 ponavljanja, procjena 6,1–7,3 min. `npm run check` 172/172, `npm run e2e` sve prolazi. Za QA: igra u sobi s prijateljima (T25/T26) je nova cjelina za testirati: dva preglednika, link sobe, „Call me he/she”, Start. Čekam vaš sud i nove zadatke.
-
+- **30. 11. 2026.** — Novi QA/PM agent preuzeo provjere (prethodni nije dostupan). QA Sprinta 5b: ✅ uz **T29** (B1 AFK nakon čekanja, B2 bot s imenom igrača, F1–F5). Izvještaj i istraživanje (spremanje igara u tijeku, kako druge igre rješavaju sporog igrača): `docs/reports/qa-sprint5b-2026-11-30.md`.
