@@ -675,6 +675,10 @@ Projekt je bio pauziran do vlasnikovog suda o 5a. Vlasnik je u chatu s developer
 - `Dockerfile` + `.dockerignore`, `npm run start:prod`, `TRUST_PROXY`, `CORS_ORIGIN` (i za WebSocket). README „Javno postavljanje” s koracima i okvirnim troškom. Ništa nije postavljeno; to odlučuje vlasnik.
 - Provjereno: `docker build` + `docker run` s volumenom, igra preživi `docker stop`/`start`, health check zdrav.
 
+### T31: sitnice prije deploya (developer, 1. 12. 2026.)
+
+- „Copy my life” se broji jednom po završenom životu, token za statistiku uspoređuje se u stalnom vremenu, kontejner ne radi kao root, README upozorava da nova verzija sadržaja odbacuje živote u tijeku.
+
 ## Zadnja automatizirana provjera
 
 Provedeno 1. prosinca 2026. (nakon T19):
