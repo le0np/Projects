@@ -670,14 +670,20 @@ Projekt je bio pauziran do vlasnikovog suda o 5a. Vlasnik je u chatu s developer
 
 - `metric_events` broji starte, završetke, sobe, ponovne igre i „Copy my life”, bez ikakvih podataka o ljudima. Vlasnik ih čita na `GET /api/stats` s tajnim `STATS_TOKEN` iz `.env`.
 
+### T19: spremno za javni server (developer, 1. 12. 2026.)
+
+- `Dockerfile` + `.dockerignore`, `npm run start:prod`, `TRUST_PROXY`, `CORS_ORIGIN` (i za WebSocket). README „Javno postavljanje” s koracima i okvirnim troškom. Ništa nije postavljeno; to odlučuje vlasnik.
+- Provjereno: `docker build` + `docker run` s volumenom, igra preživi `docker stop`/`start`, health check zdrav.
+
 ## Zadnja automatizirana provjera
 
-Provedeno 1. prosinca 2026. (nakon T18):
+Provedeno 1. prosinca 2026. (nakon T19):
 
 | Provjera | Rezultat |
 | --- | --- |
-| `npm run check` | typecheck čist; 75 eventa (stari način) i 52 eventa poglavlja, 0 grešaka, 0 upozorenja; **177/177 testova** |
+| `npm run check` | typecheck čist; 75 eventa (stari način) i 52 eventa poglavlja, 0 grešaka, 0 upozorenja; **178/178 testova** |
 | `npm run sim:chapters` | 50 po snu: 32–54 %; `--lives 300 --seed qa3`: 33–61 %; povratnih poziva min 2 (1800/1800), prosjek 4,6; 0 ponovljenih eventa; replay 18/18 identičan; procjena 5,9–7,4 min |
+| Docker (T19) | ✓ `docker build` + `docker run -v …:/data`: stranica radi, život u tijeku ista kartica nakon `docker stop`/`start`, do recapa; nakon `docker restart` povijest i statistika ostaju; health „healthy” |
 | `npm run e2e` (T18) | ✓ `/api/stats` nakon sobe s ponovnom igrom i jednim „Copy my life” točno odgovara odigranom |
 | `npm run e2e` (T16, T17) | ✓ domaćin bira vrijeme čekanja, prijatelj ga vidi i ne može mijenjati; „Play again with this group” vraća u čekaonicu |
 | `npm run e2e` (T30) | ✓ 103 kartice poglavlja (52 eventa + 35 „asks you”) stanu na 1280×800 i iPhone 13; e2e sam radi build |
@@ -710,7 +716,7 @@ Provedeno 1. prosinca 2026. (nakon T18):
 
 ## Sljedeći koraci
 
-1. **Sprint 5b i T29 (restart) su gotovi.** Čeka se QA (novi QA thread) i vlasnikov test igre u sobi s prijateljima. Mogući sljedeći koraci: još sadržaja za rijetke fokuse (dom nakon selidbe), pa T19 (priprema za deploy); T16–T18 su gotovi.
+1. **Sprint 5b i T29 (restart) su gotovi.** Čeka se QA (novi QA thread) i vlasnikov test igre u sobi s prijateljima. Mogući sljedeći koraci: još sadržaja za rijetke fokuse (dom nakon selidbe), Sprint 4 (T14–T19) je gotov; javno postavljanje čeka vlasnikovu odluku (README „Javno postavljanje”).
 2. Nakon toga, po planu §9: M12 Sadržaj (humorističan ton, životne faze) i M13 Balans; QA je dodao istraživanje tržišta (`docs/research/market-research-2026-11-27.md`) s prijedlogom MVP-a za izlazak.
 
 ## Handoff za novi chat
