@@ -684,7 +684,7 @@ function Done({ recap, lifeId, token, onAgain, inRoom }: { recap: ChapterRecap; 
       <section className="lf-card">
         <ChapterRecapView recap={recap} />
         <div className="lf-chips">
-          <CopyMyLife text={recap.share} token={token} />
+          <CopyMyLife text={recap.share} token={token} lifeId={lifeId} />
           {/* T17: in a room you go back to its waiting room (same link, same people). */}
           <button className="lf-btn alt" onClick={() => void onAgain()}>
             {inRoom ? "Play again with this group" : "Live another life"}
@@ -722,7 +722,7 @@ function Done({ recap, lifeId, token, onAgain, inRoom }: { recap: ChapterRecap; 
   );
 }
 
-function CopyMyLife({ text, token }: { text: string; token: string }) {
+function CopyMyLife({ text, token, lifeId }: { text: string; token: string; lifeId: string }) {
   const [done, setDone] = useState<string | null>(null);
   return (
     <>
@@ -730,7 +730,7 @@ function CopyMyLife({ text, token }: { text: string; token: string }) {
         className="lf-btn"
         onClick={async () => {
           // T18: counted, without who (a failed count does not matter).
-          if (token) void api("/api/metric", { method: "POST", body: { type: "copy_life" }, token }).catch(() => {});
+          if (token) void api("/api/metric", { method: "POST", body: { type: "copy_life", lifeId }, token }).catch(() => {});
           try {
             await navigator.clipboard.writeText(text);
             setDone("Copied. Paste it in your group chat.");

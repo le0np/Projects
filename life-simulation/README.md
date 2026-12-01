@@ -128,7 +128,7 @@ Validacija drugog direktorija sa sadržajem: `npm run validate -- <putanja>`. Ak
 
 ## Javno postavljanje (T19, pripremljeno, ništa nije postavljeno)
 
-Igra je jedan Node proces: server, web stranica i baza (PGlite u mapi `/data`, ili PostgreSQL preko `DATABASE_URL`). Igre u tijeku, sobe i povijest preživljavaju restart (T29).
+Igra je jedan Node proces: server, web stranica i baza (PGlite u mapi `/data`, ili PostgreSQL preko `DATABASE_URL`). Igre u tijeku, sobe i povijest preživljavaju restart (T29). Iznimka: ako nova verzija promijeni sadržaj poglavlja (evente), životi u tijeku ne mogu se ponoviti i odbace se (gotovi životi u povijesti ostaju), pa novu verziju postavljaj kad nitko ne igra.
 
 **Lokalno u Dockeru** (isprobano):
 

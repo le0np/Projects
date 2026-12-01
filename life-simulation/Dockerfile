@@ -16,6 +16,9 @@ COPY package.json package-lock.json tsconfig*.json ./
 COPY packages ./packages
 RUN npm ci --omit=dev && npm cache clean --force && rm -rf packages/web/src packages/*/test packages/web/e2e
 COPY --from=build /app/packages/web/dist ./packages/web/dist
+# Not as root (T31): the database folder belongs to the image's `node` user.
+RUN mkdir -p /data && chown node:node /data
+USER node
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"

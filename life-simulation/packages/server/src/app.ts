@@ -11,7 +11,7 @@ import { z } from "zod";
 import { Rng, type ChapterContent } from "@lifesim/core";
 import { loadChapters, type ContentBundle } from "@lifesim/content";
 import { ChapterLife, DEFAULT_CONFIG, formatLifeLog, formatLog, replayLife, type LifeLogEntry } from "@lifesim/engine";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { ServerConfig } from "./config";
 import type { Database } from "./db/database";
 import { LiveSession, type Seat } from "./live-session";
@@ -335,17 +335,25 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
   http.get("/api/stats", async (req, reply) => {
     const header = req.headers.authorization ?? "";
     if (!config.statsToken) return reply.code(404).send({ error: "not_found" });
-    if (header !== `Bearer ${config.statsToken}`) return reply.code(401).send({ error: "unauthorized" });
+    const want = Buffer.from(`Bearer ${config.statsToken}`);
+    const got = Buffer.from(header);
+    if (got.length !== want.length || !timingSafeEqual(got, want)) return reply.code(401).send({ error: "unauthorized" });
     return repo.stats();
   });
+  const counted = new Set<string>();
   /** T18: things only the browser knows (a click on "Copy my life"). */
   http.post("/api/metric", async (req, reply) => {
     const user = await authUser(req, reply);
     if (!user) return;
-    const body = z.object({ type: z.enum(["copy_life"] as const satisfies readonly (typeof METRIC_TYPES)[number][]) }).safeParse(req.body);
+    const body = z.object({ type: z.enum(["copy_life"] as const satisfies readonly (typeof METRIC_TYPES)[number][]), lifeId: z.uuid() }).safeParse(req.body);
     if (!body.success) return badRequest(reply, body.error);
+    // T31 M1: at most one per finished life of yours (it is in your history), however often you click.
+    const key = `${body.data.type}:${body.data.lifeId}`;
+    if (counted.has(key)) return { ok: true, counted: false };
+    if (!(await repo.isParticipant(body.data.lifeId, user.id))) return reply.code(404).send({ error: "not_found" });
+    counted.add(key);
     await repo.metric(body.data.type);
-    return { ok: true };
+    return { ok: true, counted: true };
   });
 
   http.get("/api/health", async () => ({ ok: true, db: opts.db.driver, content: content.hash, ...lobbyState() }));
