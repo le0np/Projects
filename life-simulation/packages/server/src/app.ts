@@ -77,8 +77,14 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
   /** T25: rooms living their lives together. */
   const groups = new Set<GroupLife>();
   const repo = new Repo(opts.db);
-  const http = Fastify({ logger: opts.logger ?? false });
-  const io = new SocketServer(http.server, { cors: { origin: true } });
+  const http = Fastify({ logger: opts.logger ?? false, trustProxy: config.trustProxy });
+  // T19: in production only the game's own domain may open a socket (CORS_ORIGIN); the page itself is same-origin anyway.
+  // CORS covers only HTTP polling, so `allowRequest` also refuses WebSockets opened from another site's page.
+  const allowedOrigin = (origin: string | undefined) => !config.corsOrigins || !origin || config.corsOrigins.includes(origin);
+  const io = new SocketServer(http.server, {
+    cors: { origin: config.corsOrigins ?? true },
+    allowRequest: (req, done) => done(null, allowedOrigin(req.headers.origin)),
+  });
 
   const live = new Map<string, LiveSession>(); // sessionId → session
   // T25: in life in chapters a room is 1–4 people (the cast are bots); the old town fills seats up to the session size.

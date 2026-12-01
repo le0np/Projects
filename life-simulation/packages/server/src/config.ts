@@ -29,6 +29,10 @@ export interface ServerConfig {
   afkSeconds: number;
   /** T15: how many guest accounts one IP may create per hour. */
   guestsPerIpPerHour: number;
+  /** T19: behind a reverse proxy (HTTPS), trust its X-Forwarded-* headers (the guest limit per IP needs the real IP). */
+  trustProxy: boolean;
+  /** T19: origins allowed to open a socket (comma-separated, e.g. https://lifesim.example); empty = any (development). */
+  corsOrigins: string[] | undefined;
   /** T18: secret for `GET /api/stats` (Authorization: Bearer …); empty = the endpoint is off. */
   statsToken: string | undefined;
   /** Directory with the built web client to serve, if any. */
@@ -55,6 +59,8 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     afkSeconds: num(env.AFK_SECONDS, 90),
     guestsPerIpPerHour: num(env.GUESTS_PER_IP_PER_HOUR, 20),
     statsToken: env.STATS_TOKEN || undefined,
+    trustProxy: env.TRUST_PROXY === "1",
+    corsOrigins: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean) : undefined,
     webDist: env.WEB_DIST || (existsSync(DEFAULT_WEB_DIST) ? DEFAULT_WEB_DIST : undefined),
   };
 }

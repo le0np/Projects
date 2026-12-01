@@ -126,6 +126,36 @@ Validacija drugog direktorija sa sadržajem: `npm run validate -- <putanja>`. Ak
 ```
 
 
+## Javno postavljanje (T19, pripremljeno, ništa nije postavljeno)
+
+Igra je jedan Node proces: server, web stranica i baza (PGlite u mapi `/data`, ili PostgreSQL preko `DATABASE_URL`). Igre u tijeku, sobe i povijest preživljavaju restart (T29).
+
+**Lokalno u Dockeru** (isprobano):
+
+```bash
+cd life-simulation
+docker build -t lifesim .
+docker run -d --name lifesim -p 3000:3000 -v lifesim-data:/data \
+  -e STATS_TOKEN=neka-duga-tajna lifesim
+# http://localhost:3000 ; docker stop lifesim / docker start lifesim: igra se nastavlja gdje je stala
+```
+
+Bez Dockera: `npm ci && npm run web:build` (build stranice treba dev ovisnosti), zatim `NODE_ENV=production npm run start:prod`. `start:prod` pokreće server preko `tsx` (jedina „build” ovisnost koja ostaje u produkciji), bez Vitea i Vitesta.
+
+**Postavke za javni server** (u `.env` ili `-e`):
+
+| Varijabla | Vrijednost |
+| --- | --- |
+| `PORT`, `HOST` | port i adresa (u Dockeru 3000 i 0.0.0.0) |
+| `PGLITE_DIR` | trajna mapa za bazu (u Dockeru `/data/pglite`, uz volume) |
+| `TRUST_PROXY=1` | kad je ispred HTTPS proxy (Caddy, Fly, Render): pravi IP za limit gostiju |
+| `CORS_ORIGIN` | vlastita domena, npr. `https://lifesim.example.com` (samo ona smije otvoriti socket) |
+| `STATS_TOKEN` | tajna za `GET /api/stats` (T18) |
+
+Health check: `GET /api/health` (već je u `Dockerfile`).
+
+**Najjeftiniji put: jedan mali VPS** (npr. Hetzner CX22, 2 vCPU / 4 GB, oko 4–5 € mjesečno): instalirati Docker, pokrenuti kontejner kao gore s `--restart unless-stopped`, a ispred njega Caddy za HTTPS (`lifesim.example.com { reverse_proxy localhost:3000 }`; Caddy sam dobije certifikat). Domena oko 10–15 € godišnje. Alternative bez održavanja servera: **Fly.io** (najmanji stroj + volume od 1 GB, otprilike 3–5 $ mjesečno; `fly launch` prepozna `Dockerfile`, volume montirati na `/data`) ili **Render** (Starter + disk, otprilike 7–8 $ mjesečno). Cijene su okvirne i treba ih provjeriti prije odluke. Jedna instanca je dovoljna za prve stotine igrača; za više instanci treba PostgreSQL (`DATABASE_URL`) i dijeljeno stanje soba, što još nije napravljeno.
+
 ## Moguća poboljšanja
 
 - Vidi milestonee M2–M8 u planu.
