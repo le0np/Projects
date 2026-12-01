@@ -220,6 +220,9 @@ export function LifeCreate({
 
 // ------------------------------------------------------------------ the life
 
+/** T16: "90 seconds", "3 minutes". */
+export const waitText = (s = 90) => (s >= 120 && s % 60 === 0 ? `${s / 60} minutes` : `${s} seconds`);
+
 export function LifeScreen({
   life,
   act,
@@ -265,7 +268,7 @@ export function LifeScreen({
             </button>
           )}
         </div>
-        {answer && life.group?.asks.map((a) => <AskCard key={a.key} ask={a} answer={answer} />)}
+        {answer && life.group?.asks.map((a) => <AskCard key={a.key} ask={a} answer={answer} wait={life.group?.afkSeconds} />)}
         {step.kind !== "done" && <Board board={board} />}
         {waiting ? (
           <Waiting group={life.group!} age={board.age} />
@@ -275,7 +278,7 @@ export function LifeScreen({
             {step.kind === "focus" && <Focus step={step} onPick={(id) => run({ t: "focus", id })} busy={busy} />}
             {step.kind === "event" && <EventCard step={step} onPick={(id) => run({ t: "choose", id })} busy={busy} />}
             {step.kind === "outcome" && <Outcome step={step} onNext={() => run({ t: "next" })} busy={busy} />}
-            {step.kind === "done" && <Done recap={step.recap} lifeId={life.lifeId} token={token} onAgain={leave} />}
+            {step.kind === "done" && <Done recap={step.recap} lifeId={life.lifeId} token={token} onAgain={leave} inRoom={!!life.group} />}
           </div>
         )}
         {life.group && <Town group={life.group} />}
@@ -290,7 +293,7 @@ export function LifeScreen({
 }
 
 /** T26: someone whose life you are in asks you to decide. */
-function AskCard({ ask, answer }: { ask: NonNullable<LifeState["group"]>["asks"][number]; answer: NonNullable<Parameters<typeof LifeScreen>[0]["answer"]> }) {
+function AskCard({ ask, answer, wait }: { ask: NonNullable<LifeState["group"]>["asks"][number]; answer: NonNullable<Parameters<typeof LifeScreen>[0]["answer"]>; wait?: number }) {
   const [busy, setBusy] = useState(false);
   const role = ask.role === "friend" ? "best friend" : ask.role;
   const send = async (help: boolean) => {
@@ -313,7 +316,7 @@ function AskCard({ ask, answer }: { ask: NonNullable<LifeState["group"]>["asks"]
           Say no
         </button>
       </div>
-      <p className="small muted">Your answer decides how it goes in {ask.from}'s life. If you don't answer in 90 seconds, how you two get on decides.</p>
+      <p className="small muted">Your answer decides how it goes in {ask.from}'s life. If you don't answer in {waitText(wait)}, how you two get on decides.</p>
     </section>
   );
 }
@@ -326,7 +329,7 @@ function Waiting({ group, age }: { group: NonNullable<LifeState["group"]>; age: 
     <section className="lf-card" aria-label="Waiting for the others" aria-live="polite">
       <p className="lf-eyebrow">Age {age} · the whole town moves on together</p>
       <h2>Waiting for {list}…</h2>
-      <p className="muted">You go on when everyone has finished their year. Someone who keeps you waiting for 90 seconds gets their year played by the town.</p>
+      <p className="muted">You go on when everyone has finished their year. Someone who keeps you waiting for {waitText(group.afkSeconds)} gets their year played by the town.</p>
     </section>
   );
 }
@@ -673,7 +676,7 @@ function Outcome({ step, onNext, busy }: { step: Extract<LifeStep, { kind: "outc
   );
 }
 
-function Done({ recap, lifeId, token, onAgain }: { recap: ChapterRecap; lifeId: string; token: string; onAgain: () => Promise<void> }) {
+function Done({ recap, lifeId, token, onAgain, inRoom }: { recap: ChapterRecap; lifeId: string; token: string; onAgain: () => Promise<void>; inRoom?: boolean }) {
   const [log, setLog] = useState<string | null>(null);
   const [logError, setLogError] = useState<string | null>(null);
   return (
@@ -682,8 +685,9 @@ function Done({ recap, lifeId, token, onAgain }: { recap: ChapterRecap; lifeId: 
         <ChapterRecapView recap={recap} />
         <div className="lf-chips">
           <CopyMyLife text={recap.share} />
+          {/* T17: in a room you go back to its waiting room (same link, same people). */}
           <button className="lf-btn alt" onClick={() => void onAgain()}>
-            Live another life
+            {inRoom ? "Play again with this group" : "Live another life"}
           </button>
           <button
             className="lf-btn alt"

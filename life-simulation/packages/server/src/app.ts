@@ -18,7 +18,7 @@ import { LiveSession, type Seat } from "./live-session";
 import { Matchmaker, type Ticket } from "./matchmaking";
 import { Repo, type UserRow } from "./repo";
 import { GroupLife, type GroupSnapshot } from "./group-life";
-import { Rooms, type Room } from "./rooms";
+import { PACES, Rooms, type Pace, type Room } from "./rooms";
 
 export interface App {
   http: FastifyInstance;
@@ -55,6 +55,7 @@ const Picks = { dream: z.string().max(32).optional(), flaw: z.string().max(32).o
 const LifeAnswer = z.object({ key: z.string().max(200), help: z.boolean() });
 const RoomCreate = z.object({ career: z.string(), name: CharacterName, ...Picks });
 const RoomJoin = z.object({ code: RoomCode, career: z.string(), name: CharacterName, ...Picks });
+const RoomSettings = z.object({ pace: z.enum(Object.keys(PACES) as [Pace, ...Pace[]]) });
 const RoomUpdate = z.object({ career: z.string().optional(), name: CharacterName.optional(), ...Picks });
 /** Sprint 5: a life in chapters. */
 const LifeStart = z.object({ name: CharacterName, dream: z.string(), flaw: z.string(), career: z.string() });
@@ -592,6 +593,16 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       broadcastRoom(room.code);
     });
 
+    /** T16: the host sets how long the room waits for someone. */
+    socket.on("room:settings", (raw: unknown, ack: Ack = () => {}) => {
+      const body = RoomSettings.safeParse(raw);
+      if (!body.success) return ack({ ok: false, error: "invalid" });
+      const room = rooms.setPace(user.id, body.data.pace);
+      if (!room) return ack({ ok: false, error: "not_host" });
+      ack({ ok: true });
+      broadcastRoom(room.code);
+    });
+
     socket.on("room:leave", (_raw: unknown, ack: Ack = () => {}) => {
       leaveRoom();
       ack({ ok: true });
@@ -617,7 +628,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
             ? { inRoles: { name: m.name, pronouns: m.pronouns, color: chapters.careers.find((c) => c.id === m.career)?.color ?? "#b0a18f" } }
             : {}),
         }));
-        const group = new GroupLife(res.room.code, chapters, players, Date.now, config.afkSeconds * 1000);
+        const group = new GroupLife(res.room.code, chapters, players, Date.now, config.afkSeconds * 1000 * PACES[res.room.pace ?? "normal"]);
         for (const p of players) {
           const old = lives.get(p.userId);
           if (old?.group) {

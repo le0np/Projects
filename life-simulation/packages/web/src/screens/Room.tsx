@@ -14,13 +14,21 @@ interface Props {
   update: (change: { name?: string; career?: string; dream?: string; flaw?: string; pronouns?: "he" | "she" | "none" }) => Promise<unknown>;
   leave: () => Promise<void>;
   start: () => Promise<{ ok: boolean; error?: string } | undefined>;
+  setPace?: (pace: RoomView["pace"]) => Promise<unknown>;
 }
+
+/** T16: the host's choice of how long the room waits for someone (× the server's 90 s). */
+const PACES: { id: RoomView["pace"]; label: string; note: string }[] = [
+  { id: "quick", label: "Quick", note: "45 seconds" },
+  { id: "normal", label: "Normal", note: "90 seconds" },
+  { id: "relaxed", label: "Relaxed", note: "3 minutes" },
+];
 
 export function roomLink(code: string): string {
   return `${window.location.origin}/r/${code}`;
 }
 
-export function RoomScreen({ room, myUserId, update, leave, start }: Props) {
+export function RoomScreen({ room, myUserId, update, leave, start, setPace }: Props) {
   const [careers, setCareers] = useState<Career[]>([]);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -167,6 +175,28 @@ export function RoomScreen({ room, myUserId, update, leave, start }: Props) {
                 onClick={() => void update({ career: c.id })}
               >
                 <strong>{c.name}</strong>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {chapters && (
+        <section className="card">
+          <h3>Waiting time</h3>
+          <p className="muted small">How long everyone waits for someone before the town plays their year.{isHost ? "" : " The host picks it."}</p>
+          <div className="career-grid" role="radiogroup" aria-label="Waiting time">
+            {PACES.map((p) => (
+              <button
+                key={p.id}
+                role="radio"
+                aria-checked={room.pace === p.id}
+                className={room.pace === p.id ? "career active" : "career"}
+                disabled={!isHost || room.state !== "waiting"}
+                onClick={() => void setPace?.(p.id)}
+              >
+                <strong>{p.label}</strong>
+                <span className="small muted">{p.note}</span>
               </button>
             ))}
           </div>

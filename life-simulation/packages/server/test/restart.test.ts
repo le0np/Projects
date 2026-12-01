@@ -53,6 +53,7 @@ describe("surviving a server restart", () => {
     const luka = await player(base, lukaToken);
     const room = (await mila.call("room:create", { name: "Mila", career: "lawyer", dream: "rich", flaw: "showoff", pronouns: "she" })).room;
     await luka.call("room:join", { code: room.code, name: "Luka", career: "mechanic", dream: "business", pronouns: "he" });
+    await mila.call("room:settings", { pace: "relaxed" });
     expect((await mila.call("room:start", {})).ok).toBe(true);
     await until(() => mila.states.length > 0);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -84,6 +85,7 @@ describe("surviving a server restart", () => {
     await until(() => mila2.states.length > 0 && luka2.states.length > 0);
     expect(JSON.stringify(mila2.states[0].view)).toBe(JSON.stringify(st.view));
     expect(mila2.states[0].group.waitingFor).toEqual(["Luka"]);
+    expect(mila2.states[0].group.afkSeconds).toBe(1200); // the room's "relaxed" (2 × 600 s here) came back too
     expect(mila2.states[0].group.roles).toEqual([expect.objectContaining({ name: "Luka" })]);
     expect(mila2.states[0].group.meanwhile.length).toBeGreaterThan(0);
     // Both play on to the end, in turns; then the room is a waiting room again.

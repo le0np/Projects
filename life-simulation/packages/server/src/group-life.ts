@@ -36,6 +36,8 @@ export interface GroupView {
   asks: GroupAsk[];
   /** T26: who plays which role in your life. */
   roles: { role: CastRole; name: string }[];
+  /** T16: how long the room waits for someone (the host's setting). */
+  afkSeconds: number;
   /** Names of the people you are waiting for (empty = it is your turn). */
   waitingFor: string[];
   meanwhile: string[];
@@ -58,6 +60,8 @@ export interface GroupSnapshot {
   code: string;
   members: { userId: string; lifeId: string; log: LifeLogEntry[]; left: boolean }[];
   feed: string[];
+  /** T16: the room's waiting time. */
+  afkMs?: number;
 }
 
 export class GroupLife {
@@ -73,7 +77,7 @@ export class GroupLife {
     players: { userId: string; lifeId: string; setup: LifeSetup; inRoles?: { name: string; color: string; pronouns: "he" | "she" } }[],
     private readonly now: () => number = Date.now,
     /** How long someone may keep the others waiting before the town plays for them. */
-    private readonly afkMs = 90_000,
+    readonly afkMs = 90_000,
   ) {
     this.rng = new Rng(`group-${code}-${players.map((p) => p.lifeId).join("-")}`);
     // T26: the people who agreed to appear in the others' lives take roles in them. Every pair gets
@@ -102,6 +106,7 @@ export class GroupLife {
       code: this.code,
       members: [...this.members.values()].map((m) => ({ userId: m.userId, lifeId: m.lifeId, log: m.life.log, left: m.left })),
       feed: [...this.feed],
+      afkMs: this.afkMs,
     };
   }
 
@@ -110,7 +115,7 @@ export class GroupLife {
    * longer matches). Everyone gets a fresh 90 s, and open questions start their 90 s again.
    */
   static restore(snap: GroupSnapshot, content: ChapterContent, now: () => number = Date.now, afkMs = 90_000): GroupLife {
-    const g = new GroupLife(snap.code, content, [], now, afkMs);
+    const g = new GroupLife(snap.code, content, [], now, snap.afkMs ?? afkMs);
     for (const m of snap.members)
       g.members.set(m.userId, { userId: m.userId, id: m.lifeId, saved: false, lifeId: m.lifeId, life: replayLife(content, m.log), lastActionAt: now(), left: m.left });
     g.feed.push(...snap.feed.slice(-40));
@@ -252,6 +257,7 @@ export class GroupLife {
           };
         }),
         waitingFor,
+        afkSeconds: Math.round(this.afkMs / 1000),
         meanwhile: this.feed.slice(-12),
         asks: this.inbox(userId),
         roles: CAST_ROLES.flatMap((role) => {

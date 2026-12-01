@@ -101,6 +101,12 @@ try {
   await friend.getByRole("radiogroup", { name: "Dream" }).getByRole("radio", { name: /Become mayor/ }).click();
   await friend.getByRole("radiogroup", { name: "In your friends' lives" }).getByRole("radio", { name: "Call me “he”" }).click();
   await host.locator(".room-members li", { hasText: "Become mayor" }).waitFor({ timeout: 10_000 });
+  // T16: the host picks the waiting time; the friend sees it but cannot change it.
+  await host.getByRole("radiogroup", { name: "Waiting time" }).getByRole("radio", { name: /Relaxed/ }).click();
+  await friend.locator('[role=radiogroup][aria-label="Waiting time"] [aria-checked=true]', { hasText: "Relaxed" }).waitFor({ timeout: 5_000 });
+  if (await friend.getByRole("radiogroup", { name: "Waiting time" }).getByRole("radio", { name: /Quick/ }).isEnabled()) throw new Error("the friend can change the waiting time");
+  await host.getByRole("radiogroup", { name: "Waiting time" }).getByRole("radio", { name: /Normal/ }).click();
+  await friend.locator('[role=radiogroup][aria-label="Waiting time"] [aria-checked=true]', { hasText: "Normal" }).waitFor({ timeout: 5_000 });
   await host.getByRole("button", { name: "Start the life" }).click();
   await host.getByRole("heading", { name: "These three will be there the whole way." }).waitFor({ timeout: 10_000 });
   await friend.getByRole("heading", { name: "These three will be there the whole way." }).waitFor({ timeout: 10_000 });
@@ -142,7 +148,8 @@ try {
   await noScroll(friend);
 
   // Back to the room: it is waiting again (play again with the same people).
-  await host.getByRole("button", { name: "Live another life" }).click();
+  // T17: the recap offers to play again with the same group (back to the same waiting room).
+  await host.getByRole("button", { name: "Play again with this group" }).click();
   await host.getByRole("button", { name: "Start the life" }).waitFor({ timeout: 10_000 });
   if (errors.length) throw new Error(`console errors:\n${errors.join("\n")}`);
   console.log(

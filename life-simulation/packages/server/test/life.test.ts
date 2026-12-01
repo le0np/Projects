@@ -110,11 +110,19 @@ describe("T25: a room lives in chapters together", () => {
     expect(room.room.maxPlayers).toBe(4);
     expect((await friend.call("room:join", { code: room.room.code, name: "Luka", career: "nope" })).ok).toBe(false);
     expect((await friend.call("room:join", { code: room.room.code, name: "Luka", career: "mechanic", dream: "business" })).ok).toBe(true);
+    // T16: only the host sets the waiting time; everyone sees it; the group uses it (×2 for relaxed).
+    expect(await friend.call("room:settings", { pace: "quick" })).toEqual({ ok: false, error: "not_host" });
+    expect(await host.call("room:settings", { pace: "slow" })).toEqual({ ok: false, error: "invalid" });
+    expect(await host.call("room:settings", { pace: "relaxed" })).toEqual({ ok: true });
+    expect(app.rooms.view(app.rooms.get(room.room.code)!).pace).toBe("relaxed");
+    expect(await host.call("room:settings", { pace: "normal" })).toEqual({ ok: true });
     expect((await host.call("room:start", {})).ok).toBe(true);
+    expect(await host.call("room:settings", { pace: "quick" })).toEqual({ ok: false, error: "not_host" });
     for (let i = 0; i < 50 && (host.states.length === 0 || friend.states.length === 0); i++) await new Promise((r) => setTimeout(r, 20));
     const h0 = host.states.at(-1);
     expect(h0.group.members.map((m: { name: string }) => m.name).sort()).toEqual(["Luka", "Mila"]);
     expect(h0.view.board.dream.id).toBe("rich");
+    expect(h0.group.afkSeconds).toBe(2);
     expect(friend.states.at(-1).view.board.career.id).toBe("mechanic");
 
     // The host plays to the end of chapter 1, then has to wait for Luka.

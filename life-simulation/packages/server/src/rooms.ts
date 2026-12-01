@@ -20,8 +20,14 @@ export interface RoomMember {
   pronouns?: "he" | "she" | "none";
 }
 
+/** T16: how long the room waits for someone before the town plays their year (× the server's AFK time). */
+export const PACES = { quick: 0.5, normal: 1, relaxed: 2 } as const;
+export type Pace = keyof typeof PACES;
+
 export interface Room {
   code: string;
+  /** T16: the host's settings (missing = normal). */
+  pace?: Pace;
   hostId: string;
   members: RoomMember[];
   state: "waiting" | "playing";
@@ -37,6 +43,7 @@ export interface RoomView {
   members: (RoomMember & { isHost: boolean })[];
   state: Room["state"];
   maxPlayers: number;
+  pace: Pace;
 }
 
 export class Rooms {
@@ -78,6 +85,7 @@ export class Rooms {
       members: room.members.map((m) => ({ ...m, isHost: m.userId === room.hostId })),
       state: room.state,
       maxPlayers: this.maxPlayers,
+      pace: room.pace ?? "normal",
     };
   }
 
@@ -133,6 +141,15 @@ export class Rooms {
       return undefined;
     }
     if (room.hostId === userId) room.hostId = (room.members[0] as RoomMember).userId;
+    return room;
+  }
+
+  /** T16: only the host changes the room's settings, while waiting. */
+  setPace(userId: string, pace: Pace): Room | undefined {
+    const room = this.roomOf(userId);
+    if (!room || room.hostId !== userId || room.state !== "waiting") return undefined;
+    room.pace = pace;
+    this.onChange(room.code);
     return room;
   }
 

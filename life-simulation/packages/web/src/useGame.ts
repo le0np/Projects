@@ -58,6 +58,8 @@ export interface LifeState {
     /** T26: questions from players whose lives you are in, and who plays which role in yours. */
     asks: { key: string; from: string; role: "friend" | "crush" | "rival"; title: string; label: string; text: string }[];
     roles: { role: "friend" | "crush" | "rival"; name: string }[];
+    /** T16: the room's waiting time. */
+    afkSeconds?: number;
   };
 }
 type LifeAck = { ok: boolean; error?: string; lifeId?: string; view?: LifeView; group?: LifeState["group"] };
@@ -122,6 +124,8 @@ export interface RoomView {
   members: { userId: string; name: string; career: string; dream?: string; flaw?: string; pronouns?: "he" | "she" | "none"; isHost: boolean }[];
   state: "waiting" | "playing";
   maxPlayers: number;
+  /** T16: how long the room waits for someone before the town plays their year. */
+  pace: "quick" | "normal" | "relaxed";
 }
 
 export interface Lobby {
@@ -428,9 +432,10 @@ export function useGame(token: string | null, onUnauthorized: () => void) {
     await socketRef.current?.emitWithAck("life:leave", {});
     setLife(null);
   }, []);
+  const setRoomPace = useCallback(async (pace: RoomView["pace"]) => (await socketRef.current?.emitWithAck("room:settings", { pace })) as RoomAck, []);
   const startRoom = useCallback(async () => (await socketRef.current?.emitWithAck("room:start", {})) as RoomAck, []);
 
   const leaveGame = useCallback(() => setGame(null), []);
 
-  return { connected, lobby, match, searching, game, findMatch, cancelMatch, decide, playMischief, previewScheme, boostScheme, guess, ghostAction, leaveGame, room, userId, life, startLife, lifeAct, leaveLife, answerAsk, createRoom, joinRoom, updateRoom, leaveRoom, startRoom };
+  return { connected, lobby, match, searching, game, findMatch, cancelMatch, decide, playMischief, previewScheme, boostScheme, guess, ghostAction, leaveGame, room, userId, life, startLife, lifeAct, leaveLife, answerAsk, createRoom, joinRoom, updateRoom, leaveRoom, startRoom, setRoomPace };
 }
