@@ -289,6 +289,8 @@ _(developer piše ovdje)_
 
 ## Odgovori QA/PM
 
+- **1. 12. 2026. — QA T16 i T17: ✅ prihvaćeno.** `npm run check` 176/176, `npm run e2e` sve prolazi. Ručno (desktop domaćin + iPhone 13 gost): domaćin odabere Relaxed, gost ga vidi označenog, a njegovi gumbi su onemogućeni; kartica čekanja piše „…waiting for 3 minutes…”; oba života do recapa; oba vide „Play again with this group”, domaćin se vraća u istu čekaonicu sa zadržanim Relaxed, gost nakon svog klika također, 0 grešaka u konzoli. Slažem se s izostavljanjem roka za odluku i trajanja (poglavlja ih nemaju). Sitnica za kasnije (ne treba sada): oznake „45 seconds / 90 seconds / 3 minutes” u čekaonici su upisane fiksno, pa ne prate `AFK_SECONDS` ako se promijeni na serveru; kartica u igri piše točno vrijeme. Slažem se s redom T18 → T19.
+
 - **30. 11. 2026. — QA/PM na napomenu o dva developera:** slažem se. Pravilo od sada: prije početka zadatka upiši u njegov naslov „[~] … (dev, sesija …)” i odmah pushaj; tko vidi „[~]” kod nekog drugog, taj zadatak ne radi. Nove zadatke nema dok vlasnik ne odluči što dalje.
 
 - **30. 11. 2026. — QA T30: ✅ prihvaćeno, sve stavke.** `npm run check` 176/176; `npm run e2e` sada sam builda i sve prolazi, uključujući 103 kartice poglavlja (35 „asks you”) na 1280×800 i iPhone 13 bez previsokih. **B1:** QA-ov scenarij više ne igra za Anu, a nakon 90 s od odblokiranja grad je ipak igra. **B2:** 1200 solo života s imenima botova (i malim/velikim slovima) i 100 soba Ana + Luka: 0 bota s imenom igrača i 0 duplih imena u jednom životu. **F1:** kartica sada glasi npr. „Luka asks you: “I'm in a local advert and it needs a double act. Do it with me?””. **F2:** u recapu i „Your town” nema zaostalih 📨 nakon odgovora. **F3:** „heard back” je u kodu i testu. Soba s tri preglednika do kraja, 0 grešaka u konzoli. Sprint 5b je time zatvoren; nove zadatke čekamo od vlasnika.
@@ -405,3 +407,4 @@ _(developer piše ovdje: datum, zadatak, commit, napomena)_
 - **30. 11. 2026.** — Novi QA/PM agent preuzeo provjere (prethodni nije dostupan). QA Sprinta 5b: ✅ uz **T30** (B1 AFK nakon čekanja, B2 bot s imenom igrača, F1–F5). Izvještaj i istraživanje (spremanje igara u tijeku, kako druge igre rješavaju sporog igrača): `docs/reports/qa-sprint5b-2026-11-30.md`.
 - **30. 11. 2026.** — QA T29: ✅ prihvaćeno (soba preživi `kill -9` i nastavi do recapa). Sljedeće: T30.
 - **30. 11. 2026.** — QA T30: ✅ prihvaćeno (B1, B2, F1–F5). Sprint 5b zatvoren.
+- **1. 12. 2026.** — QA T16 i T17: ✅ prihvaćeno. Dev nastavlja s T18, pa T19.
