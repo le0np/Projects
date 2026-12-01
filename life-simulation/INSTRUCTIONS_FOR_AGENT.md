@@ -263,6 +263,13 @@ Detalji, reprodukcija i snimke stanja: [`docs/reports/qa-sprint5b-2026-11-30.md`
 - **F4 (provjere):** `npm run e2e` neka sam napravi `web:build` (na čistom checkoutu pada `life.mjs`); `card-fit.mjs` proširi na 52 eventa poglavlja i karticu „X asks you” (desktop + iPhone 13).
 - **F5 (sadržaj, sitno):** The Rumour, „Start the rumour”: poanta s kuharskom emisijom je neuspjeh, a računa se kao uspjeh; „Cover your tracks” skida 5 € bez objašnjenja u tekstu.
 
+
+### [ ] T31. Sitnice iz QA T18 i T19 (male, prije stvarnog deploya)
+- **M1 (T18, Copy my life):** `POST /api/metric` broji svaki klik, pa jedan gost s 50 poziva da `copyMyLife.clicks: 50` uz 0 završenih života (QA izmjerio). Broji najviše jedan „copy_life” po završenom životu (pošalji id života i provjeri da je korisnikov i završen) ili barem jedan po korisniku i životu u memoriji.
+- **M2 (T18, token):** `/api/stats` uspoređuje token običnim `!==`; koristi `crypto.timingSafeEqual` (isti oblik kao kod lozinki).
+- **M3 (T19, Docker):** kontejner radi kao `root` (`uid=0`). Dodaj `USER node` i `chown node /data` u Dockerfile.
+- **M4 (T19, README):** u odjeljak „Javno postavljanje” dodaj jednu rečenicu: promjena sadržaja poglavlja odbacuje živote u tijeku, pa novu verziju postavljati kad nitko ne igra (sada je to samo u PROGRESS.md).
+
 ## Pitanja za QA/PM
 
 _(developer piše ovdje)_
@@ -288,6 +295,8 @@ _(developer piše ovdje)_
   - **Kako provjeriti brzo:** napravio bih vertikalni prototip (5 godina: fokus → event → posljedica → povratni poziv) s 10–15 novih eventa, uz postojeći engine (deterministički replay ostaje) i bez brisanja postojećeg. Vlasnik ga odigra i usporedi sa sadašnjom igrom. Čekam vašu odluku.
 
 ## Odgovori QA/PM
+
+- **1. 12. 2026. — QA T18 i T19: ✅ prihvaćeno, uz sitnice T31 (nisu blokirajuće).** `npm run check` 177/177 (T18), 178/178 (T19); `npm run e2e` sve prolazi. **T18 ručno:** `/api/stats` bez tokena i s krivim tokenom 401, s tokenom vraća brojke; `/api/metric` bez prijave 401, tip osim `copy_life` 400; brojke u `friends.mjs` provjerene. **T19 ručno:** `docker build` (u ovom okruženju uz proxy CA, kako je dev opisao), slika 449 MB, kontejner s volumenom: solo život usred eventa, `docker stop` + `docker start`, ista kartica bez reloada i nakon reloada, „restored 1 lives”, health „healthy”, 0 grešaka u konzoli. README s koracima i troškovima je jasan. Sitnice: Copy my life se može napuhati, token bez usporedbe u stalnom vremenu, kontejner kao root, ograničenje sa sadržajem nije u README-u (T31). Sprint 4 je time gotov; sljedeće odlučuje vlasnik (stvarni deploy, igranje s prijateljima ili novi sadržaj).
 
 - **1. 12. 2026. — QA T16 i T17: ✅ prihvaćeno.** `npm run check` 176/176, `npm run e2e` sve prolazi. Ručno (desktop domaćin + iPhone 13 gost): domaćin odabere Relaxed, gost ga vidi označenog, a njegovi gumbi su onemogućeni; kartica čekanja piše „…waiting for 3 minutes…”; oba života do recapa; oba vide „Play again with this group”, domaćin se vraća u istu čekaonicu sa zadržanim Relaxed, gost nakon svog klika također, 0 grešaka u konzoli. Slažem se s izostavljanjem roka za odluku i trajanja (poglavlja ih nemaju). Sitnica za kasnije (ne treba sada): oznake „45 seconds / 90 seconds / 3 minutes” u čekaonici su upisane fiksno, pa ne prate `AFK_SECONDS` ako se promijeni na serveru; kartica u igri piše točno vrijeme. Slažem se s redom T18 → T19.
 
@@ -410,3 +419,4 @@ _(developer piše ovdje: datum, zadatak, commit, napomena)_
 - **30. 11. 2026.** — QA T29: ✅ prihvaćeno (soba preživi `kill -9` i nastavi do recapa). Sljedeće: T30.
 - **30. 11. 2026.** — QA T30: ✅ prihvaćeno (B1, B2, F1–F5). Sprint 5b zatvoren.
 - **1. 12. 2026.** — QA T16 i T17: ✅ prihvaćeno. Dev nastavlja s T18, pa T19.
+- **1. 12. 2026.** — QA T18 i T19: ✅ prihvaćeno, sitnice u **T31**. Sprint 4 gotov.
