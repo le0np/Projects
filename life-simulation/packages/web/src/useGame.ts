@@ -126,6 +126,8 @@ export interface RoomView {
   maxPlayers: number;
   /** T16: how long the room waits for someone before the town plays their year. */
   pace: "quick" | "normal" | "relaxed";
+  /** Seconds of waiting for each pace. */
+  waits?: Record<"quick" | "normal" | "relaxed", number>;
 }
 
 export interface Lobby {

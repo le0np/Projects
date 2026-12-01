@@ -27,6 +27,18 @@ export interface ParticipantRecord {
   botProfile?: unknown;
 }
 
+/** T18: what is counted (nothing about who). */
+export const METRIC_TYPES = ["solo_started", "solo_finished", "room_created", "room_started", "play_again", "room_life_finished", "copy_life", "find_life"] as const;
+export type MetricType = (typeof METRIC_TYPES)[number];
+export interface Stats {
+  lives: { started: number; finished: number; finishedPct: number | null; solo: number; inRooms: number };
+  rooms: { created: number; games: number; averagePlayers: number | null; playAgain: number; playAgainPct: number | null };
+  copyMyLife: { clicks: number; perFinishedLifePct: number | null };
+  /** "Create a room" among the ways to start (room, solo life, the old "Find a life"). */
+  createRoomPct: number | null;
+  findLife: number;
+}
+
 export class Repo {
   constructor(private readonly db: Database) {}
 
@@ -225,11 +237,11 @@ export class Repo {
    * Sprint 5: a finished "life in chapters" is stored like a session with one participant, so the
    * lobby history, the title collection and the log endpoint work for it too.
    */
-  async chapterLifeFinished(input: { id: string; userId: string; seed: string; content: ChapterContent; log: LifeLogEntry[]; recap: ChapterRecap; career: string }): Promise<void> {
+  async chapterLifeFinished(input: { id: string; userId: string; seed: string; content: ChapterContent; log: LifeLogEntry[]; recap: ChapterRecap; career: string }): Promise<boolean> {
     const { content, recap } = input;
-    await this.db.transaction(async (tx) => {
+    return this.db.transaction(async (tx) => {
       // Already stored (a life that ended just before a restart is offered again on start).
-      if ((await tx.query("SELECT 1 FROM sessions WHERE id = $1", [input.id])).rows.length > 0) return;
+      if ((await tx.query("SELECT 1 FROM sessions WHERE id = $1", [input.id])).rows.length > 0) return false;
       await tx.query("INSERT INTO content_versions (hash, bundle) VALUES ($1, $2) ON CONFLICT (hash) DO NOTHING", [
         `chapters-${content.hash}`,
         JSON.stringify({ mode: "chapters", setup: { ...content, events: undefined, hash: undefined }, events: content.events }),
@@ -249,7 +261,43 @@ export class Repo {
         [input.id, input.userId, recap.dream.done ? ["dream_came_true"] : [], JSON.stringify(recap)],
       );
       await tx.query("UPDATE player_profiles SET games_played = games_played + 1 WHERE user_id = $1", [input.userId]);
+      return true;
     });
+  }
+
+  /** T18: counts something that happened, without saying who. */
+  async metric(type: MetricType, value?: number): Promise<void> {
+    await this.db.query("INSERT INTO metric_events (type, value) VALUES ($1, $2)", [type, value ?? null]);
+  }
+
+  /** T18: the owner's numbers (`GET /api/stats`). */
+  async stats(): Promise<Stats> {
+    const { rows } = await this.db.query<{ type: string; n: number; sum: number | null; avg: number | null }>(
+      "SELECT type, count(*)::int AS n, sum(value)::int AS sum, avg(value)::float AS avg FROM metric_events GROUP BY type",
+    );
+    const by = (t: MetricType) => rows.find((r) => r.type === t) ?? { n: 0, sum: 0, avg: null };
+    const pct = (a: number, b: number) => (b > 0 ? Math.round((100 * a) / b) : null);
+    const solo = by("solo_started").n;
+    const roomStarts = by("room_started");
+    const playAgain = by("play_again").n;
+    const finished = by("solo_finished").n + by("room_life_finished").n;
+    const started = solo + (roomStarts.sum ?? 0);
+    const created = by("room_created").n;
+    const findLife = by("find_life").n;
+    const copies = by("copy_life").n;
+    return {
+      lives: { started, finished, finishedPct: pct(finished, started), solo, inRooms: roomStarts.sum ?? 0 },
+      rooms: {
+        created,
+        games: roomStarts.n,
+        averagePlayers: roomStarts.avg === null ? null : Math.round(roomStarts.avg * 10) / 10,
+        playAgain,
+        playAgainPct: pct(playAgain, roomStarts.n - playAgain),
+      },
+      copyMyLife: { clicks: copies, perFinishedLifePct: pct(copies, finished) },
+      createRoomPct: pct(created, created + solo + findLife),
+      findLife,
+    };
   }
 
   async sessionLog(sessionId: string): Promise<LogEntry[] | null> {

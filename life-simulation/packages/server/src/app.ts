@@ -16,7 +16,7 @@ import type { ServerConfig } from "./config";
 import type { Database } from "./db/database";
 import { LiveSession, type Seat } from "./live-session";
 import { Matchmaker, type Ticket } from "./matchmaking";
-import { Repo, type UserRow } from "./repo";
+import { METRIC_TYPES, Repo, type MetricType, type UserRow } from "./repo";
 import { GroupLife, type GroupSnapshot } from "./group-life";
 import { PACES, Rooms, type Pace, type Room } from "./rooms";
 
@@ -82,7 +82,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
 
   const live = new Map<string, LiveSession>(); // sessionId → session
   // T25: in life in chapters a room is 1–4 people (the cast are bots); the old town fills seats up to the session size.
-  const rooms = new Rooms(config.legacyTown ? config.sessionSize : 4);
+  const rooms = new Rooms(config.legacyTown ? config.sessionSize : 4, Date.now, config.afkSeconds);
   const roomOfSession = new Map<string, string>(); // sessionId → room code (T14)
   const liveByUser = new Map<string, LiveSession>();
   const sockets = new Map<string, Set<string>>(); // userId → socket ids
@@ -125,13 +125,16 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
   // ------------------------------------------------------------------ Sprint 5: lives in chapters
 
   const lifeStateOf = (e: LifeEntry) => (e.group ? e.group.memberView(e.userId) : { lifeId: e.id, view: e.life.view() });
-  const saveIfDone = (e: Pick<LifeEntry, "id" | "userId" | "life" | "saved">) => {
+  /** T18: counted without waiting (a failed count never stops the game). */
+  const count = (type: MetricType, value?: number) => void repo.metric(type, value).catch((err) => http.log.error(err));
+  const saveIfDone = (e: Pick<LifeEntry, "id" | "userId" | "life" | "saved">, inRoom = false) => {
     if (!e.life.finished || e.saved) return;
     e.saved = true;
     const step = e.life.view().step;
     if (step.kind === "done")
       void repo
         .chapterLifeFinished({ id: e.id, userId: e.userId, seed: e.life.seed, content: chapters, log: e.life.log, recap: step.recap, career: e.life.state.setup.career })
+        .then((stored) => stored && count(inRoom ? "room_life_finished" : "solo_finished"))
         .catch((err) => http.log.error(err));
   };
   /** A group's lives changed: save finished ones, show everyone the new state, and free the room when all are done. */
@@ -139,7 +142,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     markGroup(g);
     for (const [userId, member] of g.members) {
       // Saved once per life, also for a member who went back to the lobby (the town played it to the end).
-      saveIfDone(member);
+      saveIfDone(member, true);
       const e = lives.get(userId);
       if (e?.group === g) toUser(userId, "life:state", lifeStateOf(e));
     }
@@ -239,8 +242,8 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (room?.state === "playing" && !groupByCode(room.code)) rooms.finished(room.code);
     }
     // A life that ended just before the stop may not be in the history yet (saving it twice is harmless).
-    for (const e of lives.values()) saveIfDone(e);
-    for (const g of groups) for (const m of g.members.values()) saveIfDone(m);
+    for (const e of lives.values()) saveIfDone(e, !!e.group);
+    for (const g of groups) for (const m of g.members.values()) saveIfDone(m, true);
     if (dirty.size > 0) await flush();
   }
 
@@ -321,6 +324,23 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
   }, 1000);
 
   // ------------------------------------------------------------------ HTTP
+
+  // T18: the owner's numbers, behind a secret from `.env` (no personal data in them).
+  http.get("/api/stats", async (req, reply) => {
+    const header = req.headers.authorization ?? "";
+    if (!config.statsToken) return reply.code(404).send({ error: "not_found" });
+    if (header !== `Bearer ${config.statsToken}`) return reply.code(401).send({ error: "unauthorized" });
+    return repo.stats();
+  });
+  /** T18: things only the browser knows (a click on "Copy my life"). */
+  http.post("/api/metric", async (req, reply) => {
+    const user = await authUser(req, reply);
+    if (!user) return;
+    const body = z.object({ type: z.enum(["copy_life"] as const satisfies readonly (typeof METRIC_TYPES)[number][]) }).safeParse(req.body);
+    if (!body.success) return badRequest(reply, body.error);
+    await repo.metric(body.data.type);
+    return { ok: true };
+  });
 
   http.get("/api/health", async () => ({ ok: true, db: opts.db.driver, content: content.hash, ...lobbyState() }));
 
@@ -488,6 +508,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       const entry: LifeEntry = { id, userId: user.id, life: new ChapterLife(chapters, { name: name.trim(), dream, flaw, career }, id), saved: false };
       lives.set(user.id, entry);
       markLife(user.id);
+      count("solo_started");
       ack({ ok: true, ...lifeState(entry) });
       socket.to(`user:${user.id}`).emit("life:state", lifeState(entry));
     });
@@ -536,6 +557,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       if (!body.success || !content.careers.has(body.data.career)) return ack({ ok: false, error: "unknown_career" });
       if (liveByUser.has(user.id)) return ack({ ok: false, error: "already_in_session" });
       matchmaker.enqueue(user.id, body.data.name ?? user.username, body.data.career);
+      count("find_life");
       ack({ ok: true, status: matchmaker.status(user.id) ?? { state: "matched" } });
       broadcastLobby();
     });
@@ -565,6 +587,7 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
       matchmaker.cancel(user.id);
       const room = rooms.create({ userId: user.id, name: body.data.name, career: body.data.career, ...validRoomPicks(body.data) });
       enterRoom(room.code);
+      count("room_created");
       ack({ ok: true, room: rooms.view(room) });
       broadcastRoom(room.code);
     });
@@ -611,6 +634,8 @@ export async function buildApp(opts: { db: Database; content: ContentBundle; cha
     socket.on("room:start", (_raw: unknown, ack: Ack = () => {}) => {
       const res = rooms.start(user.id);
       if (!res.ok) return ack(res);
+      count("room_started", res.room.members.length);
+      if ((res.room.rounds ?? 1) > 1) count("play_again");
       if (!config.legacyTown) {
         // T25: everyone in the room lives a life in chapters, in shared turns. Missing picks are random.
         const rng = new Rng(`room-${res.room.code}-${Date.now()}`);

@@ -33,7 +33,7 @@ try {
 const server = spawn("npx", ["tsx", "packages/server/src/main.ts"], {
   detached: true,
   cwd: root,
-  env: { ...process.env, LEGACY_TOWN: "", AFK_SECONDS: "3", PORT: String(PORT), HOST: "127.0.0.1", PGLITE_DIR: "", DATABASE_URL: "" },
+  env: { ...process.env, LEGACY_TOWN: "", AFK_SECONDS: "3", STATS_TOKEN: "e2e-stats", PORT: String(PORT), HOST: "127.0.0.1", PGLITE_DIR: "", DATABASE_URL: "" },
   stdio: "ignore",
 });
 
@@ -151,9 +151,24 @@ try {
   // T17: the recap offers to play again with the same group (back to the same waiting room).
   await host.getByRole("button", { name: "Play again with this group" }).click();
   await host.getByRole("button", { name: "Start the life" }).waitFor({ timeout: 10_000 });
+  // T18: Luka copies his life, then both play again; /api/stats counts exactly that, without who.
+  await friend.getByRole("button", { name: "Copy my life" }).click();
+  await friend.getByRole("button", { name: "Play again with this group" }).click();
+  await friend.getByText(/Waiting for Mila to start/).waitFor({ timeout: 10_000 });
+  await host.getByRole("button", { name: "Start the life" }).click();
+  await host.getByRole("heading", { name: "These three will be there the whole way." }).waitFor({ timeout: 10_000 });
+  let stats;
+  for (let i = 0; i < 20; i++) {
+    stats = await (await fetch(`${BASE}/api/stats`, { headers: { authorization: "Bearer e2e-stats" } })).json();
+    if (stats.copyMyLife?.clicks === 1 && stats.lives?.finished === 2) break;
+    await host.waitForTimeout(100);
+  }
+  const want = { lives: { started: 4, finished: 2, finishedPct: 50, solo: 0, inRooms: 4 }, rooms: { created: 1, games: 2, averagePlayers: 2, playAgain: 1, playAgainPct: 100 }, copyMyLife: { clicks: 1, perFinishedLifePct: 50 }, createRoomPct: 100, findLife: 0 };
+  if (JSON.stringify(stats) !== JSON.stringify(want)) throw new Error(`/api/stats: ${JSON.stringify(stats)}`);
+  if ((await fetch(`${BASE}/api/stats`)).status !== 401) throw new Error("/api/stats answers without the token");
   if (errors.length) throw new Error(`console errors:\n${errors.join("\n")}`);
   console.log(
-    `✓ friends in a room: two browsers lived their lives in shared chapters (Mila “${t1}”, Luka “${t2}”), Waiting + Meanwhile, the town played the AFK year, back in the room afterwards; T26: ${roleLine.replace(/^In your life: /, "")}, ${asked.offered} question(s) asked to the other player, ${asked.answered} answered by them`,
+    `✓ friends in a room: two browsers lived their lives in shared chapters (Mila “${t1}”, Luka “${t2}”), Waiting + Meanwhile, the town played the AFK year, back in the room afterwards and played again (T17), /api/stats matches (T18); T26: ${roleLine.replace(/^In your life: /, "")}, ${asked.offered} question(s) asked to the other player, ${asked.answered} answered by them`,
   );
   await browser.close();
 } catch (err) {

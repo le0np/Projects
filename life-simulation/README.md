@@ -31,7 +31,7 @@ Server API:
 
 | | |
 |---|---|
-| HTTP | `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PUT /api/me/avatar`, `GET /api/careers`, `GET /api/lobby`, `GET /api/sessions/:id/log`, `GET /api/health` |
+| HTTP | `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`, `PUT /api/me/avatar`, `GET /api/careers`, `GET /api/lobby`, `GET /api/sessions/:id/log`, `GET /api/health`, `GET /api/stats` (T18, samo s `STATS_TOKEN`), `POST /api/metric` |
 | Socket.IO (token u `auth.token`) | klijent → server: `match:find {career}`, `match:cancel`, `game:decide {sessionId, instanceId, choiceId}`, `game:resume`<br>server → klijent: `lobby:state`, `match:status`, `game:started`, `game:state` (reconnect), `game:notice`, `game:feed`, `game:ended` |
 
 Primjeri simulacije:
@@ -57,7 +57,8 @@ Validacija drugog direktorija sa sadržajem: `npm run validate -- <putanja>`. Ak
 - Stalni likovi (po 2 za svaku ulogu: Marko/Dora, Ana/Luka, Vera/Bruno) s odnosom −4…+4. Kad „odlučuju i oni”, prijatelj pomaže, a uvrijeđeni uzvraća.
 - Laži postaju tajne s odbrojavanjem koje same izađu; „Damage control” najviše 2× po životu; osveta kad je netko neprijatelj.
 - Povratni pozivi: lik na eventu „se sjeća” što ste radili ranije, tekstovi spominju ranije izbore, a u finalu ti život proleti pred očima.
-- Igra s prijateljima (T25): soba za 1–4 ljudi („Create a room for friends”, link `/r/KX4P`), svatko živi svoj život u istom gradu, a poglavlja su zajednički potez („Waiting for …”, „Meanwhile”); tko kasni 90 s (`AFK_SECONDS`), za njega igra grad.
+- Igra s prijateljima (T25): soba za 1–4 ljudi („Create a room for friends”, link `/r/KX4P`), svatko živi svoj život u istom gradu, a poglavlja su zajednički potez („Waiting for …”, „Meanwhile”); tko kasni 90 s (`AFK_SECONDS`), za njega igra grad. Domaćin bira vrijeme čekanja: Quick (½), Normal, Relaxed (×2) (T16), a nakon igre „Play again with this group” vraća u istu sobu (T17).
+- Anonimna mjerenja (T18): `STATS_TOKEN=tajna npm run start`, pa `curl -H "Authorization: Bearer tajna" localhost:3000/api/stats` → broj započetih i završenih života, soba, prosjek ljudi po sobi, % ponovne igre, % „Copy my life”, % sobe među načinima igre. U bazi je samo vrsta događaja, broj i vrijeme (bez korisnika, imena, emailova i IP-ova).
 - Pravi igrači u ulogama (T26): tko u čekaonici pristane („Call me he/she”), postaje prijatelj, simpatija ili suparnik u životima ostalih; kad treba „njegova” odluka, dobije karticu s pitanjem, a ako ne odgovori za 90 s, odlučuje odnos.
 - Recap: titula prema snu i životu, emoji po poglavlju, ključni trenuci, ljudi (pomogao/povrijedio), „Copy my life”, cijeli log; život se sprema u povijest i kolekciju titula.
 - Sadržaj je JSON u `packages/content/chapters/` (52 eventa), a validator provjerava tokene (`{friend}`, `{crush.he}`…), tagove, uloge, tajne i pokrivenost (svaki san ≥ 2 eventa, svaka mana mijenja tekst, svaki posao ima poseban izbor u ≥ 2 eventa).

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { api, type Career } from "../api";
 import { careerName } from "../format";
 import type { RoomView } from "../useGame";
-import type { LifeOptions } from "./Life";
+import { waitText, type LifeOptions } from "./Life";
 
 interface Props {
   room: RoomView;
@@ -18,10 +18,10 @@ interface Props {
 }
 
 /** T16: the host's choice of how long the room waits for someone (× the server's 90 s). */
-const PACES: { id: RoomView["pace"]; label: string; note: string }[] = [
-  { id: "quick", label: "Quick", note: "45 seconds" },
-  { id: "normal", label: "Normal", note: "90 seconds" },
-  { id: "relaxed", label: "Relaxed", note: "3 minutes" },
+const PACES: { id: RoomView["pace"]; label: string; seconds: number }[] = [
+  { id: "quick", label: "Quick", seconds: 45 },
+  { id: "normal", label: "Normal", seconds: 90 },
+  { id: "relaxed", label: "Relaxed", seconds: 180 },
 ];
 
 export function roomLink(code: string): string {
@@ -196,7 +196,7 @@ export function RoomScreen({ room, myUserId, update, leave, start, setPace }: Pr
                 onClick={() => void setPace?.(p.id)}
               >
                 <strong>{p.label}</strong>
-                <span className="small muted">{p.note}</span>
+                <span className="small muted">{waitText(room.waits?.[p.id] ?? p.seconds)}</span>
               </button>
             ))}
           </div>

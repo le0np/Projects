@@ -32,6 +32,8 @@ export interface Room {
   members: RoomMember[];
   state: "waiting" | "playing";
   createdAt: number;
+  /** T18: how many lives this room has started (2+ = they played again). */
+  rounds?: number;
 }
 
 export type JoinError = "not_found" | "started" | "full";
@@ -44,6 +46,8 @@ export interface RoomView {
   state: Room["state"];
   maxPlayers: number;
   pace: Pace;
+  /** T16: seconds of waiting for each pace (they follow the server's AFK time). */
+  waits: Record<Pace, number>;
 }
 
 export class Rooms {
@@ -57,6 +61,8 @@ export class Rooms {
   constructor(
     private readonly maxPlayers: number,
     private readonly now: () => number = Date.now,
+    /** T16: the server's AFK time, for the pace labels. */
+    private readonly afkSeconds = 90,
   ) {}
 
   /** Puts back a room saved before a restart. */
@@ -86,6 +92,7 @@ export class Rooms {
       state: room.state,
       maxPlayers: this.maxPlayers,
       pace: room.pace ?? "normal",
+      waits: Object.fromEntries(Object.entries(PACES).map(([k, f]) => [k, Math.round(this.afkSeconds * f)])) as Record<Pace, number>,
     };
   }
 
@@ -160,6 +167,7 @@ export class Rooms {
     if (room.hostId !== userId) return { ok: false, error: "not_host" };
     if (room.state !== "waiting") return { ok: false, error: "started" };
     room.state = "playing";
+    room.rounds = (room.rounds ?? 0) + 1;
     this.onChange(room.code);
     return { ok: true, room };
   }

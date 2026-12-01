@@ -29,6 +29,8 @@ export interface ServerConfig {
   afkSeconds: number;
   /** T15: how many guest accounts one IP may create per hour. */
   guestsPerIpPerHour: number;
+  /** T18: secret for `GET /api/stats` (Authorization: Bearer …); empty = the endpoint is off. */
+  statsToken: string | undefined;
   /** Directory with the built web client to serve, if any. */
   webDist: string | undefined;
 }
@@ -52,6 +54,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     legacyTown: env.LEGACY_TOWN === "1",
     afkSeconds: num(env.AFK_SECONDS, 90),
     guestsPerIpPerHour: num(env.GUESTS_PER_IP_PER_HOUR, 20),
+    statsToken: env.STATS_TOKEN || undefined,
     webDist: env.WEB_DIST || (existsSync(DEFAULT_WEB_DIST) ? DEFAULT_WEB_DIST : undefined),
   };
 }
