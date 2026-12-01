@@ -666,14 +666,19 @@ Projekt je bio pauziran do vlasnikovog suda o 5a. Vlasnik je u chatu s developer
 - Domaćin u čekaonici bira koliko soba čeka nekoga prije nego grad odigra njegovu godinu: Quick 45 s, Normal 90 s, Relaxed 3 min. Vide ga svi, vrijedi i za pitanja drugom igraču, preživi restart. Trajanje i rok za odluku iz izvornog T16 ne postoje u poglavljima, pa ih nema.
 - Na recapu u sobi „Play again with this group” vraća u istu čekaonicu.
 
+### T18: anonimna mjerenja (developer, 1. 12. 2026.)
+
+- `metric_events` broji starte, završetke, sobe, ponovne igre i „Copy my life”, bez ikakvih podataka o ljudima. Vlasnik ih čita na `GET /api/stats` s tajnim `STATS_TOKEN` iz `.env`.
+
 ## Zadnja automatizirana provjera
 
-Provedeno 1. prosinca 2026. (nakon T16 i T17):
+Provedeno 1. prosinca 2026. (nakon T18):
 
 | Provjera | Rezultat |
 | --- | --- |
-| `npm run check` | typecheck čist; 75 eventa (stari način) i 52 eventa poglavlja, 0 grešaka, 0 upozorenja; **176/176 testova** |
+| `npm run check` | typecheck čist; 75 eventa (stari način) i 52 eventa poglavlja, 0 grešaka, 0 upozorenja; **177/177 testova** |
 | `npm run sim:chapters` | 50 po snu: 32–54 %; `--lives 300 --seed qa3`: 33–61 %; povratnih poziva min 2 (1800/1800), prosjek 4,6; 0 ponovljenih eventa; replay 18/18 identičan; procjena 5,9–7,4 min |
+| `npm run e2e` (T18) | ✓ `/api/stats` nakon sobe s ponovnom igrom i jednim „Copy my life” točno odgovara odigranom |
 | `npm run e2e` (T16, T17) | ✓ domaćin bira vrijeme čekanja, prijatelj ga vidi i ne može mijenjati; „Play again with this group” vraća u čekaonicu |
 | `npm run e2e` (T30) | ✓ 103 kartice poglavlja (52 eventa + 35 „asks you”) stanu na 1280×800 i iPhone 13; e2e sam radi build |
 | `npm run e2e` (T29) | ✓ restart: život u tijeku vraćen nakon SIGTERM-a i novog servera (ista kartica nakon ponovnog spajanja i reloada), odigran do recapa |
@@ -705,7 +710,7 @@ Provedeno 1. prosinca 2026. (nakon T16 i T17):
 
 ## Sljedeći koraci
 
-1. **Sprint 5b i T29 (restart) su gotovi.** Čeka se QA (novi QA thread) i vlasnikov test igre u sobi s prijateljima. Mogući sljedeći koraci: još sadržaja za rijetke fokuse (dom nakon selidbe), pa Sprint 4 T18–T19 (metrike, priprema za deploy); T16 i T17 su gotovi.
+1. **Sprint 5b i T29 (restart) su gotovi.** Čeka se QA (novi QA thread) i vlasnikov test igre u sobi s prijateljima. Mogući sljedeći koraci: još sadržaja za rijetke fokuse (dom nakon selidbe), pa T19 (priprema za deploy); T16–T18 su gotovi.
 2. Nakon toga, po planu §9: M12 Sadržaj (humorističan ton, životne faze) i M13 Balans; QA je dodao istraživanje tržišta (`docs/research/market-research-2026-11-27.md`) s prijedlogom MVP-a za izlazak.
 
 ## Handoff za novi chat
