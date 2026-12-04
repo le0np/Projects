@@ -193,14 +193,14 @@ Sve je prošlo.
 
 ## Zadnja automatizirana provjera
 
-Provedeno 23. studenoga 2026. (nakon razrade elementalnih vještina):
+Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase):
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 102/102 prolazi. Novo u `tests/elements.test.ts`: produljenje elementa i granica od 1,5×, spajanje na razini 5 (Flame Vortex), potpisi elemenata na teškim udarcima, gesta blokira napad, zemlja usporava zamahe, hladnoća i zaleđivanje, zaleđeni neprijatelj stoji, koplje se vraća (i ne vraća bez vjetra), besplatni dupli skok koji se puni pri doskoku, salto, lebdenje, Gale Rush s okretnim udarcem, Blast Hop, Ice Slide, Rock Pillar, zrak zadržava kolutanje. Postojeći testovi prilagođeni (dva naboja Gale Rusha, cooldown nakon isteka elementa). |
-| `npm run e2e` | 64/64 prolazi. Novo: HUD pokazuje element i vrijeme, C sa zemljom podiže Rock Pillar i izbaci lika, R s vjetrom je Gale Rush. Prvi pokušaj je prekinut jer je izmjena teksta pomoći tijekom testa okinula reload dev servera. Ponovljeni prolaz je prošao. |
-| Ručno (Playwright skripte u `tools/scratch/`) | Nove poze, oružje s elementom usred zamaha, te u igri: zaleđivanje, razbijanje, spajanje, sva tri izmicanja, Gale Rush i koplje koje se vraća |
+| `npm test` | 112/112 prolazi. Novo u `tests/passives.test.ts`: Gale Rush ima 10 s za svaku klasu i razinu, a ostale sposobnosti affinity i dalje skraćuje. Svaki element ima pasiv, pasiv pripada samo klasi, klasa zraka ima dupli skok od početka (vatra s naučenim vjetrom nema), lakši pad i bolje upravljanje u zraku samo za klasu zraka, Gale Rush u zraku vraća skok, Ember Heart, Stoneskin, Flow (brža stamina i jeftinije kolutanje). Test mobilnosti u `skills.test.ts` prilagođen novoj tablici skokova. |
+| `npm run e2e` | 67/67 prolazi. Novo: kartice u kreatoru pokazuju pasiv, pomoć u HUD-u pokazuje Stoneskin, lik zraka ima dupli skok od početka. Test duplog skoka za lik zemlje sada prvo podiže Wind na razinu 4. |
+| Ručno (Playwright) | Korak Element u kreatoru: sve četiri kartice s pasivom, tekst stane, boja imena pasiva prati element |
 | `npm run build` | prolazi |
 
 ## Poznata ograničenja
@@ -223,18 +223,22 @@ Provedeno 23. studenoga 2026. (nakon razrade elementalnih vještina):
 - Ledena ljuska je jednostavan prozirni ikosaedar oko neprijatelja, a ne led koji prati oblik tijela.
 - Spajanje elemenata zbraja učinke oba elementa. Spojevi nemaju posebne efekte (npr. Flame Vortex nema vlastiti vrtlog vatre), samo ime i izmjenu boja.
 - Neprijatelji ne koriste elemente ni izmicanja.
+- Pasivi nemaju vlastiti vizualni efekt (npr. žar oko lika dok je Ember Heart aktivan). Vide se samo kroz brojke i tekst.
+- Test `a stone coat makes swings slower` ponekad padne kad se svi testovi vrte zajedno, jer se kombinacija udaraca bira nasumično. Samostalno prolazi. Postojalo je i prije ove promjene.
 
 ## Sljedeći koraci
 
-1. Vlasnik isproba razradu vještina: osjećaj duplog skoka i lebdenja (`mobilityConfig`), Gale Rush, elementalna izmicanja (`elementDodge`), trajanje i izgled elementa na oružju (`imbueConfig`, `render/ImbueVisuals.ts`) te spajanje na razini 5. Za brzo isprobavanje razina: u konzoli `__fourfold.player.abilities.upgrade('fire', 99)` (ponoviti do razine 5).
-2. Posebni efekti za spojeve (npr. vrtlog plamena za Flame Vortex, para za Steam Blade).
-3. Vlasnik isproba proširenje borbe: osjećaj kombinacija (brojke su u `config/combat.ts`, izgled u `config/moves.ts`), tajming parryja (`combatConfig.block.parryWindow`), bacanje koplja, dupli i visoki skok (`config/skills.ts`) i razine vještina na shrineu.
-4. Ako neki udarac izgleda loše, prilagoditi overlay ili dodati Tripo clipove `box_03` i `front_kick_02` (oko 20–30 kredita, samo uz dogovor).
-5. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
-6. Faza 5: Echo (pametnije praćenje, kontekstualni dijalog, Spirit Ward, Guardian's Embrace preko kuke `preventDeath`).
-7. Faza 6: bond sustav i stvorenja, ground mount, flying mount u Sky Trialu.
-8. Faza 7: tutorial, ostatak progresije (XP već daje bodove vještina), zvuk i polish. Faza 8: završna provjera.
-9. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
+1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
+2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
+3. Vlasnik isproba razradu vještina: osjećaj duplog skoka i lebdenja (`mobilityConfig`), Gale Rush, elementalna izmicanja (`elementDodge`), trajanje i izgled elementa na oružju (`imbueConfig`, `render/ImbueVisuals.ts`) te spajanje na razini 5. Za brzo isprobavanje razina: u konzoli `__fourfold.player.abilities.upgrade('fire', 99)` (ponoviti do razine 5).
+4. Posebni efekti za spojeve (npr. vrtlog plamena za Flame Vortex, para za Steam Blade).
+5. Vlasnik isproba proširenje borbe: osjećaj kombinacija (brojke su u `config/combat.ts`, izgled u `config/moves.ts`), tajming parryja (`combatConfig.block.parryWindow`), bacanje koplja, dupli i visoki skok (`config/skills.ts`) i razine vještina na shrineu.
+6. Ako neki udarac izgleda loše, prilagoditi overlay ili dodati Tripo clipove `box_03` i `front_kick_02` (oko 20–30 kredita, samo uz dogovor).
+7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
+8. Faza 5: Echo (pametnije praćenje, kontekstualni dijalog, Spirit Ward, Guardian's Embrace preko kuke `preventDeath`).
+9. Faza 6: bond sustav i stvorenja, ground mount, flying mount u Sky Trialu.
+10. Faza 7: tutorial, ostatak progresije (XP već daje bodove vještina), zvuk i polish. Faza 8: završna provjera.
+11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
 
 ## Handoff za novi chat
 
@@ -245,3 +249,4 @@ Provedeno 23. studenoga 2026. (nakon razrade elementalnih vještina):
 5. Proširenje borbe: kombinacije su u `WeaponDef.combos`, a nove kretnje u `config/moves.ts` (overlayi) i `animation/clipTools.ts` (zrcaljenje, overlay, `aim`). Vještine i razine su u `config/skills.ts` i `combat/Abilities.ts`, bacanje koplja u `combat/ThrownSpear.ts` i `CombatDirector.stepSpear`.
 6. Elementalne vještine: brojke su u `config/skills.ts`. Učinke elementa na udarce računa `combat/imbueEffects.ts`, a primjenjuje ih `CombatDirector` (`playerHits`, `applyImbue`, `explode`, `stoneSpike`, `rushSpin`, `elementDodge`, `slideHits`). Izmicanja i lebdenje su u `Player` (`startElementDodge`, `stepGlide`), zaleđivanje u `Status.ts` i `Enemy.freeze`, a izgled oružja u `render/ImbueVisuals.ts`.
 7. Važne granice: gameplay ne dira Three.js direktno, nego ide preko `CharacterView`, `CollisionWorld` i EventBusa. Sve brojke idu u `src/config/`. Tekst u igri je na engleskom. 3D modeli dolaze samo iz Tripa (bez Quaterniusa ili drugih paketa), preko `assets-src/manifest.json`. Tajne idu samo u `.env`.
+8. Pasivi klase su u `config/passives.ts`. Klasa je `AbilityState.affinity` (getter `passive`). Windborn se primjenjuje u `AbilityState.mobility` i `Player` (`stepGlide`, `stepCast`), Ember Heart i Stoneskin u `CombatDirector` (`playerHits`, `damagePlayer`), Flow u `Stamina.regenScale` i cijeni kolutanja u `Player`.
