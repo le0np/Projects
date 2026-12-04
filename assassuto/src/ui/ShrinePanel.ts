@@ -1,6 +1,7 @@
 import { abilities } from '../config/abilities';
 import { elements, type ElementId } from '../config/elements';
 import { regions } from '../config/regions';
+import { passives } from '../config/passives';
 import { MAX_SKILL_LEVEL, skills } from '../config/skills';
 import { h } from './dom';
 
@@ -13,6 +14,8 @@ export interface ShrineView {
   attunedRegions: string[];
   waystones: { name: string; lit: boolean }[];
   skillPoints: number;
+  /** Class passive (element chosen at character creation). */
+  passive: ElementId;
   skills: { element: ElementId; unlocked: boolean; level: number; cost: number | null }[];
 }
 
@@ -120,6 +123,7 @@ export class ShrinePanel {
       status,
       actions,
       h('div', { class: 'shrine-h', text: `Skills · ${v.skillPoints} point${v.skillPoints === 1 ? '' : 's'}` }),
+      h('div', { class: 'shrine-passive' }, h('strong', { text: `Passive · ${passives[v.passive].name}` }), h('small', { text: ` ${passives[v.passive].summary}` })),
       skillList,
       h('div', { class: 'shrine-h', text: 'Journey' }),
       travel,

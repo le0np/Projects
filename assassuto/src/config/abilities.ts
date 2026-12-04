@@ -13,6 +13,8 @@ export interface AbilityDef {
   description: string;
   /** Seconds of game time. */
   cooldown: number;
+  /** The cooldown is exactly `cooldown`: not shortened by affinity or skill level. */
+  fixedCooldown?: boolean;
   /** Time from the key press until the effect fires (wind-up of the cast animation). */
   castTime: number;
   /** Total time the caster is committed (cannot move or attack). */
@@ -121,8 +123,9 @@ export const abilities: Record<ElementId, AnyAbilityDef> = {
     kind: 'dash',
     element: 'air',
     name: 'Gale Rush',
-    description: 'Part of the Wind mobility skill: a lunge on the wind straight through enemies, untouchable, throwing them aside, ending in a spin strike. Two charges. Works in the air.',
-    cooldown: 5,
+    description: 'Part of the Wind mobility skill: a lunge on the wind straight through enemies, untouchable, throwing them aside, ending in a spin strike. Two charges, then a 10 s recharge. Works in the air.',
+    cooldown: 10,
+    fixedCooldown: true,
     castTime: 0.05,
     /** Dash plus the closing spin strike. */
     recovery: 0.68,

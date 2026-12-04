@@ -7,6 +7,8 @@ export class Stamina {
   value: number;
   exhausted = false;
   private sinceUse = 0;
+  /** Multiplier on regeneration (Flow passive). */
+  regenScale = 1;
 
   constructor(private readonly cfg: StaminaCfg = playerConfig.stamina) {
     this.value = cfg.max;
@@ -38,7 +40,7 @@ export class Stamina {
     }
     if (holdRegen) return;
     this.sinceUse += dt;
-    if (this.sinceUse >= this.cfg.regenDelay) this.value = Math.min(this.cfg.max, this.value + this.cfg.regenPerSec * dt);
+    if (this.sinceUse >= this.cfg.regenDelay) this.value = Math.min(this.cfg.max, this.value + this.cfg.regenPerSec * this.regenScale * dt);
     if (this.exhausted && this.value >= this.cfg.exhaustedThreshold) this.exhausted = false;
   }
 }

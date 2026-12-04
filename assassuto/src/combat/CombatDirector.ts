@@ -17,6 +17,7 @@ import { aimVelocity, Projectiles, type CapsuleTarget } from './Projectiles';
 import { ThrownSpear } from './ThrownSpear';
 import type { Imbue } from './Abilities';
 import { galeRush, imbueConfig } from '../config/skills';
+import { passiveDamage, passiveDefense } from '../config/passives';
 import { imbueElements, spearImbue, weaponHitMods, type WeaponHitMods } from './imbueEffects';
 import { ImbueVisuals } from '../render/ImbueVisuals';
 import type { InputManager } from '../input/InputManager';
@@ -367,6 +368,8 @@ export class CombatDirector {
     const heavy = atk.input === 'heavy' || atk.ender || isFinisher;
     const im = weaponHitMods(imbue, heavy);
     const glow = imbue ? elements[imbue.element].glow : undefined;
+    // Ember Heart (fire class): hurt, you hit harder.
+    const fury = passiveDamage(player.abilities.passive, player.combatant.health / player.combatant.opts.maxHealth);
     for (const e of this.enemies) {
       if (!e.alive || e.combatant.alreadyHitBy(atk.instance)) continue;
       if (isFinisher && this.finisher?.enemy !== e) continue;
@@ -381,7 +384,7 @@ export class CombatDirector {
       if (shatter) e.thaw();
       const hit: HitInfo = {
         instance: atk.instance,
-        damage: execute ? e.combatant.health : Math.round(def.damage * (ender?.damage ?? 1) * im.damage * (shatter ? im.shatter : 1)),
+        damage: execute ? e.combatant.health : Math.round(def.damage * (ender?.damage ?? 1) * im.damage * (shatter ? im.shatter : 1) * fury),
         poise: def.poise * (ender?.poise ?? 1) * im.poise * (shatter ? 2 : 1),
         knockback: isFinisher ? def.knockback / Math.max(0.2, e.def.knockbackTaken) : def.knockback * (ender?.knockback ?? 1) * im.knockback,
         launch: def.launch,
@@ -776,6 +779,9 @@ export class CombatDirector {
    */
   private damagePlayer(player: Player, hit: HitInfo, from: { x: number; z: number }, now: number, attacker: Enemy | null): string {
     const pc = player.combatant;
+    // Stoneskin (earth class): blows land softer and push less.
+    const skin = passiveDefense(player.abilities.passive);
+    if (skin.damage !== 1) hit = { ...hit, damage: Math.max(1, Math.round(hit.damage * skin.damage)), knockback: hit.knockback * skin.knockback };
     const fromFront = isInFront({ x: player.motor.x, z: player.motor.z, facing: player.facing }, from);
     const { outcome, staminaCost } = resolveHit(pc, hit, { now, stamina: player.stamina.value, fromFront });
     const at = new THREE.Vector3(player.motor.x, player.motor.y + 1.2, player.motor.z);

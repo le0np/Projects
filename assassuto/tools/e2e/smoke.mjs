@@ -92,6 +92,7 @@ try {
   check((await page.textContent('.form-error'))?.includes('at least 2'), 'creator: empty name is rejected');
   await page.fill('.creator-body input[type=text]', 'Aria');
   await page.click('[data-next]');
+  check((await page.textContent('[data-passive=air]'))?.includes('Windborn'), 'creator: element cards show the class passive');
   await page.click('[data-element=water]');
   await page.waitForTimeout(1500);
   check((await state()).region === 'glacemere', 'creator: choosing Water previews Glacemere');
@@ -276,8 +277,11 @@ try {
   check(await poll(async () => (await state()).imbue === 'earth', 20, 150), 'imbue: Z coats the weapon in earth');
   await shot('15c-imbue');
 
-  // Wind mobility: with air unlocked, Space in the air jumps again.
-  await page.evaluate(() => window.__fourfold.player.abilities.unlock('air'));
+  // Class passive is listed under the controls.
+  check((await page.textContent('.help-passive'))?.includes('Stoneskin'), 'HUD: help shows the class passive (Stoneskin)');
+  // Wind mobility: an earth character who learns wind jumps again in the air from wind level 4
+  // (the wind class has it from the start through its Windborn passive).
+  await page.evaluate(() => { const a = window.__fourfold.player.abilities; a.unlock('air'); for (let i = 0; i < 3; i++) a.upgrade('air', 99); });
   await page.keyboard.press('Space');
   await poll(async () => { const s = await state(); return !s.grounded && s.vy < 4; }, 60, 30);
   await page.keyboard.press('Space');
@@ -412,6 +416,11 @@ try {
     await shot(`20-${element}`);
     await page.keyboard.press('Space');
     check(await poll(async () => (await state()).grounded === false, 40, 30), `${element}: jump leaves the ground`);
+    if (element === 'air') {
+      await poll(async () => { const s = await state(); return !s.grounded && s.vy < 4; }, 60, 30);
+      await page.keyboard.press('Space');
+      check(await poll(async () => (await state()).jumpBurst === 'air', 30, 60), 'air: Windborn double jump from the start');
+    }
     check(await poll(async () => (await state()).grounded === true), `${element}: lands again`);
     await page.keyboard.down('KeyW');
     const moved = await poll(async () => {

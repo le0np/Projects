@@ -424,6 +424,7 @@ export class Game {
     const view = await createPlayerView(look, this.assets);
     this.player = new Player(view, this.bus, save.equipment.weapon, save.character.element, save.progression.unlockedElements, save.equipment.ability, save.progression.skills);
     this.player.abilities.loadCooldowns(save.cooldowns);
+    this.hud.setPassive(save.character.element);
     this.scene.add(view.object);
     region.setAttuned(save.discoveries.includes(shrineId(region.def.id)));
     for (const w of region.waystones) w.setLit(save.discoveries.includes(w.id));
@@ -736,6 +737,7 @@ export class Game {
       attunedRegions: Object.keys(regions).filter((id) => save.discoveries.includes(shrineId(id))),
       waystones: region.waystones.map((w) => ({ name: w.name, lit: w.lit })),
       skillPoints: save.progression.skillPoints,
+      passive: this.player!.abilities.passive,
       skills: elementOrder.map((el) => ({
         element: el,
         unlocked: this.player!.abilities.unlocked.has(el),

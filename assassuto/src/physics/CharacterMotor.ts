@@ -42,6 +42,8 @@ export class CharacterMotor {
   grounded = true;
   /** Multiplier on gravity (wind skill falls slower). */
   gravityScale = 1;
+  /** Multiplier on air steering (Windborn passive). */
+  airControl = 1;
   private airTime = 0;
   private jumpBufferTimer = 0;
   private jumpedThisAir = false;
@@ -69,7 +71,7 @@ export class CharacterMotor {
     const wishX = input.moveX * input.speed;
     const wishZ = input.moveZ * input.speed;
     const hasInput = input.moveX !== 0 || input.moveZ !== 0;
-    const accel = this.grounded ? (hasInput ? cfg.groundAccel : cfg.groundDecel) : cfg.airAccel;
+    const accel = this.grounded ? (hasInput ? cfg.groundAccel : cfg.groundDecel) : cfg.airAccel * this.airControl;
     const dvx = wishX - this.vx;
     const dvz = wishZ - this.vz;
     const dvLen = Math.hypot(dvx, dvz);

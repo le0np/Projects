@@ -21,7 +21,10 @@ export interface SkillTier {
 }
 
 export interface MobilityTier {
-  /** Extra jumps in the air (Space while airborne). No cooldown: they recharge on landing. */
+  /**
+   * Extra jumps in the air (Space while airborne) from the skill alone. No cooldown: they recharge on
+   * landing. The wind class adds its Windborn passive on top (config/passives.ts).
+   */
   airJumps: number;
   /** Hold Space on the ground, release: a jump pushed up by compressed air. */
   highJump: boolean;
@@ -59,17 +62,17 @@ export const skills: Record<ElementId, { name: string; summary: string; levels: 
   },
   air: {
     name: 'Wind (mobility)',
-    summary: 'Movement skill: double jump (no cooldown), high jump, gliding, Gale Rush, and a whirlwind weapon that brings a thrown spear back.',
-    levels: tiers(['Double jump, Gale Rush (2 charges), Gust Weapon', 'High jump: hold Space, release', 'Glide: hold Space while falling', 'Triple jump, longer glide', 'Three Gale Rush charges; fuse two elements on the weapon']),
+    summary: 'Movement skill: Gale Rush, high jump, gliding, an extra air jump, and a whirlwind weapon that brings a thrown spear back. Wind-born heroes double jump from the start.',
+    levels: tiers(['Gale Rush (2 charges, 10 s), Gust Weapon', 'High jump: hold Space, release', 'Glide: hold Space while falling', 'One more air jump, longer glide', 'Three Gale Rush charges; fuse two elements on the weapon']),
   },
 };
 
 export const mobility: MobilityTier[] = [
-  { airJumps: 1, highJump: false, dashCharges: 2, hover: 0 },
-  { airJumps: 1, highJump: true, dashCharges: 2, hover: 0 },
-  { airJumps: 1, highJump: true, dashCharges: 2, hover: 1.2 },
-  { airJumps: 2, highJump: true, dashCharges: 2, hover: 2 },
-  { airJumps: 2, highJump: true, dashCharges: 3, hover: 2.5 },
+  { airJumps: 0, highJump: false, dashCharges: 2, hover: 0 },
+  { airJumps: 0, highJump: true, dashCharges: 2, hover: 0 },
+  { airJumps: 0, highJump: true, dashCharges: 2, hover: 1.2 },
+  { airJumps: 1, highJump: true, dashCharges: 2, hover: 2 },
+  { airJumps: 1, highJump: true, dashCharges: 3, hover: 2.5 },
 ];
 
 export const mobilityConfig = {
@@ -79,8 +82,6 @@ export const mobilityConfig = {
   airFlipTime: 0.5,
   /** Falling speed while gliding (hold Space). */
   hoverFallSpeed: 1.6,
-  /** With the wind skill the player always falls a little slower. */
-  airGravityScale: 0.88,
   /** Hold Space this long on the ground to charge a high jump; a shorter tap is a normal jump. */
   highJumpCharge: 0.35,
   /** Releasing earlier than this is a normal jump (fires on release). */

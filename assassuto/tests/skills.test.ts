@@ -49,15 +49,21 @@ describe('skill levels', () => {
     expect([b.tryCast().ok, b.tryCast().ok, b.tryCast().ok, b.tryCast().ok]).toEqual([true, true, true, false]);
   });
 
-  it('mobility needs the air element; level 2 adds the high jump, level 4 a third jump', () => {
+  it('mobility needs the air element; level 2 adds the high jump, level 4 an air jump (one more for the wind class)', () => {
     expect(new AbilityState('fire').mobility.airJumps).toBe(0);
     const a = new AbilityState('fire', ['fire', 'air']);
-    expect(a.mobility).toMatchObject({ airJumps: 1, highJump: false });
+    expect(a.mobility).toMatchObject({ airJumps: 0, highJump: false });
     a.upgrade('air', 99);
     expect(a.mobility.highJump).toBe(true);
     a.upgrade('air', 99);
     a.upgrade('air', 99);
-    expect(a.mobility.airJumps).toBe(2);
+    expect(a.mobility.airJumps).toBe(1);
+    const w = new AbilityState('air');
+    expect(w.mobility.airJumps).toBe(2 - 1);
+    w.upgrade('air', 99);
+    w.upgrade('air', 99);
+    w.upgrade('air', 99);
+    expect(w.mobility.airJumps).toBe(2);
   });
 });
 

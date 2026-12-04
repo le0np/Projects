@@ -1,5 +1,6 @@
 import { abilities, abilityConfig, type AnyAbilityDef } from '../config/abilities';
 import { elementOrder, type ElementId } from '../config/elements';
+import { passiveConfig } from '../config/passives';
 import { elementDodge, imbueConfig, type ElementDodgeDef, levelCost, MAX_SKILL_LEVEL, mobility, skills, type MobilityTier, type SkillTier } from '../config/skills';
 
 export type DodgeElement = keyof typeof elementDodge;
@@ -60,10 +61,20 @@ export class AbilityState {
     return skills[el].levels[this.level(el) - 1];
   }
 
-  /** Air is the mobility skill; without it there is no double jump or high jump. */
+  /**
+   * Air is the mobility skill. The wind class (Windborn passive) double jumps from the start and gets
+   * one air jump more than the skill gives; others learn an air jump from wind level 4.
+   */
   get mobility(): MobilityTier & { unlocked: boolean } {
     const unlocked = this.unlocked.has('air');
-    return unlocked ? { ...mobility[this.level('air') - 1], unlocked } : { airJumps: 0, highJump: false, dashCharges: 1, hover: 0, unlocked };
+    if (!unlocked) return { airJumps: 0, highJump: false, dashCharges: 1, hover: 0, unlocked };
+    const tier = mobility[this.level('air') - 1];
+    return { ...tier, airJumps: tier.airJumps + (this.affinity === 'air' ? passiveConfig.air.airJumps : 0), unlocked };
+  }
+
+  /** The class passive (element chosen at character creation). */
+  get passive(): ElementId {
+    return this.affinity;
   }
 
   /** Points needed for the next level, or null at max level / locked. */
@@ -161,6 +172,7 @@ export class AbilityState {
   }
 
   maxCooldown(el: ElementId): number {
+    if (abilities[el].fixedCooldown) return abilities[el].cooldown;
     return abilities[el].cooldown * (el === this.affinity ? abilityConfig.affinity.cooldown : 1) * this.tier(el).cooldown;
   }
 

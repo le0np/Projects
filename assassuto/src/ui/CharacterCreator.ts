@@ -1,4 +1,5 @@
 import { ageRange, hairColors, hairStyles, heightRange, suggestedNames, validateName } from '../config/creator';
+import { passives } from '../config/passives';
 import { echoConnections, echoForms, echoHues, echoMemoryExamples, echoPersonalities, echoRelationships, type EchoForm, type EchoPersonality } from '../config/echo';
 import { elementOrder, elements, type ElementId } from '../config/elements';
 import { regionOrder, regions } from '../config/regions';
@@ -252,6 +253,7 @@ export class CharacterCreator {
       const b = h('button', { class: `el-card${id === this.state.element ? ' selected' : ''}`, attrs: { 'data-element': id, style: `--el:${hex(e.color)}` } },
         h('span', { class: 'el-name', text: e.name }),
         h('span', { class: 'el-tag', text: e.tagline }),
+        h('span', { class: 'el-passive', attrs: { 'data-passive': id } }, h('b', { text: `Passive · ${passives[id].name}` }), ` ${passives[id].summary}`),
         h('span', { class: 'el-region', text: `Begins in ${r.name}` }),
       );
       b.addEventListener('click', () => {
@@ -262,7 +264,7 @@ export class CharacterCreator {
       });
       return b;
     });
-    return [h('div', { class: 'el-grid' }, ...cards), h('div', { class: 'hint', text: 'You can discover the other elements later in your journey.' })];
+    return [h('div', { class: 'el-grid' }, ...cards), h('div', { class: 'hint', text: 'Your element is your class: its passive stays with you. The other elements can be learned later, without their passives.' })];
   }
 
   private echoStep(): Node[] {

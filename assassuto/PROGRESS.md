@@ -174,6 +174,23 @@ Faze 1–4 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu,
 
 Sve je prošlo.
 
+## Napravljeno 4. prosinca 2026.
+
+### Gale Rush 10 s i pasivne vještine klase
+
+**Zahtjev vlasnika:** Gale Rush (prva vještina zraka) treba cooldown od 10 s. Svaka klasa treba pasivnu vještinu. Za zrak je to dupli skok, jer zračni likovi trebaju biti razigrani: klasa mora biti zabavna za kretanje i navigaciju, a kasnije će moći i letjeti.
+
+**Odluke:**
+- **Gale Rush**: osnovni cooldown je 10 s (bio 5) i novo polje `fixedCooldown` znači da ga ne skraćuju ni affinity (×0,8) ni razina. Prije je klasa zraka na razini 1 imala 4 s. Naboji ostaju (2, na razini 5 tri): cooldown od 10 s kreće nakon zadnjeg naboja. Ostale sposobnosti (Ember Burst 9 s, Tidal Surge 8 s, Stone Aegis 16 s) nisu dirane.
+- **Klasa = element odabran pri izradi lika** (`AbilityState.affinity`, getter `passive`). Pasiv je uvijek uključen. Elementi naučeni kasnije na shrineu daju vještine (R, Z, C), ali ne i pasiv.
+- Pasivi su u `config/passives.ts` (`passives` za tekst, `passiveConfig` za brojke, `passiveDamage` i `passiveDefense` kao čiste funkcije):
+  - **Windborn** (zrak): dupli skok od početka. Tablica `mobility` sada daje skokove samo od vještine (0 do razine 3, 1 od razine 4), a Windborn dodaje +1. Klasa zraka ima dupli skok od početka i trostruki od razine 4, a ostale klase koje nauče vjetar dobiju jedan skok u zraku na razini 4. Uz to klasa zraka ima lakši pad (gravitacija ×0,88, prije za sve s vjetrom), 1,8× jače upravljanje u zraku (`CharacterMotor.airControl`) i Gale Rush u zraku vraća jedan potrošeni skok, pa se skok, iskorak i skok mogu ulančati.
+  - **Ember Heart** (vatra, agresija): ispod 40 % zdravlja udarci oružjem i šakama ×1,25 štete (`CombatDirector.playerHits`).
+  - **Flow** (voda, fluidnost): stamina se puni ×1,4 brže (`Stamina.regenScale`), kolutanje i izmicanje troše 30 % manje stamine.
+  - **Stoneskin** (zemlja, izdržljivost): primljena šteta ×0,85, odbacivanje ×0,6 (`CombatDirector.damagePlayer`). Množi se sa Stone Aegisom.
+- Prikaz: kartice elemenata u kreatoru imaju red "Passive · ime" (`data-passive`), pomoć u HUD-u (H) ima red s pasivom klase, a shrine panel ga pokazuje iznad vještina. Tekst ispod kartica sada kaže da je element klasa.
+- Let je ostavljen za kasnije (vlasnik: "kasnije"). Windborn je zamišljen kao temelj: lakši pad, upravljanje u zraku i ulančavanje skoka i iskoraka.
+
 ## Zadnja automatizirana provjera
 
 Provedeno 23. studenoga 2026. (nakon razrade elementalnih vještina):

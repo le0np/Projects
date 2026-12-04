@@ -66,11 +66,15 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
   - **Tidal Surge** (voda): val u stošcu ispred igrača odbacuje neprijatelje, prekida im napade, usporava ih na pola brzine i ispire strijele u letu.
   - **Stone Aegis** (zemlja): udarni val i kameni oklop na 7 s. Dok traje, igrač prima pola štete i ne može se zateturati ni srušiti.
   - **Wind** (zrak) je vještina mobilnosti:
-    - **Dupli skok** (Space u zraku) je besplatan: nema cooldown ni staminu i puni se pri doskoku. Lik pritom napravi salto.
+    - **Skok u zraku** (Space u zraku) je besplatan: nema cooldown ni staminu i puni se pri doskoku. Lik pritom napravi salto. Klasa zraka ima dupli skok od početka (pasiv Windborn). Ostale klase koje nauče vjetar dobiju jedan skok u zraku tek na razini 4.
     - **Visoki skok** na jastuku zraka: drži Space na tlu, pa pusti.
     - **Lebdenje** (od razine 3): drži Space pritisnut u zraku dok padaš i vjetar te spušta polako.
-    - S vjetrom lik uvijek pada malo sporije.
-    - **Gale Rush** (R) ima 2 naboja (3 na razini 5). To je iskorak na vjetru kroz neprijatelje: nedodirljiv si, pogođene odbacuje u stranu i ostavlja trag vjetra, a završava okretnim udarcem oko lika. Radi i u skoku.
+    - **Gale Rush** (R) ima 2 naboja (3 na razini 5), a nakon zadnjeg kreće **cooldown od točno 10 s** (ne skraćuju ga ni affinity ni razina). To je iskorak na vjetru kroz neprijatelje: nedodirljiv si, pogođene odbacuje u stranu i ostavlja trag vjetra, a završava okretnim udarcem oko lika. Radi i u skoku.
+- **Pasivne vještine klase**: element odabran pri izradi lika je klasa i nosi pasiv koji je uvijek uključen (bez tipke i cooldowna). Elementi naučeni kasnije na shrineu ne daju pasiv. Pasiv piše na karticama elemenata u kreatoru, u pomoći (H) i na shrineu. Brojke su u `config/passives.ts`.
+  - **Windborn** (zrak): dupli skok od početka (trostruki s Wind razinom 4), lakši pad (gravitacija ×0,88), 1,8× bolje upravljanje u zraku, a Gale Rush u zraku vraća potrošeni skok, pa se skok, iskorak i opet skok mogu ulančati.
+  - **Ember Heart** (vatra): ispod 40 % zdravlja udarci oružjem i šakama nanose 25 % više štete.
+  - **Flow** (voda): stamina se puni 40 % brže, a kolutanje i izmicanje troše 30 % manje stamine.
+  - **Stoneskin** (zemlja): 15 % manje primljene štete i 40 % manje odbacivanja.
   - **Element na oružju (Z)**: ruka prijeđe preko oštrice i odabrani element obavije oružje (ili šake) na 20–30 s, ovisno o razini. Oštrica svijetli u boji elementa i ostavlja trag zamaha, a HUD pokazuje naziv i preostalo vrijeme. Perfect parry dodaje 4 s, a zadnji udarac kombinacije 3 s, najviše do 1,5× trajanja. Cooldown (10 s) kreće tek kad element nestane.
     - **Vatra**: udarci pale. Teški udarac, zadnji udarac kombinacije ili finisher izazovu malu eksploziju.
     - **Voda/led**: udarci usporavaju i slažu hladnoću. 3 udarca zalede neprijatelja (ne miče se ni ne napada 2,6 s), a teški udarac zaleđenog razbije za ×2,5 štete.
@@ -81,7 +85,7 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
     - **Blast Hop** (vatra): eksplozija na mjestu i salto unatrag.
     - **Ice Slide** (voda): nisko klizanje po ledenom tragu. Lik je nedodirljiv, a neprijatelje na putu sapliće, smoči i ohladi.
     - **Rock Pillar** (zemlja): kameni stup izbaci lika visoko u zrak, uz udarni val koji ruši.
-  - **Razine vještina**: svaka elementalna vještina ima 5 razina koje jačaju sposobnost, izmicanje i element na oružju (šteta, doseg, cooldown, trajanje). Wind po razinama dodaje visoki skok, lebdenje, trostruki skok i treći naboj Gale Rusha. Bodovi se dobivaju iskustvom od neprijatelja (1 bod na 100 XP) i attuneom shrinea, a troše se na shrineu (razina 2 košta 1 bod, 3 košta 2, 4 košta 3, 5 košta 4).
+  - **Razine vještina**: svaka elementalna vještina ima 5 razina koje jačaju sposobnost, izmicanje i element na oružju (šteta, doseg, cooldown, trajanje). Wind po razinama dodaje visoki skok, lebdenje, još jedan skok u zraku i treći naboj Gale Rusha. Bodovi se dobivaju iskustvom od neprijatelja (1 bod na 100 XP) i attuneom shrinea, a troše se na shrineu (razina 2 košta 1 bod, 3 košta 2, 4 košta 3, 5 košta 4).
   - Cooldowni se prikazuju u HUD-u (dolje desno) i spremaju u save kao preostalo vrijeme igre.
 - **Tri vrste neprijatelja** (GDD 10), svi na Tripo modelu Raidera, pa nisu trebali dodatni krediti:
   - **Dune Raider**: uravnotežen borac s mačem.
@@ -110,7 +114,7 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
 | miš / kotačić | kamera / zoom |
 | Shift | sprint |
 | Ctrl | hodanje |
-| Space | skok, u zraku dupli skok (s vjetrom), držati u zraku: lebdenje |
+| Space | skok, u zraku dupli skok (klasa zraka, ostali s Wind razinom 4), držati u zraku: lebdenje (Wind razina 3) |
 | C ili Alt | izmicanje (s vatrom, vodom ili zemljom: elementalno izmicanje) |
 | LMB / J | lagani napad |
 | RMB / K | teški napad |

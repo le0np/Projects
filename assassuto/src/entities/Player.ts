@@ -4,6 +4,7 @@ import { AttackRunner, type AttackPlan } from '../combat/AttackRunner';
 import { AbilityState, type DodgeElement, type ElementDodgeDef, type Imbue } from '../combat/Abilities';
 import { weaponHitMods } from '../combat/imbueEffects';
 import { poses } from '../config/moves';
+import { passiveConfig } from '../config/passives';
 import { imbueConfig, mobilityConfig } from '../config/skills';
 import { Combatant } from '../combat/Combatant';
 import type { AnyAbilityDef } from '../config/abilities';
@@ -136,6 +137,8 @@ export class Player {
     skillLevels: Partial<Record<ElementId, number>> = {},
   ) {
     this.abilities = new AbilityState(element, unlocked, selected, skillLevels);
+    // Flow (water class): stamina comes back faster.
+    if (element === 'water') this.stamina.regenScale = passiveConfig.water.staminaRegen;
     this.runner = new AttackRunner(weapons[weaponId] ?? weapons.sword);
     if (weaponId !== 'fists' && weapons[weaponId]) this.lastArmed = weaponId;
   }
@@ -245,7 +248,11 @@ export class Player {
     if (!cast.fired && cast.t >= d.castTime) {
       cast.fired = true;
       this.abilityEvent = { def: d, damageScale: cast.damageScale, area: cast.area, x: this.motor.x, y: this.motor.y, z: this.motor.z, facing: this.facing, instance: cast.instance };
-      if (d.kind === 'dash') this.dash = { t: 0, dir: { x: Math.sin(this.facing), z: Math.cos(this.facing) }, instance: cast.instance };
+      if (d.kind === 'dash') {
+        this.dash = { t: 0, dir: { x: Math.sin(this.facing), z: Math.cos(this.facing) }, instance: cast.instance };
+        // Windborn: a rush in the air gives a used air jump back, so dash and jump chain together.
+        if (!this.motor.grounded && this.abilities.passive === 'air' && passiveConfig.air.rushRestoresJump) this.airJumpsUsed = Math.max(0, this.airJumpsUsed - 1);
+      }
       if (d.kind === 'aegis') {
         this.aegisT = d.duration;
         this.combatant.armored = true;
@@ -330,12 +337,13 @@ export class Player {
     if (canAct && !this.cast && !this.edodge && input.wasPressed('dodge') && this.dodgeT < 0 && this.runner.cancelable && this.motor.grounded) {
       const dir = moving ? { x: mx, z: mz } : { x: -Math.sin(this.facing), z: -Math.cos(this.facing) };
       // Fire, water and earth replace the roll with their own move while it is ready.
-      if (this.stamina.value >= combatConfig.dodge.stamina) {
+      const dodgeCost = combatConfig.dodge.stamina * (this.abilities.passive === 'water' ? passiveConfig.water.dodgeCost : 1);
+      if (this.stamina.value >= dodgeCost) {
         const ed = this.abilities.tryElementDodge();
         if (ed.ok) {
-          this.stamina.spend(combatConfig.dodge.stamina);
+          this.stamina.spend(dodgeCost);
           this.startElementDodge(ed, moving ? { x: mx, z: mz } : null, ctx);
-        } else if (this.dodgeCooldown <= 0 && this.stamina.spend(combatConfig.dodge.stamina)) this.startDodge(dir);
+        } else if (this.dodgeCooldown <= 0 && this.stamina.spend(dodgeCost)) this.startDodge(dir);
       }
     }
     if (input.wasPressed('block')) {
@@ -588,12 +596,14 @@ export class Player {
 
   /**
    * Gliding (wind skill level 3+): hold Space, pressed in the air, while falling and the wind carries
-   * you down slowly for a few seconds per jump. The wind skill also makes every fall a little floatier.
+   * you down slowly for a few seconds per jump. The wind class also falls a little floatier.
    */
   private stepGlide(dt: number, input: InputManager, now: number): void {
-    const mob = this.abilities.mobility;
     const m = mobilityConfig;
-    this.motor.gravityScale = mob.unlocked ? m.airGravityScale : 1;
+    // Windborn (wind class): floatier falls and sharper steering in the air.
+    const windborn = this.abilities.passive === 'air';
+    this.motor.gravityScale = windborn ? passiveConfig.air.gravityScale : 1;
+    this.motor.airControl = windborn ? passiveConfig.air.airControl : 1;
     if (this.motor.grounded) this.airHold = false;
     else if (input.wasPressed('jump')) this.airHold = true;
     if (!input.isDown('jump')) this.airHold = false;

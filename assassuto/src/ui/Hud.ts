@@ -1,3 +1,5 @@
+import type { ElementId } from '../config/elements';
+import { passives } from '../config/passives';
 /** In-game DOM overlay: stamina, region banner, controls help and debug readout. */
 export class Hud {
   readonly root: HTMLElement;
@@ -12,6 +14,15 @@ export class Hud {
   private bannerTimer = 0;
   private staminaVisible = 0;
 
+  /** Shows the class passive under the controls. */
+  setPassive(el: ElementId): void {
+    const line = this.helpEl.querySelector<HTMLElement>('.help-passive');
+    if (!line) return;
+    const p = passives[el];
+    line.hidden = false;
+    line.innerHTML = `<b>Passive · ${p.name}</b> ${p.summary}`;
+  }
+
   constructor(parent: HTMLElement) {
     this.root = el('div', 'hud');
     this.staminaEl = el('div', 'stamina');
@@ -24,7 +35,7 @@ export class Hud {
       <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</div>
       <div><kbd>Mouse</kbd> Camera &nbsp; <kbd>Wheel</kbd> Zoom</div>
       <div><kbd>Shift</kbd> Sprint &nbsp; <kbd>Ctrl</kbd> Walk</div>
-      <div><kbd>Space</kbd> Jump (Wind: again in the air, hold to glide) &nbsp; <kbd>C</kbd>/<kbd>Alt</kbd> Dodge (element move)</div>
+      <div><kbd>Space</kbd> Jump (Windborn: again in the air; Wind Lv 3: hold to glide) &nbsp; <kbd>C</kbd>/<kbd>Alt</kbd> Dodge (element move)</div>
       <div><kbd>LMB</kbd> Punch / light &nbsp; <kbd>RMB</kbd> Kick / heavy</div>
       <div><kbd>Q</kbd> Hold to block, tap right before a hit to parry</div>
       <div><kbd>Tab</kbd> Lock on &nbsp; <kbd>F</kbd> Finisher</div>
@@ -32,7 +43,8 @@ export class Hud {
       <div><kbd>R</kbd> Elemental ability &nbsp; <kbd>Z</kbd> Imbue weapon (again at Lv 5: fuse) &nbsp; <kbd>V</kbd> Switch element</div>
       <div><kbd>E</kbd> Interact</div>
       <div><kbd>H</kbd> Toggle help &nbsp; <kbd>F3</kbd> Debug</div>
-      <div><kbd>Esc</kbd> Pause</div>`;
+      <div><kbd>Esc</kbd> Pause</div>
+      <div class="help-passive" hidden></div>`;
     this.debugEl = el('div', 'debug');
     this.debugEl.hidden = true;
     this.pauseEl = el('div', 'pause');
