@@ -123,7 +123,7 @@ export const abilities: Record<ElementId, AnyAbilityDef> = {
     kind: 'dash',
     element: 'air',
     name: 'Gale Rush',
-    description: 'Part of the Wind mobility skill: a lunge on the wind straight through enemies, untouchable, throwing them aside, ending in a spin strike. Two charges, then a 10 s recharge. Works in the air.',
+    description: 'Part of the Wind mobility skill: a lunge on the wind straight through enemies, untouchable, throwing them aside, ending in a spin strike. Every rush starts a 10 s recharge. Works in the air.',
     cooldown: 10,
     fixedCooldown: true,
     castTime: 0.05,

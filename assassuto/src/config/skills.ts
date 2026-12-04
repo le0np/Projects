@@ -28,7 +28,7 @@ export interface MobilityTier {
   airJumps: number;
   /** Hold Space on the ground, release: a jump pushed up by compressed air. */
   highJump: boolean;
-  /** Gale Rush charges before the cooldown starts. */
+  /** Gale Rush uses before the cooldown starts (1: every rush starts the 10 s cooldown). */
   dashCharges: number;
   /** Hold Space while falling to glide down on the wind (seconds of hover per jump, 0 = none). */
   hover: number;
@@ -63,16 +63,16 @@ export const skills: Record<ElementId, { name: string; summary: string; levels: 
   air: {
     name: 'Wind (mobility)',
     summary: 'Movement skill: Gale Rush, high jump, gliding, an extra air jump, and a whirlwind weapon that brings a thrown spear back. Wind-born heroes double jump from the start.',
-    levels: tiers(['Gale Rush (2 charges, 10 s), Gust Weapon', 'High jump: hold Space, release', 'Glide: hold Space while falling', 'One more air jump, longer glide', 'Three Gale Rush charges; fuse two elements on the weapon']),
+    levels: tiers(['Gale Rush (10 s), Gust Weapon', 'High jump: hold Space, release', 'Glide: hold Space while falling', 'One more air jump, longer glide', 'Longer, harder Gale Rush; fuse two elements on the weapon']),
   },
 };
 
 export const mobility: MobilityTier[] = [
-  { airJumps: 0, highJump: false, dashCharges: 2, hover: 0 },
-  { airJumps: 0, highJump: true, dashCharges: 2, hover: 0 },
-  { airJumps: 0, highJump: true, dashCharges: 2, hover: 1.2 },
-  { airJumps: 1, highJump: true, dashCharges: 2, hover: 2 },
-  { airJumps: 1, highJump: true, dashCharges: 3, hover: 2.5 },
+  { airJumps: 0, highJump: false, dashCharges: 1, hover: 0 },
+  { airJumps: 0, highJump: true, dashCharges: 1, hover: 0 },
+  { airJumps: 0, highJump: true, dashCharges: 1, hover: 1.2 },
+  { airJumps: 1, highJump: true, dashCharges: 1, hover: 2 },
+  { airJumps: 1, highJump: true, dashCharges: 1, hover: 2.5 },
 ];
 
 export const mobilityConfig = {

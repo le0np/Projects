@@ -35,18 +35,15 @@ describe('skill levels', () => {
     expect(b.area).toBeGreaterThan(a.area);
   });
 
-  it('Gale Rush has two charges before the cooldown, three at level 5', () => {
-    const a = new AbilityState('air', ['air'], 'air');
-    expect(a.tryCast().ok).toBe(true);
-    expect(a.cooldownOf('air')).toBe(0);
-    expect(a.tryCast().ok).toBe(true);
-    expect(a.cooldownOf('air')).toBeGreaterThan(0);
-    expect(a.tryCast().ok).toBe(false);
-    a.tick(abilities.air.cooldown);
-    expect(a.tryCast().ok).toBe(true);
-    expect(a.tryCast().ok).toBe(true);
-    const b = new AbilityState('air', ['air'], 'air', { air: 5 });
-    expect([b.tryCast().ok, b.tryCast().ok, b.tryCast().ok, b.tryCast().ok]).toEqual([true, true, true, false]);
+  it('every Gale Rush starts the cooldown, at every level', () => {
+    for (const lvl of [1, 5]) {
+      const a = new AbilityState('air', ['air'], 'air', { air: lvl });
+      expect(a.tryCast().ok).toBe(true);
+      expect(a.cooldownOf('air')).toBeCloseTo(abilities.air.cooldown);
+      expect(a.tryCast().ok).toBe(false);
+      a.tick(abilities.air.cooldown);
+      expect(a.tryCast().ok).toBe(true);
+    }
   });
 
   it('mobility needs the air element; level 2 adds the high jump, level 4 an air jump (one more for the wind class)', () => {

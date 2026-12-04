@@ -69,7 +69,7 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
     - **Skok u zraku** (Space u zraku) je besplatan: nema cooldown ni staminu i puni se pri doskoku. Lik pritom napravi salto. Klasa zraka ima dupli skok od početka (pasiv Windborn). Ostale klase koje nauče vjetar dobiju jedan skok u zraku tek na razini 4.
     - **Visoki skok** na jastuku zraka: drži Space na tlu, pa pusti.
     - **Lebdenje** (od razine 3): drži Space pritisnut u zraku dok padaš i vjetar te spušta polako.
-    - **Gale Rush** (R) ima 2 naboja (3 na razini 5), a nakon zadnjeg kreće **cooldown od točno 10 s** (ne skraćuju ga ni affinity ni razina). To je iskorak na vjetru kroz neprijatelje: nedodirljiv si, pogođene odbacuje u stranu i ostavlja trag vjetra, a završava okretnim udarcem oko lika. Radi i u skoku.
+    - **Gale Rush** (R): svaki iskorak odmah pokreće **cooldown od točno 10 s** (ne skraćuju ga ni affinity ni razina, a nema ni naboja). To je iskorak na vjetru kroz neprijatelje: nedodirljiv si, pogođene odbacuje u stranu i ostavlja trag vjetra, a završava okretnim udarcem oko lika. Radi i u skoku.
 - **Pasivne vještine klase**: element odabran pri izradi lika je klasa i nosi pasiv koji je uvijek uključen (bez tipke i cooldowna). Elementi naučeni kasnije na shrineu ne daju pasiv. Pasiv piše na karticama elemenata u kreatoru, u pomoći (H) i na shrineu. Brojke su u `config/passives.ts`.
   - **Windborn** (zrak): dupli skok od početka (trostruki s Wind razinom 4), lakši pad (gravitacija ×0,88), 1,8× bolje upravljanje u zraku, a Gale Rush u zraku vraća potrošeni skok, pa se skok, iskorak i opet skok mogu ulančati.
   - **Ember Heart** (vatra): ispod 40 % zdravlja udarci oružjem i šakama nanose 25 % više štete.
@@ -85,7 +85,7 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
     - **Blast Hop** (vatra): eksplozija na mjestu i salto unatrag.
     - **Ice Slide** (voda): nisko klizanje po ledenom tragu. Lik je nedodirljiv, a neprijatelje na putu sapliće, smoči i ohladi.
     - **Rock Pillar** (zemlja): kameni stup izbaci lika visoko u zrak, uz udarni val koji ruši.
-  - **Razine vještina**: svaka elementalna vještina ima 5 razina koje jačaju sposobnost, izmicanje i element na oružju (šteta, doseg, cooldown, trajanje). Wind po razinama dodaje visoki skok, lebdenje, još jedan skok u zraku i treći naboj Gale Rusha. Bodovi se dobivaju iskustvom od neprijatelja (1 bod na 100 XP) i attuneom shrinea, a troše se na shrineu (razina 2 košta 1 bod, 3 košta 2, 4 košta 3, 5 košta 4).
+  - **Razine vještina**: svaka elementalna vještina ima 5 razina koje jačaju sposobnost, izmicanje i element na oružju (šteta, doseg, cooldown, trajanje). Wind po razinama dodaje visoki skok, lebdenje, još jedan skok u zraku i duži, jači Gale Rush. Bodovi se dobivaju iskustvom od neprijatelja (1 bod na 100 XP) i attuneom shrinea, a troše se na shrineu (razina 2 košta 1 bod, 3 košta 2, 4 košta 3, 5 košta 4).
   - Cooldowni se prikazuju u HUD-u (dolje desno) i spremaju u save kao preostalo vrijeme igre.
 - **Tri vrste neprijatelja** (GDD 10), svi na Tripo modelu Raidera, pa nisu trebali dodatni krediti:
   - **Dune Raider**: uravnotežen borac s mačem.

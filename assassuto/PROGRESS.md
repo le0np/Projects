@@ -191,14 +191,24 @@ Sve je prošlo.
 - Prikaz: kartice elemenata u kreatoru imaju red "Passive · ime" (`data-passive`), pomoć u HUD-u (H) ima red s pasivom klase, a shrine panel ga pokazuje iznad vještina. Tekst ispod kartica sada kaže da je element klasa.
 - Let je ostavljen za kasnije (vlasnik: "kasnije"). Windborn je zamišljen kao temelj: lakši pad, upravljanje u zraku i ulančavanje skoka i iskoraka.
 
+### Popravak: cooldown Gale Rusha nije se vidio
+
+**Prijava vlasnika:** "cooldown se nije aplicirao na skil".
+
+**Uzrok:** Gale Rush je imao 2 naboja (3 na razini 5). Cooldown je kretao tek nakon zadnjeg naboja, pa prvi R nije pokretao ništa i u HUD-u se nije pojavio broj.
+
+**Odluka:** naboji su ukinuti (`dashCharges: 1` na svim razinama u `mobility`), pa svaki Gale Rush odmah pokreće 10 s. Mehanizam naboja ostaje u kodu i može se vratiti brojkom u tablici. Razina 5 umjesto trećeg naboja daje duži i jači iskorak (već postojeći množitelji razine za domet i štetu).
+
+**Provjera u igri** (`tools/scratch/rush_cd.mjs`, lik zraka): prvi R pokrene cooldown 10 s, HUD odbrojava od 10, drugi R tijekom cooldowna ne radi ništa.
+
 ## Zadnja automatizirana provjera
 
-Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase):
+Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase; nakon popravka cooldowna ponovno `tsc`, `npm test`, `npm run build` i provjera u igri, e2e nije ponovljen jer se njegov test Gale Rusha ne oslanja na naboje):
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 112/112 prolazi. Novo u `tests/passives.test.ts`: Gale Rush ima 10 s za svaku klasu i razinu, a ostale sposobnosti affinity i dalje skraćuje. Svaki element ima pasiv, pasiv pripada samo klasi, klasa zraka ima dupli skok od početka (vatra s naučenim vjetrom nema), lakši pad i bolje upravljanje u zraku samo za klasu zraka, Gale Rush u zraku vraća skok, Ember Heart, Stoneskin, Flow (brža stamina i jeftinije kolutanje). Test mobilnosti u `skills.test.ts` prilagođen novoj tablici skokova. |
+| `npm test` | 112/112 prolazi. Svaki Gale Rush odmah pokreće cooldown, na razini 1 i 5 (`skills.test.ts`, `phase4.test.ts`). Novo u `tests/passives.test.ts`: Gale Rush ima 10 s za svaku klasu i razinu, a ostale sposobnosti affinity i dalje skraćuje. Svaki element ima pasiv, pasiv pripada samo klasi, klasa zraka ima dupli skok od početka (vatra s naučenim vjetrom nema), lakši pad i bolje upravljanje u zraku samo za klasu zraka, Gale Rush u zraku vraća skok, Ember Heart, Stoneskin, Flow (brža stamina i jeftinije kolutanje). Test mobilnosti u `skills.test.ts` prilagođen novoj tablici skokova. |
 | `npm run e2e` | 67/67 prolazi. Novo: kartice u kreatoru pokazuju pasiv, pomoć u HUD-u pokazuje Stoneskin, lik zraka ima dupli skok od početka. Test duplog skoka za lik zemlje sada prvo podiže Wind na razinu 4. |
 | Ručno (Playwright) | Korak Element u kreatoru: sve četiri kartice s pasivom, tekst stane, boja imena pasiva prati element |
 | `npm run build` | prolazi |
@@ -228,7 +238,7 @@ Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase):
 
 ## Sljedeći koraci
 
-1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
+1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
 3. Vlasnik isproba razradu vještina: osjećaj duplog skoka i lebdenja (`mobilityConfig`), Gale Rush, elementalna izmicanja (`elementDodge`), trajanje i izgled elementa na oružju (`imbueConfig`, `render/ImbueVisuals.ts`) te spajanje na razini 5. Za brzo isprobavanje razina: u konzoli `__fourfold.player.abilities.upgrade('fire', 99)` (ponoviti do razine 5).
 4. Posebni efekti za spojeve (npr. vrtlog plamena za Flame Vortex, para za Steam Blade).

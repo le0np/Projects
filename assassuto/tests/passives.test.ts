@@ -7,12 +7,13 @@ import { Stamina } from '../src/entities/Stamina';
 import { makePlayer } from './fixtures/playerHarness';
 
 describe('Gale Rush cooldown', () => {
-  it('is 10 s for every class and level (levels add charges instead)', () => {
+  it('is 10 s for every class and level (one use, then the cooldown)', () => {
     for (const cls of ['air', 'fire'] as const) {
       for (const lvl of [1, 5]) {
         const a = new AbilityState(cls, ['air', cls], 'air', { air: lvl });
         expect(a.maxCooldown('air')).toBe(10);
-        while (a.tryCast('air').ok);
+        expect(a.tryCast('air').ok).toBe(true);
+        expect(a.tryCast('air').ok).toBe(false);
         expect(a.cooldownOf('air')).toBe(10);
       }
     }
