@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v14 igriva)
+**Status:** 🚧 u izradi (v47 igriva)
 
 ## Pokretanje
 
@@ -17,6 +17,9 @@ npm test           # testovi pravila igre
 Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `index.html` ne radi jer browseri ne učitavaju JavaScript module s `file://`. Radi i bilo koji statički server, npr. `python3 -m http.server 8080` u ovoj mapi.
 
 ## Kako se igra
+
+**Roadmap i sajam.** Na mobitelu prati pet sprintova. Od prvog dana možeš u Sajamski sanduk trajno izdvojiti po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja. Ujutro 60. dana automatski ideš na Seoski sajam. Na starijim farmama do sajma ostaje barem 20 dana. Nakon dodjele medalje odaberi „Nastavi igrati“. U Postavkama otvori Playtest log za izvoz vremena i ciljeva u JSON.
+
 
 - **Kretanje:** klikni bilo gdje na mapi i farmer ode tamo najkraćim putem. Klik na zgradu ili parcelu znači „idi tamo i napravi nešto“.
 - **Rad na polju traje:** farmer hoda 3 polja u sekundi (kao kupci), a svaki posao na parceli traje: sadnja, berba i čišćenje trule parcele 1,5 s, zalijevanje, gnojenje i malčiranje 1 s, punjenje kante 2 s. Za to vrijeme se sagne ili nagne kantu, a ispod njega ide traka napretka. Energija se troši kad je posao gotov; klik negdje drugdje ga prekida bez troška.

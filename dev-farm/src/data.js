@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
 
@@ -517,3 +517,25 @@ export const UPGRADES = {
   },
 };
 
+
+export const FAIR = { day: 60, grace: 20, fruit: 3, honey: 3, egg: 12, income: 3000,
+  thresholds: [85, 60, 30, 0], medals: ['Zlatna', 'Srebrna', 'Brončana', 'Sudjelovanje'],
+  colors: ['#ffce43', '#e4ecff', '#df8956', '#95cb86'], weights: [30, 20, 10, 20, 20] };
+
+export const ROADMAP = [
+  { name: 'v0.1 MVP', reward: 21, tasks: [
+    ['planted', 'Posadi parcele', 8], ['harvest', 'Prva berba'], ['stand', 'Prodaja na štandu (zl)', 20],
+    ['coop', 'Popravi kokošinjac'], ['egg', 'Prvo jaje']] },
+  { name: 'v0.2 Beta', reward: 40, tasks: [
+    ['well', 'Sazidaj bunar'], ['plots', 'Otvori parcele', 16], ['stall', 'Zakupi klupu'],
+    ['sold', 'Prodaj na štandu i tržnici (kg)', 50], ['quality', 'Uberi ★★★★ ili bolje', 4]] },
+  { name: 'v0.5 Scale', reward: 60, tasks: [
+    ['spray', 'Postavi prskalice', 6], ['drone', 'Izradi harvest-drone'], ['web', 'Pokreni web shop'],
+    ['posted', 'Pošalji pakete', 10], ['rep', 'Ugled', 40]] },
+  { name: 'v0.9 Release candidate', reward: 100, tasks: [
+    ['field', 'Otvori drugo polje'], ['cold', 'Nabavi hladnjaču'], ['hive', 'Med u košnici'],
+    ['van', 'Kombi i Joža'], ['best', 'Uberi ★★★★★', 5]] },
+  { name: 'v1.0 Sajam', reward: 0, tasks: [
+    ['fruit', 'Izloži različite plodove ★★★★★', FAIR.fruit], ['food', 'Izloži 3 kg meda ili 12 jaja'],
+    ['income', 'Ukupna zarada (zl)', FAIR.income], ['attend', 'Posjeti sajam']] },
+];

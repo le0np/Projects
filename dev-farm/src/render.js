@@ -1,3 +1,5 @@
+import { medalIndex } from "./sim.js";
+import { FAIR } from "./data.js";
 // Draws the world with a camera that follows the farmer.
 // Art comes from art.js (generated once and cached as canvases); game state from sim.js.
 
@@ -517,6 +519,14 @@ export function createRenderer(canvas) {
       }
     }
 
+    if (s.roadmap.score !== null) {
+      const x = HOUSE_DOOR[0] * TS + 32, y = HOUSE_DOOR[1] * TS - 18;
+      ctx.fillStyle = "#92353a";
+      ctx.fillRect(x, y, 10, 8);
+      ctx.fillStyle = FAIR.colors[medalIndex(s.roadmap.score)];
+      ctx.fillRect(x, y + 5, 10, 10);
+      ctx.fillRect(x - 2, y + 7, 14, 6);
+    }
     drawBees(s, now);
     drawParcels(s);
     drawPlacing(s, opts, now);

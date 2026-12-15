@@ -1,3 +1,4 @@
+import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
 // the farmer's speech bubble, the inspector line and the tab title.
 
@@ -1084,6 +1085,8 @@ export function createUI(cb) {
     els.feed.hidden = ui.phoneTab !== 'feed';
     els.shopTab.hidden = ui.phoneTab !== 'shop';
     els.gigsTab.hidden = ui.phoneTab !== 'gigs';
+    $("phone-road").hidden = ui.phoneTab !== "road";
+    if (ui.phoneTab === "road") renderRoad(s);
     els.guideTab.hidden = ui.phoneTab !== 'guide';
     if (ui.phoneTab === 'gigs') gigsTab(s);
     if (ui.phoneTab === 'guide') guideList(els.guideSearch.value);
