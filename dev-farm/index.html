@@ -18,6 +18,7 @@
           <p class="muted small">Isključeno: dok je tab skriven, farma stoji. Uključeno: dan ide dalje, kupci kupuju, usjevi rastu.</p>
           <label><input id="set-notify" type="checkbox"> Obavijesti u browseru</label>
           <p class="muted small">Kad igra nije u fokusu: sazrijevanje usjeva, prazan štand, povratak kombija i nova narudžba kupca.</p>
+          <button id="playlog">Playtest log</button>
           <details class="key-settings">
             <summary>Alatna traka i tipke</summary>
             <div id="set-keys"></div>
@@ -63,11 +64,13 @@
           <div class="phone-tabs" role="tablist">
             <button type="button" data-tab="feed" role="tab" title="Obavijesti"><span class="tab-label">Obavijesti</span><span id="phone-badge" class="badge" hidden></span></button>
             <button type="button" data-tab="shop" role="tab" title="Dostava"><span class="tab-label">Dostava</span></button>
+            <button type="button" data-tab="road" role="tab">Roadmap</button>
             <button type="button" data-tab="gigs" role="tab" title="Poslovi"><span class="tab-label">Poslovi</span><span id="gig-badge" class="badge" hidden></span></button>
             <button type="button" data-tab="guide" role="tab" title="Priručnik: kako se što radi"><span class="tab-label">Priručnik</span></button>
           </div>
           <div id="phone-feed" class="phone-feed" role="log" aria-live="polite"></div>
           <div id="phone-shop" class="phone-shop" hidden></div>
+          <div id="phone-road" class="phone-shop" hidden></div>
           <div id="phone-gigs" class="phone-shop" hidden></div>
           <div id="phone-guide" class="phone-shop phone-guide" hidden>
             <input id="guide-search" type="search" placeholder="Traži, npr. gnojivo, bunar, kokoši…" aria-label="Traži u priručniku" autocomplete="off">
@@ -88,5 +91,6 @@
 
 
   <script type="module" src="src/main.js"></script>
+    <dialog id="road-dialog"></dialog>
 </body>
 </html>

@@ -459,7 +459,13 @@ Spremanje ostaje v9: nova polja (`fertTier`, `online.packer`, `carried`, `trip.p
 - radni stol: Ograda (4 kom: 2 drva, 4 čavla) i Klupa (4 drva, 6 čavala, 1 boja)
 - priručnik: nova tema „Alati i građevinski materijal“; testovi: 4 nova (alati, sjekira, kamenolom, čekić i ukrasi)
 
+## Napravljeno 15. prosinca 2026.
+
+v47 (#20) dodaje pet sprintova, trajni sanduk na mobitelu, automatski odlazak u grad na sajam, završnu statistiku, medalju i Playtest log. Prva nagrada od 21 zl uključuje cijenu gnojiva da puna torba ne smeta. Cilj od 3000 zl znači prosječno 50 zl dnevno. Bodovi za izloške nose 60 %, a ugled i zarada po 20 %.
+
 ## Zadnja automatizirana provjera
+
+15. prosinca 2026. prošla su 133 testa. Chromium je bez JS grešaka otvorio Roadmap, izdvojio mrkvu, kopirao JSON i premotao do sajma. Nakon ponovnog učitavanja i nastavka stigao je 61. dan.
 
 Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). Headless Chromium bez JS grešaka: nova farma ima 8 parcela uz ulaz, ostale zarasle; tri „Kupi parcelu“ otvore 9., 10. i 11. parcelu za 10, 11 i 12,10 zl (novac 50 → 16,90 zl); ugled nakon jednog Jožinog dana s ★★★★ mrkvom „⭐ Ugled 8/100 · +4 % kupaca“; vrane vidljive na dvije kljucane parcele u 6 h; Dostava → Alati (Sjekira, Čekić) i Građevinski materijal (Čavli, Boja, Kamen), druga sjekira „već naručen“; ujutro stignu alati, tipka 7 uzme sjekiru, stablo daje 2 drva, kamenolom 2 kamena („Danas još 10.“); kartica kokošinjca na radnom stolu „0/10 čavala“ i „✔ čekić“. Ranije, nakon v42: `npm test` 121/121. Headless Chromium bez JS grešaka (scenariji u scratchpadu sesije, CDP): radni stol s 20 zl, 4 drva i 3 željeza pokazuje „150 zl · fali 130 zl“, „4/6 drva“, „0/12 kamena“, „✔ 30 ⚡“ i „Gdje naći: grane uz rub šume; kamenje uz rub šume.“, sličice bunara, drona i ostalih na karticama; postavke → Alatna traka i tipke: Kanta dvaput ◀ (traka „3 Kanta, 1 Ruke, 2 Sjeme, 4 Gnojivo“, postavke ostaju otvorene), Torba → B (Poberi sve dobije T), B zatim otvara torbu, raspored ostaje nakon ponovnog učitavanja; „Pošalji sad (samo pošta) · 10 zl“ → „🚐 Joža ga vozi na poštu“, sat kasnije paket plaćen (−10 zl +3 zl) i Joža doma; Kata zaposlena, ujutro „packerdone:1“ i Joža odmah vozi paket; gnojivo u ruci → vrećica „Najbolje prvo × 14 | Gnojivo ★★★ × 10 | Gnojivo ★★ × 4“, odabir ★★★ mijenja alat na „★★★ · 10 doza“; drva odabrana na 6. mjestu torbe nakon „Sortiraj“ ostaju odabrana na 1. mjestu; preimenovanje mačke u „Mrvica“ i oblačić „Mrvica! Zamijauče.“; tri dana zaredom s Katom, Jožom, kombijem s jajima i ★-gnojivom, pa ponovno učitavanje (fertTier i Kata ostaju). Ranije, 16. studenog 2026. nakon v37 i popravaka iz pregleda: `npm test` 109/109; pravo povlačenje mišem u Chromiumu (CDP `Input.setInterceptDrags` + `dispatchDragEvent`) prebacilo je drva iz torbe na 4. mjesto škrinje; u Firefoxu 160 (WebDriver BiDi) pravi miš pokreće povlačenje s gumba mjesta i `dragenter`/`dragover` stižu do mjesta, ali headless Firefox ne isporuči završni `drop` iz WebDriver radnji, pa je spuštanje u Firefoxu provjereno sintetskim `DragEvent` (radi); headless Chromium bez JS grešaka: škrinja s 3 × 40 kg rotkvica, kamenjem i drvima → „Sortiraj“ → 99 + 21 kg rotkvica, 7 kamenja, 3 drva, ostalo prazno; mrkva povučena unutar torbe na prazno mjesto; drva povučena iz torbe na 8. mjesto škrinje; „Sortiraj“ u torbi složi bez praznina. Nakon v36: `npm test` 102/102; headless Chromium bez JS grešaka: polje s 2 zrele rotkvice i 3 trule mrkve, alat ruku „zrelih: 2 · trulih: 3“, tipka B → „Idem u berbu: 5 parcela (trule čistim).“ → „Gotovo! Ubrano 2, očišćeno trulih 3 (★★★ 2 kg).“, sve parcele prazne. Nakon v35 i popravaka iz pregleda: `npm test` 98/98; Esc usred povlačenja ne radi ništa, a sljedeći klik radi normalno; Esc usred sadnje je prekine bez troška sjemena; headless Chromium bez JS grešaka: sadnja klikom (farmer čučne, traka ispod nogu, posađeno nakon 1,5 s), zalijevanje (nagnuta kanta s kapima, energija 100 → 97), povlačenje preko 5 parcela s preskokom miša (svih 5 u žutom okviru, „sadi 0/5“, 4/5 posađeno nakon 9 s), kratki klik i dalje šalje farmera na jednu parcelu, klik na travu usred sadnje prekida posao bez troška („Dobro, prekidam sadnju.“), Ruke ▾ → Serija → Sve zrelo („serija 0/6“, ■; parcele pobrane, posađene i zalivene), povlačenje rukama = berba, uz Shift = serija. Nakon vraćanja v25–v34 u `dev`: `npm test` 82/82, igra se učitava u headless Chromiumu bez JS grešaka (spremanje v9, sve linije nadogradnji u stanju). Provedeno 13. studenog 2026. nakon v34: `npm test` 82/82 i učitavanje igre u headless Chromiumu bez JS grešaka. Nakon v33 isto. Nakon v32 (`npm test` i učitavanje igre u headless Chromiumu bez JS grešaka; kartice narudžbi nisu klikane u pregledniku, logika je pokrivena testovima). Ranije, nakon v31:
 
@@ -488,6 +494,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ubranih kilograma ni vremena. Ti se brojači vode od prijenosa. Raniji ciljevi zaključuju se iz sačuvanog stanja.
 
 - Tempo i ekonomija nisu isprobani stvarnim igranjem; cijene, trajanje rasta i cijene izuma su procjene u `src/data.js`.
 - Cijene nadogradnji (v27, v29) su procjene. Staklenik, Roj i Inkubator mogu znatno ubrzati zaradu; nije isprobano igranjem koliko.
@@ -520,6 +528,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Sljedeći koraci
 
+Nakon pregleda #20 slijede simulacija tempa (#21) i detalji mape (#22).
+
 Ideje koje su predložene, a još nisu napravljene:
 
 0. **Čeka vlasnika:**
@@ -535,6 +545,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje je v10. Za pregled sprintova koristi devFarm.state.roadmap.
 
 1. Repo je `/home/leon/Desktop/Work-Stuff/Projects` (GitHub `le0np/Projects`), radi se na grani `dev`. Projekt je u `dev-farm/`.
 2. Prvo pročitati korijenski `CLAUDE.md`, `dev-farm/README.md` i ovaj dokument.

@@ -1,3 +1,5 @@
+import { FAIR, ROADMAP } from "./data.js";
+import { checkRoadmap } from "./sim.js";
 // Turning state into a string and back. Anything unexpected falls back to safe values.
 
 import {
@@ -58,7 +60,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   const big = Number.MAX_SAFE_INTEGER;
@@ -283,5 +285,42 @@ export function deserialize(raw) {
   s.nextId = int(d.nextId, 1, big, 1);
   s.stats.harvested = int(d.stats?.harvested, 0, big, 0);
   s.stats.sold = int(d.stats?.sold, 0, big, 0);
-  return { state: s, restored: true };
+  restoreRoadmap(s, d);
+  return { state: s, restored: true, migrated: d.version < 10 };
+}
+
+function restoreRoadmap(s, d) {
+  const r = s.roadmap, saved = d.roadmap;
+  if (d.version < 10 || !saved) {
+    r.fairDay = Math.max(FAIR.day, s.day + FAIR.grace);
+    r.planted = s.stats.harvested + Object.values(s.plots).filter(p => p.crop).length;
+    for (const item of [...s.bag, ...s.chest, ...s.stand, ...s.cargo]) {
+      const p = parseItem(item?.id);
+      if (p && Object.hasOwn(cropById, p.crop)) r.best = Math.max(r.best, p.tier);
+    }
+    checkRoadmap(s, [], true);
+    return;
+  }
+  r.fairDay = int(saved.fairDay, FAIR.day, 1e6 + FAIR.grace, FAIR.day);
+  for (const key of ['seconds', 'kg', 'best', 'planted', 'stand', 'posted']) {
+    r[key] = num(saved[key], 0, key === 'best' ? 5 : Number.MAX_SAFE_INTEGER, 0);
+  }
+  const stamp = v => ({ day: int(v.day, 1, s.day, s.day), seconds: num(v.seconds, 0, r.seconds, 0) });
+  for (const sprint of ROADMAP) {
+    for (const [key] of sprint.tasks) {
+      const v = saved.tasks?.[key];
+      if (v && typeof v === 'object') r.tasks[key] = stamp(v);
+    }
+  }
+  if (Array.isArray(saved.sprints)) r.sprints = saved.sprints.slice(0, ROADMAP.length).filter(Boolean).map(stamp);
+  if (Array.isArray(saved.box)) {
+    const entries = [...new Set(saved.box.filter(x => typeof x === 'string'))];
+    r.box = entries.filter(x => Object.hasOwn(cropById, x)).slice(0, FAIR.fruit);
+    const food = entries.find(x => x === 'egg' || x === 'honey');
+    if (food) r.box.push(food);
+  }
+  if (s.day >= r.fairDay && Number.isFinite(saved.score)) {
+    r.score = int(saved.score, 0, 100, 0);
+    r.pending = saved.pending === true;
+  }
 }

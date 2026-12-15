@@ -1,3 +1,4 @@
+import { FAIR, ROADMAP } from "./data.js";
 // Pure game rules: no DOM, so all of it runs (and is tested) in Node.
 // Functions mutate the state object and push what happened into an `events` array.
 
@@ -45,6 +46,7 @@ function baseState(seed) {
   for (const i of [...PLOTS_A, ...PLOTS_B]) plots[i] = makePlot();
   return {
     version: SAVE_VERSION,
+    roadmap: newRoadmap(),
     day: 1,
     clock: DAY_START,
     money: zl(START_MONEY), // srebrenjaci
@@ -885,6 +887,7 @@ function plant(s, i, cropId, events, by = 'hand') {
   s.plots[i] = { ...makePlot(), crop: cropId };
   if (s.weather === 'rain') wetPlot(s.plots[i], 'rain');
   const [x, y] = xy(i);
+  s.roadmap.planted++;
   events.push({ type: 'plant', crop: cropId, x, y, by });
   return { ok: true };
 }
@@ -945,6 +948,8 @@ function harvestHand(s, i, events) {
   if (!spend(s, ENERGY_COST.harvest, events)) return { ok: false, reason: 'tired' };
   addItem(s.bag, id, kg);
   s.stats.harvested++;
+  s.roadmap.kg += kg;
+  s.roadmap.best = Math.max(s.roadmap.best, tier);
   s.plots[i] = makePlot();
   const [x, y] = xy(i);
   events.push({ type: 'harvest', crop: p.crop, tier, kg, x, y, by: 'hand' });
@@ -1525,6 +1530,8 @@ function runDrone(s, dt, events) {
   else d.load.push({ id, n: kg });
   d.carried++;
   s.stats.harvested++;
+  s.roadmap.kg += kg;
+  s.roadmap.best = Math.max(s.roadmap.best, tier);
   const crop = p.crop;
   s.plots[i] = makePlot();
   events.push({ type: 'harvest', crop, tier, kg, x, y, by: 'drone' });
@@ -1597,6 +1604,7 @@ function sellOne(s, slots, [lo, hi], events, extra = 0) {
   it.n -= qty;
   if (it.n === 0) slots[slot] = null;
   s.stats.sold += qty;
+  if (slots === s.stand) s.roadmap.stand += money;
   addMoney(s, money, events);
   return { crop, tier, qty, money };
 }
@@ -1913,6 +1921,7 @@ function postParcels(s, events, who = 'farmer') {
   const sent = s.online.orders.filter(brought);
   if (!sent.length || s.clock >= ONLINE.postClose) return;
   s.online.orders = s.online.orders.filter((o) => !brought(o));
+  s.roadmap.posted += sent.length;
   const money = sent.reduce((a, o) => a + o.pay, 0);
   addMoney(s, money, events);
   events.push({ type: 'posted', who, n: sent.length, money, orders: sent.map((o) => o.id) });
@@ -2436,6 +2445,8 @@ function runTrips(s, dt, events) {
 // ---------------------------------------------------------------- time
 
 export function tick(s, dt, events = []) {
+  if (s.roadmap.pending) return events;
+  const before = events.length;
   const prev = s.clock;
   s.clock += dt * GAME_MIN_PER_SEC;
   if (prev < SHOP_OPEN && s.clock >= SHOP_OPEN) events.push({ type: 'shop', open: true });
@@ -2449,6 +2460,7 @@ export function tick(s, dt, events = []) {
   worldStep(s, dt, events);
   runTrips(s, dt, events);
   runCustomers(s, dt, events);
+  if (events.length !== before) checkRoadmap(s, events);
   return events;
 }
 
@@ -2497,7 +2509,7 @@ function build(s, dt, events) {
 // Advance in small steps (used by tests and to catch up after a slow frame).
 export function advance(s, seconds, events = []) {
   let left = seconds;
-  while (left > EPS) {
+  while (left > EPS && !s.roadmap.pending) {
     const dt = Math.min(0.25, left);
     tick(s, dt, events);
     left -= dt;
@@ -2507,7 +2519,9 @@ export function advance(s, seconds, events = []) {
 
 // Sleep until 06:00 next morning (allowed from SLEEP_FROM). That is when crops grow.
 export function sleep(s, events = [], passedOut = false) {
+  checkRoadmap(s, events);
   if (!passedOut && s.clock < SLEEP_FROM) return fail(events, 'tooearly');
+  s.roadmap.pending = false; // Explicitly sleeping again continues after the fair.
   // nobody stays in town overnight
   for (const who of ['farmer', 'van']) if (s.market.trips[who]) endTrip(s, who, events);
   const night = [];
@@ -2520,6 +2534,7 @@ export function sleep(s, events = [], passedOut = false) {
   Object.assign(s.farmer, { x: HOUSE_DOOR[0], y: HOUSE_DOOR[1], dir: 'down', path: [], task: null, queue: [], job: null, busy: null });
   const mornEvents = [];
   morning(s, mornEvents);
+  checkRoadmap(s, events);
   // the drone leaves the best crops for the farmer: say so in the morning
   const left = leftForHand(s);
   if (left.length) mornEvents.push({ type: 'droneleft', n: left.length, tier: droneTier(s) });
@@ -2554,4 +2569,66 @@ export function ripeCount(s) {
     if (p.crop && p.progress >= 1 && !p.rotten && plotUnlocked(s, Number(key))) n++;
   }
   return n;
+}
+
+function newRoadmap() {
+  return { fairDay: FAIR.day, seconds: 0, kg: 0, best: 0, planted: 0, stand: 0, posted: 0,
+    tasks: {}, sprints: [], box: [], score: null, pending: false };
+}
+
+export function roadmapValues(s) {
+  const r = s.roadmap, u = s.upgrades, m = s.market;
+  return {
+    planted: r.planted, harvest: s.stats.harvested, stand: r.stand / zl(1), coop: s.coop.built,
+    egg: s.coop.eggs || [s.bag, s.chest, s.stand, s.cargo].some(a => a.some(i => i?.id === 'crop:egg:2')),
+    well: u.well, plots: s.fieldOpen.a + s.fieldOpen.b, stall: m.stall, sold: s.stats.sold,
+    quality: r.best, spray: s.sprinklers.length, drone: u.drone, web: s.online.channels.webshop,
+    posted: r.posted, rep: m.rep, field: u.field2, cold: u.coldroom, hive: s.hives.some(h => h.honey),
+    van: m.van && m.worker, best: r.best, fruit: r.box.filter(x => cropById[x]).length,
+    food: r.box.includes('egg') || r.box.includes('honey'), income: s.totalEarned / zl(1),
+    attend: s.day >= r.fairDay,
+  };
+}
+
+export function exhibit(s, crop, events = []) {
+  const r = s.roadmap, fruit = Object.hasOwn(cropById, crop);
+  if (r.score !== null || r.box.includes(crop)) return false;
+  if (fruit ? roadmapValues(s).fruit >= FAIR.fruit : !['egg','honey'].includes(crop) || roadmapValues(s).food) return false;
+  const match = id => id === cropItem(crop, fruit ? 5 : 2);
+  const n = fruit ? 1 : FAIR[crop];
+  if (countWhere(s.bag, match) < n) return false;
+  takeWhere(s.bag, match, n);
+  r.box.push(crop);
+  checkRoadmap(s, events);
+  return true;
+}
+
+export const medalIndex = score => FAIR.thresholds.findIndex(t => score >= t);
+
+export function checkRoadmap(s, events = [], migrating = false) {
+  const r = s.roadmap;
+  if (r.score !== null) return;
+  const v = roadmapValues(s);
+  const stamp = { day: s.day, seconds: r.seconds };
+  // Record early accomplishments even if the associated sprint is still locked.
+  for (const sprint of ROADMAP) {
+    for (const [key,, goal = 1] of sprint.tasks) {
+      if (!r.tasks[key] && Number(v[key]) >= goal) r.tasks[key] = stamp;
+    }
+  }
+  for (const sprint of ROADMAP.slice(r.sprints.length)) {
+    if (!sprint.tasks.every(([key]) => r.tasks[key])) break;
+    r.sprints.push(stamp);
+    if (!migrating) {
+      s.money += zl(sprint.reward);
+      events.push({ type: 'sprint', name: sprint.name, reward: sprint.reward });
+    }
+  }
+  if (v.attend) {
+    const factors = [v.fruit / FAIR.fruit, (v.fruit + Number(v.food)) / (FAIR.fruit + 1),
+      Number(v.food), v.rep / 100, v.income / FAIR.income];
+    r.score = Math.round(FAIR.weights.reduce((sum, w, i) => sum + w * Math.min(1, factors[i]), 0));
+    r.pending = true;
+    events.push({ type: 'fair', score: r.score });
+  }
 }

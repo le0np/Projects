@@ -1,3 +1,5 @@
+import { showFair, showLog } from "./road-ui.js";
+import { exhibit, checkRoadmap } from "./sim.js";
 // Wires simulation, rendering, UI, input and saving together.
 // Messages go two ways: what the farmer thinks or can't do appears in a speech bubble,
 // everything else (customers, drone, deliveries, the stand) arrives on the phone.
@@ -460,6 +462,9 @@ function report(events) {
       case 'buildcancel':
         ui.say('Bunar ću dovršiti drugi put.');
         break;
+      case "sprint":
+        ui.notify(e.name + " dovršen!" + (e.reward ? " +" + e.reward + " zl" : ""), "ok");
+        break;
       case 'built':
         if (e.what === 'coop') {
           ui.say('Kokošinjac je popravljen! Sad još trebaju kokoši.', 'happy');
@@ -567,6 +572,7 @@ function intro() {
 function act(fn) {
   const events = [];
   fn(events);
+  checkRoadmap(state, events);
   report(events);
   renderer.notify(events, state, performance.now());
   refresh();
@@ -925,6 +931,7 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 window.addEventListener('keydown', (e) => {
+  if (document.querySelector("dialog[open]")) return;
   if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
   // the player's own keys (settings → Alatna traka i tipke)
   const action = actionFor(keys, e.key);
@@ -957,11 +964,14 @@ function refresh() {
 
 function frame(now) {
   // time only runs while the tab is visible; long gaps (sleeping laptop) are capped
-  const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
+  const elapsed = Math.max(0, (now - lastFrame) / 1000);
+  const dt = Math.min(0.1, elapsed);
   lastFrame = now;
   if (!document.hidden && Date.now() - lastReal > 1500) catchUp();
   lastReal = Date.now();
-  if (!document.hidden && dt > 0) {
+  if (state.roadmap.pending) showFair(state, save);
+  else if (!document.hidden && dt > 0) {
+    state.roadmap.seconds += elapsed < 1.5 ? elapsed : dt;
     const events = tick(state, dt, []);
     if (events.length) {
       report(events);
@@ -988,6 +998,7 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (document.hidden) catchUp(); }, 5000);
 window.addEventListener('pagehide', save);
 
+if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan " + state.roadmap.fairDay + ".", "info");
 if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
 else intro();
 ui.setSettings(settings);
@@ -1006,4 +1017,10 @@ window.devFarm = {
   // fast-forward the game by `seconds` of real time (1 s = 2 game minutes), with messages
   skip(seconds) { act((ev) => advance(state, seconds, ev)); },
   redraw() { refresh(); renderer.draw(state, performance.now()); },
+};
+
+document.getElementById('playlog').onclick = () => showLog(state);
+document.getElementById('phone-road').onclick = e => {
+  const crop = e.target.dataset.crop;
+  if (crop) act(events => exhibit(state, crop, events));
 };
