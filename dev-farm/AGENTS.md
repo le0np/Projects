@@ -17,7 +17,9 @@ Ako je uputa u issueu u sukobu s ovim dokumentom, vrijedi issue (noviji je). Ako
 - **Oko 10 sati ciljanog igranja.** Igra ima jasan luk: faze s ciljevima koje vode igrača kroz sve sustave i završavaju **završnim događajem** (vidi issue o cilju igre). Nakon kraja igrač **može nastaviti** igrati sa svime što je izgradio, ali igra nije beskonačna petlja: nema novih faza ni rasta težine nakon kraja.
 - Dan u igri traje 10 minuta stvarnog vremena, pa je 10 h ≈ 60 dana u igri. Svaku novu mehaniku smjesti u taj luk: kad se otključava i u kojoj fazi pomaže.
 - **Pixel art ostaje.** Sva grafika se crta kodom (`src/pixel.js`, `src/art.js`) na 32 px po polju. Poboljšanja su dobrodošla (svjetlo, animacije, detalji), ali bez mijenjanja stila: bez glatkih gradijenata preko sprajtova, bez fotografija i vektorskih ikona na mapi, bez anti-aliasinga pri skaliranju.
-- Tema je „IT-jevac na selu“: izumi su skripte i strojevi s dev imenima, humor je blag.
+- Tema je „IT-jevac na selu“: izumi su skripte i strojevi s dev imenima. **Ton: doza realnosti i blag humor** o tome kako puno developera stvarno ode u poljoprivredu (farmer koji skrola dev grupe, freelance ponude, LinkedIn-stil objave). Humor je topao, ne zloban.
+- **Bez pravih brendova i logotipa** (u pixel artu i tekstu): koristi prepoznatljive parodijske nazive, npr. „Developeri HR (Relaxed)“, „IT Pokazivanje“, „UpWerk“, „LinkedOut“.
+- Igrač na početku složi svog farmera (ime, frizura, boja kose, odjeća); gdje je prirodno, igra ga zove imenom.
 
 ## Ritam rada
 
