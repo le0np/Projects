@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "balance": "node tools/balance.js",
     "test": "node --test"
   },
   "engines": {

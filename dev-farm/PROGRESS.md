@@ -463,7 +463,13 @@ Spremanje ostaje v9: nova polja (`fertTier`, `online.packer`, `carried`, `trip.p
 
 v47 (#20) dodaje pet sprintova, trajni sanduk na mobitelu, automatski odlazak u grad na sajam, završnu statistiku, medalju i Playtest log. Prva nagrada od 21 zl uključuje cijenu gnojiva da puna torba ne smeta. Cilj od 3000 zl znači prosječno 50 zl dnevno. Bodovi za izloške nose 60 %, a ugled i zarada po 20 %.
 
+## Simulacija ekonomije 15. prosinca 2026.
+
+Za #21 dodan je alat bez ovisnosti. U [šest pokusa](docs/balance/2026-12-15.md) MVP završava 5. dana. Strategija tržnice završava Betu 12.–13. dana i doseže 3000 zl 36. dana, ali šalje samo 4–9 paketa do sajma. Specijalizacija za mrkvu ograničava izbor narudžbi. Cijene i uvjeti igre ostali su isti.
+
 ## Zadnja automatizirana provjera
+
+Za #21 prošlo je 135/135 testova. Dvije strategije po tri seeda, 60 dana u manje od minute. Bot svaki dan uspoređuje saldo i ukupnu zaradu sa stavkama prihoda i troškova.
 
 15. prosinca 2026. prošla su 133 testa. Chromium je bez JS grešaka otvorio Roadmap, izdvojio mrkvu, kopirao JSON i premotao do sajma. Nakon ponovnog učitavanja i nastavka stigao je 61. dan.
 
@@ -494,6 +500,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+Bot uspoređuje iste ciljne dane i kad sprint kasni. Ne koristi sve izvore prihoda i ne pokušava završiti svaki sprint. Neiskorišteni sustavi imaju nule.
 
 Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ubranih kilograma ni vremena. Ti se brojači vode od prijenosa. Raniji ciljevi zaključuju se iz sačuvanog stanja.
 
@@ -528,7 +536,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Nakon pregleda #20 slijede simulacija tempa (#21) i detalji mape (#22).
+Nakon #21 provjeriti učinak raznolike sadnje na broj paketa i ponoviti mjerenja kad #26 uvede težine.
 
 Ideje koje su predložene, a još nisu napravljene:
 
@@ -545,6 +553,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za ponavljanje #21 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
 
 Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje je v10. Za pregled sprintova koristi devFarm.state.roadmap.
 

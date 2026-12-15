@@ -180,3 +180,9 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 - Reputacija štanda (narudžbe kupaca već postoje).
 - Zvukovi s gumbom za isključivanje.
 - Upravljanje tipkovnicom (WASD) uz klikove.
+
+## Simulacija ekonomije
+
+Pokreni `npm run balance` ili `npm run balance -- --difficulty srednje` iz mape dev-farm. Node pokreće dvije strategije za seedove 7, 42 i 101 bez preglednika. Ispisuje Markdown i zamjenjuje izvještaj za današnji UTC datum u `docs/balance/`. Do #26 podržana je samo srednja težina.
+
+[Prvi izvještaj](docs/balance/2026-12-15.md) sadrži dane dovršetka ciljeva, dnevna stanja i prihode i rashode po ciljanim fazama. Bot slijedi pravila igre za kretanje i rad, a odluke u izbornicima donosi odmah. Simulacija ne mjeri stvarno vrijeme razmišljanja igrača.
