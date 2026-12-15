@@ -397,7 +397,7 @@ export class CombatDirector {
       e.react('dead');
       this.tokens.release(e.id);
       this.shooters.release(e.id);
-      this.bus.emit('enemyKilled', { id: e.id, xp: e.def.xp });
+      this.bus.emit('enemyKilled', { id: e.id, xp: e.def.xp, boss: !!e.def.boss });
     } else if (outcome.vulnerable) e.react('vulnerable');
     else if (outcome.knockedDown) e.react('knockdown');
     else if (outcome.staggered) e.react('stagger');

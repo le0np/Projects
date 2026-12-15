@@ -201,6 +201,9 @@ try {
   check(await page.locator('[data-menu=continue]').isDisabled(), 'menu: Continue is disabled without a save');
   await page.click('[data-menu=settings]');
   await page.waitForSelector('.modal:not([hidden]) h2');
+  const frequency = page.getByLabel('Echo dialogue');
+  check(await frequency.inputValue() === 'normal', 'Echo: dialogue defaults to Normal');
+  await frequency.selectOption('frequent');
   await shot('02-settings');
   await page.click('.modal:not([hidden]) .btn.primary');
   await page.click('[data-menu=credits]');
@@ -255,6 +258,8 @@ try {
   await waitMode('playing');
   await page.waitForTimeout(2000);
   const s0 = await state();
+  check(await page.evaluate(() => window.__fourfold.save.flags['echo:visited:glacemere'] &&
+    document.querySelector('.echo-line').textContent.includes('Glacemere Shores')), 'Echo: Dara welcomes Aria to a new region');
   check(s0.hasEcho && s0.saveName === 'Aria' && s0.region === 'glacemere', 'play: Aria starts in Glacemere with her Echo');
   await shot('09-play');
 
@@ -293,12 +298,15 @@ try {
   const s2 = await state();
   const drift = Math.hypot(s2.position.x - saved.position.x, s2.position.z - saved.position.z);
   check(drift < 0.5 && s2.region === 'glacemere', `continue: restored position after reload (drift ${drift.toFixed(2)} m)`);
+  check(await page.evaluate(() => window.__fourfold.settings.echoFrequency === 'frequent' &&
+    /back on duty|There you are/.test(document.querySelector('.echo-line').textContent)), 'Echo: Continue greets the player and restores dialogue settings');
   await shot('12-continued');
   await checkEchoReload();
 
   // ---- Combat: walk into the raider camp, fight, then finish a broken enemy
   await page.goto(`${base}?element=earth&play`);
   await waitMode('playing');
+  await page.waitForFunction(() => window.__fourfold.save.playTime > 6.2, null, { timeout: 90000 });
   await page.evaluate(() => {
     const g = window.__fourfold;
     const c = g.region.camp.center;
@@ -310,6 +318,11 @@ try {
     g.rig.snapBehind(p.facing);
   });
   check(await poll(async () => (await state()).enemies.some((e) => e.brain !== 'idle'), 60, 250), 'combat: raiders notice the player');
+  check(await poll(() => page.evaluate(() => {
+    const line = document.querySelector('.echo-line:not([hidden])');
+    return line && line.textContent.includes('Mira') && /seen us|Watch the camp/.test(line.textContent);
+  })), 'Echo: entering combat at camp shows the warm warning');
+  await page.screenshot({ path: out + '12a-echo-camp.jpg', quality: 90 });
   await page.keyboard.press('Tab');
   check(await poll(async () => (await state()).lock !== null, 20, 150), 'combat: Tab locks on to a raider');
   const hpBefore = (await state()).enemies.reduce((s, e) => s + e.hp, 0);

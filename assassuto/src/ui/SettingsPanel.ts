@@ -1,3 +1,4 @@
+import { echoIntervals } from '../config/echo';
 import type { Settings } from '../save/Settings';
 import { h } from './dom';
 
@@ -61,12 +62,19 @@ export class SettingsPanel {
       quality.append(o);
     }
     quality.addEventListener('change', () => this.set('quality', quality.value as Settings['quality']));
+    const frequency = h('select', { attrs: { 'aria-label': 'Echo dialogue' } });
+    for (const value of Object.keys(echoIntervals)) {
+      frequency.append(h('option', { text: value[0].toUpperCase() + value.slice(1), attrs: { value } }));
+    }
+    frequency.value = s.echoFrequency;
+    frequency.addEventListener('change', () => this.set('echoFrequency', frequency.value as Settings['echoFrequency']));
     this.body.replaceChildren(
       slider('Master volume', 'masterVolume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`),
       h('div', { class: 'hint', text: 'Audio arrives in a later phase; the level is already saved.' }),
       slider('Mouse sensitivity', 'mouseSensitivity', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
       toggle('Invert camera Y axis', 'invertY'),
       h('label', { class: 'field' }, h('span', { text: 'Graphics quality' }), quality),
+      h('label', { class: 'field' }, h('span', { text: 'Echo dialogue' }), frequency),
       toggle('Show controls panel in game', 'showControls'),
     );
   }

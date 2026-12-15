@@ -1,3 +1,4 @@
+import { echoIntervals, type EchoFrequency } from '../config/echo';
 import type { SaveBackend } from './SaveManager';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -9,6 +10,7 @@ export interface Settings {
   invertY: boolean;
   quality: Quality;
   showControls: boolean;
+  echoFrequency: EchoFrequency;
 }
 
 export const defaultSettings: Settings = {
@@ -18,6 +20,7 @@ export const defaultSettings: Settings = {
   invertY: false,
   quality: 'high',
   showControls: true,
+  echoFrequency: 'normal',
 };
 
 export function loadSettings(backend: SaveBackend): Settings {
@@ -31,6 +34,7 @@ export function loadSettings(backend: SaveBackend): Settings {
       invertY: s.invertY === true,
       quality: ['low', 'medium', 'high'].includes(s.quality) ? s.quality : defaultSettings.quality,
       showControls: s.showControls !== false,
+      echoFrequency: Object.keys(echoIntervals).includes(s.echoFrequency) ? s.echoFrequency : defaultSettings.echoFrequency,
     };
   } catch {
     return { ...defaultSettings };

@@ -33,7 +33,7 @@ export type GameEvents = {
   assetFallback: { assetId: string; reason: string };
   hit: { attacker: string; target: string; damage: number };
   parry: { enemy: string };
-  enemyKilled: { id: string; xp: number };
+  enemyKilled: { id: string; xp: number; boss: boolean };
   guardianEmbrace: Record<string, never>;
   echoLine: { speaker: string; text: string };
   playerDied: Record<string, never>;

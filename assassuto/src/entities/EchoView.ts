@@ -6,7 +6,7 @@ import { spiritMaterial } from '../render/SpiritMaterial';
 
 /**
  * Visual of the Echo spirit (form + colour) with drifting light motes and a manifest/fade value.
- * Behaviour (following, abilities) arrives in phase 5; this is the shared look used by the creator and intro.
+ * EchoFollow handles movement during play. The creator and intro use the same view.
  */
 export class EchoView {
   readonly object = new THREE.Group();

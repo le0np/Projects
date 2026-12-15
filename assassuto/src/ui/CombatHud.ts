@@ -90,6 +90,11 @@ export class CombatHud {
     this.root.style.setProperty('--echo', hex(hue));
   }
 
+  silence(): void {
+    this.lineTime = 0;
+    this.subtitle.hidden = true;
+  }
+
   say(speaker: string, text: string): void {
     this.speaker.textContent = speaker;
     this.speech.textContent = text;
@@ -247,8 +252,7 @@ export class CombatHud {
     for (const b of this.bars.values()) b.el.remove();
     this.bars.clear();
     this.bossBar.hidden = true;
-    this.lineTime = 0;
-    this.subtitle.hidden = true;
+    this.silence();
     for (const p of this.popups) p.el.remove();
     this.popups = [];
     this.defeat.hidden = true;

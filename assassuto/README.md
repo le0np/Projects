@@ -1,8 +1,8 @@
 # Project Fourfold
 
-Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Projekt se radi po GDD-u u fazama. Gotove su **faze 1–4 od 8** prvog igrivog vertical slicea.
+Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Projekt se radi po GDD-u u fazama. Gotove su **faze 1–5 od 8** prvog igrivog vertical slicea.
 
-**U tijeku je faza 5 od 8.** Echo sada štiti igrača u borbi.
+**Faza 5 je završena.** Echo prati igrača, reagira na događaje i štiti ga u borbi.
 
 ## Pokretanje
 
@@ -51,7 +51,9 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
 - **Intro cinematic** (~15 s, preskače se sa Space, Enter ili Esc): široki kadar regije, Echo se materijalizira uz igrača i izgovara replike ovisne o osobnosti, a na kraju se prikazuje sjećanje koje je igrač upisao.
 - **Spremanje** (GDD 14): verzionirani JSON u localStorageu, autosave svake minute, ručno spremanje u pauzi, spremanje pri izlasku i zatvaranju taba. Continue vraća igrača na ispravnu poziciju (ako je pozicija nevaljana, na spawn). Postavke se spremaju zasebno.
 - **Pauza** (Esc): Resume, Save game, Settings, Save & quit. **Postavke**: glasnoća (zvuk dolazi kasnije), osjetljivost miša, invertiranje Y osi, kvaliteta grafike (mijenja se odmah), prikaz kontrola.
-- **Echo** prati igrača sa strane. Ispod zdravlja vidi se kada su obje zaštite spremne.
+- **Echo** lebdi sa strane, obilazi stabla i stijene te prati sprint i Gale Rush. Dok istražuješ, povremeno odluta do obližnjeg shrinea, waystonea ili kristala. U borbi se povlači iza igrača na sigurniju stranu. Ispod zdravlja vidi se kada su obje zaštite spremne.
+  - **Settings → Echo dialogue** određuje najkraći razmak između replika. Frequent je 6 s, Normal 16 s (zadano), Rare 45 s, a Off gasi sve replike tijekom igranja. Odabir se pamti i nakon ponovnog pokretanja. Intro zadržava titlove.
+  - Replike ovise o osobnosti. Echo komentira prvi ulazak u regiju, otkriće shrinea ili waystonea, ulazak u borbu, nisko zdravlje, pobjedu nad vođom i povratak preko Continue. Nakon 35 s mirovanja izvan borbe ponekad citira kratko sjećanje iz kreatora. Replika pri spašavanju ima prednost dok su replike uključene.
   - **Spirit Ward (T)** okružuje igrača svjetlom u boji Echoa. Upija dva izravna pogotka ili traje šest sekundi. Strijela se pri dodiru rasprši. Izmicanje i uspješan parry čuvaju punjenja. Novi štit dostupan je 25 sekundi nakon aktivacije.
   - **Guardian's Embrace** automatski spašava igrača od smrtonosnog izravnog udarca ili strijele. Echo se pojavi ispred igrača, odbaci obližnje neprijatelje i izgovori repliku prema svojoj osobnosti. Igrač ostaje na 15 % zdravlja i dvije je sekunde neranjiv. Sljedeće spašavanje dostupno je nakon deset minuta igre.
   - Zaštite ne zaustavljaju štetu od okoliša ili postupnu štetu. Odbrojavanja se nastavljaju nakon spremanja i učitavanja. Privremeni štit ne prenosi se u drugu regiju.
@@ -171,7 +173,7 @@ assassuto/
 │   ├── world/       Heightfield, Region (teren, voda, propsi, trava, shrine, waystoneovi, kamp), CollisionGrid, noise
 │   ├── render/      Renderer (post-processing), CameraRig (lock-on, shake), Atmosphere, SkyDome, ToonMaterials, SpiritMaterial, Fx, AbilityFx
 │   ├── animation/   CharacterView, PlaceholderHumanoid, GltfCharacter, characterFactory, SpiritCreatures
-│   ├── entities/    Player, Enemy (+ AI), Stamina, Appearance, EchoView
+│   ├── entities/    Player, Enemy (+ AI), Stamina, Appearance, EchoView, EchoFollow, EchoDialogue
 │   ├── assets/      AssetRegistry, runtime manifest
 │   ├── combat/      AttackRunner, Combatant, resolveHit, InputBuffer, CombatDirector, WeaponModels, Abilities, Status, Projectiles
 │   ├── ai/          AttackTokens
@@ -190,4 +192,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-Plan faza 5–8 nalazi se u [`PROGRESS.md`](PROGRESS.md): praćenje i dijalog Echoa, stvorenja i mountovi, tutorial, progresija i zvuk.
+U [planu faza 6–8](PROGRESS.md) slijede stvorenja i mountovi, tutorial, progresija i zvuk.

@@ -4,10 +4,12 @@ import { canApplyLive, createPlayerView } from '../animation/characterFactory';
 import type { CharacterView } from '../animation/CharacterView';
 import { GltfCharacter } from '../animation/GltfCharacter';
 import { cameraConfig } from '../config/camera';
-import { echoDefaults, echoEmbraceLines, echoIntroLines } from '../config/echo';
+import { echoDefaults, echoFollow as follow, echoIntroLines } from '../config/echo';
 import { elementOrder, elements, type ElementId } from '../config/elements';
 import { regions } from '../config/regions';
 import type { CharacterLook } from '../entities/appearance';
+import { EchoDialogue } from '../entities/EchoDialogue';
+import { EchoFollow } from '../entities/EchoFollow';
 import { EchoView } from '../entities/EchoView';
 import { Player } from '../entities/Player';
 import { InputManager } from '../input/InputManager';
@@ -73,7 +75,9 @@ export class Game {
   private player: Player | null = null;
   private rig: CameraRig | null = null;
   private echo: EchoView | null = null;
-  private echoPos = new THREE.Vector3();
+  private echoFollow = new EchoFollow();
+  private dialogue = new EchoDialogue();
+  private returning = false;
   private save: SaveData | null = null;
   private paused = false;
   private hadLock = false;
@@ -156,15 +160,14 @@ export class Game {
       popup: (at, text, kind) => this.combatHud.popup(at, text, kind),
       cinematic: (shot) => (this.shot = shot),
     });
-    this.bus.on('enemyKilled', ({ xp }) => {
+    this.bus.on('enemyKilled', ({ xp, boss }) => {
+      if (boss) this.dialogue.cue('victory');
       if (!this.save) return;
       const gained = gainXp(this.save.progression, xp);
       if (gained > 0) toast(this.ui, `Skill point earned (${this.save.progression.skillPoints} unspent) — spend it at a shrine`, 3600);
     });
-    this.bus.on('guardianEmbrace', () => {
-      const echo = this.save?.echo;
-      if (echo) this.bus.emit('echoLine', { speaker: echo.name, text: echoEmbraceLines[echo.personality] });
-    });
+    this.bus.on('guardianEmbrace', () => this.dialogue.cue('rescue'));
+    this.bus.on('discovered', ({ id }) => this.dialogue.cue(id.startsWith('shrine:') ? 'shrine' : 'waystone'));
     this.bus.on('echoLine', ({ speaker, text }) => this.combatHud.say(speaker, text));
     this.bus.on('playerDied', () => {
       this.deathTimer = 3.2;
@@ -211,6 +214,11 @@ export class Game {
     this.bus.on('regionEntered', ({ regionId }) => {
       const r = regions[regionId];
       this.hud.showBanner(r.name, r.subtitle);
+      const key = `echo:visited:${regionId}`;
+      if (this.returning) this.dialogue.cue('continue');
+      else if (!this.save!.flags[key]) this.dialogue.cue('region');
+      this.save!.flags[key] = true;
+      this.returning = false;
     });
     this.applySettings(this.settings, false);
   }
@@ -239,6 +247,7 @@ export class Game {
   private applySettings(s: Settings, persist = true): void {
     const qualityChanged = s.quality !== this.settings.quality;
     this.settings = s;
+    if (s.echoFrequency === 'off') this.combatHud.silence();
     if (persist) saveSettings(this.storage, s);
     if (qualityChanged || !persist) this.renderer.setQuality(s.quality, this.scene);
     this.hud.setHelpVisible(s.showControls);
@@ -395,6 +404,7 @@ export class Game {
   private async startNewGame(s: CreatorState, withIntro = true): Promise<void> {
     this.creator.close();
     const character = { name: s.name, element: s.element, appearance: { ...s.appearance } };
+    this.dialogue = new EchoDialogue();
     this.director.newGame();
     this.save = newSave(character, { ...s.echo }, s.regionId);
     this.saves.save(this.save);
@@ -409,6 +419,8 @@ export class Game {
     }
     this.menu.hide();
     this.save = r.data;
+    this.returning = true;
+    this.dialogue = new EchoDialogue();
     await this.enterWorld(r.data, false);
   }
 
@@ -447,7 +459,8 @@ export class Game {
     this.rig!.snapBehind(facing);
     if (!pos.usedSpawn && Number.isFinite(save.world.cameraYaw)) this.rig!.yaw = save.world.cameraYaw;
     this.setEcho(save.echo);
-    this.echoPos.copy(this.player.renderPosition).add(new THREE.Vector3(-1.2, 0, -1));
+    this.echoFollow.reset();
+    this.dialogue.resetScene();
     this.autosaveTimer = 0;
     this.hud.root.hidden = true;
 
@@ -640,7 +653,6 @@ export class Game {
         this.autosaveTimer = 0;
         this.saveNow(false);
       }
-      this.updateEchoFollow(dt);
     } else input.endStep();
     const lock = this.director.lockTarget;
     rig.lockTarget = lock ? lock.renderPosition : null;
@@ -652,6 +664,7 @@ export class Game {
       cam.position.set(f.x + Math.sin(this.shot.yaw) * 4.4, f.y + 0.5, f.z + Math.cos(this.shot.yaw) * 4.4);
       cam.lookAt(f);
     }
+    if (!this.paused && !this.shrinePanel.isOpen) this.updateEcho(dt);
     this.atmosphere!.follow(player.renderPosition, this.time.realElapsed);
     this.combatHud.update(this.paused || this.shrinePanel.isOpen ? 0 : realDt, this.time.elapsed, this.renderer.camera, player, this.save!.character.name, this.director.enemies, lock, !!this.director.finisherCandidate(player), this.director.comboCount);
     const m = player.motor;
@@ -668,42 +681,42 @@ export class Game {
     });
   }
 
-  /**
-   * Basic follow so the Echo stays with the player without blocking the view: it keeps to the player's side
-   * as seen from the camera, slightly ahead. Phase 5 replaces this with full Echo behaviour.
-   */
-  private updateEchoFollow(dt: number): void {
-    const echo = this.echo;
+  private updateEcho(dt: number): void {
+    const echo = this.echo!;
     const player = this.player!;
-    const rig = this.rig!;
-    if (!echo) return;
+    const region = this.region!;
+    const save = this.save!;
+    const enemies = this.director.enemies.filter(e => e.engaged).map(e => e.motor);
+    const line = this.dialogue.step(dt, {
+      echo: save.echo, player: save.character.name, place: region.def.name, frequency: this.settings.echoFrequency,
+    }, enemies.length > 0, player.combatant.health / player.combatant.opts.maxHealth, player.motor.horizontalSpeed, Math.random());
+    if (line) this.bus.emit('echoLine', { speaker: save.echo.name, text: line });
+
     const p = player.renderPosition;
-    const f = rig.forward();
-    const camForward = new THREE.Vector3(f.x, 0, f.z);
-    const camRight = new THREE.Vector3(-f.z, 0, f.x);
-    // Stay on whichever side the Echo already is, to avoid crossing in front of the camera.
-    const rel = this.echoPos.clone().sub(p);
-    const side = rel.dot(camRight) >= 0 ? 1 : -1;
-    const goal = p.clone().addScaledVector(camRight, side * 1.8).addScaledVector(camForward, 0.6);
+    const pos = echo.object.position;
     if (player.echoProtection.embracing > 0) {
-      this.echoPos.copy(p);
-      this.echoPos.x += Math.sin(player.facing) * echoDefaults.embraceOffset;
-      this.echoPos.z += Math.cos(player.facing) * echoDefaults.embraceOffset;
-      echo.object.position.copy(this.echoPos);
+      this.echoFollow.reset();
+      pos.copy(p);
+      pos.x += Math.sin(player.facing) * echoDefaults.embraceOffset;
+      pos.z += Math.cos(player.facing) * echoDefaults.embraceOffset;
       echo.object.rotation.y = player.facing;
       echo.presence = 1;
       echo.update(dt);
       return;
     }
-    if (this.echoPos.distanceTo(goal) > 15) this.echoPos.copy(goal);
-    else this.echoPos.lerp(goal, damp(2.5, dt));
-    this.echoPos.y = this.region!.terrain.heightAt(this.echoPos.x, this.echoPos.z);
-    echo.object.position.copy(this.echoPos);
-    // Step aside (fade) during finisher shots so the Echo never blocks the cinematic camera.
-    echo.presence += ((this.shot ? 0.12 : 1) - echo.presence) * damp(6, dt);
-    const moveYaw = Math.atan2(goal.x - this.echoPos.x, goal.z - this.echoPos.z);
-    const yaw = this.echoPos.distanceTo(goal) > 0.4 ? moveYaw : player.facing;
-    echo.object.rotation.y += angleDelta(echo.object.rotation.y, yaw) * damp(4, dt);
+    const motion = this.echoFollow;
+    const { initial, snapped, presence } = motion.step(dt, {
+      player: p, forward: this.rig!.forward(), camera: this.renderer.camera.position,
+      fast: player.sprinting || !!player.dash, enemies, sights: region.sights, world: region.collision,
+    });
+    const ground = region.collision.heightAt(motion.x, motion.z);
+    const y = ground + follow.height + Math.sin(this.time.elapsed * follow.bobRate) * follow.bob;
+    pos.set(motion.x, initial || snapped ? y : Math.max(ground, lerp(pos.y, y, damp(follow.heightRate, dt))), motion.z);
+    if (snapped) this.fx.burst(pos.clone().setY(y + echoDefaults.shieldHeight), save.echo.hue, follow.snapParticles, follow.snapSpeed);
+    // Fade immediately on a camera cut, ease back in once the view is clear.
+    echo.presence = this.shot ? 0 : Math.min(presence, echo.presence + damp(follow.fadeRate, dt));
+    const yaw = Math.hypot(motion.vx, motion.vz) > follow.faceSpeed ? Math.atan2(motion.vx, motion.vz) : player.facing;
+    echo.object.rotation.y += angleDelta(echo.object.rotation.y, yaw) * damp(follow.turnRate, dt);
     echo.update(dt);
   }
 
@@ -858,7 +871,8 @@ export class Game {
     this.director.resetAll();
     this.combatHud.setDefeated(false);
     this.shot = null;
-    this.echoPos.copy(region.spawn);
+    this.echoFollow.reset();
+    this.dialogue.resetScene();
   }
 
   /** Small read-only hook for automated smoke tests. */

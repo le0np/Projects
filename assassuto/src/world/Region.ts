@@ -21,6 +21,7 @@ export class Region {
   readonly camp: { center: THREE.Vector3; spawns: THREE.Vector3[] };
   /** Discoverable elemental waystones. */
   readonly waystones: Waystone[] = [];
+  readonly sights: { x: number; z: number }[] = [];
   private shrineCore: THREE.Mesh | null = null;
   private shrineLight: THREE.PointLight | null = null;
   private shrineBeam: THREE.Mesh | null = null;
@@ -39,6 +40,7 @@ export class Region {
 
     this.camp = this.pickCamp();
     this.pickWaystones();
+    this.sights.push(this.landmark, ...this.waystones.map(w => w.pos));
     this.buildTerrain();
     if (t.waterLevel !== null) this.buildWater(t.waterLevel);
     this.buildProps();
@@ -160,6 +162,7 @@ export class Region {
         if (rule.kind === 'rock') dummy.rotation.set((r() - 0.5) * 0.5, r() * Math.PI * 2, (r() - 0.5) * 0.5);
         dummy.scale.setScalar(s);
         dummy.updateMatrix();
+        if (rule.kind === 'crystal') this.sights.push({ x, z });
         matrices.push(dummy.matrix.clone());
         tints.push(r());
         if (tpl.colliderRadius > 0 && (rule.kind !== 'rock' || s > 0.7)) {
