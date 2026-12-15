@@ -16,6 +16,8 @@ export interface HairKey {
 
 export interface CharacterModelConfig {
   hair?: HairKey;
+  rig?: 'mixamo' | 'tripo';
+  stride?: { walkSpeed: number; runSpeed: number };
   torsoBones: string[];
   limbBones: string[];
   /** Bones that undo the torso scale so the head and arms keep their size. */
@@ -52,6 +54,12 @@ export const characterModels: Record<string, CharacterModelConfig> = {
     limbBones: ['L_Thigh', 'R_Thigh', 'L_Upperarm', 'R_Upperarm'],
     counterBones: ['NeckTwist01'],
     shading: 'toon',
+  },
+  enemy_bandit: {
+    rig: 'mixamo',
+    // FBX stride length at 1.75 m divided by the duration of one cycle.
+    stride: { walkSpeed: 1.52, runSpeed: 4.44 },
+    torsoBones: [], limbBones: [], counterBones: [], shading: 'toon',
   },
   enemy_raider: {
     torsoBones: ['Spine01', 'Spine02', 'Pelvis'],

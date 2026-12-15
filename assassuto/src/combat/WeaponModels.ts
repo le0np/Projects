@@ -122,8 +122,39 @@ export function buildWeapon(id: string, accent: number, dark = false): THREE.Gro
  */
 export const gripPose = {
   gltf: { position: new THREE.Vector3(0.0, 0.075, 0.0), rotation: new THREE.Euler(Math.PI / 2, 0.4, 0, 'YXZ') },
+  // Finger joints curl around (0.035, 0.05, -0.015) m. Local -Z points up and forward in idle.
+  mixamo: { position: new THREE.Vector3(0.035, 0.05, -0.015), rotation: new THREE.Euler(-Math.PI / 2, 0.4, 0, 'YXZ') },
   placeholder: { position: new THREE.Vector3(0, -0.02, 0), rotation: new THREE.Euler(Math.PI / 2, 0, 0) },
 };
+
+/** Visual only. The supplied shield poses curl the left fingers behind the local +X face. */
+export function attachBuckler(hand: THREE.Object3D): void {
+  const shield = new THREE.Group();
+  shield.name = 'bandit:buckler';
+  const scale = 1 / hand.getWorldScale(new THREE.Vector3()).x;
+  shield.scale.setScalar(scale);
+  shield.position.set(0.1, -0.07, 0).multiplyScalar(scale);
+  shield.rotation.y = Math.PI / 2;
+  const brass = toonMaterial({ color: 0xd7a859 });
+  const enamel = toonMaterial({ color: 0x224b3b });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.27, 0.05, 32), enamel);
+  body.rotation.x = Math.PI / 2;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.018, 6, 32), brass);
+  rim.position.z = 0.02;
+  const boss = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 8), brass);
+  boss.scale.z = 0.85;
+  boss.position.z = 0.025;
+  shield.add(body, rim, boss);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), brass);
+    leaf.scale.set(1, 0.42, 0.18);
+    leaf.rotation.z = a;
+    leaf.position.set(0.16 * Math.cos(a), 0.16 * Math.sin(a), 0.027);
+    shield.add(leaf);
+  }
+  hand.add(shield);
+}
 
 /** Removes whatever weapon the hand holds (unarmed / sheathed). */
 export function detachWeapon(socket: THREE.Object3D): void {
@@ -132,7 +163,7 @@ export function detachWeapon(socket: THREE.Object3D): void {
 
 export function attachWeapon(socket: THREE.Object3D, source: 'gltf' | 'placeholder', weapon: THREE.Object3D): void {
   detachWeapon(socket);
-  const pose = gripPose[source];
+  const pose = socket.parent?.name === 'mixamorigRightHand' ? gripPose.mixamo : gripPose[source];
   weapon.position.copy(pose.position);
   weapon.rotation.copy(pose.rotation);
   socket.add(weapon);

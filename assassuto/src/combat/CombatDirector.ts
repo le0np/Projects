@@ -26,7 +26,7 @@ import type { InputManager } from '../input/InputManager';
 import type { Fx } from '../render/Fx';
 import type { Region } from '../world/Region';
 import { inArc, isInFront, resolveHit, type HitInfo } from './resolveHit';
-import { attachWeapon, buildWeapon } from './WeaponModels';
+import { attachBuckler, attachWeapon, buildWeapon } from './WeaponModels';
 
 export interface CombatFeedback {
   /** Freeze time briefly (seconds, real time). */
@@ -194,6 +194,8 @@ export class CombatDirector {
     // Broader silhouette for heavy archetypes (the whole rig is widened, animations are unaffected).
     view.object.scale.set(def.look.width, 1, def.look.width);
     attachWeapon(view.weaponSocket, view.source, buildWeapon(def.look.weapon, def.color, true));
+    const leftHand = def.assetId === 'enemy_bandit' && view.object.getObjectByName('mixamorigLeftHand');
+    if (leftHand) attachBuckler(leftHand);
     return view;
   }
 

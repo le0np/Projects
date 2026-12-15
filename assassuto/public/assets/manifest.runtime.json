@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-20T15:55:33.655Z",
+  "generatedAt": "2026-12-15T18:15:11.821Z",
   "assets": {
     "player_feminine": {
       "id": "player_feminine",
@@ -98,6 +98,27 @@
       ],
       "targetHeight": 1.78,
       "yawOffset": -1.5708
+    },
+    "enemy_bandit": {
+      "id": "enemy_bandit",
+      "kind": "character",
+      "model": "characters/enemy_bandit/model.glb",
+      "animations": [
+        {
+          "file": "characters/enemy_bandit/model.glb",
+          "clips": [
+            "idle",
+            "walk",
+            "run",
+            "slash",
+            "roll",
+            "impact",
+            "death"
+          ]
+        }
+      ],
+      "targetHeight": 1.75,
+      "yawOffset": 0
     }
   }
 }

@@ -604,16 +604,46 @@ try {
     if (!e) throw new Error('No bandit in the air camp');
     const x = p.motor.x - 1.15, z = p.motor.z + 1.3;
     p.facing = Math.atan2(x - p.motor.x, z - p.motor.z);
+    // Place the home point nearby too so the normal AI can approach without leashing.
+    Object.assign(e.home, { x, y: g.region.terrain.heightAt(x, z), z });
     e.reset();
-    e.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    p.combatant.invulnerable = 10;
     e.facing = p.facing + Math.PI;
     e.syncRender();
-    return { id: e.id, weapon: e.view.weaponSocket.getObjectByName('weapon:scimitar')?.name };
+    const view = e.view;
+    return {
+      id: e.id, weapon: view.weaponSocket.getObjectByName('weapon:scimitar')?.name,
+      model: view.source === 'gltf' && e.def.assetId === 'enemy_bandit' &&
+        ['idle', 'walk', 'run', 'slash', 'impact', 'roll', 'death'].every(name => view.hasClip(name)),
+      hand: view.weaponSocket.parent?.name,
+    };
   });
   const banditState = async () => (await state()).enemies.find(e => e.id === bandit.id)?.state;
+  check(bandit.model && bandit.hand === 'mixamorigRightHand', 'bandit: owner model, seven clips and right hand socket');
   check(bandit.weapon === 'weapon:scimitar', 'bandit: carries a scimitar');
   await page.waitForFunction(() => window.__fourfold.director.enemies.some(e => e.def.id === 'bandit' && e.brain === 'alert'));
   await shot('21-bandit');
+  const clipPlaying = (clip, swing) => page.evaluate(({ id, clip, swing }) => {
+    const e = window.__fourfold.director.enemies.find(enemy => enemy.id === id);
+    return e.view.action?.getClip().name === clip && (!swing || e.attack?.def.id === swing);
+  }, { id: bandit.id, clip, swing });
+  check(await poll(() => clipPlaying('slash', 'bn_cut')), 'bandit: AI starts the first slash');
+  check(await poll(() => clipPlaying('slash', 'bn_return')), 'bandit: the return uses the second segment');
+  const impact = await page.evaluate(id => {
+    const { director, player, time } = window.__fourfold;
+    const e = director.enemies.find(enemy => enemy.id === id);
+    director.hitEnemy(e, { instance: 950019, kind: 'melee', damage: 1, poise: 10, knockback: 0 }, player.motor, time.elapsed);
+    return e.view.action?.getClip().name;
+  }, bandit.id);
+  check(impact === 'impact', 'bandit: a stagger plays impact');
+  check(await poll(() => clipPlaying('roll')), 'bandit: recovers and rolls away');
+  await page.waitForFunction(id => window.__fourfold.director.enemies.find(e => e.id === id).brain !== 'retreat', bandit.id);
+  await page.evaluate(id => {
+    const { director, player } = window.__fourfold;
+    const e = director.enemies.find(enemy => enemy.id === id);
+    e.reset();
+    e.facing = player.facing + Math.PI;
+  }, bandit.id);
   // Set up the last point of poise after the screenshot so capture time cannot regenerate it.
   await page.evaluate(id => {
     window.__fourfold.director.enemies.find(e => e.id === id).combatant.poise = 1;
@@ -626,6 +656,8 @@ try {
   });
   await page.keyboard.press('KeyF');
   check(await poll(async () => (await banditState()) === 'dead', 80, 100), 'bandit: finisher defeats the same enemy');
+
+  check(await clipPlaying('death'), 'bandit: finisher plays the death clip');
 
   check(errors.length === 0, `no console errors${errors.length ? ':\n  ' + errors.join('\n  ') : ''}`);
 } catch (e) {

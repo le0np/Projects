@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AttackTokens } from '../src/ai/AttackTokens';
 import { Combatant } from '../src/combat/Combatant';
 import { resolveHit } from '../src/combat/resolveHit';
@@ -43,7 +43,7 @@ describe('Greenhood Bandit', () => {
     expect(enemy.attack).not.toBeNull();
     stagger();
     step(4);
-    expect(view.played).not.toContain('dive');
+    expect(view.played).not.toContain('roll');
     step(10);
     expect(enemy.brain).toBe('retreat');
     expect(tokens.count).toBe(0);
@@ -53,17 +53,18 @@ describe('Greenhood Bandit', () => {
     player.z = enemy.motor.z + 2;
     stagger();
     step(12);
-    expect(view.played.filter(c => c === 'dive')).toHaveLength(1);
+    expect(view.played.filter(c => c === 'roll')).toHaveLength(1);
     player.z = 10;
     step(Math.ceil(bandit.rollCooldown! * 60));
     player.z = enemy.motor.z + 2;
     stagger();
     step(12);
-    expect(view.played.filter(c => c === 'dive')).toHaveLength(2);
+    expect(view.played.filter(c => c === 'roll')).toHaveLength(2);
   });
 
   it('does not roll at range or after a parry, and resumes AI after interruption', () => {
     const { enemy, view, player, step, stagger } = encounter();
+    const actions = vi.spyOn(view, 'playAction');
     step(63);
     enemy.combatant.setState('staggered', 0.1);
     enemy.react('parried');
@@ -73,7 +74,9 @@ describe('Greenhood Bandit', () => {
     stagger();
     step(12);
     expect(enemy.brain).toBe('approach');
-    expect(view.played).not.toContain('dive');
+    expect(view.played).not.toContain('roll');
+    const swings = actions.mock.calls.filter(([clip]) => clip === 'slash');
+    expect(swings.map(([, , opts]) => opts?.range)).toEqual([bandit.attacks[0].clipRange, bandit.attacks[0].clipRange]);
     expect(view.played).not.toContain('chop');
   });
 

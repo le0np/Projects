@@ -26,7 +26,7 @@ Za razvoj: `?play&element=fire|water|earth|air` preskače izbornik i kreira test
 
 ### Tripo modeli (3D likovi i stvorenja)
 
-Svi 3D modeli nastaju u [Tripu](https://www.tripo3d.ai/). Dok model ne postoji, igra koristi proceduralni zamjenski model.
+3D modeli nastaju u [Tripu](https://www.tripo3d.ai/). Za Greenhood Bandita koristimo Leonov Tripo model s Mixamo kosturom i animacijama. Dok model ne postoji, igra koristi proceduralni zamjenski model.
 
 ```bash
 cp .env.example .env                     # upiši TRIPO_API_KEY (https://developers.tripo3d.ai/en/keys)
@@ -37,6 +37,17 @@ npm run assets                           # optimizira GLB-ove u public/assets/ i
 ```
 
 Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` s gotovim promptovima za Tripo Studio. Izvezeni GLB spremi kao `assets-src/incoming/<id>/rigged.glb` (ili `base.glb`) i pokreni `npm run assets`.
+
+### Greenhood Bandit iz lokalnih FBX datoteka
+
+Za igranje je dovoljan gotov `public/assets/characters/enemy_bandit/model.glb`. Za ponovnu pretvorbu potrebni su Blender 4.3 (provjereno s 4.3.2, naredba `blender` na PATH-u) i instalirane npm ovisnosti. Izvori su u [assets-src/source/enemy_bandit](assets-src/source/enemy_bandit/README.md). Datoteka `idle.fbx` sadrži i model, teksturu i kostur. Ostalih šest mora imati ista imena kostiju.
+
+```bash
+npm run assets:bandit
+npm run assets
+```
+
+Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/rigged.glb`. Druga priprema optimizirani GLB s WebP teksturom i osvježava `manifest.runtime.json`. Polje `source` u `assets-src/manifest.json` isključuje taj unos iz generiranja u Tripu. Za ovaj postupak nisu potrebni API ključ ni krediti.
 
 ## Što može
 
@@ -94,9 +105,9 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
     - **Rock Pillar** (zemlja): kameni stup izbaci lika visoko u zrak, uz udarni val koji ruši.
   - **Razine vještina**: svaka elementalna vještina ima 5 razina koje jačaju sposobnost, izmicanje i element na oružju (šteta, doseg, cooldown, trajanje). Wind po razinama dodaje visoki skok, lebdenje, još jedan skok u zraku i duži, jači Gale Rush. Bodovi se dobivaju iskustvom od neprijatelja (1 bod na 100 XP) i attuneom shrinea, a troše se na shrineu (razina 2 košta 1 bod, 3 košta 2, 4 košta 3, 5 košta 4).
   - Cooldowni se prikazuju u HUD-u (dolje desno) i spremaju u save kao preostalo vrijeme igre.
-- **Pet vrsta neprijatelja** (GDD 10), svi na Tripo modelu Raidera, pa nisu trebali dodatni krediti:
+- **Pet vrsta neprijatelja** (GDD 10)
   - **Dune Raider**: uravnotežen borac s mačem.
-  - **Greenhood Bandit** nosi zakrivljenu sablju i brzo povezuje dva zamaha. Svaki se može blokirati ili parirati. Nakon što ga udarac natjera da zatetura, izmiče unatrag ako si mu još blizu. Između izmicanja mora proći 4,5 s. Ima manje zdravlja i poisea od Raidera.
+  - **[Greenhood Bandit](docs/greenhood-bandit.jpg)** nosi zelenu kapuljaču, crvenu maramu i zakrivljenu sablju. Mali štit u lijevoj ruci vizualni je dodatak i ne mijenja obranu. Bandit brzo povezuje dva zamaha. Svaki se može blokirati ili parirati. Nakon što ga udarac natjera da zatetura, izmiče unatrag ako si mu još blizu. Između izmicanja mora proći 4,5 s. Ima manje zdravlja i poisea od Raidera.
   - **Raider Archer**: drži 8–15 m razmaka i puca strijele najavljene bljeskom. Strijela se može blokirati ili izbjeći, a perfect parry je vraća strijelcu s dvostrukom štetom. Kad mu igrač priđe, otkotrlja se unazad. Lako se slomi.
   - **Ironhide Brute**: velik, spor, ima super armor (udarci ga ne prekidaju) i jedva se pomiče od udaraca. Udarac o tlo je **neblokirajući**: najavljuje ga crveni bljesak i crveni krug na tlu, pa ga treba izbjeći.
   - **Bandit Chief** je prvi mini-boss. Ima široki zamah, brzu kombinaciju i udarac odozgo najavljen crvenim bljeskom i krugom. Crveni napad izbjegni izmicanjem. Ostale možeš blokirati ili parirati tipkom Q. Teški napadi odolijevaju prekidu, ali poise se i dalje može slomiti. Kad se prikaže Finisher, pritisni F.
@@ -153,7 +164,7 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
 - **Borba je čista logika odvojena od prikaza**: `AttackRunner` (combo graf, hit prozori, cancel točke), `Combatant` (zdravlje, poise, stanja), `resolveHit` (i-frameovi, parry, blok, guard break, stagger, rušenje, ranjivost, smrt i kuka `preventDeath` za Guardian's Embrace) i `AttackTokens` (red napadača) pokriveni su testovima. Sve brojke su u `config/combat.ts` i `config/enemies.ts`. Animacije se vremenski skaliraju na trajanje iz konfiguracije, pa izgled ne mijenja balans.
 - **Sposobnosti su podatak, a ne kod po elementu**: `config/abilities.ts` drži sve brojke, a `combat/Abilities.ts` (otključano, odabrano, cooldowni, affinity) i `combat/Status.ts` (gorenje i usporenje) čista su logika pokrivena testovima. Igrač samo javi da je sposobnost aktivirana (`abilityEvent`), a `CombatDirector` je primijeni na svijet. Tako gameplay i efekti ostaju odvojeni.
 - **Strijele** (`combat/Projectiles.ts`) lete s gravitacijom i pod-koracima, pa brza strijela ne može proletjeti kroz tijelo. Pogađaju samo suprotnu stranu, a parry ih prebaci na stranu igrača.
-- **Bandit, Bandit Chief, Archer i Brute bez novih Tripo kredita**. Koriste Raiderov model i animacije, uz drugu visinu, širinu, boju i proceduralno oružje (sablja, sjekira, luk, buzdovan). Napinjanje luka koristi početak `chop` clipa, a izmicanje `dive`. Kad se jednom generiraju `enemy_bandit`, `enemy_bandit_leader`, `enemy_archer` i `enemy_brute`, dovoljno je promijeniti `assetId` u `config/enemies.ts`.
+- **Greenhood Bandit** ima vlastiti model i sedam Mixamo animacija. Dva dijela animacije `slash` prate postojeća dva zamaha. Bandit Chief, Archer, Brute i Raider zadržavaju raniji model i animacije.
 - **Putovanje među regijama ide preko shrinea.** Svijet je zasad četiri zasebne regije, a ne jedna povezana mapa. Bez putovanja se ostali elementi ne bi mogli otkriti, a ovo je najjednostavnije rješenje koje to omogućuje.
 - **Shrine propsi i waystoneovi su proceduralni** dok se ne generiraju Tripo propsi iz manifesta (`prop_shrine`, `prop_fire_brazier`…).
 - **Mač u ruci**: na Tripo kosturu `R_Hand` ima +Y niz prste i +Z prema naprijed. Oštrica je zato zakrenuta na +Z (`gripPose` u `combat/WeaponModels.ts`), što je izmjereno u igri. Oružje je zasad proceduralno dok se ne generiraju Tripo `weapon_sword` i `weapon_spear`.
@@ -185,7 +196,7 @@ assassuto/
 ├── public/assets/           optimizirani GLB-ovi + manifest.runtime.json (čita ga igra)
 ├── tools/
 │   ├── tripo/       API klijent, generate, prompts, mapiranje clipova
-│   ├── assets/      optimize (gltf-transform: WebP teksture ≤1k, meshopt)
+│   ├── assets/      bandit.py (Blender), optimize (WebP do 2k za likove, meshopt)
 │   └── e2e/         Playwright smoke test
 └── tests/           Vitest testovi
 ```

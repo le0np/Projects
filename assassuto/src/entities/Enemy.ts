@@ -113,6 +113,15 @@ export class Enemy implements Targetable {
     }
     this.reaction = kind;
     const c = this.combatant;
+    const clips = this.def.reactions;
+    if (clips) {
+      const cfg = aiConfig.bandit;
+      if (kind === 'dead') this.view.playAction(clips.fall, cfg.deathDuration, { hold: true });
+      else if (kind === 'knockdown') this.view.playAction(clips.fall, cfg.knockdownDuration, { hold: true, range: [0, 0.55] });
+      else if (kind === 'vulnerable') this.view.playAction(clips.hit, c.stateTimer, { hold: true, range: [0, 0.55] });
+      else this.view.playAction(clips.hit, cfg.impactDuration);
+      return;
+    }
     if (kind === 'dead' || kind === 'knockdown') this.view.playAction('fall_down', kind === 'dead' ? 1.1 : 0.9, { hold: true, range: [0, 0.75] });
     else if (kind === 'vulnerable') this.view.playAction('hurt', c.stateTimer, { hold: true, range: [0, 0.6] });
     else this.view.playAction(Math.random() < 0.5 ? 'hurt' : 'hit_to_body_01', 0.5, { range: [0, 0.8] });
@@ -230,7 +239,8 @@ export class Enemy implements Targetable {
         case 'idle': {
           if (p.alive && dist < this.def.noticeRange) {
             this.setBrain('alert');
-            this.view.playAction('angry', 0.9, { range: [0, 0.6] });
+            if (this.def.reactions) this.view.playAction('stance', aiConfig.bandit.alertDuration, { overlay: aiConfig.bandit.alertOverlay });
+            else this.view.playAction('angry', 0.9, { range: [0, 0.6] });
             break;
           }
           // Wander around the camp.
@@ -336,7 +346,9 @@ export class Enemy implements Targetable {
     this.rollT = aiConfig.roll.duration;
     this.rollCooldown = this.def.rollCooldown ?? 0;
     this.rollDir = { x: -Math.sin(toPlayer), z: -Math.cos(toPlayer) };
-    this.view.playAction('dive', aiConfig.roll.clipDuration, { range: [0.05, 0.75] });
+    // Stand To Roll is forward. Reversing the tucked section matches retreat without turning the AI.
+    if (this.def.reactions) this.view.playAction(this.def.reactions.roll, aiConfig.roll.duration, { range: aiConfig.bandit.rollRange });
+    else this.view.playAction('dive', aiConfig.roll.clipDuration, { range: [0.05, 0.75] });
   }
 
   private startAttack(): void {
@@ -353,7 +365,9 @@ export class Enemy implements Targetable {
     this.attack = { def, tempo, t: 0, instance: nextSwing++, fired: false };
     // Bows draw over the wind-up and hold until release; melee swings play over the whole move.
     const animTime = def.projectile ? def.hitStart : def.duration;
-    this.view.playAction(def.clip, animTime / (this.status.speed * tempo), { range: def.clipRange, fade: 0.1, hold: !!def.projectile });
+    this.view.playAction(def.clip, animTime / (this.status.speed * tempo), {
+      range: def.clipRange, overlay: def.overlay, fade: 0.1, hold: !!def.projectile || def.followUp?.clip === def.clip,
+    });
     this.setBrain('attack');
   }
 
@@ -375,7 +389,12 @@ export class Enemy implements Targetable {
   render(dt: number, alpha: number): void {
     this.renderPosition.lerpVectors(this.prev, this.curr, alpha);
     this.view.object.position.copy(this.renderPosition);
-    this.view.object.rotation.y = this.facing;
+    // The supplied gait is forward only. Turn the visual in the direction of travel while circling.
+    const moving = this.def.reactions && !this.attack && !this.reaction && this.rollT <= 0 &&
+      this.motor.horizontalSpeed > aiConfig.bandit.minMoveSpeed;
+    const yaw = moving ? Math.atan2(this.motor.vx, this.motor.vz) : this.facing;
+    const rotation = this.view.object.rotation;
+    rotation.y = this.def.reactions ? rotation.y + angleDelta(rotation.y, yaw) * damp(aiConfig.bandit.turnRate, dt) : yaw;
     const s: LocomotionState = { grounded: this.motor.grounded, speed: this.motor.horizontalSpeed, vy: this.motor.vy, sprinting: false, landing: 0 };
     this.view.update(this.status.frozen && this.alive ? 0 : dt, s);
   }

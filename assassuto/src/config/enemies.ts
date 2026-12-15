@@ -4,6 +4,7 @@ export interface EnemyAttackDef {
   clip: string;
   duration: number;
   clipRange?: [number, number];
+  overlay?: import('../animation/clipTools').PoseOverlay;
   /** Telegraph: the enemy glints/winds up before this time. */
   hitStart: number;
   hitEnd: number;
@@ -33,6 +34,8 @@ export interface EnemyDef {
   name: string;
   assetId: string;
   role: EnemyRole;
+  /** Owner-supplied Mixamo rig uses its own reaction set. */
+  reactions?: { hit: string; fall: string; roll: string };
   /** Visual variety on a shared Tripo model: height scale, extra width, colour tint and held weapon. */
   look: { scale: number; width: number; tint: number; weapon: 'sword' | 'bow' | 'club' | 'scimitar' | 'axe' };
   /** Multiplier on knockback received (heavy enemies barely move). */
@@ -153,9 +156,10 @@ export const brute: EnemyDef = {
 export const bandit: EnemyDef = {
   id: 'bandit',
   name: 'Greenhood Bandit',
-  assetId: 'enemy_raider',
+  assetId: 'enemy_bandit',
   role: 'melee',
-  look: { scale: 0.98, width: 0.91, tint: 0x55ac69, weapon: 'scimitar' },
+  reactions: { hit: 'impact', fall: 'death', roll: 'roll' },
+  look: { scale: 1, width: 1, tint: 0xffffff, weapon: 'scimitar' },
   knockbackTaken: 1,
   radius: 0.42,
   retreatRange: 3.6,
@@ -174,10 +178,12 @@ export const bandit: EnemyDef = {
   color: 0x286343,
   attacks: [
     {
-      id: 'bn_cut', clip: 'slash', duration: 0.59, clipRange: [0.06, 0.72], hitStart: 0.38, hitEnd: 0.49,
+      id: 'bn_cut', clip: 'slash', duration: 0.59, clipRange: [0, 0.36], hitStart: 0.38, hitEnd: 0.49,
+      overlay: [{ bone: 'mixamorigRightHand', aim: [0, -0.06, 1], from: 0.46 }],
       damage: 8, poise: 10, knockback: 1, reach: 2.4, arc: 72, lunge: 0.75, weight: 1,
       followUp: {
-        id: 'bn_return', clip: 'chop', duration: 0.78, clipRange: [0.18, 0.96], hitStart: 0.36, hitEnd: 0.48,
+        id: 'bn_return', clip: 'slash', duration: 0.78, clipRange: [0.36, 0.62], hitStart: 0.36, hitEnd: 0.48,
+        overlay: [{ bone: 'mixamorigRightHand', aim: [0, -0.18, 1], from: 0.08 }],
         damage: 11, poise: 14, knockback: 3, reach: 2.5, arc: 58, lunge: 0.65,
       },
     },
@@ -243,6 +249,15 @@ export const chiefCamp = {
 export const campRoster: string[] = ['raider', 'bandit', 'archer', 'brute'];
 
 export const aiConfig = {
+  bandit: {
+    rollRange: [0.81, 0.12] as [number, number],
+    impactDuration: 0.5, deathDuration: 2.2, knockdownDuration: 0.9,
+    alertDuration: 0.9, alertOverlay: [
+      { bone: 'mixamorigSpine2', axis: 'roll', deg: -12 },
+      { bone: 'mixamorigRightArm', axis: 'yaw', deg: -18 },
+    ] as const,
+    turnRate: 14, minMoveSpeed: 0.3,
+  },
   roll: { duration: 0.5, speed: 9, minSpeedRatio: 0.2, clipDuration: 0.55 },
   /** At most this many enemies attack the player at once (the rest circle). */
   maxAttackers: 1,

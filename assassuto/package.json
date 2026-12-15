@@ -12,6 +12,7 @@
     "e2e": "node tools/e2e/smoke.mjs",
     "assets:prompts": "tsx tools/tripo/prompts.ts",
     "assets:generate": "tsx tools/tripo/generate.ts",
+    "assets:bandit": "blender -b --factory-startup --python-exit-code 1 -P tools/assets/bandit.py",
     "assets": "tsx tools/assets/optimize.ts"
   },
   "engines": {

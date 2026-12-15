@@ -71,7 +71,7 @@
       "out": "characters/enemy_raider"
     },
     {
-      "id": "enemy_bandit", "kind": "character", "phase": 4, "style": "character",
+      "id": "enemy_bandit", "source": "source/enemy_bandit", "yawOffset": 0, "kind": "character", "phase": 4, "style": "character",
       "prompt": "agile young adult forest bandit, slim athletic build, tattered dark green hooded cloak, vivid red scarf masking lower face, red waist sash, leather shoulder guards and bracers, tall worn leather boots, empty hands, no weapon",
       "face_limit": 25000, "targetHeight": 1.75,
       "rig": { "type": "biped", "model": "v1.0-20240301", "spec": "tripo" },

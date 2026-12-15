@@ -11,6 +11,8 @@ export interface AssetSpec {
   phase: number;
   style: StyleKey;
   prompt: string;
+  /** Owner-provided files relative to assets-src. Excluded from paid generation. */
+  source?: string;
   /** Optional concept image (path relative to the project root) -> image-to-model instead of text-to-model. */
   image?: string;
   face_limit?: number;

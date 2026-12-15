@@ -79,7 +79,10 @@ async function main() {
   const dry = arg('dry-run') === 'true';
   const force = arg('force') === 'true';
   const regenerate = arg('regenerate') === 'true';
-  const assets = manifest.assets.filter((a) => (only ? only.includes(a.id) : a.phase <= phase));
+  const selected = manifest.assets.filter((a) => (only ? only.includes(a.id) : a.phase <= phase));
+  const assets = selected.filter(a => !a.source);
+  for (const a of selected) if (a.source) console.log(`Skipping ${a.id}: supplied locally in ${a.source}`);
+  if (selected.length && !assets.length) return;
   if (assets.length === 0) {
     console.error('No assets selected.');
     process.exit(1);

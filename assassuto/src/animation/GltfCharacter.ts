@@ -7,11 +7,13 @@ import { addRim, toonGradient } from '../render/ToonMaterials';
 import { buildScales, greyAmount, type CharacterModelConfig } from '../config/characters';
 import type { Appearance } from '../entities/appearance';
 import { applyOverlay, sortOverlay, withMirroredClips, type PoseOverlay } from './clipTools';
+import { gripPose } from '../combat/WeaponModels';
 import { mirroredClips } from '../config/moves';
 import { locomotionRef, type ActionOptions, type CharacterView, type LocomotionState } from './CharacterView';
 
 /** Where a held weapon points, in the R_Hand bone frame (see WeaponModels.gripPose: weapon +Y). */
-const WEAPON_AXIS = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(Math.PI / 2, 0.4, 0, 'YXZ'));
+const WEAPON_AXIS = new THREE.Vector3(0, 1, 0).applyEuler(gripPose.gltf.rotation);
+const MIXAMO_AXIS = new THREE.Vector3(0, 1, 0).applyEuler(gripPose.mixamo.rotation);
 
 /** Logical locomotion states mapped onto clip names, in order of preference. */
 const CLIP_CANDIDATES: Record<string, string[]> = {
@@ -89,7 +91,7 @@ export class GltfCharacter implements CharacterView {
 
     this.mixer = new THREE.AnimationMixer(model);
     // Mirrored copies (right jab from the left jab, ...) are built once per model and shared.
-    this.clips = withMirroredClips(clips, () => SkeletonUtils.clone(gltf.scene), mirroredClips);
+    this.clips = withMirroredClips(clips, () => SkeletonUtils.clone(gltf.scene), cfg?.rig === 'mixamo' ? [] : mirroredClips);
     // A neutral guard pose for moves built entirely from overlays (knee, push kick). It must be its own
     // clip object: the idle clip already drives the looping locomotion action.
     const idle = this.clips.get('idle');
@@ -99,7 +101,8 @@ export class GltfCharacter implements CharacterView {
       this.clips.set('stance', stance);
     }
     // Right-hand socket for weapons. Its scale cancels the model's scale so weapons keep real-world size.
-    const hand = this.bones.get('R_Hand');
+    // GLTFLoader strips the colon from mixamorig:RightHand.
+    const hand = this.bones.get(cfg?.rig === 'mixamo' ? 'mixamorigRightHand' : 'R_Hand');
     if (hand) hand.add(this.weaponSocket);
     else model.add(this.weaponSocket);
     this.fitSocket();
@@ -144,13 +147,16 @@ export class GltfCharacter implements CharacterView {
     const [a, b] = opts.range ?? [0, 1];
     const fade = opts.fade ?? 0.08;
     const act = this.mixer.clipAction(c);
+    // A continuous second segment of the same clip must not fade through the bind pose.
+    const continuing = this.action === act && a > 0 && this.actionHold;
     act.reset();
     act.setLoop(THREE.LoopOnce, 1);
     act.clampWhenFinished = true;
     // A reversed range (a > b) plays the segment backwards: a downward cut becomes a rising one.
     act.time = a * c.duration;
     act.timeScale = ((b - a) * c.duration) / Math.max(0.05, duration);
-    act.setEffectiveWeight(1).fadeIn(fade).play();
+    act.setEffectiveWeight(1).play();
+    if (!continuing) act.fadeIn(fade);
     if (this.action && this.action !== act) this.action.fadeOut(fade);
     const loco = this.current ? this.actions.get(this.current) : undefined;
     loco?.fadeOut(fade);
@@ -272,11 +278,11 @@ export class GltfCharacter implements CharacterView {
       if (this.actionTime >= this.actionEnd && !this.actionHold) this.stopAction();
       else {
         this.mixer.update(dt);
-        if (this.overlay) applyOverlay(this.model, this.bones, this.overlay, Math.min(1, this.actionTime / Math.max(1e-3, this.actionEnd)), 1, WEAPON_AXIS);
+        if (this.overlay) applyOverlay(this.model, this.bones, this.overlay, Math.min(1, this.actionTime / Math.max(1e-3, this.actionEnd)), 1, this.cfg?.rig === 'mixamo' ? MIXAMO_AXIS : WEAPON_AXIS);
         return;
       }
     }
-    const { walkSpeed, runSpeed } = locomotionRef;
+    const { walkSpeed, runSpeed } = this.cfg?.stride ?? locomotionRef;
     this.runW += (smoothstep(walkSpeed, runSpeed, s.speed) - this.runW) * damp(6, dt);
     if (!s.grounded) this.play(s.vy > 0 ? 'jump' : 'fall', 0.15);
     else if (s.speed < 0.25) this.play('idle', 0.25);
@@ -287,7 +293,7 @@ export class GltfCharacter implements CharacterView {
     const a = this.current ? this.actions.get(this.current) : undefined;
     if (a && (this.current === 'walk' || this.current === 'run')) {
       const ref = this.current === 'walk' ? walkSpeed : runSpeed;
-      a.timeScale = Math.max(0.6, Math.min(1.6, s.speed / ref));
+      a.timeScale = this.cfg?.stride ? s.speed / ref : Math.max(0.6, Math.min(1.6, s.speed / ref));
     }
     this.mixer.update(dt);
   }
