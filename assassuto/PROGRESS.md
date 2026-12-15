@@ -201,6 +201,15 @@ Sve je prošlo.
 
 **Provjera u igri** (`tools/scratch/rush_cd.mjs`, lik zraka): prvi R pokrene cooldown 10 s, HUD odbrojava od 10, drugi R tijekom cooldowna ne radi ništa.
 
+## Napravljeno 15. prosinca 2026.
+
+### Nova podjela uloga: Codex razvija, Claude vodi projekt
+
+- Vlasnik je odlučio: Claude je project manager, a Codex (spojen na GitHub) je glavni developer.
+- `assassuto/AGENTS.md` sadrži uloge, pravila (grana `dev`, bez PR-ova, Tripo krediti samo uz odobrenje, animacije kodom), stil igre, plan po fazama i otvorena pitanja. U korijenu repoa je kratki `AGENTS.md` koji upućuje ovamo.
+- Zadaci i prijave problema idu kao GitHub issues s labelama `assassuto` i `codex` (prioritet `P1` ili `P2`). Napredak se javlja commitom koji referencira issue i komentarom na issue.
+- Vlasnik je poslao konceptne crteže za bandita (zeleni ogrtač s kapuljačom, crvena marama preko lica, sablja) i vođu bandita (brada, krzneni kaput, sjekira na leđima). Spremljeni su u `concept/`. Kako će se animirati još nije odlučeno.
+
 ## Zadnja automatizirana provjera
 
 Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase; nakon popravka cooldowna ponovno `tsc`, `npm test`, `npm run build` i provjera u igri, e2e nije ponovljen jer se njegov test Gale Rusha ne oslanja na naboje):

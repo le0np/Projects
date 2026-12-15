@@ -1,0 +1,76 @@
+# AGENTS.md: Project Fourfold (mapa `assassuto/`)
+
+Dobrodošao u projekt. Ovaj dokument je osnovni kanal komunikacije između project managera i developera. Pročitaj ga cijelog prije prvog zadatka i ponovno kad se promijeni (promjene su u git logu).
+
+## Uloge
+
+| Tko | Uloga |
+| --- | --- |
+| **Leon** (`le0np`) | Vlasnik igre. Odlučuje o smjeru, stilu, budžetu (krediti za Tripo i Higgsfield) i prihvaća gotove stvari. Piše na hrvatskom. |
+| **Claude** | Project manager. Drži plan i GDD, piše zadatke kao GitHub issues, pregledava tvoje commitove, odgovara na pitanja i ažurira ovaj dokument. |
+| **Codex** (ti) | Glavni developer. Implementira zadatke iz issuea, piše testove, provjerava da igra radi i javlja napredak. |
+
+Ako je uputa u issueu u sukobu s ovim dokumentom, vrijedi issue (noviji je). Ako Leon nešto napiše izravno, to vrijedi iznad svega.
+
+## Kako primaš zadatke
+
+- Svaki zadatak i svaka prijava problema je **GitHub issue** u `le0np/Projects` s labelom **`assassuto`**. Zadaci za tebe imaju i labelu **`codex`**.
+- Radi issue po issue, redom kojim su označeni prioritetom (`P1` prije `P2`, unutar istog prioriteta manji broj issuea prvi), osim ako issue kaže drugačije.
+- Issue ima kontekst, točan opis, kriterije prihvaćanja (checklista) i datoteke gdje početi. Ako nešto nije jasno ili moraš odlučiti nešto što mijenja dizajn igre, napiši pitanje kao komentar na issue i nastavi s onim dijelom koji ne ovisi o odgovoru.
+- Odluke koje issue ne precizira (tehnička struktura, imena, sitni dizajn) donesi sam, izaberi jednostavnije rješenje i ukratko ih obrazloži u komentaru i u `PROGRESS.md`.
+
+## Kako javljaš napredak
+
+1. **Commit poruka referencira issue**: `assassuto: <što je napravljeno> (#<broj>)`. Commitovi su na engleskom, mali i logični. Zadnji commit zadatka koji ga potpuno rješava neka ima `Closes #<broj>` u tijelu poruke.
+2. **Komentar na issue** kad završiš (na hrvatskom): što je napravljeno, koje odluke si donio, rezultati provjera (`tsc`, `npm test`, `npm run e2e`, `npm run build`), što nije napravljeno i zašto, i kako Leon to može isprobati u igri (tipke, `?play&element=...`).
+3. **`PROGRESS.md`**: dopiši novi odjeljak s datumom (kronološki, ne briši važne ranije odluke) i osvježi "Zadnja automatizirana provjera", "Poznata ograničenja", "Sljedeći koraci" i "Handoff". `README.md` ažuriraj ako se promijeni što igra može ili kako se pokreće.
+4. Ako zapneš (test koji ne možeš popraviti, nedostaje asset, treba kredit), napiši komentar na issue s točnim opisom problema i stani s tim dijelom. Ne zaobilazi problem isključivanjem testova.
+
+## Pravila (obavezno)
+
+- **Grana `dev`.** Sve ide izravno na `dev` u `le0np/Projects`: commit i push na `origin dev`. Bez feature grana i bez pull requestova, osim ako Leon izričito zatraži. Ako tvoje okruženje može predati rad samo kao pull request, base mora biti `dev`, PR mora biti malen, imati `Closes #<broj>` i biti odmah spreman za merge.
+- **Jezik.** Dokumentacija (`PROGRESS.md`, `README.md`, komentari na issueima) je na hrvatskom. Kod, imena datoteka, commit poruke i tekst u igri (UI) su na engleskom.
+- **Samo ova mapa.** Radi samo u `assassuto/` (i ovom dokumentu ako ti issue to traži). Drugi projekti u repou nisu tvoji.
+- **Prije commita** moraju proći: `npx tsc --noEmit`, `npm test`, `npm run build`. Za promjene u igri pokreni i `npm run e2e` (Playwright, traje nekoliko minuta jer headless Chromium vrti igru na par FPS-a; koristi polling, ne fiksne pauze). Nikad ne preskači, ne isključuj i ne briši test da bi bio zelen.
+- **Arhitektura** (vidi i Handoff u `PROGRESS.md`):
+  - Gameplay ne dira Three.js izravno, nego ide preko `CharacterView`, `CollisionWorld` i `EventBus`.
+  - Sve brojke (štete, cooldowni, brzine) idu u `src/config/`, ne u logiku.
+  - Čista logika (borba, AI odluke, save) ima unit testove u `tests/`.
+  - Save format je verzioniran (`src/save/`). Ako mijenjaš `SaveData`, dodaj migraciju i test.
+- **3D modeli dolaze samo iz Tripa** (bez Quaterniusa, Mixama ili drugih paketa), preko `assets-src/manifest.json`. **Nemaš Tripo API ključ i ne pokrećeš generiranje.** Ostalo je 275 kredita i troše se samo uz Leonovo odobrenje. Ako zadatak treba novi model, pripremi unos u manifestu (prompt, animacije, `--dry-run` procjena) i u igri koristi postojeći model kao zamjenu dok model ne stigne.
+- **Animacije** se rade kodom: rezanjem, zrcaljenjem i obrtanjem postojećih Tripo clipova te overlayima kostiju (`src/animation/clipTools.ts`, `src/config/moves.ts`). Nove Tripo animacije samo uz dogovor.
+- **2D art** (Higgsfield, ~100 kredita mjesečno) generira Leon. Ako ti treba slika (ikona, tekstura, pozadina), napiši u issueu što točno treba, a do tada koristi proceduralnu zamjenu.
+- **Tajne** nikad ne idu u repo. `.env` je u `.gitignore`, a `.env.example` pokazuje koje varijable postoje.
+- **Igra mora raditi** prije nego zadatak proglasiš gotovim: pokreni je i provjeri ono što si mijenjao.
+
+## Stil igre
+
+Ciljani izgled (Leon, 27. studenoga 2026.): **svijetli anime fantasy**. Zasićeno plavo nebo, bujna zelena trava, ružičasta stabla u cvatu, lebdeći otoci, svjetleći duhovi i efekti svjetla, slikarsko osvjetljenje. Referenca je cover "Epski pogled na čarobnu dolinu" (u igri `public/assets/ui/cover.webp`, pozadina glavnog izbornika i učitavanja). Novi efekti, boje i UI moraju se uklopiti u taj stil.
+
+Konceptni crteži likova su u [`concept/`](concept/). Bandit i vođa bandita su nešto grublji od ostatka igre. Zadrži njihov dizajn, ali osvjetljenje i materijali neka ostanu u toon stilu igre.
+
+## O igri
+
+**Project Fourfold** je third-person fantasy akcijski RPG za desktop browser (Vite + TypeScript strict + Three.js, Vitest, Playwright). Svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element (klasu) i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Radi se prvi igrivi **vertical slice u 8 faza** prema Leonovom GDD-u ("Project Fourfold Game Design Document v1.0").
+
+Pokretanje i sve naredbe su u [`README.md`](README.md). Detaljna povijest, odluke, ograničenja i mapa koda su u [`PROGRESS.md`](PROGRESS.md). Pročitaj oba prije prvog zadatka.
+
+## Plan (roadmap)
+
+| Faza | Sadržaj | Stanje |
+| --- | --- | --- |
+| 1 | Kostur igre, kretanje, kamera, 4 regije, Tripo pipeline | ✅ gotovo |
+| 2 | Glavni izbornik, kreator lika u 6 koraka, Echo (izgled), intro, save | ✅ gotovo |
+| 3 | Borba: kombinacije, blok, parry, lock-on, finisher, mač/koplje/šake, Raider AI | ✅ gotovo |
+| 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
+| — | **Neprijatelji: Bandit i vođa bandita** (konceptni crteži u `concept/`) | 🔜 sljedeće |
+| 5 | Echo: pametnije praćenje, kontekstualni dijalog, Spirit Ward, Guardian's Embrace (kuka `preventDeath`) | ⏳ |
+| 6 | Bond sustav i stvorenja, ground mount, flying mount u Sky Trialu | ⏳ |
+| 7 | Tutorial, ostatak progresije (XP → bodovi vještina), zvuk, polish | ⏳ |
+| 8 | Završna provjera vertical slicea | ⏳ |
+
+Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, luk za igrača i element na strijelama, posebni efekti spojeva elemenata, borbene animacije za muški lik (Tripo krediti).
+
+## Otvorena pitanja
+
+- **Animacije bandita i vođe bandita** još nisu odlučene. Opcije: (a) privremeno na Raiderovom modelu s novom bojom i oružjem, bez trošenja kredita, (b) novi Tripo modeli prema konceptima + rig + retarget postojećih animacija (procjena ~150 kredita po liku, od 275), (c) nešto treće. Dok Leon ne odluči, radi opciju (a) tako da se kasnije model zamijeni samo promjenom `assetId`.

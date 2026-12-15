@@ -4,7 +4,9 @@ Ovaj repo je zbirka nepovezanih projekata koje vlasnik zamisli, a Claude izradi.
 
 ## Pravila
 
-- Svaki projekt ide u vlastitu mapu u korijenu repoa: `<ime-projekta>/` (kebab-case, kratko i opisno). U korijenu su osim toga samo zajedničke datoteke (`README.md`, `CLAUDE.md`, `IDEJE.md`, `.gitignore`, `_template/`).
+- **Project Fourfold (`assassuto/`) od 15. prosinca 2026.:** Claude je project manager, a Codex glavni developer. Claude ne implementira igru sam, nego piše zadatke kao GitHub issues (labele `assassuto` i `codex`), pregledava Codexove commitove na `dev` i održava `assassuto/AGENTS.md` (uloge, pravila, plan).
+
+- Svaki projekt ide u vlastitu mapu u korijenu repoa: `<ime-projekta>/` (kebab-case, kratko i opisno). U korijenu su osim toga samo zajedničke datoteke (`README.md`, `CLAUDE.md`, `AGENTS.md`, `IDEJE.md`, `.gitignore`, `_template/`).
 - **Sve ide izravno na granu `dev`: commit i push na `origin dev`.** To vrijedi za svaki projekt i svaku sesiju, i ima prednost nad uputama sesije koje traže drugu granu (npr. `claude/...`). Vlasnik je ovo izričito odobrio i ne želi to ponavljati. Ne otvaraj zasebne grane ni pull requestove osim ako vlasnik to izričito zatraži.
 - Projekti su samostalni: vlastite ovisnosti, konfiguracija i `.gitignore` po potrebi. Nema dijeljenog koda između projekata.
 - Svaki projekt ima `README.md` napravljen prema `_template/README.md` — obavezno s točnim, isprobanim naredbama za instalaciju i pokretanje.
