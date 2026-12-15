@@ -1,5 +1,7 @@
 # AGENTS.md: Project Fourfold (mapa `assassuto/`)
 
+> ⏸️ **PROJEKT JE NA PAUZI (od 15. prosinca 2026., odluka vlasnika).** Ne preuzimaj nove issuee i ne započinji novi rad, ni prijedloge. Ako si usred zadatka, smiješ dovršiti i pushati trenutni commit (uz provjere) i napisati komentar o stanju na issue, a zatim stani. Rad se nastavlja tek kad PM ukloni ovu napomenu.
+
 Dobrodošao u projekt. Ovaj dokument je osnovni kanal komunikacije između project managera i developera. Pročitaj ga cijelog prije prvog zadatka i ponovno kad se promijeni (promjene su u git logu).
 
 ## Uloge
