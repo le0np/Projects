@@ -5,7 +5,7 @@ import { StatusEffects } from '../src/combat/Status';
 import { ThrownSpear } from '../src/combat/ThrownSpear';
 import { AttackTokens } from '../src/ai/AttackTokens';
 import { abilities } from '../src/config/abilities';
-import { combatConfig } from '../src/config/combat';
+import { combatConfig, weapons } from '../src/config/combat';
 import { enemyDefs } from '../src/config/enemies';
 import { elementDodge, imbueConfig, mobility, mobilityConfig } from '../src/config/skills';
 import { Enemy } from '../src/entities/Enemy';
@@ -74,8 +74,11 @@ describe('weapon coat (Z): duration, extension, fusion', () => {
   });
 
   it('a stone coat makes swings slower', () => {
-    const swingFrames = (coat: boolean) => {
+    const sword = weapons.sword;
+    const swingFrames = (combo: string[], coat: boolean) => {
       const h = makePlayer('sword', 'earth');
+      // Keep the opening swing identical without changing the shared weapon or global RNG.
+      h.p.runner.weapon = { ...sword, combos: { ...sword.combos, light: [combo] } };
       if (coat) {
         h.input.press('imbue');
         h.step(Math.ceil(imbueConfig.gestureTime * 60) + 2);
@@ -89,7 +92,10 @@ describe('weapon coat (Z): duration, extension, fusion', () => {
       }
       return n;
     };
-    expect(swingFrames(true)).toBeGreaterThan(swingFrames(false) * 1.08);
+    expect(sword.combos.light.length).toBeGreaterThan(0);
+    for (const combo of sword.combos.light) {
+      expect(swingFrames(combo, true), combo[0]).toBeGreaterThan(swingFrames(combo, false) * 1.08);
+    }
   });
 });
 

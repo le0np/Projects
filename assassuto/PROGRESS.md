@@ -210,17 +210,24 @@ Sve je prošlo.
 - Zadaci i prijave problema idu kao GitHub issues s labelama `assassuto` i `codex` (prioritet `P1` ili `P2`). Napredak se javlja commitom koji referencira issue i komentarom na issue.
 - Vlasnik je poslao konceptne crteže za bandita (zeleni ogrtač s kapuljačom, crvena marama preko lica, sablja) i vođu bandita (brada, krzneni kaput, sjekira na leđima). Spremljeni su u `concept/`. Kako će se animirati još nije odlučeno.
 
+### Stabilizacija testa zemljanog premaza (#10)
+
+- Prvo pokretanje reproduciralo je pad (111/112). Test je uspoređivao različite početne zamahe mačem.
+- Za svaku od pet lakih kombinacija test sada ograniči lokalnu kopiju mača na tu kombinaciju i mjeri isti zamah s premazom i bez njega. Traženo usporenje ostaje veće od 8 %. Zajednička konfiguracija i nasumičan izbor u igri ostaju nepromijenjeni.
+- Na sporom softverskom iscrtavanju test kretanja izmjerio je 0,7 m, a test dvostrukog skoka mogao je početi prije završetka geste premaza. Playwright sada između pokušaja čeka i novi kadar, a prije skoka provjerava spremnost lika. Pragovi i broj pokušaja ostaju isti.
+- Za ovo okruženje koristili smo Mesa EGL i zaseban Chromium profil s certifikatima okruženja za Google Fonts. SwiftShader ostaje zadani izbor.
+
 ## Zadnja automatizirana provjera
 
-Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase; nakon popravka cooldowna ponovno `tsc`, `npm test`, `npm run build` i provjera u igri, e2e nije ponovljen jer se njegov test Gale Rusha ne oslanja na naboje):
+15. prosinca 2026. (#10)
 
 | Provjera | Rezultat |
 | --- | --- |
+| `npm install` | prolazi |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 112/112 prolazi. Svaki Gale Rush odmah pokreće cooldown, na razini 1 i 5 (`skills.test.ts`, `phase4.test.ts`). Novo u `tests/passives.test.ts`: Gale Rush ima 10 s za svaku klasu i razinu, a ostale sposobnosti affinity i dalje skraćuje. Svaki element ima pasiv, pasiv pripada samo klasi, klasa zraka ima dupli skok od početka (vatra s naučenim vjetrom nema), lakši pad i bolje upravljanje u zraku samo za klasu zraka, Gale Rush u zraku vraća skok, Ember Heart, Stoneskin, Flow (brža stamina i jeftinije kolutanje). Test mobilnosti u `skills.test.ts` prilagođen novoj tablici skokova. |
-| `npm run e2e` | 67/67 prolazi. Novo: kartice u kreatoru pokazuju pasiv, pomoć u HUD-u pokazuje Stoneskin, lik zraka ima dupli skok od početka. Test duplog skoka za lik zemlje sada prvo podiže Wind na razinu 4. |
-| Ručno (Playwright) | Korak Element u kreatoru: sve četiri kartice s pasivom, tekst stane, boja imena pasiva prati element |
+| `npm test` | 112/112 u svakom od pet uzastopnih pokretanja nakon izmjene |
 | `npm run build` | prolazi |
+| `npm run e2e` | 67/67 uz `E2E_ANGLE=gl-egl` u Chromiumu, bez grešaka u konzoli |
 
 ## Poznata ograničenja
 
@@ -243,9 +250,10 @@ Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase; nakon popr
 - Spajanje elemenata zbraja učinke oba elementa. Spojevi nemaju posebne efekte (npr. Flame Vortex nema vlastiti vrtlog vatre), samo ime i izmjenu boja.
 - Neprijatelji ne koriste elemente ni izmicanja.
 - Pasivi nemaju vlastiti vizualni efekt (npr. žar oko lika dok je Ember Heart aktivan). Vide se samo kroz brojke i tekst.
-- Test `a stone coat makes swings slower` ponekad padne kad se svi testovi vrte zajedno, jer se kombinacija udaraca bira nasumično. Samostalno prolazi. Postojalo je i prije ove promjene.
 
 ## Sljedeći koraci
+
+Prioritet P1 ima Bandit (#11), zatim vođa bandita (#12). Do odluke o animacijama koristi se Raiderov model.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -269,3 +277,4 @@ Provedeno 4. prosinca 2026. (nakon Gale Rusha od 10 s i pasiva klase; nakon popr
 6. Elementalne vještine: brojke su u `config/skills.ts`. Učinke elementa na udarce računa `combat/imbueEffects.ts`, a primjenjuje ih `CombatDirector` (`playerHits`, `applyImbue`, `explode`, `stoneSpike`, `rushSpin`, `elementDodge`, `slideHits`). Izmicanja i lebdenje su u `Player` (`startElementDodge`, `stepGlide`), zaleđivanje u `Status.ts` i `Enemy.freeze`, a izgled oružja u `render/ImbueVisuals.ts`.
 7. Važne granice: gameplay ne dira Three.js direktno, nego ide preko `CharacterView`, `CollisionWorld` i EventBusa. Sve brojke idu u `src/config/`. Tekst u igri je na engleskom. 3D modeli dolaze samo iz Tripa (bez Quaterniusa ili drugih paketa), preko `assets-src/manifest.json`. Tajne idu samo u `.env`.
 8. Pasivi klase su u `config/passives.ts`. Klasa je `AbilityState.affinity` (getter `passive`). Windborn se primjenjuje u `AbilityState.mobility` i `Player` (`stepGlide`, `stepCast`), Ember Heart i Stoneskin u `CombatDirector` (`playerHits`, `damagePlayer`), Flow u `Stamina.regenScale` i cijeni kolutanja u `Player`.
+9. Zadatke uzimaj prema `AGENTS.md` iz GitHub Issues s oznakama `assassuto` i `codex`. Za usporedbe trajanja zamaha vidi `tests/elements.test.ts` (#10).

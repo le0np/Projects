@@ -31,7 +31,7 @@ await server.listen();
 const base = 'http://localhost:5199/';
 const browser = await chromium.launch({
   executablePath: findChromium(),
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: [process.env.E2E_ANGLE === 'gl-egl' ? '--use-angle=gl-egl' : '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
@@ -50,7 +50,11 @@ const check = (cond, msg) => {
 async function poll(fn, tries = 40, ms = 200) {
   for (let i = 0; i < tries; i++) {
     if (await fn()) return true;
-    await page.waitForTimeout(ms);
+    // Give the game at least one frame before spending another attempt on slow renderers.
+    await Promise.all([
+      page.waitForTimeout(ms),
+      page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve))),
+    ]);
   }
   return false;
 }
@@ -282,6 +286,8 @@ try {
   // Wind mobility: an earth character who learns wind jumps again in the air from wind level 4
   // (the wind class has it from the start through its Windborn passive).
   await page.evaluate(() => { const a = window.__fourfold.player.abilities; a.unlock('air'); for (let i = 0; i < 3; i++) a.upgrade('air', 99); });
+  // The coat is visible before its gesture finishes. Jump input is locked until then.
+  await page.waitForFunction(() => !window.__fourfold.player.busy && window.__fourfold.player.motor.grounded);
   await page.keyboard.press('Space');
   await poll(async () => { const s = await state(); return !s.grounded && s.vy < 4; }, 60, 30);
   await page.keyboard.press('Space');

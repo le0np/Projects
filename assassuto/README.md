@@ -20,6 +20,8 @@ npm run e2e          # Playwright: izbornik → kreator → intro → igra → s
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
 
+Ako je SwiftShader na Linuxu prespor, uz podršku za Mesa EGL pokreni `E2E_ANGLE=gl-egl npm run e2e`.
+
 Za razvoj: `?play&element=fire|water|earth|air` preskače izbornik i kreira testnog lika (prepisuje save!), `&body=masculine` bira tijelo, `?quality=low` isključuje sjene i bloom.
 
 ### Tripo modeli (3D likovi i stvorenja)
