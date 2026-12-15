@@ -77,8 +77,8 @@ Pokretanje i sve naredbe su u [`README.md`](README.md). Detaljna povijest, odluk
 | 3 | Borba: kombinacije, blok, parry, lock-on, finisher, mač/koplje/šake, Raider AI | ✅ gotovo |
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
 | — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12) | ✅ gotovo (na Raiderovom modelu) |
-| 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | 🔜 u tijeku |
-| 6 | Bond sustav i stvorenja, ground mount, flying mount u Sky Trialu | ⏳ |
+| 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
+| 6 | Bond sustav i stvorenja (#16 povjerenje, #17 Emberfox, #18 pratitelj), zatim ground mount i flying mount u Sky Trialu | 🔜 u tijeku |
 | 7 | Tutorial, ostatak progresije (XP → bodovi vještina), zvuk, polish | ⏳ |
 | 8 | Završna provjera vertical slicea | ⏳ |
 
