@@ -21,6 +21,28 @@ export function buildWeapon(id: string, accent: number, dark = false): THREE.Gro
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.14, 8), trim);
     grip.rotation.x = Math.PI / 2;
     g.add(limb, string, grip);
+  } else if (id === 'scimitar') {
+    const brass = toonMaterial({ color: 0xf1b34c, emissive: 0x8a420e, emissiveIntensity: 0.22 });
+    const crescent = new THREE.Shape();
+    crescent.moveTo(-0.036, 0.1);
+    crescent.bezierCurveTo(-0.09, 0.5, -0.04, 0.82, 0.23, 0.99);
+    crescent.quadraticCurveTo(0.07, 0.7, 0.036, 0.1);
+    crescent.closePath();
+    const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(crescent, {
+      depth: 0.012, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1,
+    }), toonMaterial({ color: 0xc3e6f5 }));
+    blade.position.z = -0.006;
+    const guardArc = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(-0.14, 0.14, 0), new THREE.Vector3(0, 0.04, 0), new THREE.Vector3(0.14, 0.14, 0),
+    );
+    const guard = new THREE.Mesh(new THREE.TubeGeometry(guardArc, 10, 0.022, 6), brass);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.19, 8), wrap);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.045), toonMaterial({ color: 0xc52e37 }));
+    gem.position.y = 0.1;
+    const pommel = new THREE.Mesh(new THREE.IcosahedronGeometry(0.033), brass);
+    pommel.position.y = -0.1;
+    g.add(blade, guard, grip, gem, pommel);
+    g.userData.tip = new THREE.Vector3(0.23, 0.99, 0);
   } else if (id === 'club') {
     const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.0, 8), wrap);
     haft.position.y = 0.35;

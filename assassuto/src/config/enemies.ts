@@ -1,4 +1,4 @@
-/** Enemy archetypes (GDD 10): Raider (balanced melee), Archer (ranged, keeps distance) and Brute (heavy, super armour). */
+/** Enemy archetypes (GDD 10): Raider (balanced melee), Bandit (quick pairs), Archer (ranged, keeps distance) and Brute (heavy, super armour). */
 export interface EnemyAttackDef {
   id: string;
   clip: string;
@@ -13,8 +13,8 @@ export interface EnemyAttackDef {
   reach: number;
   arc: number;
   lunge: number;
-  /** Chance weight when choosing an attack. */
-  weight: number;
+  /** Chained swing, not eligible for the initial random draw. */
+  followUp?: EnemyAttackDef;
   knockdown?: boolean;
   /** Cannot be blocked or parried (red telegraph): dodge it. */
   unblockable?: boolean;
@@ -32,13 +32,14 @@ export interface EnemyDef {
   assetId: string;
   role: EnemyRole;
   /** Visual variety on a shared Tripo model: height scale, extra width, colour tint and held weapon. */
-  look: { scale: number; width: number; tint: number; weapon: 'sword' | 'bow' | 'club' };
+  look: { scale: number; width: number; tint: number; weapon: 'sword' | 'bow' | 'club' | 'scimitar' };
   /** Multiplier on knockback received (heavy enemies barely move). */
   knockbackTaken: number;
   /** Body radius for collisions and hits. */
   radius: number;
-  /** Ranged: back off when the player comes closer than this (with an evasive roll). */
+  /** Ranged enemies retreat on proximity, melee enemies after stagger recovery. */
   retreatRange?: number;
+  rollCooldown?: number;
   maxHealth: number;
   maxPoise: number;
   poiseRegenPerSec: number;
@@ -54,7 +55,7 @@ export interface EnemyDef {
   attackCooldown: [number, number];
   xp: number;
   color: number;
-  attacks: EnemyAttackDef[];
+  attacks: (EnemyAttackDef & { weight: number })[];
 }
 
 export const raider: EnemyDef = {
@@ -97,6 +98,7 @@ export const archer: EnemyDef = {
   knockbackTaken: 1.1,
   radius: 0.42,
   retreatRange: 5,
+  rollCooldown: 4,
   maxHealth: 60,
   maxPoise: 28,
   poiseRegenPerSec: 12,
@@ -145,12 +147,47 @@ export const brute: EnemyDef = {
   ],
 };
 
-export const enemyDefs: Record<string, EnemyDef> = { raider, archer, brute };
+export const bandit: EnemyDef = {
+  id: 'bandit',
+  name: 'Greenhood Bandit',
+  assetId: 'enemy_raider',
+  role: 'melee',
+  look: { scale: 0.98, width: 0.91, tint: 0x55ac69, weapon: 'scimitar' },
+  knockbackTaken: 1,
+  radius: 0.42,
+  retreatRange: 3.6,
+  rollCooldown: 4.5,
+  maxHealth: 72,
+  maxPoise: 34,
+  poiseRegenPerSec: 12,
+  superArmor: false,
+  walkSpeed: 2.6,
+  runSpeed: 5.6,
+  noticeRange: 20,
+  circleRange: [2.8, 4.1],
+  attackRange: 2.2,
+  attackCooldown: [1.0, 1.8],
+  xp: 30,
+  color: 0x286343,
+  attacks: [
+    {
+      id: 'bn_cut', clip: 'slash', duration: 0.59, clipRange: [0.06, 0.72], hitStart: 0.38, hitEnd: 0.49,
+      damage: 8, poise: 10, knockback: 1, reach: 2.4, arc: 72, lunge: 0.75, weight: 1,
+      followUp: {
+        id: 'bn_return', clip: 'chop', duration: 0.78, clipRange: [0.18, 0.96], hitStart: 0.36, hitEnd: 0.48,
+        damage: 11, poise: 14, knockback: 3, reach: 2.5, arc: 58, lunge: 0.65,
+      },
+    },
+  ],
+};
+
+export const enemyDefs: Record<string, EnemyDef> = { raider, bandit, archer, brute };
 
 /** Who lives in each region's camp (spawn slots are picked by the region). */
-export const campRoster: string[] = ['raider', 'raider', 'archer', 'brute'];
+export const campRoster: string[] = ['raider', 'bandit', 'archer', 'brute'];
 
 export const aiConfig = {
+  roll: { duration: 0.5, speed: 9, minSpeedRatio: 0.2, clipDuration: 0.55 },
   /** At most this many enemies attack the player at once (the rest circle). */
   maxAttackers: 1,
   /** Archers shoot on their own tokens so a melee attacker and one archer can pressure together. */

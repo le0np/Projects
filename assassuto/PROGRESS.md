@@ -4,7 +4,7 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
-Faze 1–4 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu, bacanje koplja, mobilnost, element na oružju, razine vještina) i razradu elementalnih vještina (lebdenje, Gale Rush, elementalna izmicanja, zaleđivanje, eksplozije, kameni šiljci, koplje bumerang, spajanje elemenata). Igra ima glavni izbornik, kreator lika u 6 koraka s 3D previewom, intro cinematic, kretanje u četiri regije, verzionirano spremanje i borbu. Borba obuhvaća combo napade, izmicanje, blok i parry s counterom, lock-on, finisher, mač, koplje i borbu bez oružja. Faza 4 je dodala četiri elementalne sposobnosti, Archera i Brutea uz Raidere u kampu, shrineove (attune, odmor, putovanje među regijama) i 3 waystonea po regiji. Oba lika i Raider su Tripo modeli. Archer i Brute koriste Raiderov model. Echo je zasad vizualni duh s osnovnim praćenjem. Ostalo je 275 Tripo kredita, a vlasnik ih zasad čuva: sve se testira sa ženskim likom.
+Faze 1–4 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu, bacanje koplja, mobilnost, element na oružju, razine vještina) i razradu elementalnih vještina (lebdenje, Gale Rush, elementalna izmicanja, zaleđivanje, eksplozije, kameni šiljci, koplje bumerang, spajanje elemenata). Igra ima glavni izbornik, kreator lika u 6 koraka s 3D previewom, intro cinematic, kretanje u četiri regije, verzionirano spremanje i borbu. Borba obuhvaća combo napade, izmicanje, blok i parry s counterom, lock-on, finisher, mač, koplje i borbu bez oružja. Faza 4 je dodala četiri elementalne sposobnosti, Archera i Brutea uz Raidere u kampu, shrineove (attune, odmor, putovanje među regijama) i 3 waystonea po regiji. Oba lika i Raider su Tripo modeli. Bandit, Archer i Brute koriste Raiderov model. Echo je zasad vizualni duh s osnovnim praćenjem. Ostalo je 275 Tripo kredita, a vlasnik ih zasad čuva: sve se testira sa ženskim likom.
 
 ## Napravljeno 20. studenoga 2026.
 
@@ -214,24 +214,33 @@ Sve je prošlo.
 
 - Prvo pokretanje reproduciralo je pad (111/112). Test je uspoređivao različite početne zamahe mačem.
 - Za svaku od pet lakih kombinacija test sada ograniči lokalnu kopiju mača na tu kombinaciju i mjeri isti zamah s premazom i bez njega. Traženo usporenje ostaje veće od 8 %. Zajednička konfiguracija i nasumičan izbor u igri ostaju nepromijenjeni.
+- Nakon popravka svih 112 testova prošlo je pet puta zaredom, a u pregledniku svih 67 provjera.
 - Na sporom softverskom iscrtavanju test kretanja izmjerio je 0,7 m, a test dvostrukog skoka mogao je početi prije završetka geste premaza. Playwright sada između pokušaja čeka i novi kadar, a prije skoka provjerava spremnost lika. Pragovi i broj pokušaja ostaju isti.
 - Za ovo okruženje koristili smo Mesa EGL i zaseban Chromium profil s certifikatima okruženja za Google Fonts. SwiftShader ostaje zadani izbor.
 
+### Greenhood Bandit (#11)
+
+- Drugo mjesto u svakom kampu zauzima Bandit umjesto još jednog Raidera. Broj neprijatelja, položaji i ograničenje broja istodobnih napadača ostaju isti.
+- Ima 72 HP, 34 poisea i dva povezana zamaha (`slash`, `chop`). Napadač zadržava mjesto u redu tijekom kombinacije. Svaki zamah ima svoj prozor za blok i parry. Prekid zaustavlja kombinaciju i vraća AI iz stanja napada.
+- Nakon oporavka od običnog posrtanja na udaljenosti manjoj od 3,6 m izmiče unatrag. Izmicanje koristi Archerovu animaciju `dive`, ima cooldown 4,5 s i ne daje neranjivost. Parry i slom poisea ostavljaju vrijeme za protunapad i finisher.
+- Koristi uži, zeleno obojeni Raiderov model i proceduralnu sablju s mesinganim štitnikom. U manifestu je pripremljen `enemy_bandit` s 10 animacija. Lokalni `--dry-run --only enemy_bandit` procjenjuje do 155 kredita. Ništa nije generirano ni naplaćeno.
+- Za provjeru u igri uđi u kamp bilo koje regije. Prati dva bljeska i probaj blok ili parry (Q), a nakon sloma poisea finisher (F).
+
 ## Zadnja automatizirana provjera
 
-15. prosinca 2026. (#10)
+15. prosinca 2026. (#11)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npm install` | prolazi |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 112/112 u svakom od pet uzastopnih pokretanja nakon izmjene |
+| `npm test` | 116/116, uključujući četiri testa Bandita i stabilizirani test premaza |
 | `npm run build` | prolazi |
-| `npm run e2e` | 67/67 uz `E2E_ANGLE=gl-egl` u Chromiumu, bez grešaka u konzoli |
+| `npm run e2e` | 70/70 uz `E2E_ANGLE=gl-egl` u Chromiumu, bez grešaka u konzoli |
 
 ## Poznata ograničenja
 
-- Archer i Brute koriste Raiderov Tripo model i animacije. Napinjanje luka je početak `chop` clipa, pa ne izgleda kao pravo gađanje lukom. Luk je u desnoj ruci, a Archer nema tobolac.
+- Bandit, Archer i Brute koriste Raiderov Tripo model i animacije. Bandit još nema vlastitu kapuljaču, maramu i odjeću s koncepta. Napinjanje luka je početak `chop` clipa, pa ne izgleda kao pravo gađanje lukom. Luk je u desnoj ruci, a Archer nema tobolac.
 - Muški lik ima samo animacije kretanja. U borbi i pri bacanju sposobnosti koristi proceduralne zamjene, pa izgleda slabije. Borbene animacije za njega koštaju ~150 kredita (krediti se čuvaju, testira se sa ženskim likom).
 - Tripo animacije nisu rađene za mač (slash i chop su udarci bez oružja), pa zamasi nisu savršeno usklađeni s oštricom.
 - Echo, oružje, shrine i waystoneovi su proceduralni (Tripo propsi iz manifesta nisu generirani).
@@ -243,7 +252,7 @@ Sve je prošlo.
 - XP od neprijatelja i otkrića se još ne troši (progresija je u fazi 7).
 - Nove kretnje su sastavljene od postojećih Tripo clipova (zrcaljenje, dijelovi, overlay kostiju), pa nisu glatke kao pravi mocap. Najslabiji su kroše (ruka ne ide u pravi luk) i udarci mačem, jer je osnovni `slash` nizak, dvoručni rez. Overlayi se lako mijenjaju u `config/moves.ts`.
 - Muški lik nema borbene clipove, pa za njega kombinacije padaju na proceduralne zamjene.
-- Neprijatelji ne koriste nove kombinacije (i dalje imaju svoja dva zamaha).
+- Samo Bandit povezuje dva zamaha. Ostali neprijatelji biraju pojedinačne napade.
 - Bacanje koplja nema posebnu animaciju bacanja (overlay na dijelu `slash` clipa). Strijele i luk za igrača još ne postoje, pa element na strijelama (led, vatra) čeka luk.
 - Nove poze (salto, iskorak, gesta, klizanje, stup, lebdenje) su overlayi na idle clipu, pa nemaju zamah pravog mocapa. Gesta preko oštrice je približna: lijeva ruka prelazi preko oštrice, ali je ne dodiruje točno.
 - Ledena ljuska je jednostavan prozirni ikosaedar oko neprijatelja, a ne led koji prati oblik tijela.
@@ -253,7 +262,7 @@ Sve je prošlo.
 
 ## Sljedeći koraci
 
-Prioritet P1 ima Bandit (#11), zatim vođa bandita (#12). Do odluke o animacijama koristi se Raiderov model.
+Sljedeći zadatak prioriteta P1 je vođa bandita (#12). Do odluke o animacijama koristi se Raiderov model.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -278,3 +287,4 @@ Prioritet P1 ima Bandit (#11), zatim vođa bandita (#12). Do odluke o animacijam
 7. Važne granice: gameplay ne dira Three.js direktno, nego ide preko `CharacterView`, `CollisionWorld` i EventBusa. Sve brojke idu u `src/config/`. Tekst u igri je na engleskom. 3D modeli dolaze samo iz Tripa (bez Quaterniusa ili drugih paketa), preko `assets-src/manifest.json`. Tajne idu samo u `.env`.
 8. Pasivi klase su u `config/passives.ts`. Klasa je `AbilityState.affinity` (getter `passive`). Windborn se primjenjuje u `AbilityState.mobility` i `Player` (`stepGlide`, `stepCast`), Ember Heart i Stoneskin u `CombatDirector` (`playerHits`, `damagePlayer`), Flow u `Stamina.regenScale` i cijeni kolutanja u `Player`.
 9. Zadatke uzimaj prema `AGENTS.md` iz GitHub Issues s oznakama `assassuto` i `codex`. Za usporedbe trajanja zamaha vidi `tests/elements.test.ts` (#10).
+10. Bandit (#11) koristi `followUp` u `config/enemies.ts` i `startSwing` u `entities/Enemy.ts`. Za novi model nakon pripreme asseta promijeni samo `bandit.assetId` u `enemy_bandit`. Testovi su u `tests/bandit.test.ts`, a snimka u `tools/e2e/out/21-bandit.png`.

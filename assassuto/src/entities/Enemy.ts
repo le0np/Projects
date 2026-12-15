@@ -35,7 +35,7 @@ export class Enemy implements Targetable {
   brain: BrainState = 'idle';
   attack: { def: EnemyAttackDef; t: number; instance: number; fired: boolean } | null = null;
   readonly status = new StatusEffects();
-  /** Seconds left of an evasive roll (archers), and its direction. */
+  /** Seconds left of an evasive roll, and its direction. */
   private rollT = 0;
   private rollDir = { x: 0, z: 0 };
   private rollCooldown = 0;
@@ -126,6 +126,7 @@ export class Enemy implements Targetable {
 
   cancelAttack(tokens?: AttackTokens): void {
     this.attack = null;
+    if (this.brain === 'attack') this.setBrain('circle');
     tokens?.release(this.id);
   }
 
@@ -139,6 +140,7 @@ export class Enemy implements Targetable {
       this.syncCurr();
       return;
     }
+    const recoveredFromHit = wasState === 'staggered' && c.free && this.reaction === 'stagger';
     // Recovered from a reaction: stand back up.
     if (wasState !== 'normal' && c.state === 'normal' && this.reaction) {
       this.reaction = null;
@@ -170,12 +172,17 @@ export class Enemy implements Targetable {
     if (!c.free || this.finishing) {
       tokens.release(this.id);
       this.rollT = 0;
+      if (this.brain === 'retreat') this.setBrain('circle');
+    } else if (recoveredFromHit && this.def.role === 'melee' && p.alive && this.canRetreat(dist)) {
+      tokens.release(this.id);
+      this.startRoll(toPlayer);
     } else if (this.rollT > 0) {
       // Evasive roll away from the player.
       this.rollT -= dt;
       moveX = this.rollDir.x;
       moveZ = this.rollDir.z;
-      speed = 9 * Math.max(0.2, this.rollT / 0.5);
+      const roll = aiConfig.roll;
+      speed = roll.speed * Math.max(roll.minSpeedRatio, this.rollT / roll.duration);
       if (this.rollT <= 0) this.setBrain('circle');
     } else if (this.attack) {
       const a = this.attack;
@@ -186,7 +193,10 @@ export class Enemy implements Targetable {
         moveZ = Math.cos(this.facing);
         speed = (a.def.lunge / a.def.hitStart) * (dist > 1.2 ? 1 : 0);
       }
-      if (a.t >= a.def.duration) {
+      if (a.t >= a.def.duration && a.def.followUp && p.alive) {
+        // Keep the same attack slot, but each swing has its own hit and parry window.
+        this.startSwing(a.def.followUp);
+      } else if (a.t >= a.def.duration) {
         this.cancelAttack(tokens);
         this.view.stopAction(0.2);
         this.cooldown = this.def.attackCooldown[0] + Math.random() * (this.def.attackCooldown[1] - this.def.attackCooldown[0]);
@@ -241,15 +251,10 @@ export class Enemy implements Targetable {
             this.setBrain('approach');
             break;
           }
-          if (ranged && dist < (this.def.retreatRange ?? 0)) {
-            if (this.rollCooldown <= 0) {
-              // Too close: roll away, then keep backing off.
-              this.rollT = 0.5;
-              this.rollCooldown = 4;
-              this.rollDir = { x: -dx / dist, z: -dz / dist };
-              this.view.playAction('dive', 0.55, { range: [0.05, 0.75] });
-              break;
-            }
+          if (ranged && this.canRetreat(dist)) {
+            tokens.release(this.id);
+            this.startRoll(toPlayer);
+            break;
           }
           // Strafe around the player, keeping preferred distance.
           const [near, far] = this.def.circleRange;
@@ -299,10 +304,26 @@ export class Enemy implements Targetable {
     this.syncCurr();
   }
 
+  private canRetreat(distance: number): boolean {
+    return this.rollCooldown <= 0 && distance < (this.def.retreatRange ?? 0);
+  }
+
+  private startRoll(toPlayer: number): void {
+    this.setBrain('retreat');
+    this.rollT = aiConfig.roll.duration;
+    this.rollCooldown = this.def.rollCooldown ?? 0;
+    this.rollDir = { x: -Math.sin(toPlayer), z: -Math.cos(toPlayer) };
+    this.view.playAction('dive', aiConfig.roll.clipDuration, { range: [0.05, 0.75] });
+  }
+
   private startAttack(): void {
     const total = this.def.attacks.reduce((s, a) => s + a.weight, 0);
     let r = Math.random() * total;
     const def = this.def.attacks.find((a) => (r -= a.weight) <= 0) ?? this.def.attacks[0];
+    this.startSwing(def);
+  }
+
+  private startSwing(def: EnemyAttackDef): void {
     this.attack = { def, t: 0, instance: nextSwing++, fired: false };
     // Bows draw over the wind-up and hold until release; melee swings play over the whole move.
     const animTime = def.projectile ? def.hitStart : def.duration;
@@ -341,7 +362,7 @@ export class Enemy implements Targetable {
     this.finishing = false;
     this.reaction = null;
     this.deadTime = 0;
-    this.rollT = 0;
+    this.rollT = this.rollCooldown = 0;
     this.status.clear();
     this.view.stopAction(0);
     this.view.object.visible = true;

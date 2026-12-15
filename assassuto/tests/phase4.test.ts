@@ -157,8 +157,8 @@ describe('Stone Aegis and heavy enemies in resolveHit', () => {
 });
 
 describe('enemy archetypes', () => {
-  it('the camp roster has a raider, an archer and a brute with sane attacks', () => {
-    expect(new Set(campRoster)).toEqual(new Set(['raider', 'archer', 'brute']));
+  it('the camp roster has a raider, a bandit, an archer and a brute with sane attacks', () => {
+    expect(new Set(campRoster)).toEqual(new Set(['raider', 'bandit', 'archer', 'brute']));
     for (const d of Object.values(enemyDefs)) {
       for (const a of d.attacks) {
         expect(a.hitStart, `${d.id}:${a.id}`).toBeLessThan(a.hitEnd);

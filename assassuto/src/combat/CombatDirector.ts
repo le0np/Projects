@@ -142,7 +142,7 @@ export class CombatDirector {
       try {
         const gltf = await this.assets.load(asset.model);
         const clips = await this.assets.loadClips(asset, gltf);
-        const g = new GltfCharacter(asset, gltf, clips, def.look.scale, characterModels[def.assetId]);
+        const g = new GltfCharacter(asset, gltf, clips, def.look.scale, characterModels[def.assetId] ?? characterModels.enemy_raider);
         if (def.look.tint !== 0xffffff) g.setTint(def.look.tint);
         view = g;
       } catch (err) {

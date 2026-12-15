@@ -312,7 +312,7 @@ try {
 
   // ---- Phase 4: camp roster, elemental ability, archer arrows, brute slam
   const roster = (await state()).enemyTypes;
-  check(['raider', 'archer', 'brute'].every((t) => roster.includes(t)), `camp: raiders, an archer and a brute (${roster.join(', ')})`);
+  check(['raider', 'bandit', 'archer', 'brute'].every((t) => roster.includes(t)), `camp: raider, bandit, archer and brute (${roster.join(', ')})`);
   await page.evaluate(() => {
     const g = window.__fourfold;
     g.player.combatant.revive();
@@ -436,6 +436,48 @@ try {
     await page.keyboard.up('KeyW');
     check(moved, `${element}: moves`);
   }
+  // Clear the help panel and frame the bandit over the player's shoulder.
+  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  await page.evaluate(() => {
+    const rig = window.__fourfold.rig;
+    rig.zoom(-5);
+    rig.pitch = 0.15;
+    rig.snapBehind(0);
+  });
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') &&
+    document.querySelector('.help.hidden') && window.__fourfold.rig.distance < 2.3);
+
+  // Isolate the camp's bandit. Both hits use real input.
+  const bandit = await page.evaluate(() => {
+    const g = window.__fourfold;
+    const p = g.player;
+    const e = g.director.enemies.find((enemy) => enemy.def.id === 'bandit');
+    if (!e) throw new Error('No bandit in the air camp');
+    const x = p.motor.x - 1.15, z = p.motor.z + 1.3;
+    p.facing = Math.atan2(x - p.motor.x, z - p.motor.z);
+    e.reset();
+    e.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    e.facing = p.facing + Math.PI;
+    e.syncRender();
+    return { id: e.id, weapon: e.view.weaponSocket.getObjectByName('weapon:scimitar')?.name };
+  });
+  const banditState = async () => (await state()).enemies.find(e => e.id === bandit.id)?.state;
+  check(bandit.weapon === 'weapon:scimitar', 'bandit: carries a scimitar');
+  await page.waitForFunction(() => window.__fourfold.director.enemies.some(e => e.def.id === 'bandit' && e.brain === 'alert'));
+  await shot('21-bandit');
+  // Set up the last point of poise after the screenshot so capture time cannot regenerate it.
+  await page.evaluate(id => {
+    window.__fourfold.director.enemies.find(e => e.id === id).combatant.poise = 1;
+  }, bandit.id);
+  await page.keyboard.press('KeyJ');
+  check(await poll(async () => (await banditState()) === 'vulnerable', 40, 60), 'bandit: a light attack breaks remaining poise');
+  await page.waitForFunction(() => {
+    const g = window.__fourfold;
+    return g.director.finisherCandidate(g.player)?.def.id === 'bandit';
+  });
+  await page.keyboard.press('KeyF');
+  check(await poll(async () => (await banditState()) === 'dead', 80, 100), 'bandit: finisher defeats the same enemy');
+
   check(errors.length === 0, `no console errors${errors.length ? ':\n  ' + errors.join('\n  ') : ''}`);
 } catch (e) {
   console.error(e);
