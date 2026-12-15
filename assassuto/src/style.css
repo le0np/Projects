@@ -246,3 +246,28 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
 .shrine-travel .btn:disabled { opacity: .45; cursor: default; }
 .shrine-h { font: 700 12px var(--font-display); letter-spacing: .25em; color: var(--gold); margin: 16px 0 4px; }
 .shrine-discoveries { font-size: 13px; color: var(--ink-dim); line-height: 1.7; }
+
+/* Echo protection and dialogue */
+.echo-status {
+  position: absolute; left: 22px; top: 105px; display: grid; gap: 4px;
+  min-width: 211px; padding: 7px 14px 7px 10px; border-left: 2px solid var(--echo);
+  background: linear-gradient(90deg, #141727df, #141727b5 90%, transparent);
+  font: 600 12px var(--font-ui); color: #fff; text-shadow: 0 1px 3px #0a0b18;
+}
+.echo-status > div { display: flex; align-items: center; gap: 8px; }
+.echo-status span { margin-left: auto; font-variant-numeric: tabular-nums; color: #ffdaab; }
+.echo-status .ready, .echo-status .active { color: var(--echo); font-weight: 800; }
+.echo-status .active { text-shadow: 0 0 7px var(--echo); }
+.echo-star { width: 18px; height: 18px; background: var(--echo); clip-path: polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%); }
+.echo-status kbd { margin: 0; padding: 0 3px; text-align: center; min-width: 18px; }
+.echo-line {
+  position: absolute; bottom: max(16%, 108px); left: 50%; transform: translateX(-50%);
+  display: grid; gap: 2px; width: min(510px, 55vw); padding: 9px 34px 12px;
+  background: linear-gradient(90deg, transparent, #0c1425db 12% 88%, transparent);
+  text-align: center; text-shadow: 0 2px 4px #000; color: white; font: 600 17px var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.echo-line strong { color: var(--echo); letter-spacing: .08em; font: 700 15px var(--font-display); }
+@media (max-height: 600px) {
+  .echo-status { left: auto; right: 15px; top: 15px; }
+}

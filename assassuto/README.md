@@ -2,7 +2,7 @@
 
 Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Projekt se radi po GDD-u u fazama. Gotove su **faze 1–4 od 8** prvog igrivog vertical slicea.
 
-**Status:** 🚧 u izradi (faza 4/8 i proširenje borbe: kombinacije, parry, bacanje koplja, mobilnost, element na oružju, razine vještina)
+**U tijeku je faza 5 od 8.** Echo sada štiti igrača u borbi.
 
 ## Pokretanje
 
@@ -51,7 +51,10 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
 - **Intro cinematic** (~15 s, preskače se sa Space, Enter ili Esc): široki kadar regije, Echo se materijalizira uz igrača i izgovara replike ovisne o osobnosti, a na kraju se prikazuje sjećanje koje je igrač upisao.
 - **Spremanje** (GDD 14): verzionirani JSON u localStorageu, autosave svake minute, ručno spremanje u pauzi, spremanje pri izlasku i zatvaranju taba. Continue vraća igrača na ispravnu poziciju (ako je pozicija nevaljana, na spawn). Postavke se spremaju zasebno.
 - **Pauza** (Esc): Resume, Save game, Settings, Save & quit. **Postavke**: glasnoća (zvuk dolazi kasnije), osjetljivost miša, invertiranje Y osi, kvaliteta grafike (mijenja se odmah), prikaz kontrola.
-- Echo prati igrača sa strane (s obzirom na kameru) i ne zaklanja pogled. Ovo je osnovno praćenje, a puno ponašanje dolazi u fazi 5.
+- **Echo** prati igrača sa strane. Ispod zdravlja vidi se kada su obje zaštite spremne.
+  - **Spirit Ward (T)** okružuje igrača svjetlom u boji Echoa. Upija dva izravna pogotka ili traje šest sekundi. Strijela se pri dodiru rasprši. Izmicanje i uspješan parry čuvaju punjenja. Novi štit dostupan je 25 sekundi nakon aktivacije.
+  - **Guardian's Embrace** automatski spašava igrača od smrtonosnog izravnog udarca ili strijele. Echo se pojavi ispred igrača, odbaci obližnje neprijatelje i izgovori repliku prema svojoj osobnosti. Igrač ostaje na 15 % zdravlja i dvije je sekunde neranjiv. Sljedeće spašavanje dostupno je nakon deset minuta igre.
+  - Zaštite ne zaustavljaju štetu od okoliša ili postupnu štetu. Odbrojavanja se nastavljaju nakon spremanja i učitavanja. Privremeni štit ne prenosi se u drugu regiju.
 - **Borba** (GDD 8):
   - **Tri stila na tipkama 1, 2 i 3**: 1 je uvijek borba bez oružja, 2 mač, 3 koplje. X sprema ili vadi zadnje oružje. Promjena oružja usred napada izvrši se čim napad završi.
   - **Nasumične kombinacije**: svaki stil ima 5 kombinacija na LMB (J) i 5 na RMB (K). Prvi pritisak bira kombinaciju nasumično (nikad istu dvaput zaredom), a svaki sljedeći pritisak u combo prozoru igra idući udarac. Pritisak druge tipke usred kombinacije nastavlja se u kombinaciju te tipke. Zadnji udarac kombinacije udara jače. Input buffer je 0,25 s, uz napad u zraku, iskorak u napad i pomoć pri ciljanju.
@@ -132,6 +135,7 @@ Bez API ključa: `npm run assets:prompts` napravi `assets-src/TRIPO-PROMPTS.md` 
 | R | elementalna sposobnost (zrak: Gale Rush) |
 | Z | element na oružju (drugi put, na razini 5: spajanje) |
 | V | promjena elementa |
+| T | Spirit Ward, Echoov štit |
 | E | shrine (attune, odmor, putovanje) |
 | H, F3, Esc | pomoć, debug, pauza |
 
@@ -186,4 +190,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-Plan faza 5–8 nalazi se u [`PROGRESS.md`](PROGRESS.md): Echo i Guardian's Embrace, stvorenja i mountovi, tutorial, progresija i zvuk.
+Plan faza 5–8 nalazi se u [`PROGRESS.md`](PROGRESS.md): praćenje i dijalog Echoa, stvorenja i mountovi, tutorial, progresija i zvuk.

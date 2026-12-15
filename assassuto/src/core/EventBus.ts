@@ -34,6 +34,8 @@ export type GameEvents = {
   hit: { attacker: string; target: string; damage: number };
   parry: { enemy: string };
   enemyKilled: { id: string; xp: number };
+  guardianEmbrace: Record<string, never>;
+  echoLine: { speaker: string; text: string };
   playerDied: Record<string, never>;
   abilityCast: { element: string };
   spearPickedUp: Record<string, never>;

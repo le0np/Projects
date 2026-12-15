@@ -6,6 +6,7 @@ import { weaponHitMods } from '../combat/imbueEffects';
 import { poses } from '../config/moves';
 import { passiveConfig } from '../config/passives';
 import { imbueConfig, mobilityConfig } from '../config/skills';
+import { EchoProtection } from '../combat/EchoProtection';
 import { Combatant } from '../combat/Combatant';
 import type { AnyAbilityDef } from '../config/abilities';
 import type { ElementId } from '../config/elements';
@@ -72,6 +73,7 @@ export class Player {
     poiseRegenPerSec: combatConfig.player.poiseRegenPerSec,
     poiseRegenDelay: combatConfig.player.poiseRegenDelay,
   });
+  readonly echoProtection = new EchoProtection();
   readonly runner: AttackRunner;
   private buffer = new InputBuffer<AttackInput>(combatConfig.inputBuffer);
   facing = 0;
@@ -272,6 +274,8 @@ export class Player {
     this.lastNow = ctx.now;
     const c = this.combatant;
     c.tick(dt);
+    this.echoProtection.tick(dt);
+    if (input.wasPressed('spiritWard') && c.free && !this.scripted) this.echoProtection.castWard();
     this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
     if (input.wasPressed('attackLight')) this.buffer.push('light', ctx.now);
     if (input.wasPressed('attackHeavy')) this.buffer.push('heavy', ctx.now);

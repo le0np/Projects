@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { AssetRegistry } from '../assets/AssetRegistry';
 import { characterModels } from '../config/characters';
+import { echoDefaults as echoCfg } from '../config/echo';
+import { EchoShield } from '../render/EchoShield';
 import { combatConfig } from '../config/combat';
 import { aiConfig, campRoster, chiefCamp, enemyDefs, type EnemyDef } from '../config/enemies';
 import { abilities, type AnyAbilityDef } from '../config/abilities';
@@ -66,6 +68,7 @@ export class CombatDirector {
   private finisherPressedAt = -Infinity;
   private finisher: { enemy: Enemy; done: boolean } | null = null;
   private markers = new Map<string, { glint: THREE.Sprite; ring: THREE.Mesh }>();
+  readonly echoShield = new EchoShield();
   private ward: THREE.Mesh;
   private wardFlash = 0;
   private group = new THREE.Group();
@@ -91,7 +94,7 @@ export class CombatDirector {
     private readonly feedback: CombatFeedback,
   ) {
     scene.add(this.group);
-    this.group.add(this.abilityFx.group, this.imbueFx.group);
+    this.group.add(this.abilityFx.group, this.imbueFx.group, this.echoShield.group);
     this.ward = new THREE.Mesh(
       new THREE.SphereGeometry(0.95, 24, 12, -Math.PI / 2.4, Math.PI / 1.2, Math.PI * 0.18, Math.PI * 0.62),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
@@ -212,6 +215,7 @@ export class CombatDirector {
     for (const m of this.ice.values()) m.removeFromParent();
     this.ice.clear();
     this.imbueFx.clear();
+    this.echoShield.clear();
     this.lockTarget = null;
     this.finisher = null;
     this.projectiles.clear();
@@ -843,7 +847,11 @@ export class CombatDirector {
     const skin = passiveDefense(player.abilities.passive);
     if (skin.damage !== 1) hit = { ...hit, damage: Math.max(1, Math.round(hit.damage * skin.damage)), knockback: hit.knockback * skin.knockback };
     const fromFront = isInFront({ x: player.motor.x, z: player.motor.z, facing: player.facing }, from);
-    const { outcome, staminaCost } = resolveHit(pc, hit, { now, stamina: player.stamina.value, fromFront });
+    const { outcome, staminaCost } = resolveHit(pc, hit, {
+      now, stamina: player.stamina.value, fromFront,
+      absorbHit: () => player.echoProtection.absorbHit(),
+      preventDeath: () => player.echoProtection.preventDeath(pc),
+    });
     const at = new THREE.Vector3(player.motor.x, player.motor.y + 1.2, player.motor.z);
     const push = new THREE.Vector3(player.motor.x - from.x, 0, player.motor.z - from.z);
     if (push.lengthSq() < 1e-6) push.set(-Math.sin(player.facing), 0, -Math.cos(player.facing));
@@ -851,6 +859,13 @@ export class CombatDirector {
     const armored = pc.armored;
     const kb = hit.knockback * (armored ? 0.15 : 1);
     switch (outcome.result) {
+      case 'warded': {
+        this.echoShield.pulse();
+        const contact = at.clone().addScaledVector(push, -echoCfg.shieldRadius);
+        this.fx.burst(contact, this.echoShield.hue, echoCfg.burstCount, echoCfg.burstSpeed);
+        this.feedback.popup(contact, 'WARD', 'info');
+        break;
+      }
       case 'parried': {
         if (attacker && hit.kind === 'melee') {
           attacker.combatant.setState('staggered', attacker.combatant.superArmor ? 0.8 : 1.2);
@@ -888,6 +903,10 @@ export class CombatDirector {
         if (!player.dash) this.feedback.popup(at, 'evade', 'info');
         break;
       case 'hit': {
+        if (outcome.lethal && !outcome.killed) {
+          this.guardianEmbrace(player, at);
+          break;
+        }
         player.motor.vx = push.x * kb;
         player.motor.vz = push.z * kb;
         this.fx.burst(at, armored ? 0xd8c27a : 0xff6a5a, 14, 6, push);
@@ -897,6 +916,7 @@ export class CombatDirector {
         if (outcome.killed) {
           player.interrupt();
           player.endAegis();
+          player.echoProtection.clearEffects();
           player.view.playAction('fall_down', 1.2, { hold: true, range: [0, 0.8] });
           this.lockTarget = null;
           this.bus.emit('playerDied', {});
@@ -912,6 +932,22 @@ export class CombatDirector {
       }
     }
     return outcome.result;
+  }
+
+  private guardianEmbrace(player: Player, at: THREE.Vector3): void {
+    this.feedback.slowmo(echoCfg.embraceSlowmoSeconds, echoCfg.embraceTimeScale);
+    this.echoShield.pulse();
+    this.fx.burst(at, this.echoShield.hue, echoCfg.burstCount, echoCfg.burstSpeed);
+    this.fx.ring(at, this.echoShield.hue, echoCfg.embraceRadius, echoCfg.flashDuration);
+    for (const enemy of this.enemies) {
+      const dx = enemy.motor.x - player.motor.x, dz = enemy.motor.z - player.motor.z;
+      const distance = Math.hypot(dx, dz);
+      if (!enemy.alive || distance > echoCfg.embraceRadius) continue;
+      const angle = distance ? Math.atan2(dx, dz) : player.facing;
+      enemy.motor.vx = Math.sin(angle) * echoCfg.embracePush;
+      enemy.motor.vz = Math.cos(angle) * echoCfg.embracePush;
+    }
+    this.bus.emit('guardianEmbrace', {});
   }
 
   /** Keeps bodies from overlapping. */
@@ -1054,6 +1090,7 @@ export class CombatDirector {
       const back = sp.state === 'grounded' ? 1.45 : 0.8;
       this.spearMesh.position.set(sp.x - d.x * back, sp.y - d.y * back, sp.z - d.z * back);
     }
+    this.echoShield.update(dt, player.renderPosition, player.echoProtection);
     this.abilityFx.setAegis(player.aegisT > 0, player.renderPosition, this.time, player.aegisT);
     this.abilityFx.update(dt);
     this.fx.update(dt);

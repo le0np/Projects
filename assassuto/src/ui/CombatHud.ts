@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { Enemy } from '../entities/Enemy';
 import type { Player } from '../entities/Player';
+import { echoDefaults } from '../config/echo';
+import { defaultBindings } from '../input/actions';
 import { abilities } from '../config/abilities';
 import { elementOrder, elements } from '../config/elements';
 import { h, hex } from './dom';
@@ -13,6 +15,12 @@ import { elementDodge, fusionName } from '../config/skills';
  */
 export class CombatHud {
   readonly root: HTMLElement;
+  private embrace = h('span', { class: 'echo-embrace' });
+  private ward = h('span', { class: 'echo-ward' });
+  private speaker = h('strong');
+  private speech = h('span');
+  private subtitle = h('div', { class: 'echo-line', attrs: { hidden: '', role: 'status' } }, this.speaker, this.speech);
+  private lineTime = 0;
   private hpFill: HTMLElement;
   private hpText: HTMLElement;
   private nameEl: HTMLElement;
@@ -65,6 +73,10 @@ export class CombatHud {
       { class: 'combat-hud' },
       h('div', { class: 'abilities' }, h('div', { class: 'ab-row' }, ...slots), this.abilityName, this.imbueEl, h('div', { class: 'ab-keys' }, h('kbd', { text: 'R' }), 'cast ', h('kbd', { text: 'V' }), 'switch ', this.dodgeEl)),
       h('div', { class: 'hp' }, this.nameEl, h('div', { class: 'hp-bar' }, this.hpFill, this.hpText), this.weaponEl),
+      h('div', { class: 'echo-status' },
+        h('div', { class: 'echo-rescue' }, h('i', { class: 'echo-star' }), "Guardian's Embrace ", this.embrace),
+        h('div', { class: 'echo-guard' }, h('kbd', { text: defaultBindings.spiritWard[0].replace(/^Key/, '') }), 'Spirit Ward ', this.ward)),
+      this.subtitle,
       this.bossBar,
       this.reticle,
       this.prompt,
@@ -72,6 +84,32 @@ export class CombatHud {
       this.defeat,
     );
     parent.append(this.root);
+  }
+
+  setEchoHue(hue: number): void {
+    this.root.style.setProperty('--echo', hex(hue));
+  }
+
+  say(speaker: string, text: string): void {
+    this.speaker.textContent = speaker;
+    this.speech.textContent = text;
+    this.subtitle.hidden = false;
+    this.lineTime = echoDefaults.lineDuration;
+  }
+
+  private updateEcho(dt: number, player: Player): void {
+    const echo = player.echoProtection;
+    const cooldown = (time: number) => {
+      const seconds = Math.ceil(time);
+      return seconds ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Ready';
+    };
+    this.embrace.textContent = cooldown(echo.guardianEmbrace);
+    this.embrace.classList.toggle('ready', !echo.guardianEmbrace);
+    this.ward.textContent = echo.charges ? `${echo.charges}/${echoDefaults.wardHits} · ${Math.ceil(echo.wardRemaining)}s` : cooldown(echo.spiritWard);
+    this.ward.classList.toggle('ready', !echo.spiritWard);
+    this.ward.classList.toggle('active', echo.charges > 0);
+    this.lineTime = Math.max(0, this.lineTime - dt);
+    this.subtitle.hidden = !this.lineTime || !player.combatant.alive;
   }
 
   setDefeated(v: boolean): void {
@@ -100,6 +138,7 @@ export class CombatHud {
     this.nameEl.textContent = playerName;
     this.weaponEl.textContent = `${player.weapon.name}  ·  1 Unarmed  2 Sword  3 Spear  X Sheathe/Draw${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
     this.updateAbilities(player);
+    this.updateEcho(dt, player);
 
     const boss = enemies.find(e => e.def.boss && e.engaged && c.alive);
     this.bossBar.hidden = !boss;
@@ -208,6 +247,8 @@ export class CombatHud {
     for (const b of this.bars.values()) b.el.remove();
     this.bars.clear();
     this.bossBar.hidden = true;
+    this.lineTime = 0;
+    this.subtitle.hidden = true;
     for (const p of this.popups) p.el.remove();
     this.popups = [];
     this.defeat.hidden = true;

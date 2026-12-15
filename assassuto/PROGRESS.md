@@ -4,7 +4,7 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
-Faze 1–4 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu, bacanje koplja, mobilnost, element na oružju, razine vještina) i razradu elementalnih vještina (lebdenje, Gale Rush, elementalna izmicanja, zaleđivanje, eksplozije, kameni šiljci, koplje bumerang, spajanje elemenata). Igra ima glavni izbornik, kreator lika u 6 koraka s 3D previewom, intro cinematic, kretanje u četiri regije, verzionirano spremanje i borbu. Borba obuhvaća combo napade, izmicanje, blok i parry s counterom, lock-on, finisher, mač, koplje i borbu bez oružja. Faza 4 je dodala četiri elementalne sposobnosti, Archera i Brutea uz Raidere u kampu, shrineove (attune, odmor, putovanje među regijama) i 3 waystonea po regiji. Oba lika i Raider su Tripo modeli. U Emberreachu je prvi mini-boss Bandit Chief. On, Bandit, Archer i Brute koriste Raiderov model. Echo je zasad vizualni duh s osnovnim praćenjem. Ostalo je 275 Tripo kredita, a vlasnik ih zasad čuva: sve se testira sa ženskim likom.
+Faze 1–4 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu, bacanje koplja, mobilnost, element na oružju, razine vještina) i razradu elementalnih vještina (lebdenje, Gale Rush, elementalna izmicanja, zaleđivanje, eksplozije, kameni šiljci, koplje bumerang, spajanje elemenata). Igra ima glavni izbornik, kreator lika u 6 koraka s 3D previewom, intro cinematic, kretanje u četiri regije, verzionirano spremanje i borbu. Borba obuhvaća combo napade, izmicanje, blok i parry s counterom, lock-on, finisher, mač, koplje i borbu bez oružja. Faza 4 je dodala četiri elementalne sposobnosti, Archera i Brutea uz Raidere u kampu, shrineove (attune, odmor, putovanje među regijama) i 3 waystonea po regiji. Oba lika i Raider su Tripo modeli. U Emberreachu je prvi mini-boss Bandit Chief. On, Bandit, Archer i Brute koriste Raiderov model. U fazi 5 Echo uz osnovno praćenje štiti igrača sposobnostima Spirit Ward i Guardian’s Embrace. Ostalo je 275 Tripo kredita, a vlasnik ih zasad čuva: sve se testira sa ženskim likom.
 
 ## Napravljeno 20. studenoga 2026.
 
@@ -235,20 +235,30 @@ Sve je prošlo.
 - Poraz vođe pamti se u memoriji tijekom putovanja, povratka iz izbornika i ponovnog pojavljivanja igrača nakon smrti. Nova igra ili ponovno učitavanje stranice briše taj podatak. Format spremanja ostaje isti.
 - Za provjeru od početne točke Emberreacha pogledaj prema shrineu, zatim oko 30° ulijevo. Približi se šatorima, prati najave, pariraj običnim napadima (Q), izmakni se crvenom i koristi F kad se pojavi Finisher.
 - U manifestu je pripremljen `enemy_bandit_leader`. Generiranje nije pokrenuto. [Snimka borbe](docs/bandit-chief.jpg)
+- Provjere za #12 prošle su sa 123/123 jedinična testa i 81/81 provjerom u pregledniku.
+
+### Zaštita igrača u fazi 5 (#13)
+
+- Za Spirit Ward odabrana je slobodna tipka T uz tipku R. Štit traje 6 s ili dva izravna pogotka, a obnavlja se 25 s od aktivacije. Izmicanje i parry imaju prednost, zatim štit pa obični blok. Isti zamah troši samo jedno punjenje. Strijela se rasprši.
+- Guardian’s Embrace preko `preventDeath` reagira na smrtonosni izravni pogodak. Igrač ostaje na 15 % zdravlja, dobiva 2 s neranjivosti i puni poise. Vrijeme se nakratko usporava, Echo se pojavi ispred igrača i odgurne neprijatelje unutar 5 m. Replika ovisi o osobnosti. Ponovno spašavanje moguće je nakon 600 s igre.
+- `SaveData.cooldowns` već sadrži `guardianEmbrace` i `spiritWard`. Spremamo preostale sekunde bez promjene sheme. Privremena zaštita prestaje pri učitavanju, uključujući putovanje između regija. Efekti koriste boju iz kreatora. Nema novih modela ni trošenja kredita.
+- [Spirit Ward](docs/spirit-ward.jpg) i [Guardian’s Embrace](docs/guardian-embrace.jpg) snimljeni su u Playwrightu.
 
 ## Zadnja automatizirana provjera
 
-15. prosinca 2026. (#12)
+15. prosinca 2026. (#13)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npm install` | prolazi |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 123/123, uključujući sedam testova vođe |
+| `npm test` | 132/132, uključujući devet novih provjera zaštite |
 | `npm run build` | prolazi |
-| `npm run e2e` | 81/81 uz `E2E_ANGLE=gl-egl` u Chromiumu, bez grešaka u konzoli |
+| `npm run e2e` | 88/88 uz `E2E_ANGLE=gl-egl` u Chromiumu, bez grešaka u konzoli |
 
 ## Poznata ograničenja
+
+- Praćenje Echoa ostaje osnovno. Replike zasad prate intro i spašavanje. Kontekstualni dijalog i postavka učestalosti pripadaju #14.
 
 - Vođa, Bandit, Archer i Brute koriste Raiderov Tripo model i animacije. Vođa je viši i širi, s tamnijom odjećom i proceduralnom sjekirom. Vlastiti model s koncepta još nije izrađen. Bandit još nema vlastitu kapuljaču, maramu i odjeću s koncepta. Napinjanje luka je početak `chop` clipa, pa ne izgleda kao pravo gađanje lukom. Luk je u desnoj ruci, a Archer nema tobolac.
 - Muški lik ima samo animacije kretanja. U borbi i pri bacanju sposobnosti koristi proceduralne zamjene, pa izgleda slabije. Borbene animacije za njega koštaju ~150 kredita (krediti se čuvaju, testira se sa ženskim likom).
@@ -272,7 +282,7 @@ Sve je prošlo.
 
 ## Sljedeći koraci
 
-Isprobati težinu borbe protiv vođe i čitljivost crvene najave u Emberreachu. Za sljedeći razvojni zadatak provjeriti GitHub Issues s oznakama `assassuto` i `codex`.
+Slijedi #14, pametnije praćenje i kontekstualni dijalog Echoa. Pri provjeri balansa isprobati štit (T) u kampu i spašavanje bez aktivnog štita.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -281,7 +291,7 @@ Isprobati težinu borbe protiv vođe i čitljivost crvene najave u Emberreachu. 
 5. Vlasnik isproba proširenje borbe: osjećaj kombinacija (brojke su u `config/combat.ts`, izgled u `config/moves.ts`), tajming parryja (`combatConfig.block.parryWindow`), bacanje koplja, dupli i visoki skok (`config/skills.ts`) i razine vještina na shrineu.
 6. Ako neki udarac izgleda loše, prilagoditi overlay ili dodati Tripo clipove `box_03` i `front_kick_02` (oko 20–30 kredita, samo uz dogovor).
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
-8. Faza 5: Echo (pametnije praćenje, kontekstualni dijalog, Spirit Ward, Guardian's Embrace preko kuke `preventDeath`).
+8. Dovršiti praćenje i dijalog Echoa u fazi 5 (#14).
 9. Faza 6: bond sustav i stvorenja, ground mount, flying mount u Sky Trialu.
 10. Faza 7: tutorial, ostatak progresije (XP već daje bodove vještina), zvuk i polish. Faza 8: završna provjera.
 11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
@@ -299,3 +309,4 @@ Isprobati težinu borbe protiv vođe i čitljivost crvene najave u Emberreachu. 
 9. Zadatke uzimaj prema `AGENTS.md` iz GitHub Issues s oznakama `assassuto` i `codex`. Za usporedbe trajanja zamaha vidi `tests/elements.test.ts` (#10).
 10. Bandit (#11) koristi `followUp` u `config/enemies.ts` i `startSwing` u `entities/Enemy.ts`. Za novi model nakon pripreme asseta promijeni samo `bandit.assetId` u `enemy_bandit`. Testovi su u `tests/bandit.test.ts`, a snimka u `tools/e2e/out/21-bandit.png`.
 11. Vođa (#12) koristi `banditLeader` i `chiefCamp` u `config/enemies.ts`. Za novi model nakon pripreme asseta promijeni samo `banditLeader.assetId` u `enemy_bandit_leader`. Faze vodi `Enemy`, pojačanja i stanje pobjede `CombatDirector`, a traku `CombatHud`. Testovi su u `tests/chief.test.ts` i `checkChief` u `tools/e2e/smoke.mjs`.
+12. Zaštitu vodi `combat/EchoProtection.ts` na igraču, brojke i replike su u `config/echo.ts`. `CombatDirector.damagePlayer` povezuje štit i spašavanje s `resolveHit`, a `render/EchoShield.ts` crta efekte. Za #14 koristi postojeći događaj `echoLine` i `CombatHud.say`. Pri promjeni praćenja sačuvaj privremeni položaj ispred igrača tijekom spašavanja.

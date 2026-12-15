@@ -4,7 +4,7 @@ import { canApplyLive, createPlayerView } from '../animation/characterFactory';
 import type { CharacterView } from '../animation/CharacterView';
 import { GltfCharacter } from '../animation/GltfCharacter';
 import { cameraConfig } from '../config/camera';
-import { echoIntroLines } from '../config/echo';
+import { echoDefaults, echoEmbraceLines, echoIntroLines } from '../config/echo';
 import { elementOrder, elements, type ElementId } from '../config/elements';
 import { regions } from '../config/regions';
 import type { CharacterLook } from '../entities/appearance';
@@ -161,6 +161,11 @@ export class Game {
       const gained = gainXp(this.save.progression, xp);
       if (gained > 0) toast(this.ui, `Skill point earned (${this.save.progression.skillPoints} unspent) — spend it at a shrine`, 3600);
     });
+    this.bus.on('guardianEmbrace', () => {
+      const echo = this.save?.echo;
+      if (echo) this.bus.emit('echoLine', { speaker: echo.name, text: echoEmbraceLines[echo.personality] });
+    });
+    this.bus.on('echoLine', ({ speaker, text }) => this.combatHud.say(speaker, text));
     this.bus.on('playerDied', () => {
       this.deathTimer = 3.2;
       this.combatHud.setDefeated(true);
@@ -425,6 +430,9 @@ export class Game {
     const view = await createPlayerView(look, this.assets);
     this.player = new Player(view, this.bus, save.equipment.weapon, save.character.element, save.progression.unlockedElements, save.equipment.ability, save.progression.skills);
     this.player.abilities.loadCooldowns(save.cooldowns);
+    this.player.echoProtection.loadCooldowns(save.cooldowns);
+    this.director.echoShield.setHue(save.echo.hue);
+    this.combatHud.setEchoHue(save.echo.hue);
     this.hud.setPassive(save.character.element);
     this.scene.add(view.object);
     region.setAttuned(save.discoveries.includes(shrineId(region.def.id)));
@@ -538,7 +546,7 @@ export class Game {
         ability: this.player.abilities.selected,
       },
       progression: { ...this.save.progression, unlockedElements: this.player.abilities.list, skills: this.player.abilities.levelsToSave() },
-      cooldowns: { ...this.save.cooldowns, ...this.player.abilities.toSave() },
+      cooldowns: { ...this.save.cooldowns, ...this.player.abilities.toSave(), ...this.player.echoProtection.toSave() },
     };
   }
 
@@ -645,7 +653,7 @@ export class Game {
       cam.lookAt(f);
     }
     this.atmosphere!.follow(player.renderPosition, this.time.realElapsed);
-    this.combatHud.update(realDt, this.time.elapsed, this.renderer.camera, player, this.save!.character.name, this.director.enemies, lock, !!this.director.finisherCandidate(player), this.director.comboCount);
+    this.combatHud.update(this.paused || this.shrinePanel.isOpen ? 0 : realDt, this.time.elapsed, this.renderer.camera, player, this.save!.character.name, this.director.enemies, lock, !!this.director.finisherCandidate(player), this.director.comboCount);
     const m = player.motor;
     this.hud.update(realDt, player.stamina.ratio, player.stamina.exhausted, {
       fps: this.fps,
@@ -677,6 +685,16 @@ export class Game {
     const rel = this.echoPos.clone().sub(p);
     const side = rel.dot(camRight) >= 0 ? 1 : -1;
     const goal = p.clone().addScaledVector(camRight, side * 1.8).addScaledVector(camForward, 0.6);
+    if (player.echoProtection.embracing > 0) {
+      this.echoPos.copy(p);
+      this.echoPos.x += Math.sin(player.facing) * echoDefaults.embraceOffset;
+      this.echoPos.z += Math.cos(player.facing) * echoDefaults.embraceOffset;
+      echo.object.position.copy(this.echoPos);
+      echo.object.rotation.y = player.facing;
+      echo.presence = 1;
+      echo.update(dt);
+      return;
+    }
     if (this.echoPos.distanceTo(goal) > 15) this.echoPos.copy(goal);
     else this.echoPos.lerp(goal, damp(2.5, dt));
     this.echoPos.y = this.region!.terrain.heightAt(this.echoPos.x, this.echoPos.z);

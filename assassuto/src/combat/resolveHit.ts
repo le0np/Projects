@@ -18,6 +18,7 @@ export interface HitInfo {
 export type HitOutcome =
   | { result: 'ignored' }
   | { result: 'evaded' }
+  | { result: 'warded' }
   | { result: 'parried' }
   | { result: 'blocked'; damage: number; guardBroken: boolean }
   | { result: 'hit'; damage: number; staggered: boolean; knockedDown: boolean; vulnerable: boolean; killed: boolean; lethal: boolean };
@@ -28,6 +29,7 @@ export interface DefenderContext {
   stamina: number;
   /** True if the hit comes from in front of the defender (blocks only work facing the attack). */
   fromFront: boolean;
+  absorbHit?: () => boolean;
   /**
    * Called when a direct hit would kill. Returning true cancels the death (Guardian's Embrace, phase 5).
    * The hit then deals no damage.
@@ -51,6 +53,9 @@ export function resolveHit(target: Combatant, hit: HitInfo, ctx: DefenderContext
   if (canDefend && ctx.now - target.blockPressedAt <= cfg.block.parryWindow && ctx.now >= target.blockPressedAt) {
     return { outcome: { result: 'parried' }, staminaCost: 0 };
   }
+  // A dodge or a perfect parry preserves the ward. A warded hit costs no stamina.
+  const direct = hit.kind === 'melee' || hit.kind === 'projectile';
+  if (direct && ctx.absorbHit?.()) return { outcome: { result: 'warded' }, staminaCost: 0 };
   const defending = target.blocking && canDefend;
   if (defending) {
     const cost = hit.damage * cfg.block.staminaPerDamage;
@@ -67,7 +72,6 @@ export function resolveHit(target: Combatant, hit: HitInfo, ctx: DefenderContext
 
   const damage = Math.max(1, Math.round(hit.damage * target.damageTaken));
   const lethal = target.health - damage <= 0;
-  const direct = hit.kind === 'melee' || hit.kind === 'projectile';
   if (lethal && direct && ctx.preventDeath?.(hit)) {
     return { outcome: { result: 'hit', damage: 0, staggered: false, knockedDown: false, vulnerable: false, killed: false, lethal: true }, staminaCost: 0 };
   }

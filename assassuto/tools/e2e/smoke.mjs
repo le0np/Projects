@@ -59,6 +59,64 @@ async function poll(fn, tries = 40, ms = 200) {
   return false;
 }
 
+async function checkEcho() {
+  const help = await page.locator('.help:not(.hidden)').count();
+  if (help) await page.keyboard.press('KeyH');
+  await page.evaluate(() => {
+    const { rig, player } = window.__fourfold;
+    rig.snapBehind(player.facing + 1.52);
+    rig.pitch = 0.25;
+    rig.zoom(-2);
+  });
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') &&
+    document.querySelector('.help.hidden') && window.__fourfold.rig.distance < 3.9);
+  await page.keyboard.press('KeyT');
+  await page.waitForSelector('.echo-ward.active');
+  check(await page.evaluate(() => window.__fourfold.director.echoShield.group.visible), 'Echo: T shows Spirit Ward and the shield');
+  await page.screenshot({ path: out + '10a-spirit-ward.jpg', quality: 90 });
+  const before = await state();
+  await page.evaluate(() => {
+    const { director, player: { motor: m } } = window.__fourfold;
+    director.projectiles.spawn({ instance: 930001, owner: 'archer', team: 'enemy',
+      x: m.x, y: m.y + 1, z: m.z + 2, vx: 0, vy: 0, vz: -15, gravity: 0,
+      damage: 500, poise: 30, knockback: 4, life: 2 });
+  });
+  check(await poll(() => page.evaluate(() => {
+    const { director, player } = window.__fourfold;
+    return !director.projectiles.list.length && player.echoProtection.charges === 1;
+  })) && (await state()).hp === before.hp, 'Echo: the ward disperses an arrow without damage');
+  const rescue = await page.evaluate(() => {
+    const { director, player: p, time } = window.__fourfold;
+    const strike = instance => director.damagePlayer(p, { instance, kind: 'melee', damage: 999, knockback: 4, poise: 80 },
+      { x: p.motor.x + 1, z: p.motor.z }, time.elapsed, null);
+    const absorbed = strike(930002);
+    strike(930003);
+    return { absorbed, alive: p.combatant.alive, hp: p.combatant.health, invulnerable: p.combatant.invulnerable };
+  });
+  check(rescue.absorbed === 'warded' && rescue.alive && rescue.hp > 0 && rescue.hp < before.hp && rescue.invulnerable > 0,
+    'Echo: last charge absorbs one hit, Guardian’s Embrace saves the next');
+  await page.waitForSelector('.echo-line:not([hidden])');
+  check((await page.textContent('.echo-line')).includes('Dara') && (await page.textContent('.echo-line')).includes('rematch'),
+    'Echo: Dara speaks her playful rescue line');
+  check(await poll(() => page.evaluate(() => window.__fourfold.time.timeScale < 1)), 'Echo: rescue slows time');
+  await page.waitForFunction(() => window.__fourfold.player.echoProtection.embracing < 1.55);
+  await page.screenshot({ path: out + '10b-embrace.jpg', quality: 90 });
+  if (help) await page.keyboard.press('KeyH');
+  await page.waitForFunction(() => window.__fourfold.player.echoProtection.embracing === 0, null, { timeout: 60000 });
+}
+
+async function checkEchoReload() {
+  const restored = await page.evaluate(() => window.__fourfold.player.echoProtection.toSave());
+  check(restored.guardianEmbrace > 0 && restored.guardianEmbrace < 600 && restored.spiritWard > 0 && restored.spiritWard < 25,
+    'Echo: both cooldowns resume on Continue');
+  check(await page.evaluate(() => {
+    const { director, player: p, time } = window.__fourfold;
+    director.damagePlayer(p, { instance: 930004, kind: 'melee', damage: 999, knockback: 0, poise: 80 },
+      { x: p.motor.x + 1, z: p.motor.z }, time.elapsed, null);
+    return !p.combatant.alive;
+  }), 'Echo: a second lethal hit kills while Embrace is recharging');
+}
+
 async function checkChief() {
   const bossBar = page.locator('.boss-bar');
   check(await bossBar.isHidden(), 'chief: no boss bar before aggro');
@@ -214,6 +272,8 @@ try {
   const moved = Math.hypot(s1.position.x - s0.position.x, s1.position.z - s0.position.z);
   check(moved > 3, `play: player moved ${moved.toFixed(1)} m`);
 
+  await checkEcho();
+
   // ---- Pause, save, quit, continue
   await page.keyboard.press('Escape');
   await page.waitForSelector('.pause:not([hidden])');
@@ -234,6 +294,7 @@ try {
   const drift = Math.hypot(s2.position.x - saved.position.x, s2.position.z - saved.position.z);
   check(drift < 0.5 && s2.region === 'glacemere', `continue: restored position after reload (drift ${drift.toFixed(2)} m)`);
   await shot('12-continued');
+  await checkEchoReload();
 
   // ---- Combat: walk into the raider camp, fight, then finish a broken enemy
   await page.goto(`${base}?element=earth&play`);

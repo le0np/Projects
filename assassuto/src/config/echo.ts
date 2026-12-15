@@ -43,7 +43,29 @@ export const echoIntroLines: Record<EchoPersonality, string[]> = {
 };
 
 export const echoDefaults = {
-  /** Seconds. Phase 5 uses these; stored in saves from the start so the format stays stable. */
+  /** Cooldowns and durations in seconds of game time. */
   guardianEmbraceCooldown: 600,
   spiritWardCooldown: 25,
+  wardDuration: 6,
+  wardHits: 2,
+  embraceHealth: 0.15,
+  embraceInvulnerability: 2,
+  embraceSlowmoSeconds: 1.2,
+  embraceTimeScale: 0.28,
+  embraceRadius: 5,
+  embracePush: 13,
+  embraceOffset: 1.4,
+  lineDuration: 3.5,
+  shieldRadius: 1.16,
+  shieldHeight: 1.02,
+  flashDuration: 0.35,
+  burstCount: 28,
+  burstSpeed: 5,
+};
+
+export const echoEmbraceLines: Record<EchoPersonality, string> = {
+  warm: "I've got you. Take a breath.",
+  stern: 'On your feet. Stay close to me.',
+  playful: 'You owe me a rematch with that one!',
+  wise: 'A second chance. Choose your next step.',
 };
