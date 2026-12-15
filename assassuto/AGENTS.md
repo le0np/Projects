@@ -34,7 +34,7 @@ Okvirno pravilo koje PM koristi: **srednja** za male zadatke, popravke, testove 
 
 ## Kako javljaš napredak
 
-1. **Commit poruka referencira issue**: `assassuto: <što je napravljeno> (#<broj>)`. Commitovi su na engleskom, mali i logični. Zadnji commit zadatka koji ga potpuno rješava neka ima `Closes #<broj>` u tijelu poruke.
+1. **Commit poruka referencira issue**: `assassuto: <što je napravljeno> (#<broj>)`. Commitovi su na engleskom, mali i logični. Zadnji commit zadatka koji ga potpuno rješava neka ima `Closes #<broj>` u tijelu poruke. Jer `dev` nije zadana grana repoa, to issue ne zatvara automatski: **zatvori issue sam** odmah nakon završnog komentara. PM ga ponovno otvori ako nešto ne valja.
 2. **Komentar na issue** kad završiš (na hrvatskom): što je napravljeno, koje odluke si donio, rezultati provjera (`tsc`, `npm test`, `npm run e2e`, `npm run build`), što nije napravljeno i zašto, i kako Leon to može isprobati u igri (tipke, `?play&element=...`).
 3. **`PROGRESS.md`**: dopiši novi odjeljak s datumom (kronološki, ne briši važne ranije odluke) i osvježi "Zadnja automatizirana provjera", "Poznata ograničenja", "Sljedeći koraci" i "Handoff". `README.md` ažuriraj ako se promijeni što igra može ili kako se pokreće.
 4. Ako zapneš (test koji ne možeš popraviti, nedostaje asset, treba kredit), napiši komentar na issue s točnim opisom problema i stani s tim dijelom. Ne zaobilazi problem isključivanjem testova.
@@ -76,8 +76,8 @@ Pokretanje i sve naredbe su u [`README.md`](README.md). Detaljna povijest, odluk
 | 2 | Glavni izbornik, kreator lika u 6 koraka, Echo (izgled), intro, save | ✅ gotovo |
 | 3 | Borba: kombinacije, blok, parry, lock-on, finisher, mač/koplje/šake, Raider AI | ✅ gotovo |
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
-| — | **Neprijatelji: Bandit i vođa bandita** (konceptni crteži u `concept/`) | 🔜 sljedeće |
-| 5 | Echo: pametnije praćenje, kontekstualni dijalog, Spirit Ward, Guardian's Embrace (kuka `preventDeath`) | ⏳ |
+| — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12) | ✅ gotovo (na Raiderovom modelu) |
+| 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | 🔜 u tijeku |
 | 6 | Bond sustav i stvorenja, ground mount, flying mount u Sky Trialu | ⏳ |
 | 7 | Tutorial, ostatak progresije (XP → bodovi vještina), zvuk, polish | ⏳ |
 | 8 | Završna provjera vertical slicea | ⏳ |
