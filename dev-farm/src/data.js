@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
 
@@ -548,3 +548,41 @@ export const FARMER_OPTIONS = {
 };
 export const DEFAULT_FARMER = { name: 'Dev', hair: 0, hairColor: 0, outfit: 0, hat: true };
 export const NAME_LIMIT = 16;
+
+export const IDLE = {
+  delay: 6, interval: [8, 12], thumbMs: 320, pocketMs: 140,
+  chance: 0.15, period: 60, pay: 3, hours: 1, title: 'UpWerk · Poravnaj gumb za narudžbu',
+};
+
+export const IDLE_FEED = [
+  ['Developeri HR (Relaxed)', 'Kako vratiti krumpir na prethodnu verziju?'],
+  ['IT Pokazivanje', 'Moj novi setup ima tri monitora i jednu motiku.'],
+  ['UpWerk', 'Trebam webshop do jučer. Plaćam u tikvicama.'],
+  ['LinkedOut', 'S ponosom objavljujem da vodim tim od šest pataka.'],
+  ['Developeri HR (Relaxed)', 'Ima li tko iskustva s migracijom pčela?'],
+  ['IT Pokazivanje', 'Bežično zalijevanje. Čekam oblak.'],
+  ['UpWerk', 'Tražim dizajnera za logo. Već sam ga nacrtao na vreći.'],
+  ['LinkedOut', 'Prvi mjesec rada na selu. Napokon razumijem korijenski direktorij.'],
+  ['Developeri HR (Relaxed)', 'Susjed kaže da je našao bug. Ima šest nogu.'],
+  ['IT Pokazivanje', 'Server mi je u podrumu. Odmah do kiselih krastavaca.'],
+  ['UpWerk', 'Treba mi aplikacija za brojanje ovaca. Testeri stalno zaspu.'],
+  ['LinkedOut', 'Danas me mentor naučio strpljenju. Zove se Luk.'],
+  ['Developeri HR (Relaxed)', 'Kako se na razgovoru za posao objasni rupa u ogradi?'],
+  ['IT Pokazivanje', 'Složio sam stol za rad na otvorenom. Koza pojela upute.'],
+  ['UpWerk', 'Hitno treba preimenovati 400 slika iste kruške.'],
+  ['LinkedOut', 'Nakon tri kruga razgovora pijetao me prihvatio u tim.'],
+  ['Developeri HR (Relaxed)', 'Tko je pustio puževe u produkciju u petak?'],
+  ['IT Pokazivanje', 'Imam novi sustav za rano buđenje. Ne da se utišati.'],
+  ['UpWerk', 'Mali popravak stranice. Usput bismo promijenili sve ostalo.'],
+  ['LinkedOut', 'Otvoren sam za nove prilike. Pogotovo ako netko ima višak sijena.'],
+  ['Developeri HR (Relaxed)', 'Je li motika službena oprema za rad od kuće?'],
+  ['IT Pokazivanje', 'Danas bez sastanaka. Samo ja i repa.'],
+  ['UpWerk', 'Traži se stručnjak za oblake. Polje je suho.'],
+  ['LinkedOut', 'Uspješno sam delegirao kompostiranje glistama.'],
+  ['IT Pokazivanje', 'Nova tipkovnica preživjela je prvu berbu. Razmaknica malo škripi.'],
+  ['Developeri HR (Relaxed)', 'Objavio sam kod za navodnjavanje. Sad pada kiša.', s => s.weather === 'rain'],
+  ['IT Pokazivanje', 'Pet zvjezdica za urod! Mama je tražila još jednu gajbu.', s => s.roadmap.best === 5],
+  ['LinkedOut', s => 'Broj kokoši u timu raste. Trenutačno ih imamo ' + s.coop.hens + '.', s => s.coop.hens > 0],
+  ['UpWerk', 'Sajam je sutra. Ima li tko predložak za govor zahvale?', s => s.day === s.roadmap.fairDay - 1],
+  ['Developeri HR (Relaxed)', s => s.farmer.name + ', stižeš na druženje ili opet zalijevaš?'],
+];

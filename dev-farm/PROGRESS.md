@@ -471,7 +471,13 @@ Za #21 dodan je alat bez ovisnosti. U [šest pokusa](docs/balance/2026-12-15.md)
 
 v48 (#24) donosi ime, pet frizura, šest boja, četiri odjevne kombinacije i opcionalnu slamnjaču. Pregled i mapa dijele predmemoriju sprajtova prema izgledu, smjeru, koraku i pozi. Dok je uređivač otvoren, vrijeme stoji. Stare farme preskaču odabir i dobivaju ime Dev i izvorni izgled.
 
+## Skrolanje 16. prosinca 2026.
+
+v49 (#25) dodaje 30 objava, pozu s mobitelom i povremeni honorarac. Farmer se nakon šest sekundi mirovanja okrene prema kameri. Objave se biraju svakih 8–12 sekundi iz dostupnih nepročitanih objava. Poruke igre imaju prednost. UpWerk nudi 3 zl za sat rada uz uobičajenu potrošnju energije. Odvojeni generator slučajnih brojeva čuva slijed događaja na farmi.
+
 ## Zadnja automatizirana provjera
+
+Za #25 prošla su 142 testa. Chromium bez JS grešaka prikazuje skrolanje danju i noću, prioritet poruka te pamti isključenu postavku nakon ponovnog učitavanja.
 
 #24 · 138/138 testova, uključujući prijenos v10 → v11 i 2160 kombinacija izgleda, smjera i poze. Chromium bez JS grešaka pri izradi, izmjeni, ponovnom učitavanju, prijenosu stare farme i prikazu imena na sajmu.
 
@@ -506,6 +512,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+Skrolanje radi dok je kartica vidljiva. Premotavanje i vrijeme u pozadini ne donose ponude.
 
 Slamnjača prekriva vrh frizure. Za pregled cijele frizure može se skinuti.
 
@@ -544,7 +552,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Za #25 zadržati odabrani izgled u novim pozama. #29 ide prije #26.
+Prije težina (#26) provjeriti ekonomiju kroz strategiju koja slijedi Roadmap (#29).
 
 Nakon #21 provjeriti učinak raznolike sadnje na broj paketa i ponoviti mjerenja kad #26 uvede težine.
 
@@ -566,7 +574,7 @@ Ideje koje su predložene, a još nisu napravljene:
 
 Za ponavljanje #21 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
 
-Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje je v11. Na novoj farmi izričiti poziv devFarm.skip potvrđuje prikazani izbor prije premotavanja. Za pregled sprintova koristi devFarm.state.roadmap.
+Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje v12 čuva pregledane objave, djelomičnu minutu i dan posljednje ponude. Na novoj farmi izričiti poziv devFarm.skip potvrđuje prikazani izbor prije premotavanja. Za pregled sprintova koristi devFarm.state.roadmap.
 
 1. Repo je `/home/leon/Desktop/Work-Stuff/Projects` (GitHub `le0np/Projects`), radi se na grani `dev`. Projekt je u `dev-farm/`.
 2. Prvo pročitati korijenski `CLAUDE.md`, `dev-farm/README.md` i ovaj dokument.

@@ -1073,7 +1073,8 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
   const bend = pose === 'bend';
   const step = pose ? 0 : [0, 1, 0, 2][frame];
   const swing = pose ? 0 : [0, 1, 0, -1][frame];
-  const dy = bend ? 4 : 0; // a crouch lowers everything above the legs
+  const scroll = pose === 'scroll';
+  const dy = bend ? 4 : scroll ? 1 : 0; // a crouch lowers everything above the legs
 
   // legs and boots
   const leg = (x, lift, dark = 0) => {
@@ -1201,6 +1202,20 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
     p.ellipse(side ? 12.5 : 11.5, 6.4, 10, 2.3, straw);
     p.ellipse(side ? 11.8 : 11.5, 3.6, 4.9, 3.4, (nx, ny, x, y) => (y > 6 ? null : straw(nx, ny, x, y)));
     for (let x = 7; x <= 16; x++) if (p.alpha(x, 5)) p.set(x, 5, pick(RAMP.redShirt, 0.55 - (x - 7) * 0.04, x, 5));
+  }
+  if (scroll) {
+    // Screen, folded sleeves and a thumb tracking up the glass.
+    p.rect(6, 19, 4, 3, shirt[2]);
+    p.rect(14, 19, 4, 3, shirt[1]);
+    p.rect(8, 18, 2, 3, S[3]);
+    p.rect(9, 15, 6, 8, '#142132');
+    p.rect(10, 16, 4, 5, '#abfaff');
+    p.rect(10, 16 + frame, 3, 1, '#3997cf');
+    p.rect(14, 18, 2, 4, S[2]);
+    p.rect(13, 20 - frame, 2, 2, S[4]);
+  } else if (pose === 'pocket') {
+    p.rect(14, 21, 4, 4, '#192739');
+    p.rect(14, 20, 3, 2, S[3]);
   }
   base.blit(p, 0, dy);
   return base.outline(0.38);

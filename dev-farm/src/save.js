@@ -1,3 +1,4 @@
+import { IDLE, IDLE_FEED } from "./data.js";
 import { FARMER_OPTIONS, NAME_LIMIT, FAIR, ROADMAP } from "./data.js";
 import { checkRoadmap } from "./sim.js";
 // Turning state into a string and back. Anything unexpected falls back to safe values.
@@ -60,7 +61,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   const big = Number.MAX_SAFE_INTEGER;
@@ -127,6 +128,14 @@ export function deserialize(raw) {
     s.coop.hatch = levelValue(s, 'incubator') ? int(d.coop.hatch, 0, levelValue(s, 'incubator'), 0) : 0;
   }
   const titles = new Set(GIGS.map((g) => g.title));
+  titles.add(IDLE.title);
+  if (d.version >= 12 && d.scrolling) {
+    const log = d.scrolling;
+    s.scrolling.rng = int(log.rng, 1, 2147483646, s.rng);
+    s.scrolling.offered = int(log.offered, 0, s.day, 0);
+    s.scrolling.seconds = num(log.seconds, 0, IDLE.period, 0);
+    if (Array.isArray(log.seen)) s.scrolling.seen = [...new Set(log.seen.filter(i => Number.isInteger(i) && IDLE_FEED[i]))];
+  }
   // a gig, or own work on the web shop (online: the channel being built, unpaid)
   const gig = (g) => {
     const own = channelById[g?.online];
