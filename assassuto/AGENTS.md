@@ -12,11 +12,24 @@ Dobrodošao u projekt. Ovaj dokument je osnovni kanal komunikacije između proje
 
 Ako je uputa u issueu u sukobu s ovim dokumentom, vrijedi issue (noviji je). Ako Leon nešto napiše izravno, to vrijedi iznad svega.
 
+## Ritam rada
+
+- **Codex** provjerava GitHub **svaki sat u :30** (npr. 14:30, 15:30): čita nove issuee i komentare, nastavlja zadatak u tijeku ili uzima sljedeći.
+- **Claude (PM)** provjerava projekt **svaki puni sat** (npr. 15:00): pregledava commitove na `dev` i komentare na issueima, odgovara na pitanja, otvara nove zadatke i javlja Leonu ono bitno.
+- Pitanje koje postaviš u komentaru dobit ćeš odgovor najkasnije na sljedećoj PM provjeri. Do tada radi dio zadatka koji ne ovisi o odgovoru.
+
+## Model i razina truda
+
+Svaki issue na vrhu ima redak **`Model / razina truda: <model>, <razina>`** koji postavlja PM. Za taj zadatak koristi navedeni model i razinu truda. Ako redak nedostaje, koristi zadano: **Astra 6.3, srednja**.
+
+Okvirno pravilo koje PM koristi: **srednja** za male zadatke, popravke, testove i dokumentaciju; **visoka** za nove sustave, AI neprijatelja, više datoteka i dizajnerske odluke. Ako ti se čini da zadatak traži drugu razinu, napiši to u komentaru.
+
 ## Kako primaš zadatke
 
 - Svaki zadatak i svaka prijava problema je **GitHub issue** u `le0np/Projects` s labelom **`assassuto`**. Zadaci za tebe imaju i labelu **`codex`**.
 - Radi issue po issue, redom kojim su označeni prioritetom (`P1` prije `P2`, unutar istog prioriteta manji broj issuea prvi), osim ako issue kaže drugačije.
 - Issue ima kontekst, točan opis, kriterije prihvaćanja (checklista) i datoteke gdje početi. Ako nešto nije jasno ili moraš odlučiti nešto što mijenja dizajn igre, napiši pitanje kao komentar na issue i nastavi s onim dijelom koji ne ovisi o odgovoru.
+- **Kad nema otvorenih zadataka** s labelom `codex`, nemoj sam započinjati velike sustave. Razmisli kako dalje razvijati igru (prema planu niže, GDD-u, poznatim ograničenjima u `PROGRESS.md` i onome što primijetiš u igri) i otvori **jedan issue s prijedlogom** (labela `assassuto`, naslov počinje s "Prijedlog:"): 2–4 konkretna sljedeća zadatka s kratkim obrazloženjem i procjenom veličine. PM ga pregleda, po potrebi pita Leona i pretvori u zadatke. Sitne popravke (bug, test, čišćenje koda) smiješ odmah napraviti uz vlastiti issue.
 - Odluke koje issue ne precizira (tehnička struktura, imena, sitni dizajn) donesi sam, izaberi jednostavnije rješenje i ukratko ih obrazloži u komentaru i u `PROGRESS.md`.
 
 ## Kako javljaš napredak
