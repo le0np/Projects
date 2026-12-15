@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v48 igriva)
+**Status:** 🚧 u izradi (v49 igriva)
 
 ## Pokretanje
 
@@ -17,6 +17,8 @@ npm test           # testovi pravila igre
 Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `index.html` ne radi jer browseri ne učitavaju JavaScript module s `file://`. Radi i bilo koji statički server, npr. `python3 -m http.server 8080` u ovoj mapi.
 
 ## Kako se igra
+
+**Pauza za mobitel.** Nakon šest sekundi mirovanja farmer čita objave. Klikom prekidaš skrolanje. Svaka minuta skrolanja daje 15 % šanse za dodatnu ponudu na UpWerku, najviše jednu dnevno. Prihvati je pod Mobitel → Poslovi i odradi sat vremena za 3 zl. Skrolanje možeš isključiti u postavkama.
 
 **Novi farmer.** Upiši ime od 1 do 16 znakova i strelicama odaberi frizuru, boju kose, odjeću i šešir. „Nasumično“ zadržava ime. „Kreni na farmu“ pokreće prvi dan. Stare farme zadržavaju izvorni izgled i dobivaju ime Dev. Promjene su dostupne u ⚙ → Izgled farmera.
 

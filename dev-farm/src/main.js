@@ -1,3 +1,5 @@
+import { idleSession, scrollPhone } from './sim.js';
+import { IDLE } from './data.js';
 import { editing, editFarmer } from "./creator.js";
 import { showFair, showLog } from "./road-ui.js";
 import { exhibit, checkRoadmap } from "./sim.js";
@@ -984,6 +986,33 @@ function refresh() {
   ui.update(state, hoverTile, { canIn: renderer.canZoom(1), canOut: renderer.canZoom(-1) }, hoverCorner);
 }
 
+let idle = idleSession();
+let scrolling = false;
+let pocketUntil = 0;
+function interruptScroll() {
+  if (scrolling) pocketUntil = performance.now() + IDLE.pocketMs;
+  scrolling = false;
+  idle = idleSession();
+  ui.dismissPost();
+}
+for (const event of ['pointerdown', 'keydown', 'click']) window.addEventListener(event, interruptScroll, true);
+document.addEventListener('visibilitychange', interruptScroll);
+
+function phonePose(now, elapsed) {
+  if (document.hidden || settings.scroll === false || document.querySelector('dialog[open]') || elapsed > 1.5) {
+    interruptScroll();
+    return;
+  }
+  const result = scrollPhone(state, idle, elapsed, ui.canPost());
+  if (scrolling && !result.scrolling) ui.dismissPost();
+  scrolling = Boolean(result.scrolling);
+  if (result.post) ui.say(result.post, 'idle-post');
+  if (result.offer) ui.notify("📱 Na UpWerku · " + result.offer.title.split(" · ").at(-1) + " · Mobitel → Poslovi", "ok");
+  if (scrolling) return 'scroll';
+  const f = state.farmer;
+  if (now < pocketUntil && !f.busy && !f.path.length && !f.job && !f.task) return 'pocket';
+}
+
 function frame(now) {
   // time only runs while the tab is visible; long gaps (sleeping laptop) are capped
   const elapsed = Math.max(0, (now - lastFrame) / 1000);
@@ -1001,7 +1030,7 @@ function frame(now) {
       renderer.notify(events, state, now);
     }
   }
-  renderer.draw(state, now, { placing: ui.state.placing });
+  renderer.draw(state, now, { placing: ui.state.placing, idlePose: phonePose(now, elapsed) });
   const head = renderer.worldToCanvas(state.farmer.x * 32 + 16, state.farmer.y * 32 - 4);
   ui.placeBubble(head.x, head.y, now);
   if (now - lastUi > 120) {
@@ -1040,6 +1069,7 @@ window.devFarm = {
   say: (t) => ui.say(t),
   // fast-forward the game by `seconds` of real time (1 s = 2 game minutes), with messages
   skip(seconds) {
+    interruptScroll();
     // Explicit console fast-forward also starts a fresh farm using the displayed choices.
     if (creating) document.getElementById('farmer-form').requestSubmit();
     if (!editing()) act((ev) => advance(state, seconds, ev));

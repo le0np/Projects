@@ -487,6 +487,7 @@ export function createUI(cb) {
     // composedPath: a button that redrew itself is no longer in the page, but it was clicked inside
     if (!settingsBox.hidden && !e.composedPath().includes(settingsBox.parentElement)) { settingsBox.hidden = true; capturing = null; }
   });
+  $('set-scroll').addEventListener('change', e => cb.onSetting('scroll', e.target.checked));
   $('set-bgtime').addEventListener('change', (e) => cb.onSetting('bgTime', e.target.checked));
   $('set-notify').addEventListener('change', (e) => cb.onNotifySetting(e.target.checked));
 
@@ -1277,7 +1278,11 @@ export function createUI(cb) {
   let bubbleAt = -1e9;
   let bubbleText = '';
   const bubbleQueue = [];
+  function dismissPost() {
+    if (els.bubble.classList.contains('idle-post')) els.bubble.hidden = true;
+  }
   function say(text, mood = '') {
+    dismissPost();
     const now = performance.now();
     if (!els.bubble.hidden && now < bubbleUntil && now - bubbleAt < BUBBLE_MIN) {
       if (text === bubbleText || bubbleQueue.some((q) => q.text === text)) return;
@@ -1416,6 +1421,8 @@ export function createUI(cb) {
     },
     notify,
     say,
+    dismissPost,
+    canPost: () => els.bubble.hidden && !bubbleQueue.length,
     placeBubble,
     toggle,
     openGuide,
@@ -1424,6 +1431,7 @@ export function createUI(cb) {
     clear() { els.feed.textContent = ''; },
     setLayout,
     setSettings(set) {
+      $('set-scroll').checked = set.scroll !== false;
       $('set-bgtime').checked = Boolean(set.bgTime);
       $('set-notify').checked = Boolean(set.notify);
     },

@@ -1,5 +1,5 @@
 import { medalIndex } from "./sim.js";
-import { FAIR } from "./data.js";
+import { FAIR, IDLE } from "./data.js";
 // Draws the world with a camera that follows the farmer.
 // Art comes from art.js (generated once and cached as canvases); game state from sim.js.
 
@@ -272,16 +272,19 @@ export function createRenderer(canvas) {
   const POUR = new Set(['water', 'refill']);
   const workPose = (e) => (e.busy?.what === 'work' ? (POUR.has(e.busy.act) ? 'pour' : 'bend') : undefined);
 
-  function drawPerson(e, now, kind, look) {
-    const pose = workPose(e);
+  function drawPerson(e, now, kind, look, idlePose) {
+    const phone = kind === 'farmer' && idlePose;
+    const pose = workPose(e) || phone;
+    const dir = phone ? 'down' : e.dir;
     const moving = e.path?.length > 0 || (Boolean(e.busy) && e.busy.what !== 'fish' && !pose);
-    const frame = pose === 'bend' ? Math.floor(now / 300) % 2 : moving ? Math.floor(now / 120) % 4 : 0;
-    const pic = kind === 'farmer' ? farmerImage(e, e.dir, frame, pose)
+    const frame = pose === 'scroll' ? Math.floor(now / IDLE.thumbMs) % 3
+      : pose === 'bend' ? Math.floor(now / 300) % 2 : moving ? Math.floor(now / 120) % 4 : 0;
+    const pic = kind === 'farmer' ? farmerImage(e, dir, frame, pose)
       : personImage(kind, look, e.dir, frame, pose);
     const px = Math.round(e.x * TS + 4);
     const py = Math.round(e.y * TS - 2);
     if (pose === 'pour') drawPouringCan(e, now, px, py);
-    if (e.dir === 'left') {
+    if (dir === 'left') {
       ctx.save();
       ctx.translate(px + pic.width, py);
       ctx.scale(-1, 1);
@@ -478,7 +481,7 @@ export function createRenderer(canvas) {
       } else if (it.pet) {
         drawPet(s, it.pet, now);
       } else {
-        drawPerson(it.person.e, now, it.person.kind, it.person.look);
+        drawPerson(it.person.e, now, it.person.kind, it.person.look, opts.idlePose);
       }
     }
 
@@ -540,7 +543,7 @@ export function createRenderer(canvas) {
     drawEffects(s, now, dt, cx, cy, viewW, viewH);
     if (s.weather === 'rain') drawRain(now, cx, cy, viewW, viewH);
     drawMarkers(s, now);
-    drawNight(s, now, cx, cy, u);
+    drawNight(s, now, cx, cy, u, opts.idlePose);
     drawNotes(s, now, cx, cy);
   }
 
@@ -958,7 +961,7 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawNight(s, now, cx, cy, u) {
+  function drawNight(s, now, cx, cy, u, idlePose) {
     const dark = darkness(s.clock);
     if (dark <= 0) return;
     const glow = Math.min(1, dark / 0.4);
@@ -999,6 +1002,13 @@ export function createRenderer(canvas) {
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       lctx.fillStyle = grad;
       lctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+    }
+    if (idlePose === 'scroll') {
+      const [x,y] = toScreen(s.farmer.x * TS + 14, s.farmer.y * TS + 15);
+      lctx.fillStyle = '#fff';
+      lctx.fillRect(x, y, 4*u, 5*u);
+      lctx.fillStyle = '#ffffffb0';
+      lctx.fillRect(x-u, y-4*u, 6*u, 2*u);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(light, 0, 0);

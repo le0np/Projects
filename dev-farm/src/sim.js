@@ -1,3 +1,4 @@
+import { IDLE, IDLE_FEED } from "./data.js";
 import { DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
 // Pure game rules: no DOM, so all of it runs (and is tested) in Node.
 // Functions mutate the state object and push what happened into an `events` array.
@@ -95,6 +96,7 @@ function baseState(seed) {
     customers: [],
     customerTimer: 8,
     rng: seed,
+    scrolling: { rng: seed, seen: [], offered: 0, seconds: 0 },
     nextId: 1,
     stats: { harvested: 0, sold: 0 },
   };
@@ -2631,4 +2633,53 @@ export function checkRoadmap(s, events = [], migrating = false) {
     r.pending = true;
     events.push({ type: 'fair', score: r.score });
   }
+}
+
+// Only live, visible frames call this clock. Keep it independent of farm RNG and skip().
+export function idleSession() {
+  return { elapsed: 0, next: IDLE.delay, day: 0 };
+}
+
+export function scrollPhone(s, session, dt, canSpeak = true) {
+  const f = s.farmer;
+  if (!session.day) session.day = s.day;
+  if (session.day !== s.day || f.path.length || f.task || f.busy || f.job || f.queue.length ||
+      s.market.trips.farmer || s.roadmap.pending) {
+    Object.assign(session, idleSession(), { day: s.day });
+    return {};
+  }
+  const previous = session.elapsed;
+  session.elapsed += dt;
+  if (session.elapsed < IDLE.delay) return {};
+  const result = { scrolling: true };
+  const log = s.scrolling;
+  if (canSpeak && session.elapsed >= session.next) {
+    const available = IDLE_FEED.map(([, , when], i) => !when || when(s) ? i : -1).filter(i => i >= 0);
+    let pool = available.filter(i => !log.seen.includes(i));
+    if (!pool.length) {
+      const last = log.seen.at(-1);
+      log.seen = [];
+      pool = available.filter(i => i !== last);
+    }
+    const id = pool[Math.floor(rand(log) * pool.length)];
+    log.seen.push(id);
+    const [source, body] = IDLE_FEED[id];
+    result.post = source + ' · ' + (typeof body === 'function' ? body(s) : body);
+    const [min, max] = IDLE.interval;
+    session.next = session.elapsed + min + rand(log) * (max - min);
+  }
+  if (log.offered !== s.day) {
+    log.seconds += session.elapsed - Math.max(previous, IDLE.delay);
+    while (log.seconds >= IDLE.period) {
+      log.seconds -= IDLE.period;
+      if (rand(log) >= IDLE.chance) continue;
+      log.offered = s.day;
+      log.seconds = 0;
+      result.offer = { id: s.nextId++, title: IDLE.title, hours: IDLE.hours,
+        pay: zl(IDLE.pay), energy: IDLE.hours * GIG_ENERGY_PER_HOUR };
+      s.gigs.offers.push(result.offer);
+      break;
+    }
+  }
+  return result;
 }
