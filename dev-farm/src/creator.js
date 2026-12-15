@@ -1,0 +1,66 @@
+import { FARMER_OPTIONS, NAME_LIMIT } from './data.js';
+import { farmerImage } from './render.js';
+
+const labels = { hair: 'Frizura', hairColor: 'Boja kose', outfit: 'Odjeća', hat: 'Šešir' };
+const dialog = document.getElementById('creator');
+export const editing = () => dialog.open;
+
+export function editFarmer(farmer, fresh, apply) {
+  const get = id => document.getElementById(id);
+  const draft = {};
+  const input = get('farmer-name');
+  input.value = farmer.name;
+  input.maxLength = NAME_LIMIT;
+  input.setCustomValidity('');
+  input.oninput = () => input.setCustomValidity(input.value.trim() ? '' : 'Upiši ime.');
+  get('creator-title').textContent = fresh ? 'Novi farmer' : 'Izgled farmera';
+  get('start-farm').textContent = fresh ? 'Kreni na farmu' : 'Spremi';
+  get('cancel-look').hidden = fresh;
+  get('cancel-look').onclick = () => dialog.close();
+  dialog.oncancel = event => { if (fresh) event.preventDefault(); };
+  const choices = get('choices');
+  choices.replaceChildren();
+  const randomize = [];
+  for (const [key, values] of Object.entries(FARMER_OPTIONS)) {
+    const row = document.createElement('div');
+    const value = document.createElement('output');
+    function select(i) {
+      const n = (i + values.length) % values.length;
+      draft[key] = key === 'hat' ? Boolean(n) : n;
+      value.textContent = values[n];
+    }
+    function arrow(step) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = step < 0 ? '◀' : '▶';
+      button.setAttribute('aria-label', labels[key] + (step < 0 ? ' −' : ' +'));
+      button.onclick = () => select(Number(draft[key]) + step);
+      return button;
+    }
+    row.append(labels[key], arrow(-1), value, arrow(1));
+    choices.append(row);
+    select(Number(farmer[key]));
+    randomize.push(() => select(Math.floor(Math.random() * values.length)));
+  }
+  get('shuffle').onclick = () => randomize.forEach(pick => pick());
+  get('farmer-form').onsubmit = event => {
+    event.preventDefault();
+    dialog.close();
+    apply({ ...draft, name: input.value.trim() });
+  };
+  const ctx = dialog.querySelector('canvas').getContext('2d');
+  let step = 0;
+  function preview() {
+    const dir = ['down','right','up','left'][Math.floor(step / 8) % 4];
+    ctx.clearRect(0,0,24,32);
+    ctx.save();
+    if (dir === 'left') { ctx.translate(24,0); ctx.scale(-1,1); }
+    ctx.drawImage(farmerImage(draft,dir,step % 4),0,0);
+    ctx.restore();
+    step++;
+  }
+  preview();
+  const timer = setInterval(preview, 150);
+  dialog.addEventListener('close', () => clearInterval(timer), { once: true });
+  dialog.showModal();
+}

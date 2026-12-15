@@ -39,6 +39,10 @@ const tierList = TIER_NAMES.slice(1).map((name, k) => `${stars(k + 1)} ${name}`)
 
 export function guideTopics() {
   return [
+    { id: 'farmer', icon: '👒', title: 'Izgled farmera', body: [
+      'Prije prvog dana odaberi ime (1–16 znakova), frizuru, boju kose, odjeću i šešir. Za pregled frizure odaberi Bez šešira. Nasumično mijenja izgled i zadržava ime.',
+      'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani vraća prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
+    ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
       "Mobitel → Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
       "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Kvaliteta, raznolikost, ugled i zarada određuju medalju. Nakon sajma možeš nastaviti igrati. U postavkama je Playtest log."

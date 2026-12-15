@@ -80,6 +80,7 @@ export function showFair(s, save) {
     '</h2><p>Bravo! ' + FAIR.medals[medal] + ' · ' + r.score + '/100</p><p>Zarada ' +
     s.totalEarned / zl(1) + ' zl · Berba ' + r.kg + ' kg · Klasa ' + ('★'.repeat(r.best) || '—') +
     '</p><p>Izumi ' + inventions + ' · Igranje ' + duration(r.seconds) + '</p><button>Nastavi igrati</button>';
+  d.querySelector('h2').prepend(s.farmer.name + ' · ');
   const c = d.querySelector('canvas').getContext('2d');
   function rect(color, ...args) { c.fillStyle = color; c.fillRect(...args); }
   rect('#9adbe5', 0, 0, 144, 40);

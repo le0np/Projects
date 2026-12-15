@@ -1,3 +1,4 @@
+import { editing, editFarmer } from "./creator.js";
 import { showFair, showLog } from "./road-ui.js";
 import { exhibit, checkRoadmap } from "./sim.js";
 // Wires simulation, rendering, UI, input and saving together.
@@ -46,7 +47,8 @@ const ui = createUI({
   onChange: refresh,
 });
 
-const save = () => storage.set(SAVE_KEY, serialize(state));
+let creating = false;
+const save = () => !creating && storage.set(SAVE_KEY, serialize(state));
 
 // ------------------------------------------------------------------ what the farmer says
 
@@ -200,7 +202,7 @@ function report(events) {
         }
         if (e.reason === 'intown') {
           // the farmer is away: say it on the phone, not too often
-          if (performance.now() - lastAwayNote > 6000) ui.notify('🧺 Farmer je u gradu na tržnici. Klik na 🧺 u gornjoj traci vraća ga ranije.', 'info');
+          if (performance.now() - lastAwayNote > 6000) ui.notify('🧺 ' + state.farmer.name + ' je u gradu na tržnici. Klik na 🧺 u gornjoj traci vraća ga ranije.', 'info');
           lastAwayNote = performance.now();
           break;
         }
@@ -545,7 +547,7 @@ function nightReport(e) {
   if (e.type === 'passout') ui.say('Zzz… Ovo je bio predug dan.', 'sad');
   else ui.say('Dobro jutro! Novi dan na farmi.', 'happy');
   const parts = [`🌙 Dan ${e.day}.`, saved ? 'Igra je spremljena.' : 'Spremanje nije uspjelo (browser ne dopušta).'];
-  if (e.type === 'passout') parts.push('Farmer je zaspao na nogama: danas s pola energije.');
+  if (e.type === 'passout') parts.push(state.farmer.name + ' je zaspao na nogama: danas s pola energije.');
   if (e.summary.ripened) {
     parts.push(`Preko noći sazrelo: ${e.summary.ripened}.`);
     browserNote('🌾 Sazrelo je', `Za berbu: ${e.summary.ripened}. Dan ${e.day}.`);
@@ -555,7 +557,27 @@ function nightReport(e) {
 }
 
 
+function phoneTitle() {
+  document.querySelector('.phone-title').textContent = '📱 ' + state.farmer.name;
+}
+
+function customize(fresh) {
+  creating = fresh;
+  document.getElementById('settings').hidden = true;
+  editFarmer(state.farmer, fresh, look => {
+    Object.assign(state.farmer, look);
+    creating = false;
+    phoneTitle();
+    if (fresh) intro();
+    save();
+    refresh();
+  });
+}
+
+document.getElementById('edit-farmer').onclick = () => customize(false);
+
 function intro() {
+  ui.notify('Dobro došli na farmu, ' + state.farmer.name + '!', 'ok');
   ui.toggle('phone', true); // a new farm starts with the phone open, so the first tips can be read in peace
   ui.notify('👋 Dobrodošlica na farmu! Klikni bilo gdje na mapi i farmer ode tamo. Klik na parcelu radi ono što farmer drži u ruci (tipke 1–4): ruke beru, sjeme sadi, kanta zalijeva, gnojivo gnoji. ▾ uz svaki alat radi to na svim parcelama ili samo za jednu vrstu. Kotačić miša mijenja zoom.', 'info');
   ui.notify('📖 Ne znaš kako se nešto radi ili pravi? Mobitel → Priručnik (npr. gnojivo, bunar, kokoši, prskalice).', 'info');
@@ -678,6 +700,7 @@ function onSetting(key, value) {
 
 let lastReal = Date.now();
 function catchUp() {
+  if (editing()) { lastReal = Date.now(); return; }
   const now = Date.now();
   const gap = (now - lastReal) / 1000;
   lastReal = now;
@@ -823,8 +846,7 @@ function onReset() {
   state = createState(Date.now() % 2147483646 + 1);
   Object.assign(ui.state, { panel: null, selected: -1, placing: false });
   ui.clear();
-  intro();
-  save();
+  customize(true);
   refresh();
 }
 
@@ -969,6 +991,7 @@ function frame(now) {
   lastFrame = now;
   if (!document.hidden && Date.now() - lastReal > 1500) catchUp();
   lastReal = Date.now();
+  if (editing()) { requestAnimationFrame(frame); return; }
   if (state.roadmap.pending) showFair(state, save);
   else if (!document.hidden && dt > 0) {
     state.roadmap.seconds += elapsed < 1.5 ? elapsed : dt;
@@ -1000,7 +1023,8 @@ window.addEventListener('pagehide', save);
 
 if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan " + state.roadmap.fairDay + ".", "info");
 if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
-else intro();
+else customize(true);
+phoneTitle();
 ui.setSettings(settings);
 ui.setLayout({ order: toolOrder(settings.toolOrder), keys });
 refresh();
@@ -1015,7 +1039,11 @@ window.devFarm = {
   itemName,
   say: (t) => ui.say(t),
   // fast-forward the game by `seconds` of real time (1 s = 2 game minutes), with messages
-  skip(seconds) { act((ev) => advance(state, seconds, ev)); },
+  skip(seconds) {
+    // Explicit console fast-forward also starts a fresh farm using the displayed choices.
+    if (creating) document.getElementById('farmer-form').requestSubmit();
+    if (!editing()) act((ev) => advance(state, seconds, ev));
+  },
   redraw() { refresh(); renderer.draw(state, performance.now()); },
 };
 

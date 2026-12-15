@@ -1,4 +1,4 @@
-import { FAIR, ROADMAP } from "./data.js";
+import { FARMER_OPTIONS, NAME_LIMIT, FAIR, ROADMAP } from "./data.js";
 import { checkRoadmap } from "./sim.js";
 // Turning state into a string and back. Anything unexpected falls back to safe values.
 
@@ -60,7 +60,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   const big = Number.MAX_SAFE_INTEGER;
@@ -155,6 +155,17 @@ export function deserialize(raw) {
   }
   if (s.tool === 'rod' && !s.upgrades.rod) s.tool = 'hand';
 
+  if (d.version >= 11) {
+    const f = d.farmer ?? {};
+    if (typeof f.name === 'string') {
+      const name = f.name.replace(/[\x00-\x1f]/g, '').trim();
+      if (name) s.farmer.name = [...name].slice(0, NAME_LIMIT).join('');
+    }
+    for (const key of ['hair', 'hairColor', 'outfit']) {
+      if (Number.isInteger(f[key]) && FARMER_OPTIONS[key][f[key]]) s.farmer[key] = f[key];
+    }
+    if (typeof f.hat === 'boolean') s.farmer.hat = f.hat;
+  }
   const fx = int(d.farmer?.x, 0, W - 1, s.farmer.x);
   const fy = int(d.farmer?.y, 0, H - 1, s.farmer.y);
   if (isWalkable(fx, fy)) Object.assign(s.farmer, { x: fx, y: fy });
