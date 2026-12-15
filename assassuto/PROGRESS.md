@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+U fazi 6 dovršena su pravila povjerenja za Emberfoxa i spremanje napretka (#16). Susret u Emberreachu slijedi u #17.
+
 Faze 1–5 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu, bacanje koplja, mobilnost, element na oružju, razine vještina) i razradu elementalnih vještina (lebdenje, Gale Rush, elementalna izmicanja, zaleđivanje, eksplozije, kameni šiljci, koplje bumerang, spajanje elemenata). Igra ima glavni izbornik, kreator lika u 6 koraka s 3D previewom, intro cinematic, kretanje u četiri regije, verzionirano spremanje i borbu. Borba obuhvaća combo napade, izmicanje, blok i parry s counterom, lock-on, finisher, mač, koplje i borbu bez oružja. Faza 4 je dodala četiri elementalne sposobnosti, Archera i Brutea uz Raidere u kampu, shrineove (attune, odmor, putovanje među regijama) i 3 waystonea po regiji. Oba lika i Raider su Tripo modeli. U Emberreachu je prvi mini-boss Bandit Chief. On, Archer i Brute koriste Raiderov model. Greenhood Bandit sada ima Leonov model sa sedam Mixamo animacija. U fazi 5 Echo prati igrača, istražuje okolinu, reagira na događaje i štiti igrača sposobnostima Spirit Ward i Guardian’s Embrace. Ostalo je 275 Tripo kredita, a vlasnik ih zasad čuva: sve se testira sa ženskim likom.
 
 ## Napravljeno 20. studenoga 2026.
@@ -263,9 +265,7 @@ Sve je prošlo.
 - Dva uzastopna dijela `slash` prate izvorne trenutke pogotka i drže sablju u desnoj ruci. Zrcaljenje bi zamijenilo ruke. Za izmicanje unatrag koristi se obrnuti dio `roll`, za reakcije `impact`, za smrt `death`, a za rušenje prvi dio pada. Pri uzbuni koristi se poza iz `idle` uz pomake nadlaktice i trupa.
 - Three.js učitava `mixamorig:RightHand` kao `mixamorigRightHand`. U pozi mirovanja lokalna os −Z šake pokazuje naprijed i gore. Smjer tijekom oba pogotka dorađen je rotacijom šake i provjeren u igri. Lijeva ruka u animacijama drži nevidljivi štit pa je dobila mali proceduralni štit. On ne utječe na borbu. Raider, Archer, Brute i Bandit Chief zadržavaju `enemy_raider`. [Pojačanja u drugoj fazi borbe](docs/greenhood-reinforcements.jpg) koriste novi model.
 
-## Zadnja automatizirana provjera
-
-15. prosinca 2026. (#19)
+### Provjere za #19
 
 | Provjera | Rezultat |
 | --- | --- |
@@ -276,7 +276,29 @@ Sve je prošlo.
 | `npm run build` | prolazi |
 | `npm run e2e` | 98/98 uz `E2E_ANGLE=gl-egl` u Chromiumu, bez grešaka u konzoli |
 
+### Faza 6, povjerenje i spremanje (#16, 15. prosinca 2026.)
+
+- U `src/config/creatures.ts` su udaljenosti, bodovi i pragovi za Wary (0), Curious (10), Friendly (25) i Bonded (55). Prvi miran prilaz hodom do 6 m daje 10 bodova. Pružanje ruke mirnom Emberfoxu do 2,4 m daje 15 bodova jednom u 12 sekundi igre. Tako jedan prilaz i tri uspješne interakcije mogu otključati pratitelja.
+- Borba u blizini sprečava napredak. Sprint, napad ili uporaba sposobnosti unutar 10 m prekidaju interakciju. Do razine Bonded gubi se 5 bodova samo jednom po preplašivanju. Treba proći 5 sekundi bez prijetnje prije novog pokušaja da trajanje sprinta i broj kadrova ne utječu na kaznu.
+- Bonded je trajno otključavanje. `unlocked` dobiva zapis `companion`, a poziv ostaje zasebna odluka igrača u #18. Bodovi se zaustavljaju na 55.
+- `SaveData.creatures` koristi ključ `emberfox:emberreach:clearing` kako pomak mjesta susreta ne bi izbrisao napredak. `flags.approached` pamti prvu nagradu. `SaveData.cooldowns` čuva oba preostala vremena. Format ostaje v1. Učitavanje starog spremanja bez podataka o stvorenjima ne stvara zapis niti mijenja ostali napredak.
+
+## Zadnja automatizirana provjera
+
+15. prosinca 2026. (#16)
+
+| Provjera | Rezultat |
+| --- | --- |
+| `npx tsc --noEmit` | bez grešaka |
+| `npm test` | 167/167, uključujući 12 novih provjera povjerenja i spremanja |
+| `npm run build` | prolazi |
+| Ciljana provjera u Chromiumu (Playwright) | U pokrenutoj igri modul je simulirao prilaz i pružanje ruke. Nakon spremanja, povratka u izbornik, osvježavanja stranice i Continue ostali su 25 bodova, oznaka prilaza i 12 s čekanja. Ponovna interakcija nije dala bodove. Konzola bez grešaka. |
+
+Puni `npm run e2e` nije ponavljan za #16 jer modul još nije povezan s igranjem. Posljednji puni rezultat je gore uz #19.
+
 ## Poznata ograničenja
+
+- Za #16 pravila se mogu isprobati kroz `npx vitest run tests/bond.test.ts`. Emberfox će se pojaviti u svijetu i reagirati na E u #17.
 
 - Echo lokalno obilazi zapreke koje imaju koliziju. U gustom sklopu stijena može zaostati dok ne nađe prolaz ili se vrati bljeskom. Razmak između replika i zadnja replika vrijede tijekom igranja i putovanja. Continue započinje nov razgovor.
 
@@ -303,7 +325,7 @@ Sve je prošlo.
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. Leon je izdvojio #19 kao jedini zadatak ovog prolaza. Zadatke o stvorenjima nismo započeli.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. Nakon #16 sljedeći je susret s Emberfoxom u #17, a zatim poziv i praćenje u #18.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -333,3 +355,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. Leon je izdvojio #19 kao jedi
 12. Zaštitu vodi `combat/EchoProtection.ts` na igraču, brojke i replike su u `config/echo.ts`. `CombatDirector.damagePlayer` povezuje štit i spašavanje s `resolveHit`, a `render/EchoShield.ts` crta efekte.
 13. Za #14 pogledaj `entities/EchoFollow.ts` (kretanje), `entities/EchoDialogue.ts` (odabir replike i red događaja) i `config/echo.ts` (tekstovi i brojke). `Game.updateEcho` šalje `echoLine` preko EventBusa do `CombatHud.say`. Točke interesa puni `Region.sights`. Testovi su u `tests/echoFollow.test.ts`, `tests/echoDialogue.test.ts` i `tools/e2e/smoke.mjs`.
 14. Za #19 su izvori u `assets-src/source/enemy_bandit/`, pretvorba u `tools/assets/bandit.py`, postavke kostura u `config/characters.ts` i testovi modela u `tests/banditAsset.test.ts`. Za novu verziju ponovi postupak iz README-a i provjeri duljinu koraka, smjer trčanja i položaj šaka. U Playwrightu zadnji dio `tools/e2e/smoke.mjs` provjerava model, oba zamaha, reakciju na pogodak, kolut i smrt.
+15. Za #17 učitaj stanje funkcijom `loadBond` iz `src/creatures/bond.ts`. Proslijedi `stepBond` vrijeme igre i stanje okoline, a za uputu koristi `canOfferHand`. Postavi `offerHand` samo pri novom pritisku E nakon razrješenja prioriteta interakcija. Prije spremanja pozovi `saveBond`. Za #18 koristi `isBonded` pri odluci može li igrač pozvati pratitelja.
