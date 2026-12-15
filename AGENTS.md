@@ -2,6 +2,7 @@
 
 Ovaj repo je zbirka nepovezanih projekata vlasnika (Leon, GitHub `le0np`). Svaki projekt je u svojoj mapi u korijenu. Ako mapa projekta ima vlastiti `AGENTS.md`, on vrijedi za rad u toj mapi i ima prednost nad ovim dokumentom.
 
+- **Igra dev-farm** (mapa `dev-farm/`): pročitaj [`dev-farm/AGENTS.md`](dev-farm/AGENTS.md). Ondje se radi preko PR-ova u `dev` uz zeleni CI, i Codex smije sam mergeati.
 - **Igra Project Fourfold** (mapa `assassuto/`): pročitaj [`assassuto/AGENTS.md`](assassuto/AGENTS.md). Tamo su uloge, pravila, plan i način primanja zadataka.
 - Opća pravila repoa su u [`CLAUDE.md`](CLAUDE.md) i vrijede za svakog agenta, ne samo za Claudea.
 
