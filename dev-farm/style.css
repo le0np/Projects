@@ -468,3 +468,26 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #road-dialog td, #road-dialog th { padding: 4px; }
 #road-dialog button { margin: 6px; }
 #road-dialog canvas { width: 100%; image-rendering: pixelated; }
+
+#creator {
+  background: #202c2a; color: #fff5d6; width: min(94vw, 390px);
+  border: 2px solid #95b476; border-radius: 16px; padding: 18px;
+  box-shadow: 0 12px 60px #0009; font-size: 14px;
+}
+#creator::backdrop { background: #091511c9; }
+#creator h2 { text-align: center; font-size: 21px; margin: 0 0 12px; }
+.portrait {
+  background: linear-gradient(#a6d9e1 65%, #83b367 65% 71%, #709c51 71%);
+  border-radius: 8px; text-align: center; padding: 8px; margin-bottom: 12px;
+}
+.portrait canvas { display: block; height: clamp(96px, 24vh, 192px); margin: auto; image-rendering: pixelated; }
+#creator label, #choices > div { display: grid; grid-template-columns: 26% 1fr; align-items: center; gap: 5px; margin: 6px 0; }
+#choices > div { grid-template-columns: 26% 34px 1fr 34px; }
+#choices output { text-align: center; font-weight: bold; }
+#creator input, #creator button { font: inherit; min-width: 0; background: #142120; color: inherit; border: 1px solid #587168; border-radius: 7px; padding: 8px; }
+#creator button { cursor: pointer; }
+#creator button:hover { border-color: #f4ce7a; }
+.creator-actions { display: flex; gap: 6px; margin-top: 14px; }
+.creator-actions button { flex: auto; }
+#creator #start-farm { background: #b9df81; color: #172817; font-weight: bold; }
+.phone-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

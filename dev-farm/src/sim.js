@@ -1,4 +1,4 @@
-import { FAIR, ROADMAP } from "./data.js";
+import { DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
 // Pure game rules: no DOM, so all of it runs (and is tested) in Node.
 // Functions mutate the state object and push what happened into an `events` array.
 
@@ -80,7 +80,7 @@ function baseState(seed) {
     // upgrade levels (see UPGRADES): 1 = as first made
     levels: Object.fromEntries(Object.keys(UPGRADES).map((k) => [k, 1])),
     tank: { 1: 0, 2: 0, 3: 0 }, // fertigation tank by the pump: doses by quality
-    farmer: { x: HOUSE_DOOR[0], y: HOUSE_DOOR[1], dir: 'down', path: [], task: null, queue: [], job: null, busy: null },
+    farmer: { ...DEFAULT_FARMER, x: HOUSE_DOOR[0], y: HOUSE_DOOR[1], dir: 'down', path: [], task: null, queue: [], job: null, busy: null },
     plots,
     bag: emptySlots(BAG_SIZE),
     chest: emptySlots(CHEST_SIZE),

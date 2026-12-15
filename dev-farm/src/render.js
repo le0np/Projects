@@ -21,6 +21,12 @@ function toCanvas(pix) {
   return c;
 }
 
+export function farmerImage(f, dir, frame, pose) {
+  const d = dir === 'left' || dir === 'right' ? 'side' : dir;
+  const key = ['farmer', f.hair, f.hairColor, f.hat, f.outfit, d, frame, pose].join(':');
+  return art(key, () => A.person({ ...A.farmerLook(f), dir: d, frame, pose }));
+}
+
 const cache = new Map();
 function art(key, make) {
   let c = cache.get(key);
@@ -270,7 +276,8 @@ export function createRenderer(canvas) {
     const pose = workPose(e);
     const moving = e.path?.length > 0 || (Boolean(e.busy) && e.busy.what !== 'fish' && !pose);
     const frame = pose === 'bend' ? Math.floor(now / 300) % 2 : moving ? Math.floor(now / 120) % 4 : 0;
-    const pic = personImage(kind, look, e.dir, frame, pose);
+    const pic = kind === 'farmer' ? farmerImage(e, e.dir, frame, pose)
+      : personImage(kind, look, e.dir, frame, pose);
     const px = Math.round(e.x * TS + 4);
     const py = Math.round(e.y * TS - 2);
     if (pose === 'pour') drawPouringCan(e, now, px, py);

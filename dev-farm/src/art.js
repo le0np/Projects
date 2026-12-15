@@ -1056,7 +1056,16 @@ const WALK = { legLift: [0, 1, 0, 1], side: [0, 1, 0, -1] };
 
 // pose: undefined (standing/walking), 'bend' (crouched over a plot, hands to the soil; frame 0/1
 // moves the hands) or 'pour' (standing, the front arm held out with the can).
-export function person({ dir = 'down', frame = 0, farmer = false, hair = HAIR[0], shirt = RAMP.redShirt, pants = RAMP.denim, style = 'short', pose }) {
+export function farmerLook(f) {
+  const colors = [HAIR[0], ['#0e101a','#151823','#202536','#333849','#505569'],
+    HAIR[1], HAIR[2], HAIR[3], ['#10352e','#146046','#239860','#54c472','#a1ec88']];
+  return { farmer: true, hat: f.hat, outfit: f.outfit, hair: colors[f.hairColor],
+    style: ['short', 'long', 'bun', 'bald', 'messy'][f.hair],
+    shirt: [RAMP.redShirt, SHIRTS[1], SHIRTS[2], SHIRTS[3]][f.outfit],
+    pants: [RAMP.denim, HAIR[3], SHIRTS[0], RAMP.boot][f.outfit] };
+}
+
+export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer = false, hair = HAIR[0], shirt = RAMP.redShirt, pants = RAMP.denim, style = 'short', pose }) {
   const base = new Pix(24, 32);
   let p = base;
   const S = RAMP.skin;
@@ -1095,18 +1104,28 @@ export function person({ dir = 'down', frame = 0, farmer = false, hair = HAIR[0]
       p.set(x, y, pick(shirt, t, x, y));
     }
   }
-  if (farmer) {
+  if (farmer && outfit === 1) {
+    p.rect(8, 14, 8, 3, shirt[1]);
+    p.rect(9, 20, 6, 3, shirt[2]);
+    if (dir === 'down') {
+      p.rect(10, 16, 1, 3, '#ffebc1');
+      p.rect(13, 16, 1, 3, '#ffebc1');
+    } else if (dir === 'up') p.rect(9, 16, 6, 3, shirt[4]);
+  } else if (farmer && outfit === 3) {
+    if (dir === 'down') ['1110101','1010110','1010101','1110101'].forEach((row,y) =>
+      [...row].forEach((bit,x) => { if (bit === '1') p.set(8+x,17+y,'#fffad6'); }));
+  } else if (farmer) {
     // overalls bib and straps
     const bx0 = side ? 10 : 9;
     const bx1 = side ? 15 : 14;
-    for (let y = 17; y <= 24; y++) for (let x = bx0; x <= bx1; x++) p.set(x, y, pick(RAMP.denim, 0.68 - (x - bx0) * 0.08, x, y));
+    for (let y = 17; y <= 24; y++) for (let x = bx0; x <= bx1; x++) p.set(x, y, pick(pants, 0.68 - (x - bx0) * 0.08, x, y));
     if (dir !== 'up') {
-      for (let y = 14; y < 17; y++) { p.set(bx0, y, RAMP.denim[3]); if (!side) p.set(bx1, y, RAMP.denim[2]); }
+      for (let y = 14; y < 17; y++) { p.set(bx0, y, pants[3]); if (!side) p.set(bx1, y, pants[2]); }
       p.set(bx0, 17, RAMP.gold[4]);
-      if (!side) { p.set(bx1, 17, RAMP.gold[3]); p.rect(11, 20, 2, 2, RAMP.denim[2]); }
+      if (!side) { p.set(bx1, 17, RAMP.gold[3]); p.rect(11, 20, 2, 2, pants[2]); }
     } else {
-      p.line(9, 14, 14, 18, RAMP.denim[2]);
-      p.line(14, 14, 9, 18, RAMP.denim[3]);
+      p.line(9, 14, 14, 18, pants[2]);
+      p.line(14, 14, 9, 18, pants[3]);
     }
   } else {
     for (let x = x0; x <= x1; x++) p.set(x, 23, RAMP.boot[2]);
@@ -1150,26 +1169,34 @@ export function person({ dir = 'down', frame = 0, farmer = false, hair = HAIR[0]
 
   // hair
   const hairPixel = (x, y, t) => p.set(x, y, pick(hair, t, x, y));
-  if (dir === 'up') {
+  if (style === 'bald') {
+    if (dir === 'up') p.ellipse(hcx, 9, 5.5, 5.6, (nx,ny) => pick(S, sphere(nx,ny)));
+  } else if (dir === 'up') {
     p.ellipse(hcx, 9, 5.5, 5.6, (nx, ny, x, y) => (y > 13 ? null : pick(hair, 0.2 + sphere(nx, ny) * 0.7, x, y)));
-  } else if (!farmer) {
+  } else if (!farmer || !hat) {
     p.ellipse(hcx, 7.4, 5.6, 3.8, (nx, ny, x, y) => (y > 8 ? null : pick(hair, 0.25 + sphere(nx, ny) * 0.75, x, y)));
     if (side) for (let y = 7; y < 13; y++) for (let x = 7; x < 11; x++) hairPixel(x, y, 0.35 - (x - 7) * 0.03);
     else for (let y = 8; y < 11; y++) { hairPixel(6, y, 0.45); hairPixel(7, y, 0.5); hairPixel(16, y, 0.3); hairPixel(17, y, 0.25); }
     if (dir === 'down') { hairPixel(9, 8, 0.6); hairPixel(10, 8, 0.55); hairPixel(13, 8, 0.4); }
   }
-  if (!farmer && style === 'long' && dir !== 'up') {
+  if (style === 'long' && dir !== 'up') {
     for (let y = 9; y < 18; y++) {
       if (side) { hairPixel(7, y, 0.3); hairPixel(8, y, 0.35); } else { hairPixel(5, y, 0.4); hairPixel(6, y, 0.45); hairPixel(17, y, 0.25); hairPixel(18, y, 0.2); }
     }
   }
-  if (!farmer && style === 'bun') p.ellipse(hcx - (side ? 3 : 0), 3, 2.4, 2.2, (nx, ny, x, y) => pick(hair, 0.25 + sphere(nx, ny) * 0.7, x, y));
-  if (!farmer && style === 'long' && dir === 'up') for (let y = 13; y < 18; y++) for (let x = 7; x < 17; x++) hairPixel(x, y, 0.4 - Math.abs(x - 11.5) * 0.03);
+  if (style === 'bun') p.ellipse(hcx - (side ? 3 : 0), 3, 2.4, 2.2, (nx, ny, x, y) => pick(hair, 0.25 + sphere(nx, ny) * 0.7, x, y));
+  if (style === 'long' && dir === 'up') for (let y = 13; y < 18; y++) for (let x = 7; x < 17; x++) hairPixel(x, y, 0.4 - Math.abs(x - 11.5) * 0.03);
 
+  if (style === 'messy') {
+    for (const [x,y] of [[7,3],[10,2],[14,3],[16,4]]) p.line(x,y,x+1,6,hair[3]);
+    if (dir !== 'up') p.line(13,7,11,9,hair[2]);
+  }
   // straw hat
-  if (farmer) {
-    if (dir !== 'up') for (let y = 8; y < 11; y++) { hairPixel(side ? 8 : 6, y, 0.4); if (!side) hairPixel(17, y, 0.3); }
-    else for (let y = 8; y < 12; y++) for (let x = 7; x < 17; x++) if (p.alpha(x, y)) hairPixel(x, y, 0.35 + (x < 10 ? 0.15 : 0));
+  if (farmer && hat) {
+    if (style !== 'bald') {
+      if (dir !== 'up') for (let y = 8; y < 11; y++) { hairPixel(side ? 8 : 6, y, 0.4); if (!side) hairPixel(17, y, 0.3); }
+      else for (let y = 8; y < 12; y++) for (let x = 7; x < 17; x++) if (p.alpha(x, y)) hairPixel(x, y, 0.35 + (x < 10 ? 0.15 : 0));
+    }
     const straw = (nx, ny, x, y) => pick(RAMP.straw, 0.25 + sphere(nx, ny) * 0.8 + (hash01(x, y, 3) - 0.5) * 0.25, x, y);
     p.ellipse(side ? 12.5 : 11.5, 6.4, 10, 2.3, straw);
     p.ellipse(side ? 11.8 : 11.5, 3.6, 4.9, 3.4, (nx, ny, x, y) => (y > 6 ? null : straw(nx, ny, x, y)));
