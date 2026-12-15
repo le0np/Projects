@@ -18,6 +18,13 @@ export class CombatHud {
   private nameEl: HTMLElement;
   private weaponEl: HTMLElement;
   private bars = new Map<string, { el: HTMLElement; fill: HTMLElement }>();
+  private bossName = h('span', { class: 'boss-name' });
+  private bossPhase = h('span', { class: 'boss-phase' });
+  private bossHealth = h('span', { class: 'boss-health' });
+  private bossFill = h('div', { class: 'boss-fill' });
+  private bossBar = h('div', { class: 'boss-bar', attrs: { hidden: '' } },
+    h('div', { class: 'boss-title' }, this.bossPhase, this.bossName, this.bossHealth),
+    h('div', { class: 'boss-track' }, this.bossFill));
   private reticle: HTMLElement;
   private prompt: HTMLElement;
   private combo: HTMLElement;
@@ -58,6 +65,7 @@ export class CombatHud {
       { class: 'combat-hud' },
       h('div', { class: 'abilities' }, h('div', { class: 'ab-row' }, ...slots), this.abilityName, this.imbueEl, h('div', { class: 'ab-keys' }, h('kbd', { text: 'R' }), 'cast ', h('kbd', { text: 'V' }), 'switch ', this.dodgeEl)),
       h('div', { class: 'hp' }, this.nameEl, h('div', { class: 'hp-bar' }, this.hpFill, this.hpText), this.weaponEl),
+      this.bossBar,
       this.reticle,
       this.prompt,
       this.combo,
@@ -93,8 +101,19 @@ export class CombatHud {
     this.weaponEl.textContent = `${player.weapon.name}  ·  1 Unarmed  2 Sword  3 Spear  X Sheathe/Draw${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
     this.updateAbilities(player);
 
+    const boss = enemies.find(e => e.def.boss && e.engaged && c.alive);
+    this.bossBar.hidden = !boss;
+    if (boss) {
+      this.bossName.textContent = boss.def.name;
+      this.bossPhase.textContent = boss.phaseTwo ? 'Phase II' : 'Phase I';
+      this.bossHealth.textContent = `${Math.ceil(boss.combatant.health)} / ${boss.def.maxHealth}`;
+      this.bossFill.style.transform = `scaleX(${boss.combatant.health / boss.def.maxHealth})`;
+      this.bossBar.classList.toggle('enraged', boss.phaseTwo);
+      this.bossBar.classList.toggle('vulnerable', boss.combatant.state === 'vulnerable');
+    }
     const seen = new Set<string>();
     for (const e of enemies) {
+      if (e.def.boss) continue;
       const show = e.alive && (e === lock || now - e.lastHurt < 5 || e.brain === 'attack' || e.brain === 'circle');
       if (!show) continue;
       const p = this.project(this.v.set(e.renderPosition.x, e.renderPosition.y + 2.35 * e.def.look.scale, e.renderPosition.z), camera, w, hgt);
@@ -188,6 +207,7 @@ export class CombatHud {
   clear(): void {
     for (const b of this.bars.values()) b.el.remove();
     this.bars.clear();
+    this.bossBar.hidden = true;
     for (const p of this.popups) p.el.remove();
     this.popups = [];
     this.defeat.hidden = true;

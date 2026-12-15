@@ -8,7 +8,7 @@ import { angleDelta, damp } from '../core/math';
 import { CharacterMotor, type CollisionWorld } from '../physics/CharacterMotor';
 import type { Targetable } from './Player';
 
-export type BrainState = 'idle' | 'alert' | 'approach' | 'circle' | 'attack' | 'retreat' | 'return';
+export type BrainState = 'idle' | 'alert' | 'approach' | 'circle' | 'attack' | 'retreat' | 'return' | 'calling';
 
 let nextEnemy = 1;
 let nextSwing = 1_000_000;
@@ -20,6 +20,7 @@ export interface EnemyContext {
   /** Separate tokens for ranged attackers. */
   shooters: AttackTokens;
   world: CollisionWorld;
+  onCall?: (caller: Enemy) => void;
 }
 
 /**
@@ -33,12 +34,14 @@ export class Enemy implements Targetable {
   readonly combatant: Combatant;
   facing = 0;
   brain: BrainState = 'idle';
-  attack: { def: EnemyAttackDef; t: number; instance: number; fired: boolean } | null = null;
+  attack: { def: EnemyAttackDef; t: number; tempo: number; instance: number; fired: boolean } | null = null;
   readonly status = new StatusEffects();
   /** Seconds left of an evasive roll, and its direction. */
   private rollT = 0;
   private rollDir = { x: 0, z: 0 };
   private rollCooldown = 0;
+  phaseTwo = false;
+  private called = false;
   private cooldown = 1;
   private stateT = 0;
   private circleDir = Math.random() < 0.5 ? 1 : -1;
@@ -63,6 +66,10 @@ export class Enemy implements Targetable {
     this.motor.teleport(home.x, home.y, home.z);
     this.facing = Math.random() * Math.PI * 2;
     this.syncRender();
+  }
+
+  get engaged(): boolean {
+    return this.alive && this.brain !== 'idle' && this.brain !== 'return';
   }
 
   get alive(): boolean {
@@ -126,6 +133,7 @@ export class Enemy implements Targetable {
 
   cancelAttack(tokens?: AttackTokens): void {
     this.attack = null;
+    this.combatant.heavySwing = false;
     if (this.brain === 'attack') this.setBrain('circle');
     tokens?.release(this.id);
   }
@@ -139,6 +147,11 @@ export class Enemy implements Targetable {
       this.motor.step(dt, { moveX: 0, moveZ: 0, speed: 0, jump: false }, ctx.world);
       this.syncCurr();
       return;
+    }
+    const boss = this.def.boss;
+    if (boss && !this.phaseTwo && c.health < this.def.maxHealth * boss.threshold) {
+      this.phaseTwo = true;
+      this.cooldown *= boss.cooldownScale;
     }
     const recoveredFromHit = wasState === 'staggered' && c.free && this.reaction === 'stagger';
     // Recovered from a reaction: stand back up.
@@ -172,7 +185,16 @@ export class Enemy implements Targetable {
     if (!c.free || this.finishing) {
       tokens.release(this.id);
       this.rollT = 0;
-      if (this.brain === 'retreat') this.setBrain('circle');
+      if (this.brain === 'retreat' || this.brain === 'calling') this.setBrain('circle');
+    } else if (boss && this.phaseTwo && !this.called && !this.attack && p.alive && dist < this.def.noticeRange) {
+      this.called = true;
+      this.setBrain('calling');
+      tokens.release(this.id);
+      this.view.playAction('angry', boss.callDuration);
+      ctx.onCall?.(this);
+    } else if (boss && this.brain === 'calling') {
+      face = toPlayer;
+      if (this.stateT >= boss.callDuration) this.setBrain('approach');
     } else if (recoveredFromHit && this.def.role === 'melee' && p.alive && this.canRetreat(dist)) {
       tokens.release(this.id);
       this.startRoll(toPlayer);
@@ -186,7 +208,7 @@ export class Enemy implements Targetable {
       if (this.rollT <= 0) this.setBrain('circle');
     } else if (this.attack) {
       const a = this.attack;
-      a.t += dt * speedK;
+      a.t += dt * speedK * a.tempo;
       face = a.t < a.def.hitStart - 0.15 ? toPlayer : null; // commits to the swing just before it lands
       if (a.t < a.def.hitStart) {
         moveX = Math.sin(this.facing);
@@ -199,7 +221,8 @@ export class Enemy implements Targetable {
       } else if (a.t >= a.def.duration) {
         this.cancelAttack(tokens);
         this.view.stopAction(0.2);
-        this.cooldown = this.def.attackCooldown[0] + Math.random() * (this.def.attackCooldown[1] - this.def.attackCooldown[0]);
+        const [min, max] = this.def.attackCooldown;
+        this.cooldown = (min + Math.random() * (max - min)) * (this.phaseTwo && boss ? boss.cooldownScale : 1);
         this.setBrain('circle');
       }
     } else {
@@ -285,7 +308,7 @@ export class Enemy implements Targetable {
           const hz = this.home.z - this.motor.z;
           const hd = Math.hypot(hx, hz);
           if (hd < 1.5) {
-            this.combatant.heal(this.def.maxHealth);
+            if (!boss) this.combatant.heal(this.def.maxHealth);
             this.setBrain('idle');
           } else {
             moveX = hx / hd;
@@ -324,10 +347,13 @@ export class Enemy implements Targetable {
   }
 
   private startSwing(def: EnemyAttackDef): void {
-    this.attack = { def, t: 0, instance: nextSwing++, fired: false };
+    this.combatant.heavySwing = !!def.heavy;
+    // Keep an already telegraphed swing synced to its clip when phase II starts.
+    const tempo = this.phaseTwo && this.def.boss ? this.def.boss.attackSpeed : 1;
+    this.attack = { def, tempo, t: 0, instance: nextSwing++, fired: false };
     // Bows draw over the wind-up and hold until release; melee swings play over the whole move.
     const animTime = def.projectile ? def.hitStart : def.duration;
-    this.view.playAction(def.clip, animTime / this.status.speed, { range: def.clipRange, fade: 0.1, hold: !!def.projectile });
+    this.view.playAction(def.clip, animTime / (this.status.speed * tempo), { range: def.clipRange, fade: 0.1, hold: !!def.projectile });
     this.setBrain('attack');
   }
 
@@ -356,6 +382,9 @@ export class Enemy implements Targetable {
 
   /** Resets the enemy at its camp (player respawn / camp respawn). */
   reset(): void {
+    this.phaseTwo = this.called = false;
+    this.cooldown = 1;
+    this.lastHurt = -Infinity;
     this.combatant.revive();
     this.combatant.invulnerable = 0;
     this.cancelAttack();

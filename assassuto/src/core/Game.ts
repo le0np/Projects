@@ -390,6 +390,7 @@ export class Game {
   private async startNewGame(s: CreatorState, withIntro = true): Promise<void> {
     this.creator.close();
     const character = { name: s.name, element: s.element, appearance: { ...s.appearance } };
+    this.director.newGame();
     this.save = newSave(character, { ...s.echo }, s.regionId);
     this.saves.save(this.save);
     await this.enterWorld(this.save, withIntro);

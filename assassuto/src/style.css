@@ -156,6 +156,28 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); }
 .hp-fill.low { background: linear-gradient(90deg, #ff5a4a, #ff9a7a); }
 .hp-text { position: absolute; right: 6px; top: -2px; font: 700 11px var(--font-ui); text-shadow: 0 1px 3px #000; }
 .hp-weapon { margin-top: 6px; font-size: 12px; color: var(--ink-dim); text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.boss-bar {
+  position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+  width: min(520px, 42vw); padding: 8px 18px 12px;
+  background: linear-gradient(90deg, transparent, #211828e6 10% 90%, transparent);
+  color: #fff3da; text-shadow: 0 1px 3px #100817;
+}
+.boss-title { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 4% 5px; }
+.boss-name { font: 700 18px var(--font-display); letter-spacing: .09em; }
+.boss-phase, .boss-health { font: 700 12px var(--font-ui); color: var(--gold-strong); }
+.boss-phase { text-transform: uppercase; letter-spacing: .1em; }
+.boss-health { text-align: right; font-variant-numeric: tabular-nums; }
+.boss-track { position: relative; height: 12px; background: #291525; border: 1px solid #ffdb9c; box-shadow: 0 2px 6px #160819; }
+.boss-track::after { content: ''; position: absolute; left: 50%; top: -2px; width: 2px; height: 14px; background: #ffdb9c; }
+.boss-fill { height: 100%; transform-origin: left; background: linear-gradient(#ff9670, #b63347); transition: transform .12s; }
+.boss-bar.enraged .boss-track { box-shadow: 0 0 14px #ff392f; }
+.boss-bar.enraged .boss-fill { background: linear-gradient(#ff6745, #e31134); }
+.boss-bar.vulnerable .boss-fill { background: var(--gold-strong); }
+body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
+@media (max-width: 1000px) {
+  .boss-bar { left: 14px; transform: none; width: calc(100vw - 325px); }
+  .boss-name { font-size: 15px; }
+}
 .enemy-bar { position: absolute; left: 0; top: 0; width: 110px; text-align: center; }
 .eb-name { font: 600 11px var(--font-ui); text-shadow: 0 1px 3px #000; margin-bottom: 3px; }
 .eb-track { height: 6px; border-radius: 4px; background: rgba(0,0,0,.55); overflow: hidden; border: 1px solid rgba(255,255,255,.15); }

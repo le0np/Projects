@@ -59,6 +59,79 @@ async function poll(fn, tries = 40, ms = 200) {
   return false;
 }
 
+async function checkChief() {
+  const bossBar = page.locator('.boss-bar');
+  check(await bossBar.isHidden(), 'chief: no boss bar before aggro');
+  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') && document.querySelector('.help.hidden'));
+  const leader = await page.evaluate(() => {
+    const { director, player, region, rig } = window.__fourfold;
+    const chief = director.enemies.find(e => e.def.id === 'bandit_leader');
+    if (!chief) throw new Error('Chief missing from Emberreach');
+    const x = chief.motor.x - 1.15, z = chief.motor.z + 2.45;
+    player.motor.teleport(x, region.terrain.heightAt(x, z), z);
+    player.facing = Math.atan2(chief.motor.x - x, chief.motor.z - z);
+    player.syncRender();
+    rig.snapBehind(Math.PI);
+    rig.zoom(-4);
+    rig.pitch = 0.13;
+    return { id: chief.id, guards: director.enemies.filter(e => e.def.id === 'bandit').length };
+  });
+  await bossBar.waitFor({ state: 'visible' });
+  check(leader.guards === 3 && await bossBar.locator('.boss-name').textContent() === 'Bandit Chief', 'chief: three guards and a named boss bar');
+  check(await page.locator('.eb-name', { hasText: 'Bandit Chief' }).count() === 0, 'chief: no duplicate overhead health bar');
+  await page.waitForFunction(() => window.__fourfold.rig.distance < 2.6);
+  await page.screenshot({ path: out + '22-chief.jpg', quality: 90 });
+
+  // Starting just above half health, land a real hit to trigger the call.
+  await page.evaluate(id => {
+    const { director, player, region } = window.__fourfold;
+    const chief = director.enemies.find(e => e.id === id);
+    director.lockTarget = chief;
+    chief.combatant.health = chief.def.maxHealth / 2 + 1;
+    const x = chief.motor.x, z = chief.motor.z + 1.75;
+    player.motor.teleport(x, region.terrain.heightAt(x, z), z);
+    player.facing = Math.PI;
+    player.syncRender();
+    player.combatant.invulnerable = 10;
+  }, leader.id);
+  await page.keyboard.press('KeyJ');
+  check(await poll(async () => (await state()).enemyTypes.filter(id => id === 'bandit').length === leader.guards + 2, 100, 100),
+    'chief: two reinforcements join below half health');
+  check(await bossBar.locator('.boss-phase').textContent() === 'Phase II', 'chief: phase II is visible');
+  await page.screenshot({ path: out + '23-chief-phase-two.jpg', quality: 90 });
+
+  // Isolate the last point of poise. J must break it and F must defeat the same chief.
+  await page.waitForFunction(() => !window.__fourfold.player.busy);
+  await page.evaluate(id => {
+    const { director, player, region } = window.__fourfold;
+    const chief = director.enemies.find(e => e.id === id);
+    for (const e of director.enemies) if (e !== chief) e.reset();
+    director.lockTarget = chief;
+    chief.combatant.poise = 1;
+    const x = chief.motor.x, z = chief.motor.z + 1.65;
+    player.motor.teleport(x, region.terrain.heightAt(x, z), z);
+    player.facing = Math.PI;
+    player.syncRender();
+  }, leader.id);
+  await page.keyboard.press('KeyJ');
+  await page.waitForFunction(id => {
+    const { director, player } = window.__fourfold;
+    return director.finisherCandidate(player)?.id === id;
+  }, leader.id);
+  await page.keyboard.press('KeyF');
+  check(await poll(async () => (await state()).enemies.some(e => e.id === leader.id && e.state === 'dead'), 90, 100), 'chief: finisher wins the fight');
+  check(await bossBar.isHidden(), 'chief: bar disappears on victory');
+  await page.waitForFunction(() => !window.__fourfold.player.scripted);
+  check(await page.evaluate(async () => {
+    const { director, region } = window.__fourfold;
+    director.resetAll();
+    if (director.enemies.length) return false;
+    await director.spawnCamp(region);
+    return director.enemies.length === 0;
+  }), 'chief: defeat survives player respawn and rebuilding the region');
+}
+
 try {
   // ---- Main menu
   await page.goto(base);
@@ -435,6 +508,8 @@ try {
     }, 40, 250);
     await page.keyboard.up('KeyW');
     check(moved, `${element}: moves`);
+    if (element === 'fire') await checkChief();
+    else check(!a.enemyTypes.includes('bandit_leader'), `${element}: ordinary camp`);
   }
   // Clear the help panel and frame the bandit over the player's shoulder.
   if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');

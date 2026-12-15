@@ -43,6 +43,32 @@ export function buildWeapon(id: string, accent: number, dark = false): THREE.Gro
     pommel.position.y = -0.1;
     g.add(blade, guard, grip, gem, pommel);
     g.userData.tip = new THREE.Vector3(0.23, 0.99, 0);
+  } else if (id === 'axe') {
+    // Crescent silhouette and a ruby inset to match the chief's camp colours.
+    const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.041, 1.53, 8), wrap);
+    haft.position.y = 0.42;
+    const crescent = new THREE.Shape();
+    crescent.moveTo(-0.2, 1.18);
+    crescent.quadraticCurveTo(0.09, 1.04, 0.4, 1.37);
+    crescent.bezierCurveTo(0.54, 1.14, 0.49, 0.81, 0.27, 0.62);
+    crescent.quadraticCurveTo(0.2, 0.94, -0.2, 0.94);
+    crescent.closePath();
+    const head = new THREE.Mesh(new THREE.ExtrudeGeometry(crescent, {
+      depth: 0.07, bevelSize: 0.018, bevelThickness: 0.02, bevelSegments: 1,
+    }), toonMaterial({ color: 0x9daac0 }));
+    head.position.z = -0.035;
+    const gold = toonMaterial({ color: 0xe7a857 });
+    const mount = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.3, 0.14), gold);
+    mount.position.y = 1.06;
+    const ruby = new THREE.Mesh(new THREE.OctahedronGeometry(0.13), trim);
+    ruby.position.y = 1.06;
+    ruby.scale.set(0.65, 1, 1);
+    g.add(haft, head, mount, ruby);
+    for (const y of [-0.32, 0.27, 0.79]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.055, 8), gold);
+      band.position.y = y;
+      g.add(band);
+    }
   } else if (id === 'club') {
     const haft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.0, 8), wrap);
     haft.position.y = 0.35;

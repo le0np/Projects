@@ -22,6 +22,11 @@ export class Combatant {
   blocking = false;
   /** Multiplier on damage taken (Stone Aegis). */
   damageTaken = 1;
+  /** Heavy swings resist stagger but still take poise damage, unlike Stone Aegis. */
+  heavySwing = false;
+  get superArmor(): boolean {
+    return !!this.opts.superArmor || this.heavySwing;
+  }
   /** Temporary super armour: hits never stagger or knock down (Stone Aegis). */
   armored = false;
   /** Game time when block was last pressed; used for the perfect-parry window. */

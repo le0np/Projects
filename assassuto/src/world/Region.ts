@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { chiefCamp } from '../config/enemies';
 import type { RegionDef } from '../config/regions';
 import { elements } from '../config/elements';
 import { discoveryConfig, waystoneId, waystoneNames } from '../config/discovery';
@@ -16,7 +17,7 @@ export class Region {
   readonly collision: CollisionGrid;
   readonly spawn: THREE.Vector3;
   readonly landmark: THREE.Vector3;
-  /** Raider camp: centre and spawn points for enemies (order matches `campRoster`). */
+  /** Camp centre and initial enemy positions, leader first in Emberreach. */
   readonly camp: { center: THREE.Vector3; spawns: THREE.Vector3[] };
   /** Discoverable elemental waystones. */
   readonly waystones: Waystone[] = [];
@@ -285,7 +286,14 @@ export class Region {
       if (score < best.score) best = { x, z, score };
     }
     const center = new THREE.Vector3(best.x, this.terrain.heightAt(best.x, best.z), best.z);
-    // Two raiders around the fire, an archer at the edge facing the spawn side, the brute by the fire.
+    if (this.def.id === chiefCamp.region) {
+      const spawns = [chiefCamp.leader, ...chiefCamp.guards].map(([dx, dz]) => {
+        const x = center.x + dx, z = center.z + dz;
+        return new THREE.Vector3(x, this.terrain.heightAt(x, z), z);
+      });
+      return { center, spawns };
+    }
+    // Raider and bandit around the fire, archer at the edge, brute by the fire.
     const toSpawn = Math.atan2(this.spawn.z - center.z, this.spawn.x - center.x);
     const slots: [number, number][] = [
       [0.4, 3.2],
@@ -306,12 +314,15 @@ export class Region {
     const c = this.camp.center;
     const g = new THREE.Group();
     g.name = 'camp';
-    const cloth = this.track(toonMaterial({ color: 0x9c6b48, side: THREE.DoubleSide }));
+    const stronghold = this.def.id === chiefCamp.region;
+    const tents = stronghold ? chiefCamp.tents : 3;
+    const radius = stronghold ? chiefCamp.radius : 6.5;
+    const cloth = this.track(toonMaterial({ color: stronghold ? 0x962d39 : 0x9c6b48, side: THREE.DoubleSide }));
     const wood = this.track(toonMaterial({ color: 0x5e4433 }));
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + 1.45;
-      const x = Math.cos(a) * 6.5;
-      const z = Math.sin(a) * 6.5;
+    for (let i = 0; i < tents; i++) {
+      const a = (i / tents) * Math.PI * 2 + 1.45;
+      const x = Math.cos(a) * radius;
+      const z = Math.sin(a) * radius;
       const tent = new THREE.Mesh(this.track(new THREE.ConeGeometry(1.7, 2.3, 4, 1, true)), cloth);
       tent.position.set(x, this.terrain.heightAt(c.x + x, c.z + z) - c.y + 1.1, z);
       tent.rotation.y = -a + Math.PI / 4;

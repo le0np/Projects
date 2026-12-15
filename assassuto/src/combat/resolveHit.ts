@@ -81,7 +81,7 @@ export function resolveHit(target: Combatant, hit: HitInfo, ctx: DefenderContext
   let staggered = false;
   let knockedDown = false;
   let vulnerable = false;
-  const armored = !!target.opts.superArmor || target.armored;
+  const armored = target.superArmor || target.armored;
   if (target.state !== 'vulnerable' && !(target.armored && hit.kind !== 'environment')) {
     target.poise -= hit.poise;
     if (target.poise <= 0) {

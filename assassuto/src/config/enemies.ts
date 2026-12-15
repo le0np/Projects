@@ -1,4 +1,4 @@
-/** Enemy archetypes (GDD 10): Raider (balanced melee), Bandit (quick pairs), Archer (ranged, keeps distance) and Brute (heavy, super armour). */
+/** Enemy archetypes (GDD 10), camp rosters and encounter tuning. */
 export interface EnemyAttackDef {
   id: string;
   clip: string;
@@ -15,6 +15,8 @@ export interface EnemyAttackDef {
   lunge: number;
   /** Chained swing, not eligible for the initial random draw. */
   followUp?: EnemyAttackDef;
+  /** Resists stagger and knockdown during this swing, but poise can still break. */
+  heavy?: boolean;
   knockdown?: boolean;
   /** Cannot be blocked or parried (red telegraph): dodge it. */
   unblockable?: boolean;
@@ -32,7 +34,7 @@ export interface EnemyDef {
   assetId: string;
   role: EnemyRole;
   /** Visual variety on a shared Tripo model: height scale, extra width, colour tint and held weapon. */
-  look: { scale: number; width: number; tint: number; weapon: 'sword' | 'bow' | 'club' | 'scimitar' };
+  look: { scale: number; width: number; tint: number; weapon: 'sword' | 'bow' | 'club' | 'scimitar' | 'axe' };
   /** Multiplier on knockback received (heavy enemies barely move). */
   knockbackTaken: number;
   /** Body radius for collisions and hits. */
@@ -45,6 +47,7 @@ export interface EnemyDef {
   poiseRegenPerSec: number;
   /** Super armor: hits don't interrupt attacks (heavy enemies). */
   superArmor: boolean;
+  boss?: { threshold: number; attackSpeed: number; cooldownScale: number; callDuration: number };
   walkSpeed: number;
   runSpeed: number;
   noticeRange: number;
@@ -181,7 +184,60 @@ export const bandit: EnemyDef = {
   ],
 };
 
-export const enemyDefs: Record<string, EnemyDef> = { raider, bandit, archer, brute };
+export const banditLeader: EnemyDef = {
+  id: 'bandit_leader',
+  name: 'Bandit Chief',
+  assetId: 'enemy_raider',
+  role: 'melee',
+  look: { scale: 1.33, width: 1.26, tint: 0x826474, weapon: 'axe' },
+  knockbackTaken: 0.3,
+  radius: 0.73,
+  maxHealth: 520,
+  maxPoise: 180,
+  poiseRegenPerSec: 18,
+  superArmor: false,
+  boss: { threshold: 0.5, attackSpeed: 1.25, cooldownScale: 0.65, callDuration: 1.35 },
+  walkSpeed: 1.85,
+  runSpeed: 4.1,
+  noticeRange: 24,
+  circleRange: [3.4, 5],
+  attackRange: 3.1,
+  attackCooldown: [1.9, 2.7],
+  xp: 180,
+  color: 0xc53539,
+  attacks: [
+    {
+      id: 'chief_sweep', clip: 'slash', duration: 1.5, hitStart: 0.84, hitEnd: 1.08,
+      damage: 29, poise: 42, knockback: 6, reach: 3.7, arc: 130, lunge: 0.7, weight: 3, heavy: true,
+    },
+    {
+      id: 'chief_crush', clip: 'chop', duration: 1.95, hitStart: 1.24, hitEnd: 1.41,
+      damage: 44, poise: 70, knockback: 8, reach: 3.4, arc: 45, lunge: 0.9, weight: 2,
+      heavy: true, knockdown: true, unblockable: true, aoe: 2.5,
+    },
+    {
+      id: 'chief_cut', clip: 'slash', clipRange: [0.08, 0.72], duration: 0.8, hitStart: 0.49, hitEnd: 0.64,
+      damage: 15, poise: 18, knockback: 1, reach: 3.3, arc: 80, lunge: 0.8, weight: 3,
+      followUp: {
+        id: 'chief_return', clip: 'slash_m', clipRange: [0.1, 0.9], duration: 1.02, hitStart: 0.55, hitEnd: 0.72,
+        damage: 21, poise: 26, knockback: 4, reach: 3.5, arc: 95, lunge: 0.7,
+      },
+    },
+  ],
+};
+
+export const enemyDefs: Record<string, EnemyDef> = { raider, bandit, archer, brute, bandit_leader: banditLeader };
+
+export const chiefCamp = {
+  region: 'emberreach',
+  tents: 5,
+  radius: 8.5,
+  // Local offsets from the campfire. Reserves enter from the rear tents.
+  guards: [[-3, 1], [3, 1], [0, -4]],
+  leader: [0, 2],
+  reserves: [[-5, -3], [5, -3]],
+  flare: 0xff4433,
+} as const;
 
 /** Who lives in each region's camp (spawn slots are picked by the region). */
 export const campRoster: string[] = ['raider', 'bandit', 'archer', 'brute'];

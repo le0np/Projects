@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { AssetRegistry } from '../assets/AssetRegistry';
 import { characterModels } from '../config/characters';
 import { combatConfig } from '../config/combat';
-import { aiConfig, campRoster, enemyDefs, type EnemyDef } from '../config/enemies';
+import { aiConfig, campRoster, chiefCamp, enemyDefs, type EnemyDef } from '../config/enemies';
 import { abilities, type AnyAbilityDef } from '../config/abilities';
 import { elements, type ElementId } from '../config/elements';
 import type { EventBus, GameEvents } from '../core/EventBus';
@@ -48,6 +48,9 @@ let nextDot = 3_000_000;
  */
 export class CombatDirector {
   readonly enemies: Enemy[] = [];
+  private reserves: Enemy[] = [];
+  private chiefDefeated = false;
+  private chiefAxe?: THREE.Object3D;
   readonly tokens = new AttackTokens(aiConfig.maxAttackers, aiConfig.tokenHold);
   readonly shooters = new AttackTokens(aiConfig.maxShooters, aiConfig.tokenHold);
   readonly projectiles = new Projectiles();
@@ -110,30 +113,62 @@ export class CombatDirector {
 
   // ------------------------------------------------------------------ spawning
 
+  /** Only a new character or page reload starts a fresh encounter after victory. */
+  newGame(): void {
+    this.chiefDefeated = false;
+  }
+
   async spawnCamp(region: Region): Promise<void> {
     this.clear();
     this.groundAt = (x, z) => region.terrain.heightAt(x, z);
+    const stronghold = region.def.id === chiefCamp.region;
+    if (stronghold && this.chiefDefeated) return;
     for (const [i, sp] of region.camp.spawns.entries()) {
-      const def = enemyDefs[campRoster[i % campRoster.length]];
-      const view = await this.enemyView(def);
-      const e = new Enemy(def, view, { x: sp.x, y: sp.y, z: sp.z });
-      e.facing = Math.atan2(region.camp.center.x - sp.x, region.camp.center.z - sp.z) + Math.PI;
-      this.scene.add(view.object);
-      this.enemies.push(e);
-      const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glintTex, color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
-      glint.scale.setScalar(0.9);
-      glint.visible = false;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-      ring.rotation.x = Math.PI / 2;
-      ring.visible = false;
-      this.group.add(glint, ring);
-      this.markers.set(e.id, { glint, ring });
-      const shell = new THREE.Mesh(this.iceGeo, this.iceMat);
-      shell.visible = false;
-      this.group.add(shell);
-      this.ice.set(e.id, shell);
+      const id = stronghold ? (i === 0 ? 'bandit_leader' : 'bandit') : campRoster[i % campRoster.length];
+      await this.addEnemy(region, enemyDefs[id], sp);
+    }
+    // Prepare the two views during loading. No asynchronous asset loads during combat.
+    if (stronghold) {
+      for (const [dx, dz] of chiefCamp.reserves) {
+        const x = region.camp.center.x + dx, z = region.camp.center.z + dz;
+        await this.addEnemy(region, enemyDefs.bandit, new THREE.Vector3(x, this.groundAt(x, z), z), true);
+      }
     }
   }
+
+  private async addEnemy(region: Region, def: EnemyDef, sp: THREE.Vector3, reserve = false): Promise<void> {
+    const view = await this.enemyView(def);
+    const e = new Enemy(def, view, { x: sp.x, y: sp.y, z: sp.z });
+    e.facing = Math.atan2(region.camp.center.x - sp.x, region.camp.center.z - sp.z) + Math.PI;
+    this.scene.add(view.object);
+    view.object.visible = !reserve;
+    (reserve ? this.reserves : this.enemies).push(e);
+    if (def.boss) this.chiefAxe = view.weaponSocket.getObjectByName('weapon:axe');
+    const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glintTex, color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+    glint.scale.setScalar(0.9);
+    glint.visible = false;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    ring.rotation.x = Math.PI / 2;
+    ring.visible = false;
+    this.group.add(glint, ring);
+    this.markers.set(e.id, { glint, ring });
+    const shell = new THREE.Mesh(this.iceGeo, this.iceMat);
+    shell.visible = false;
+    this.group.add(shell);
+    this.ice.set(e.id, shell);
+  }
+
+  private callBandits = (chief: Enemy): void => {
+    const at = new THREE.Vector3(chief.motor.x, chief.motor.y + 1, chief.motor.z);
+    this.fx.burst(at, chiefCamp.flare, 45, 5);
+    this.fx.ring(at, chiefCamp.flare, 4, 0.6);
+    this.feedback.popup(at, 'REINFORCEMENTS', 'crit');
+    for (const e of this.reserves) {
+      e.view.object.visible = true;
+      e.brain = 'approach';
+      this.enemies.push(e);
+    }
+  };
 
   private async enemyView(def: EnemyDef): Promise<CharacterView> {
     const asset = this.assets.get(def.assetId);
@@ -160,7 +195,14 @@ export class CombatDirector {
   }
 
   clear(): void {
-    for (const e of this.enemies) e.view.dispose();
+    for (const e of new Set([...this.enemies, ...this.reserves])) {
+      this.tokens.release(e.id);
+      this.shooters.release(e.id);
+      e.view.dispose();
+    }
+    this.reserves = [];
+    this.chiefAxe = undefined;
+    this.allDeadTimer = 0;
     this.enemies.length = 0;
     for (const m of this.markers.values()) {
       m.glint.removeFromParent();
@@ -180,7 +222,24 @@ export class CombatDirector {
   }
 
   resetAll(): void {
-    for (const e of this.enemies) e.reset();
+    if (this.chiefDefeated && this.enemies.some(e => e.def.boss)) {
+      this.clear();
+    } else {
+      for (const e of this.reserves) {
+        const i = this.enemies.indexOf(e);
+        if (i !== -1) this.enemies.splice(i, 1);
+        e.reset();
+        e.view.object.visible = false;
+        const marker = this.markers.get(e.id)!;
+        marker.glint.visible = marker.ring.visible = this.ice.get(e.id)!.visible = false;
+        this.tokens.release(e.id);
+      }
+      for (const e of this.enemies) {
+        this.tokens.release(e.id);
+        this.shooters.release(e.id);
+        e.reset();
+      }
+    }
     this.spear.pickUp();
     this.projectiles.clear();
     this.lockTarget = null;
@@ -268,7 +327,7 @@ export class CombatDirector {
     if (this.lockTarget && (!this.lockTarget.alive || dist2(this.lockTarget, player) > combatConfig.lockOn.breakRange ** 2)) this.lockTarget = null;
 
     const pAlive = player.combatant.alive;
-    for (const e of this.enemies) e.step(dt, { now, player: { x: player.motor.x, z: player.motor.z, alive: pAlive }, tokens: this.tokens, shooters: this.shooters, world: region.collision });
+    for (const e of this.enemies) e.step(dt, { now, player: { x: player.motor.x, z: player.motor.z, alive: pAlive }, tokens: this.tokens, shooters: this.shooters, world: region.collision, onCall: this.callBandits });
 
     if (player.abilityEvent) this.applyAbility(player.abilityEvent, now);
     if (player.rushSpinEvent) this.rushSpin(player, now);
@@ -330,6 +389,7 @@ export class CombatDirector {
       e.motor.grounded = false;
     }
     if (outcome.killed) {
+      if (e.def.boss) this.chiefDefeated = true;
       e.react('dead');
       this.tokens.release(e.id);
       this.shooters.release(e.id);
@@ -378,7 +438,7 @@ export class CombatDirector {
       const ender = atk.ender ? combatConfig.comboEnder : null;
       // A parry counter finishes off ordinary enemies that are already hurt.
       const isCounter = def.id === player.weapon.counter;
-      const execute = isCounter && !e.def.superArmor && e.combatant.health <= e.def.maxHealth * combatConfig.block.counterExecute;
+      const execute = isCounter && !e.combatant.superArmor && e.combatant.health <= e.def.maxHealth * combatConfig.block.counterExecute;
       // Frost: a heavy blow shatters a frozen enemy.
       const shatter = e.status.frozen && im.shatter > 1;
       if (shatter) e.thaw();
@@ -793,8 +853,8 @@ export class CombatDirector {
     switch (outcome.result) {
       case 'parried': {
         if (attacker && hit.kind === 'melee') {
+          attacker.combatant.setState('staggered', attacker.combatant.superArmor ? 0.8 : 1.2);
           attacker.cancelAttack(this.tokens);
-          attacker.combatant.setState('staggered', attacker.def.superArmor ? 0.8 : 1.2);
           attacker.combatant.poise = Math.max(0, attacker.combatant.poise - attacker.def.maxPoise * 0.5);
           attacker.react('parried');
           // Assassin's-Creed-style answer: the player strikes back on their own.
@@ -881,6 +941,16 @@ export class CombatDirector {
 
   render(dt: number, alpha: number, player: Player): void {
     for (const e of this.enemies) {
+      if (e.def.boss && this.chiefAxe && e.alive) {
+        const axe = this.chiefAxe;
+        if (e.engaged && axe.parent !== e.view.weaponSocket) {
+          attachWeapon(e.view.weaponSocket, e.view.source, axe);
+        } else if (!e.engaged && axe.parent !== e.view.object) {
+          e.view.object.add(axe);
+          axe.position.set(-0.25, 1.1 * e.def.look.scale, -0.31);
+          axe.rotation.set(0, 0, -0.58);
+        }
+      }
       e.render(dt, alpha);
       // Fade out and hide the fallen.
       e.view.object.visible = !(!e.alive && e.deadTime > 4);

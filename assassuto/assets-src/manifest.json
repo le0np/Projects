@@ -82,6 +82,17 @@
       "out": "characters/enemy_bandit"
     },
     {
+      "id": "enemy_bandit_leader", "kind": "character", "phase": 4, "style": "character",
+      "prompt": "burly adult bandit chief, stern scarred face, thick beard, dark hair tied in a high ponytail, long charcoal coat with a broad fur collar, crimson sash and red piping, battered metal pauldrons, leather boots, empty hands, no weapon",
+      "face_limit": 25000, "targetHeight": 1.75,
+      "rig": { "type": "biped", "model": "v1.0-20240301", "spec": "tripo" },
+      "animations": {
+        "idle": "preset:biped:idle", "walk": "preset:biped:walk", "run": "preset:biped:run", "slash": "preset:biped:slash", "chop": "preset:biped:chop",
+        "hurt": "preset:biped:hurt", "hit_to_body_01": "preset:biped:hit_to_body_01", "fall_down": "preset:biped:defeat_02", "dive": "preset:biped:dive", "angry": "preset:biped:angry_01"
+      },
+      "out": "characters/enemy_bandit_leader"
+    },
+    {
       "id": "enemy_archer", "kind": "character", "phase": 4, "style": "character",
       "prompt": "hooded raider archer, slim build, light leather armour, quiver on back, long scarf, muted green and brown colours, no bow in hands",
       "face_limit": 25000, "targetHeight": 1.72,
