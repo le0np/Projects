@@ -1,5 +1,5 @@
 import { DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
-import { DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
+import { STORY, STORY_JOB, DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
 // Pure game rules: no DOM, so all of it runs (and is tested) in Node.
 // Functions mutate the state object and push what happened into an `events` array.
 
@@ -117,6 +117,7 @@ function baseState(seed, difficulty) {
     rng: seed,
     scrolling: { rng: seed, seen: [], offered: 0, seconds: 0 },
     nextId: 1,
+    story: newStory(),
     stats: { harvested: 0, sold: 0 },
   };
 }
@@ -1437,6 +1438,7 @@ function newDay(s, events) {
       p.ripeDays += 1;
       if (p.ripeDays >= ROT_DAY) {
         p.rotten = true;
+        trigger(s, 'rot');
         events.push({ type: 'rot', crop: p.crop, x, y });
       }
     }
@@ -1839,9 +1841,18 @@ function finishGig(s, events) {
     events.push({ type: 'onlinebuilt', channel: g.online });
     return;
   }
+  if (g.story) {
+    if (!s.story.firstDay) {
+      s.story.firstDay = s.day;
+      events.push({ type: 'storyBreak' });
+      return;
+    }
+    s.story.choice = 'paid';
+    trigger(s, 'paid');
+  }
   s.gigs.done++;
   addMoney(s, g.pay, events);
-  events.push({ type: 'gigdone', title: g.title, pay: g.pay });
+  events.push({ type: 'gigdone', title: g.title, pay: g.pay, ...(g.story ? { story: true } : {}) });
 }
 
 // ---------------------------------------------------------------- selling online
@@ -2490,6 +2501,8 @@ export function tick(s, dt, events = []) {
   const before = events.length;
   const prev = s.clock;
   s.clock += dt * GAME_MIN_PER_SEC;
+  if ((prev < STORY_JOB.slots[0] && s.clock >= STORY_JOB.slots[0]) ||
+      (prev < STORY_JOB.slots[1] && s.clock >= STORY_JOB.slots[1])) deliverStory(s, events);
   if (prev < SHOP_OPEN && s.clock >= SHOP_OPEN) events.push({ type: 'shop', open: true });
   if (prev < SHOP_CLOSE && s.clock >= SHOP_CLOSE) events.push({ type: 'shop', open: false });
   if (s.clock >= PASS_OUT) {
@@ -2647,6 +2660,71 @@ export function exhibit(s, crop, events = []) {
 
 export const medalIndex = (score, s) => DIFFICULTY[s?.fairDifficulty ?? s?.difficulty ?? 'srednje'].medals.findIndex(t => score >= t);
 
+// Story never uses the farm RNG. Only delivery slots consume the queue.
+export function newStory() {
+  return { queue: [], inbox: [], seen: 0, stage: -1, flags: [], choice: null, firstDay: 0 };
+}
+
+function trigger(s, key) {
+  const t = s.story;
+  if (t.flags.includes(key)) return;
+  t.flags.push(key);
+  for (const m of STORY) if (m.trigger === key) t.queue.push(m.id);
+}
+
+function storyProgress(s) {
+  const t = s.story;
+  while (t.stage < s.roadmap.sprints.length) {
+    if (t.stage >= 0) trigger(s, 'end' + t.stage);
+    t.stage++;
+    if (t.stage < ROADMAP.length) trigger(s, 'start' + t.stage);
+  }
+  if (s.roadmap.best === 5) trigger(s, 'stars');
+  if (s.upgrades.drone) trigger(s, 'drone');
+  if (s.market.van) trigger(s, 'van');
+  if (s.weather === 'rain') trigger(s, 'rain');
+}
+
+export function deliverStory(s, events = []) {
+  if (s.clock >= STORY_JOB.quiet || s.roadmap.pending) return;
+  const t = s.story;
+  storyProgress(s);
+  const count = t.inbox.filter(m => m.day === s.day).length;
+  if (count >= STORY_JOB.slots.length || s.clock < STORY_JOB.slots[count]) return;
+  if (s.roadmap.score !== null) trigger(s, 'after');
+  else if (STORY.some(m => m.trigger === 'day' + s.day)) trigger(s, 'day' + s.day);
+  if (s.day === s.roadmap.fairDay - 1 && !t.flags.includes('eve')) {
+    t.flags.push('eve');
+    t.queue.unshift('bus');
+  }
+  const id = t.queue.shift();
+  if (!id) return;
+  t.inbox.push({ id, day: s.day, clock: Math.floor(s.clock) });
+  events.push({ type: 'story', id });
+}
+
+export function storyShift(s, events = []) {
+  const t = s.story;
+  if (t.choice !== 'accepted' || t.firstDay === s.day || s.gigs.active ||
+      s.farmer.busy || s.market.trips.farmer || s.roadmap.pending) return { ok: false };
+  const { title, hours, energy, pay } = STORY_JOB;
+  if (s.energy < adjusted(s, 'energy', energy)) return fail(events, 'tired');
+  s.gigs.active = { id: s.nextId++, story: true, title, hours, energy, pay: t.firstDay ? pay : 0, left: gigSeconds(hours) };
+  return goWork(s, events);
+}
+
+export function answerStory(s, accept, events = []) {
+  const t = s.story;
+  if (t.choice || !t.inbox.some(m => m.id === 'offer')) return { ok: false };
+  t.choice = accept ? 'accepted' : 'declined';
+  if (accept) storyShift(s, events);
+  else {
+    s.energy = Math.min(MAX_ENERGY, s.energy + STORY_JOB.rest);
+    trigger(s, 'declined');
+  }
+  return { ok: true };
+}
+
 export function checkRoadmap(s, events = [], migrating = false) {
   const r = s.roadmap;
   if (r.score !== null) return;
@@ -2666,6 +2744,7 @@ export function checkRoadmap(s, events = [], migrating = false) {
       events.push({ type: 'sprint', name: sprint.name, reward: sprint.reward });
     }
   }
+  if (!migrating) storyProgress(s);
   if (v.attend) {
     const factors = [v.fruit / FAIR.fruit, (v.fruit + Number(v.food)) / (FAIR.fruit + 1),
       Number(v.food), v.rep / 100, v.income / FAIR.income, v.appearance / FAIR.appearance];

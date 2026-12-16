@@ -5,7 +5,7 @@
 
 import { adjusted, matsText, shopItemById } from './sim.js';
 import {
-  COFFEE_BONUS, DIFFICULTY, FAIR, CROPS, RECIPES, BUILDINGS, SHOP_ITEMS, GOODS, FORAGE, COOP, MARKET, GIGS, CAN_SIZE, UPGRADES, TANK_SIZE, COFFEE, EAT_ENERGY,
+  COFFEE_BONUS, STORY_JOB, DIFFICULTY, FAIR, CROPS, RECIPES, BUILDINGS, SHOP_ITEMS, GOODS, FORAGE, COOP, MARKET, GIGS, CAN_SIZE, UPGRADES, TANK_SIZE, COFFEE, EAT_ENERGY,
   ENERGY_COST, TIER_PRICE, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, FERTILIZER_PRICE,
   TIER_NAMES, FERT_BONUS, FERT_DOSES, COMPOST_KG, BOUGHT_FERT_TIER,
   RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, PETS, BUYBACK, REPUTATION, PESTS, CHOP, QUARRY,
@@ -44,6 +44,11 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
   const energy = value => adjusted(s, 'energy', value);
   const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
   return [
+    { id: 'story', icon: '💬', title: 'Poruke i Markova ponuda', body: [
+      'U Poruke na mobitelu stižu do dvije poruke dnevno, u 8 i 16 h. Stare poruke možeš ponovno pročitati. Nakon sajma ostani na farmi još nekoliko dana za epilog.',
+      `Nakon trećeg sprinta Marko nudi dvije smjene za laptopom. Svaka traje ${STORY_JOB.hours} h i troši ${energy(STORY_JOB.energy)} ⚡. Isplata od ${STORY_JOB.pay / 100} zl stiže nakon druge smjene. Ako odbiješ, vraćaš do ${STORY_JOB.rest} ⚡.`,
+      'Drugu smjenu pokreni u Porukama od sljedećeg dana. Ako te nešto prekine usred smjene, nastavi u Poslovima.',
+    ] },
     { id: 'audio', icon: '🎵', title: 'Zvuk i glazba', body: [
       'Zvuk počinje nakon prvog klika ili pritiska tipke. U Postavkama odvojeno namjesti glazbu, efekte i ambijent. Postavke ostaju u ovom pregledniku.',
       'Tipka N uključuje ili isključuje sve zvukove. Možeš je promijeniti u Alatna traka i tipke. Kad je kartica skrivena, igra utihne.',

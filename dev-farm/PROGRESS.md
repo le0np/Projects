@@ -523,7 +523,13 @@ v58 (#40) generira zvuk kroz jedan AudioContext nakon prve interakcije. Glazba z
 
 v59 (#44) stavlja natpis ispod ruba trijema. Slova 5 × 7 s dva dodatna reda za naglaske crtaju se izravno u piksele. Putokazi već imaju pikselna slova. Privremene obavijesti, iznosi i oznake iznad štanda i drona ostaju dio sučelja. Ako kiša nije zalila nijednu parcelu, poruka glasi „Pada kiša.“
 
+## Poruke s farme 16. prosinca 2026.
+
+v60 (#46) dodaje karticu Poruke s pet kontakata i 37 poruka, uključujući različite odgovore na Markovu ponudu. Red poruka ne koristi slučajne brojeve simulacije. U 8 i 16 h stiže najviše po jedna poruka. Ponuda ostaje dostupna na vrhu razgovora. Dvije smjene koriste postojeći sustav honoraraca, a isplata slijedi tek nakon druge. [Snimke](docs/story/) prikazuju uvod i ponudu na probnoj farmi s ubrzanim sprintovima.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 167 testova. Provjera #46 pokriva redoslijed, ograničenje isporuke, spremanje i obje odluke. Chromium bez JS grešaka provjerio je šest kartica na 1400, 900 i 640 px, učitavanje između smjena i nakon isplate. [Devet simulacija na Srednjem](docs/story/balance.md) pokazalo je da prihvaćanje ubrzava četvrti sprint za dva dana. Ostali rokovi se ne mijenjaju.
 
 Prošla su 164 testa, uključujući prikaz 16 znakova i hrvatskih slova. Chromium bez JS grešaka prikazao je [natpis i kišu prije i poslije](docs/sign/) na praznoj farmi s trijemom.
 
@@ -578,6 +584,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Stare farme ne dobivaju poruke završenih sprintova unatrag. Za epilog treba nastaviti igrati poslije sajma. Ravnoteža izbora izmjerena je na tri seeda na Srednjem.
 
 - Natpis koristi latinicu s hrvatskim slovima, znamenke i osnovnu interpunkciju. Za nepodržane znakove prikazuje upitnik. Izvorno ime ostaje spremljeno.
 
@@ -636,7 +644,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Prema prioritetu slijedi #46 za priču kroz poruke.
+Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM pregled #46.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -658,6 +666,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Spremanje v16 bilježi red poruka, pročitane poruke, odluku i smjene. Ne mijenjaj postojeće ID-jeve u STORY. Za provjeru ponude pokreni `node tools/story-balance.js`.
 
 Za #44 vidi pixelName u src/pixel.js i housePlaque u src/art.js. Spremanje ostaje v15.
 

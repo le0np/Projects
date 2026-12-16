@@ -1,5 +1,5 @@
 import { houseLevel, coffeeEnergy } from './sim.js';
-import { RENOVATIONS, HOUSE_EXTRAS } from './data.js';
+import { STORY, STORY_JOB, CONTACTS, RENOVATIONS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
 // the farmer's speech bubble, the inspector line and the tab title.
@@ -1080,6 +1080,47 @@ export function createUI(cb) {
   }
 
   // ---- phone: notifications and deliveries
+  function messages(s) {
+    const t = s.story;
+    const box = $('phone-story');
+    const busy = Boolean(s.gigs.active || s.market.trips.farmer || s.farmer.busy);
+    const energy = adjusted(s, 'energy', STORY_JOB.energy);
+    const sig = JSON.stringify([t.inbox, t.choice, t.firstDay, s.day, busy, s.gigs.active?.story, s.farmer.name, energy]);
+    renderIfChanged(box, sig, () => {
+      const rows = [];
+      if (!t.inbox.length) rows.push(el('p','muted','Poruke stižu u 8 i 16 h kad netko ima novosti.'));
+      const job = el('div','story-job');
+      if (t.inbox.some(m => m.id === 'offer') && !['paid','declined'].includes(t.choice)) {
+        job.append(el('b','',STORY_JOB.title), el('p','',`Dvije smjene po ${STORY_JOB.hours} h i ${energy} ⚡. Nakon druge dobivaš ${formatMoney(STORY_JOB.pay)}.`));
+        if (!t.choice) {
+          job.replaceChildren(el('p','small',energy + ' ⚡ po smjeni'));
+          job.append(button('Prihvati', () => cb.onStory('accept')),
+            button('Odbij · +' + STORY_JOB.rest + ' ⚡', () => cb.onStory('decline')));
+        } else if (s.gigs.active?.story) {
+          job.append(el('p','', 'Smjena je u Poslovima. Ondje možeš nastaviti ako prekineš rad.'));
+        } else if (t.firstDay === s.day) job.append(el('p','', 'Prva smjena gotova. Vrati se sutra za drugu.'));
+        else job.append(button(t.firstDay ? 'Počni drugu smjenu' : 'Počni prvu smjenu', () => cb.onStory('work'), {disabled:busy}),
+          el('p','muted', busy ? 'Prvo završi trenutni posao.' : 'Farmer ide kući za laptop.'));
+        rows.push(job);
+      }
+      for (const item of [...t.inbox].reverse()) {
+        const m = STORY.find(entry => entry.id === item.id);
+        const contact = CONTACTS[m.from];
+        const row = el('article','story-row');
+        const avatar = el('img','story-avatar');
+        avatar.alt = '';
+        avatar.src = iconUrl('contact:' + contact.look);
+        const body = el('div');
+        body.append(el('b','',contact.name), el('small','', 'Dan ' + item.day + ' · ' + formatClock(item.clock)),
+          el('p','',m.text.replace('{ime}', () => s.farmer.name).replace('{hours}', STORY_JOB.hours).replace('{pay}', STORY_JOB.pay / zl(1))));
+        row.append(avatar, body);
+        if (item.id === 'offer' && !t.choice) job.prepend(row);
+        else rows.push(row);
+      }
+      return rows;
+    });
+  }
+
   function phone(s) {
     ui.clock = s.clock;
     els.phone.hidden = !ui.phoneOpen;
@@ -1088,8 +1129,15 @@ export function createUI(cb) {
       ui.unread = 0;
       els.feed.scrollTop = els.feed.scrollHeight;
     }
-    setText(els.phoneBtnBadge, badgeText(ui.unread));
-    els.phoneBtnBadge.hidden = !ui.unread;
+    const reading = ui.phoneOpen && ui.phoneTab === 'story';
+    if (reading) s.story.seen = s.story.inbox.length;
+    const unread = s.story.inbox.length - s.story.seen;
+    setText($('story-badge'), badgeText(unread));
+    $('story-badge').hidden = !unread;
+    $('phone-story').hidden = !reading;
+    if (reading) messages(s);
+    setText(els.phoneBtnBadge, badgeText(ui.unread + unread));
+    els.phoneBtnBadge.hidden = !(ui.unread + unread);
     els.bagCard.hidden = !bagShown();
     els.bagBtn.classList.toggle('on', bagShown());
     if (!ui.phoneOpen) return;
