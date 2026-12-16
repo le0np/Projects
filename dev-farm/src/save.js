@@ -1,4 +1,4 @@
-import { IDLE, IDLE_FEED } from "./data.js";
+import { DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
 import { FARMER_OPTIONS, NAME_LIMIT, FAIR, ROADMAP } from "./data.js";
 import { checkRoadmap } from "./sim.js";
 // Turning state into a string and back. Anything unexpected falls back to safe values.
@@ -61,9 +61,10 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
+  if (d.version >= 13 && Object.hasOwn(DIFFICULTY, d.difficulty)) s.difficulty = d.difficulty;
   const big = Number.MAX_SAFE_INTEGER;
   s.day = int(d.day, 1, 1e6, 1);
   s.clock = num(d.clock, DAY_START, PASS_OUT - 1, DAY_START);
@@ -252,7 +253,7 @@ export function deserialize(raw) {
         if (order.packed && Array.isArray(o.items)) {
           order.items = o.items.slice(0, 6).filter((it) => it && isSellable(it.id)).map((it) => ({ id: it.id, n: int(it.n, 1, 999, 1) }));
         }
-        order.pay = orderPay(order);
+        order.pay = orderPay(order, s);
         // a parcel on its way to the post office in the van
         if (order.packed && o.carried === 'van' && s.market.trips.van?.parcels) order.carried = 'van';
         return order;
@@ -306,6 +307,7 @@ export function deserialize(raw) {
   s.stats.harvested = int(d.stats?.harvested, 0, big, 0);
   s.stats.sold = int(d.stats?.sold, 0, big, 0);
   restoreRoadmap(s, d);
+  if (s.roadmap.score !== null) s.fairDifficulty = Object.hasOwn(DIFFICULTY, d.fairDifficulty) ? d.fairDifficulty : s.difficulty;
   return { state: s, restored: true, migrated: d.version < 10 };
 }
 

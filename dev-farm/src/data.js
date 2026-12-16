@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
 
@@ -586,3 +586,13 @@ export const IDLE_FEED = [
   ['UpWerk', 'Sajam je sutra. Ima li tko predložak za govor zahvale?', s => s.day === s.roadmap.fairDay - 1],
   ['Developeri HR (Relaxed)', s => s.farmer.name + ', stižeš na druženje ili opet zalijevaš?'],
 ];
+
+// Ordered from easiest to hardest. Prices in the rest of this file describe Srednje.
+export const DIFFICULTY = {
+  lagano: { label: 'Lagano', description: 'Više novca za početak, manje štete i jeftinija oprema.',
+    start: 50, sale: 1.12, cost: 0.9, wage: 0.8, energy: 0.9, risk: 0.5, medals: [75, 50, 25, 0] },
+  srednje: { label: 'Srednje', description: 'Uobičajen tempo farme. Oko 10 sati do sajma.',
+    start: START_MONEY, sale: 1, cost: 1, wage: 1, energy: 1, risk: 1, medals: FAIR.thresholds },
+  teško: { label: 'Teško', description: 'Manja zarada, skuplji izumi i više štetnika.',
+    start: 20, sale: 0.91, cost: 1.15, wage: 1.2, energy: 1.1, risk: 1.5, medals: [100, 70, 40, 0] },
+};

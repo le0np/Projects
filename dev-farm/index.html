@@ -14,6 +14,8 @@
       <span class="settings-wrap">
         <button id="settings-btn" type="button" class="settings-btn" title="Postavke" aria-haspopup="true">⚙</button>
         <div id="settings" class="settings" hidden>
+          <label>Težina <select id="set-level"></select></label>
+          <small>Na ovoj farmi možeš odabrati samo lakšu razinu.</small>
           <label><input id="set-scroll" type="checkbox"> Farmer skrola kad se dosađuje</label>
           <label><input id="set-bgtime" type="checkbox"> Vrijeme teče i kad igra nije na ekranu</label>
           <p class="muted small">Isključeno: dok je tab skriven, farma stoji. Uključeno: dan ide dalje, kupci kupuju, usjevi rastu.</p>
@@ -99,6 +101,7 @@
       <div class="portrait"><canvas width="24" height="32" aria-label="Pregled farmera"></canvas></div>
       <label>Ime <input id="farmer-name" required autocomplete="off"></label>
       <div id="choices"></div>
+      <fieldset id="levels"><legend>Težina</legend><div id="level-options"></div><p id="level-note" aria-live="polite"></p></fieldset>
       <div class="creator-actions"><button type="button" id="cancel-look">Odustani</button><button type="button" id="shuffle">Nasumično</button><button id="start-farm">Kreni na farmu</button></div>
     </form>
   </dialog>

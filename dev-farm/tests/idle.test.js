@@ -67,5 +67,5 @@ test('v11 retains the farmer and receives an empty feed history', () => {
   assert.equal(state.farmer.name,'Ivo');
   assert.deepEqual(state.scrolling.seen,[]);
   assert.equal(state.scrolling.offered,0);
-  assert.equal(state.version,12);
+  assert.equal(state.version,13);
 });

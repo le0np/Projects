@@ -20,7 +20,7 @@ test('ten days use repeatable inputs and real sales, spending and milestones', (
 });
 
 test('unsupported difficulty cannot silently produce a medium report', () => {
-  assert.throws(() => play('oprezni', 42, 10, 'teško'), /difficulty/);
+  assert.throws(() => play('oprezni', 42, 10, 'nepoznato'), /difficulty/);
 });
 
 test('medium roadmap reaches the fair with a funded expansion and a full exhibit', () => {

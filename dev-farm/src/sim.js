@@ -1,10 +1,10 @@
-import { IDLE, IDLE_FEED } from "./data.js";
+import { DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
 import { DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
 // Pure game rules: no DOM, so all of it runs (and is tested) in Node.
 // Functions mutate the state object and push what happened into an `events` array.
 
 import {
-  SAVE_VERSION, START_MONEY, MAX_ENERGY, BAG_SIZE, CHEST_SIZE, STAND_SIZE, STACK_MAX, zl,
+  SAVE_VERSION, MAX_ENERGY, BAG_SIZE, CHEST_SIZE, STAND_SIZE, STACK_MAX, zl,
   GAME_MIN_PER_SEC, DAY_START, NIGHT_START, PASS_OUT, SLEEP_FROM, SHOP_OPEN, SHOP_CLOSE,
   WALK_SPEED, NPC_SPEED, DRONE_COOLDOWN, DRY_RATE,
   CAN_SIZE, UPGRADES, TANK_SIZE, ENERGY_COST, WORK_SECONDS, COFFEE, EAT_ENERGY,
@@ -42,7 +42,22 @@ export function makePlot() {
 
 const emptySlots = (n) => Array(n).fill(null);
 
-function baseState(seed) {
+// Work in gold or energy units, retaining hundredths for small jobs.
+export function adjusted(s, key, amount) {
+  const factor = DIFFICULTY[s?.difficulty ?? 'srednje'][key];
+  if (key === 'risk') return Math.min(1, amount * factor);
+  return Math.round(amount * factor * 100) / 100;
+}
+
+export function lowerDifficulty(s, difficulty) {
+  const levels = Object.keys(DIFFICULTY);
+  if (!Object.hasOwn(DIFFICULTY, difficulty) || levels.indexOf(difficulty) >= levels.indexOf(s.difficulty)) return false;
+  s.difficulty = difficulty;
+  for (const order of s.online.orders) order.pay = orderPay(order, s);
+  return true;
+}
+
+function baseState(seed, difficulty) {
   const plots = {};
   for (const i of [...PLOTS_A, ...PLOTS_B]) plots[i] = makePlot();
   return {
@@ -50,7 +65,8 @@ function baseState(seed) {
     roadmap: newRoadmap(),
     day: 1,
     clock: DAY_START,
-    money: zl(START_MONEY), // srebrenjaci
+    difficulty,
+    money: zl(DIFFICULTY[difficulty].start), // srebrenjaci
     totalEarned: 0, // srebrenjaci
     energy: MAX_ENERGY,
     tool: 'hand',
@@ -102,8 +118,9 @@ function baseState(seed) {
   };
 }
 
-export function createState(seed = 12345) {
-  const s = baseState(seed);
+export function createState(seed = 12345, difficulty = 'srednje') {
+  if (!Object.hasOwn(DIFFICULTY, difficulty)) throw Error('Invalid difficulty');
+  const s = baseState(seed, difficulty);
   // a few things to pick close to the house, so the woods are discovered on day one
   const [hx, hy] = HOUSE_DOOR;
   const near = [...FOREST_EDGE].sort((a, b) => Math.hypot(a[0] - hx, a[1] - hy) - Math.hypot(b[0] - hx, b[1] - hy)).slice(0, 30);
@@ -151,7 +168,7 @@ export const plotUnlocked = (s, i) => {
 // the next plot of a field to buy (null when the field is all open, or the second field is still wild)
 export const nextPlot = (s, f) => (f === 'b' && !s.upgrades.field2 ? null : PLOT_ORDER[f][s.fieldOpen[f]] ?? null);
 // what the next plot of a field costs (srebrenjaci)
-export const plotPrice = (s, f) => zl(FIELD_PLOTS.price * FIELD_PLOTS.growth ** Math.max(0, s.fieldOpen[f] - FIELD_PLOTS.start));
+export const plotPrice = (s, f) => zl(adjusted(s, 'cost', FIELD_PLOTS.price * FIELD_PLOTS.growth ** Math.max(0, s.fieldOpen[f] - FIELD_PLOTS.start)));
 export function buyPlot(s, f = 'a', events = []) {
   const i = nextPlot(s, f);
   if (i === null) return fail(events, f === 'b' && !s.upgrades.field2 ? 'locked' : 'fieldfull');
@@ -232,7 +249,7 @@ export function setFertTier(s, tier, events = []) {
 // the plot's fertilizer quality: 0 none, 1–3 (old saves stored true)
 const fertTier = (p) => (p.fert === true ? 2 : Number(p.fert) || 0);
 // srebrenjaci per kg
-export const salePrice = (crop, tier) => Math.round(zl(goodById[crop].price) * TIER_PRICE[tier]);
+export const salePrice = (crop, tier, s) => zl(adjusted(s, 'sale', goodById[crop].price * TIER_PRICE[tier]));
 
 export function canAdd(slots, id) {
   return slots.some((it) => it === null || (it.id === id && it.n < STACK_MAX));
@@ -303,11 +320,12 @@ function fail(events, reason, extra = {}) {
 }
 
 function spend(s, cost, events) {
+  cost = adjusted(s, 'energy', cost);
   if (s.energy < cost) {
     fail(events, 'tired');
     return false;
   }
-  s.energy -= cost;
+  s.energy = Math.round((s.energy - cost) * 100) / 100;
   return true;
 }
 
@@ -404,7 +422,7 @@ export function workAct(s, t) {
   if (!act) return null;
   const cost = { clear: ENERGY_COST.clear, harvest: ENERGY_COST.harvest, plant: ENERGY_COST.plant, water: ENERGY_COST.water,
     fertilize: ENERGY_COST.fertilize, mulch: ENERGY_COST.fertilize, refill: 0, chop: CHOP.energy, quarry: QUARRY.energy }[act];
-  return s.energy < cost ? null : act;
+  return s.energy < adjusted(s, 'energy', cost) ? null : act;
 }
 
 const hasMulch = (s) => countWhere(s.bag, (id) => id === 'mulch') > 0;
@@ -771,8 +789,8 @@ function startBuilding(s, id, events) {
   if (!s.upgrades[b.plan]) return fail(events, 'noplan', { what: id });
   if (b.tool && !s.upgrades[b.tool]) return fail(events, 'nohammer', { what: id });
   // say everything that is missing at once, not just the first thing
-  if (s.money < zl(b.price) || !hasMats(s, b) || s.energy < b.energy) {
-    return fail(events, s.money < zl(b.price) ? 'coins' : !hasMats(s, b) ? 'nomats' : 'tired', { need: zl(b.price), what: id, mats: b });
+  if (s.money < zl(adjusted(s, 'cost', b.price)) || !hasMats(s, b) || s.energy < adjusted(s, 'energy', b.energy)) {
+    return fail(events, s.money < zl(adjusted(s, 'cost', b.price)) ? 'coins' : !hasMats(s, b) ? 'nomats' : 'tired', { need: zl(adjusted(s, 'cost', b.price)), what: id, mats: b });
   }
   s.farmer.busy = { what: id, left: b.seconds, total: b.seconds };
   s.farmer.dir = 'up';
@@ -797,14 +815,14 @@ export function chopProblem(s, x, y) {
   if (!s.upgrades.axe) return 'noaxe';
   if (charAt(x, y) !== 't') return 'notree';
   if (s.chopped[idx(x, y)] === s.day) return 'chopped';
-  if (s.energy < CHOP.energy) return 'tired';
+  if (s.energy < adjusted(s, 'energy', CHOP.energy)) return 'tired';
   if (spaceFor(s.bag, 'wood') < CHOP.wood) return 'bagfull';
   return null;
 }
 function chopTree(s, x, y, events) {
   const problem = chopProblem(s, x, y);
   if (problem) return fail(events, problem);
-  s.energy -= CHOP.energy;
+  s.energy -= adjusted(s, 'energy', CHOP.energy);
   s.chopped[idx(x, y)] = s.day;
   addItem(s.bag, 'wood', CHOP.wood);
   events.push({ type: 'chopped', x, y, n: CHOP.wood });
@@ -815,7 +833,7 @@ export const quarryToday = (s) => (s.quarry.day === s.day ? s.quarry.n : 0);
 export function quarryProblem(s) {
   if (!s.upgrades.hammer) return 'nohammer';
   if (quarryToday(s) >= QUARRY.daily) return 'quarrydone';
-  if (s.energy < QUARRY.energy) return 'tired';
+  if (s.energy < adjusted(s, 'energy', QUARRY.energy)) return 'tired';
   if (spaceFor(s.bag, 'stone') < QUARRY.stone) return 'bagfull';
   return null;
 }
@@ -823,7 +841,7 @@ function breakStone(s, events) {
   const problem = quarryProblem(s);
   if (problem) return fail(events, problem, { daily: QUARRY.daily });
   const n = Math.min(QUARRY.stone, QUARRY.daily - quarryToday(s));
-  s.energy -= QUARRY.energy;
+  s.energy -= adjusted(s, 'energy', QUARRY.energy);
   s.quarry = { day: s.day, n: quarryToday(s) + n };
   addItem(s.bag, 'stone', n);
   events.push({ type: 'quarried', n, left: QUARRY.daily - s.quarry.n });
@@ -1100,9 +1118,10 @@ export const matsText = (need) => (need ? Object.entries(MATERIALS).filter(([m])
 export function costNeeds(s, cost) {
   if (!cost) return [];
   const out = [];
-  if (cost.price) out.push({ what: 'money', need: zl(cost.price), have: s.money });
+  if (cost.silver) out.push({ what: 'money', need: cost.silver, have: s.money });
+  else if (cost.price) out.push({ what: 'money', need: zl(adjusted(s, 'cost', cost.price)), have: s.money });
   for (const m of Object.keys(MATERIALS)) if (cost[m]) out.push({ what: m, need: cost[m], have: matCount(s, m), where: MATERIAL_SOURCE[m] });
-  if (cost.energy) out.push({ what: 'energy', need: cost.energy, have: Math.floor(s.energy) });
+  if (cost.energy) out.push({ what: 'energy', need: adjusted(s, 'energy', cost.energy), have: s.energy });
   if (cost.tool) out.push({ what: 'tool', id: cost.tool, need: 1, have: s.upgrades[cost.tool] ? 1 : 0, where: 'Dostava → Alati' });
   for (const n of out) n.ok = n.have >= n.need;
   return out;
@@ -1125,7 +1144,7 @@ export function canCraft(s, id) {
   if (r.once && owns(s, r.once)) return 'owned';
   if (r.requires && !owns(s, r.requires)) return 'requires';
   if (r.mats && !hasMats(s, r.mats)) return 'nomats';
-  if (s.money < zl(r.price)) return 'coins';
+  if (s.money < zl(adjusted(s, 'cost', r.price))) return 'coins';
   if (r.gives && spaceFor(s.bag, r.gives) < recipeAmount(s, r)) return 'bagfull';
   return null;
 }
@@ -1134,7 +1153,7 @@ export function craft(s, id, events = []) {
   const problem = canCraft(s, id);
   if (problem) return fail(events, problem, { recipe: id });
   const r = recipeById[id];
-  s.money -= zl(r.price);
+  s.money -= zl(adjusted(s, 'cost', r.price));
   if (r.mats) useMats(s, r.mats);
   if (r.gives) addItem(s.bag, r.gives, recipeAmount(s, r));
   if (r.once) s.upgrades[r.once] = true;
@@ -1157,15 +1176,15 @@ export function upgradeProblem(s, line) {
   const step = nextStep(s, line);
   if (!step) return 'max';
   if (!hasMats(s, step)) return 'nomats';
-  if (s.money < zl(step.price)) return 'coins';
+  if (s.money < zl(adjusted(s, 'cost', step.price))) return 'coins';
   return null;
 }
 
 export function upgrade(s, line, events = []) {
   const problem = upgradeProblem(s, line);
   const step = nextStep(s, line);
-  if (problem) return fail(events, problem, { line, mats: step, need: step && zl(step.price) });
-  s.money -= zl(step.price);
+  if (problem) return fail(events, problem, { line, mats: step, need: step && zl(adjusted(s, 'cost', step.price)) });
+  s.money -= zl(adjusted(s, 'cost', step.price));
   useMats(s, step);
   s.levels[line]++;
   if (line === 'can') s.water = canSize(s);
@@ -1602,7 +1621,7 @@ function sellOne(s, slots, [lo, hi], events, extra = 0) {
   const it = slots[slot];
   const { crop, tier } = parseItem(it.id);
   const qty = Math.min(it.n, lo + Math.floor(rand(s) * (hi - lo + 1)));
-  const money = Math.round(salePrice(crop, tier) * qty * (1 + extra));
+  const money = Math.round(salePrice(crop, tier, s) * qty * (1 + extra));
   it.n -= qty;
   if (it.n === 0) slots[slot] = null;
   s.stats.sold += qty;
@@ -1783,7 +1802,7 @@ export function goWork(s, events = []) {
 function startGigWork(s, events) {
   const g = s.gigs.active;
   if (!g) return { ok: false };
-  if (s.energy < g.energy) return fail(events, 'tired');
+  if (s.energy < adjusted(s, 'energy', g.energy)) return fail(events, 'tired');
   s.farmer.busy = { what: 'gig', left: g.left, total: gigSeconds(g.hours) };
   s.farmer.dir = 'up';
   events.push({ type: 'gigstart', title: g.title });
@@ -1793,7 +1812,7 @@ function startGigWork(s, events) {
 function finishGig(s, events) {
   const g = s.gigs.active;
   s.gigs.active = null;
-  s.energy = Math.max(0, s.energy - g.energy);
+  s.energy = Math.max(0, s.energy - adjusted(s, 'energy', g.energy));
   if (g.online) {
     // own work on the farm's web presence: nothing paid now, online orders later
     s.online.channels[g.online] = true;
@@ -1841,7 +1860,7 @@ function onlineGoods(s) {
 
 // An online order pays for what is in the parcel (a better class at its own price) plus the markup;
 // before packing, the least it can pay (everything in the class asked for).
-export const orderPay = (o) => goodsPay(o.crop, o.items?.length ? o.items : [{ id: cropItem(o.crop, o.tier), n: o.kg }], ONLINE.markup);
+export const orderPay = (o, s) => goodsPay(o.crop, o.items?.length ? o.items : [{ id: cropItem(o.crop, o.tier), n: o.kg }], ONLINE.markup, s);
 
 // Every morning: orders not posted in time are lost (a packed parcel goes back to the chest),
 // then every channel built may bring a new order.
@@ -1862,7 +1881,7 @@ function onlineOrders(s, events) {
       id: s.nextId++, who: pick(ONLINE.who), crop: g.crop, kg: between(g.n), tier: g.tier ?? pick(ONLINE.minTier),
       due: s.day + between(ONLINE.days), packed: false, items: [],
     };
-    o.pay = orderPay(o);
+    o.pay = orderPay(o, s);
     s.online.orders.push(o);
     events.push({ type: 'onlineorder', via: c.id, ...o });
   }
@@ -1877,7 +1896,7 @@ export function packOrder(s, id, events = []) {
   if (!spend(s, ONLINE.packEnergy, events)) return { ok: false, reason: 'tired' };
   o.items = orderPick(s, o);
   for (const it of o.items) takeWhere(s.bag, (x) => x === it.id, it.n);
-  o.pay = orderPay(o);
+  o.pay = orderPay(o, s);
   o.packed = true;
   events.push({ type: 'packed', ...o });
   return { ok: true };
@@ -1897,7 +1916,7 @@ function packerRun(s, events) {
   if (!s.online.packer || !hasWebshop(s)) return;
   const can = s.online.orders.filter((o) => !o.packed && requestHave(s, o, s.chest) >= o.kg);
   if (!can.length) return;
-  const wage = zl(ONLINE.packer.wage);
+  const wage = zl(adjusted(s, 'wage', ONLINE.packer.wage));
   if (s.money < wage) {
     fail(events, 'coins', { who: 'packer', need: wage });
     return;
@@ -1908,7 +1927,7 @@ function packerRun(s, events) {
     if (requestHave(s, o, s.chest) < o.kg) continue; // two orders for the same thing
     o.items = orderPick(s, o, s.chest);
     for (const it of o.items) takeWhere(s.chest, (x) => x === it.id, it.n);
-    o.pay = orderPay(o);
+    o.pay = orderPay(o, s);
     o.packed = true;
     n++;
   }
@@ -1989,7 +2008,7 @@ function endFishing(s, events, reason) {
 function fishStep(s, dt, events) {
   const b = s.farmer.busy;
   // sitting by the water is light work: a little energy every hour
-  s.energy = Math.max(0, s.energy - (FISHING.energyPerHour * dt * GAME_MIN_PER_SEC) / 60);
+  s.energy = Math.max(0, s.energy - (adjusted(s, 'energy', FISHING.energyPerHour) * dt * GAME_MIN_PER_SEC) / 60);
   if (s.clock >= FISHING.until) return endFishing(s, events, 'dark');
   if (s.energy <= 0) return endFishing(s, events, 'tired');
   b.next -= dt;
@@ -2119,7 +2138,7 @@ export function patPet(s, events = []) {
 function pests(s, events) {
   if (s.day < PESTS.from) return;
   const between = ([a, b]) => a + Math.floor(rand(s) * (b - a + 1));
-  if (rand(s) < PESTS.crows.chance) {
+  if (rand(s) < adjusted(s, 'risk', PESTS.crows.chance)) {
     const growing = Object.keys(s.plots).map(Number).filter((i) => {
       const p = s.plots[i];
       return p.crop && !p.rotten && p.progress < 1 && !p.pecked && plotUnlocked(s, i);
@@ -2135,7 +2154,7 @@ function pests(s, events) {
       }
     }
   }
-  if (rand(s) < PESTS.mice.chance) {
+  if (rand(s) < adjusted(s, 'risk', PESTS.mice.chance)) {
     const stacks = s.chest.map((it, k) => [it, k]).filter(([it]) => it && parseItem(it.id)?.kind === 'crop');
     if (stacks.length) {
       if (s.pet?.kind === 'cat') events.push({ type: 'mice', n: 0, caught: true, name: s.pet.name });
@@ -2156,7 +2175,7 @@ function agingChest(s, events) {
   let n = 0;
   s.chest.forEach((it, k) => {
     const p = it && parseItem(it.id);
-    if (!p || p.kind !== 'crop' || p.tier <= 1 || rand(s) >= CHEST_DECAY) return;
+    if (!p || p.kind !== 'crop' || p.tier <= 1 || rand(s) >= adjusted(s, 'risk', CHEST_DECAY)) return;
     s.chest[k] = { id: cropItem(p.crop, p.tier - 1), n: it.n };
     n++;
   });
@@ -2168,10 +2187,10 @@ function agingChest(s, events) {
 export const dayName = (day) => DAY_NAMES[(day - 1) % 7];
 export const dayNameGen = (day) => DAY_NAMES_GEN[(day - 1) % 7];
 // What the goods are worth at the stand (each unit at its own class) plus a share on top.
-export const goodsPay = (crop, items, extra) =>
-  Math.round(items.reduce((a, it) => a + salePrice(crop, parseItem(it.id).tier) * it.n, 0) * (1 + extra));
+export const goodsPay = (crop, items, extra, s) =>
+  Math.round(items.reduce((a, it) => a + salePrice(crop, parseItem(it.id).tier, s) * it.n, 0) * (1 + extra));
 // A stand order pays for what is handed over plus the bonus; without items, the least it can pay.
-export const requestPay = (r, items = [{ id: cropItem(r.crop, r.tier), n: r.kg }]) => goodsPay(r.crop, items, REQUESTS.bonus);
+export const requestPay = (r, items = [{ id: cropItem(r.crop, r.tier), n: r.kg }], s) => goodsPay(r.crop, items, REQUESTS.bonus, s);
 
 function customerRequests(s, events) {
   const missed = s.requests.filter((r) => r.due < s.day);
@@ -2219,7 +2238,7 @@ export function fulfillRequest(s, id, events = []) {
   const items = orderPick(s, r);
   for (const it of items) takeWhere(s.bag, (x) => x === it.id, it.n);
   s.requests.splice(k, 1);
-  const pay = requestPay(r, items);
+  const pay = requestPay(r, items, s);
   addMoney(s, pay, events);
   events.push({ type: 'requestdone', ...r, pay });
   return { ok: true, pay };
@@ -2281,8 +2300,8 @@ const tooLate = (s, who) => s.clock + tripMinutes(who) >= MARKET.close;
 
 export function rentStall(s, events = []) {
   if (s.market.stall) return fail(events, 'owned');
-  if (s.money < zl(MARKET.stall)) return fail(events, 'coins', { need: zl(MARKET.stall) });
-  s.money -= zl(MARKET.stall);
+  if (s.money < zl(adjusted(s, 'cost', MARKET.stall))) return fail(events, 'coins', { need: zl(adjusted(s, 'cost', MARKET.stall)) });
+  s.money -= zl(adjusted(s, 'cost', MARKET.stall));
   s.market.stall = true;
   events.push({ type: 'stallrented' });
   return { ok: true };
@@ -2290,8 +2309,8 @@ export function rentStall(s, events = []) {
 
 export function buyVan(s, events = []) {
   if (s.market.van) return fail(events, 'owned');
-  if (s.money < zl(MARKET.van)) return fail(events, 'coins', { need: zl(MARKET.van) });
-  s.money -= zl(MARKET.van);
+  if (s.money < zl(adjusted(s, 'cost', MARKET.van))) return fail(events, 'coins', { need: zl(adjusted(s, 'cost', MARKET.van)) });
+  s.money -= zl(adjusted(s, 'cost', MARKET.van));
   s.market.van = true;
   events.push({ type: 'vanbought' });
   return { ok: true };
@@ -2318,7 +2337,7 @@ export function farmerTripProblem(s) {
 export function vanPlan(s) {
   const market = Boolean(s.market.stall && countWhere(s.cargo, isSellable) && !tooLate(s, 'van'));
   const parcels = s.clock + MARKET.drive < ONLINE.postClose ? parcelsReady(s) : 0;
-  return { market, parcels, wage: (market ? zl(MARKET.wage) : 0) + (parcels ? zl(MARKET.postWage) : 0) };
+  return { market, parcels, wage: (market ? zl(adjusted(s, 'wage', MARKET.wage)) : 0) + (parcels ? zl(adjusted(s, 'wage', MARKET.postWage)) : 0) };
 }
 
 // Why the van can't go now (null = it can).
@@ -2341,7 +2360,7 @@ export function vanTripProblem(s) {
 // The farmer walks up the road with the bag; the trip starts where the road leaves the map.
 export function goToMarket(s, events = []) {
   const problem = farmerTripProblem(s);
-  if (problem) return fail(events, problem, { need: zl(MARKET.wage) });
+  if (problem) return fail(events, problem, { need: zl(adjusted(s, 'wage', MARKET.wage)) });
   const r = command(s, TOWN_EXIT[0], TOWN_EXIT[1], 'auto', events);
   if (!r.ok) return r;
   if (s.farmer.path.length) s.farmer.task = { type: 'town' };
@@ -2364,7 +2383,7 @@ function leaveForTown(s, events, post = false) {
 export function sendVan(s, events = []) {
   const problem = vanTripProblem(s);
   const plan = vanPlan(s);
-  if (problem) return fail(events, problem, { need: plan.wage || zl(MARKET.wage), who: 'van' });
+  if (problem) return fail(events, problem, { need: plan.wage || zl(adjusted(s, 'wage', MARKET.wage)), who: 'van' });
   s.money -= plan.wage;
   // post: no market today, straight back from the post office; parcels: the packed ones ride along
   s.market.trips.van = { ...newTrip('van'), ...(plan.market ? {} : { post: true }), ...(plan.parcels ? { parcels: true } : {}) };
@@ -2488,13 +2507,13 @@ function build(s, dt, events) {
   }
   const bld = BUILDINGS[b.what];
   if (bld) {
-    if (s.money < zl(bld.price) || s.energy < bld.energy || !hasMats(s, bld)) {
-      fail(events, s.money < zl(bld.price) ? 'coins' : !hasMats(s, bld) ? 'nomats' : 'tired', { need: zl(bld.price), what: b.what, mats: bld });
+    if (s.money < zl(adjusted(s, 'cost', bld.price)) || s.energy < adjusted(s, 'energy', bld.energy) || !hasMats(s, bld)) {
+      fail(events, s.money < zl(adjusted(s, 'cost', bld.price)) ? 'coins' : !hasMats(s, bld) ? 'nomats' : 'tired', { need: zl(adjusted(s, 'cost', bld.price)), what: b.what, mats: bld });
       return;
     }
     useMats(s, bld);
-    s.money -= zl(bld.price);
-    s.energy -= bld.energy;
+    s.money -= zl(adjusted(s, 'cost', bld.price));
+    s.energy -= adjusted(s, 'energy', bld.energy);
     if (b.what === 'coop') s.coop.built = true;
     else s.upgrades[b.what] = true;
     events.push({ type: 'built', what: b.what });
@@ -2605,7 +2624,7 @@ export function exhibit(s, crop, events = []) {
   return true;
 }
 
-export const medalIndex = score => FAIR.thresholds.findIndex(t => score >= t);
+export const medalIndex = (score, s) => DIFFICULTY[s?.fairDifficulty ?? s?.difficulty ?? 'srednje'].medals.findIndex(t => score >= t);
 
 export function checkRoadmap(s, events = [], migrating = false) {
   const r = s.roadmap;
@@ -2629,7 +2648,11 @@ export function checkRoadmap(s, events = [], migrating = false) {
   if (v.attend) {
     const factors = [v.fruit / FAIR.fruit, (v.fruit + Number(v.food)) / (FAIR.fruit + 1),
       Number(v.food), v.rep / 100, v.income / FAIR.income];
-    r.score = Math.round(FAIR.weights.reduce((sum, w, i) => sum + w * Math.min(1, factors[i]), 0));
+    const points = FAIR.weights.reduce((sum, w, i) => sum + w * Math.min(1, factors[i]), 0);
+    // A perfect-score medal requires full credit in every category.
+    r.score = DIFFICULTY[s.difficulty].medals[0] === 100 && points < 100
+      ? Math.min(99, Math.round(points)) : Math.round(points);
+    s.fairDifficulty = s.difficulty;
     r.pending = true;
     events.push({ type: 'fair', score: r.score });
   }
