@@ -1,4 +1,4 @@
-import { FARMER_OPTIONS, NAME_LIMIT } from './data.js';
+import { DIFFICULTY, FARMER_OPTIONS, NAME_LIMIT } from './data.js';
 import { farmerImage } from './render.js';
 
 const labels = { hair: 'Frizura', hairColor: 'Boja kose', outfit: 'Odjeća', hat: 'Šešir' };
@@ -8,6 +8,24 @@ export const editing = () => dialog.open;
 export function editFarmer(farmer, fresh, apply) {
   const get = id => document.getElementById(id);
   const draft = {};
+  const options = get('level-options');
+  get('levels').hidden = !fresh;
+  options.replaceChildren();
+  function describe(level) {
+    get('level-note').textContent = level.description + ' Početak · ' + level.start + ' zl';
+  }
+  for (const [id, level] of Object.entries(DIFFICULTY)) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'difficulty';
+    radio.value = id;
+    radio.checked = id === 'srednje';
+    radio.onchange = () => describe(level);
+    label.append(radio, level.label);
+    options.append(label);
+  }
+  describe(DIFFICULTY.srednje);
   const input = get('farmer-name');
   input.value = farmer.name;
   input.maxLength = NAME_LIMIT;
@@ -46,7 +64,7 @@ export function editFarmer(farmer, fresh, apply) {
   get('farmer-form').onsubmit = event => {
     event.preventDefault();
     dialog.close();
-    apply({ ...draft, name: input.value.trim() });
+    apply({ ...draft, name: input.value.trim() }, options.querySelector(':checked').value);
   };
   const ctx = dialog.querySelector('canvas').getContext('2d');
   let step = 0;

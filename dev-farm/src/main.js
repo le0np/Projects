@@ -1,5 +1,5 @@
-import { idleSession, scrollPhone } from './sim.js';
-import { IDLE } from './data.js';
+import { adjusted, lowerDifficulty, idleSession, scrollPhone } from './sim.js';
+import { DIFFICULTY, IDLE } from './data.js';
 import { editing, editFarmer } from "./creator.js";
 import { showFair, showLog } from "./road-ui.js";
 import { exhibit, checkRoadmap } from "./sim.js";
@@ -61,9 +61,9 @@ function buildingNeeds(id) {
   const b = BUILDINGS[id];
   const what = { well: 'bunar', coop: 'popravak kokošinjca' }[id] ?? b.name.toLowerCase();
   const missing = costNeeds(state, b).filter((n) => !n.ok).map((n) => (n.what === 'money' ? `još ${formatMoney(n.need - n.have)}`
-    : n.what === 'energy' ? `snage (${b.energy} ⚡)` : n.what === 'tool' ? 'čekić' : `${n.need - n.have} ${MATERIALS[n.what].gen}`));
+    : n.what === 'energy' ? `snage (${adjusted(state, 'energy', b.energy)} ⚡)` : n.what === 'tool' ? 'čekić' : `${n.need - n.have} ${MATERIALS[n.what].gen}`));
   const where = [...new Set(costNeeds(state, b).filter((n) => !n.ok && n.where).map((n) => n.where))];
-  return `Za ${what} trebam ${formatMoney(zl(b.price))}, ${matsText(b)} i ${b.energy} ⚡. Fali mi ${missing.join(', ')}.${where.length ? ` (${where.join('; ')})` : ''}`;
+  return `Za ${what} trebam ${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${matsText(b)} i ${adjusted(state, 'energy', b.energy)} ⚡. Fali mi ${missing.join(', ')}.${where.length ? ` (${where.join('; ')})` : ''}`;
 }
 
 function farmerSays(e) {
@@ -510,7 +510,7 @@ function report(events) {
         const bld = Object.entries(BUILDINGS).find(([, b]) => b.plan === e.recipe);
         if (bld) {
           const [id, b] = bld;
-          const cost = `${formatMoney(zl(b.price))}, ${b.wood} drva, ${b.stone} kamena i ${b.energy} ⚡`;
+          const cost = `${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${b.wood} drva, ${b.stone} kamena i ${adjusted(state, 'energy', b.energy)} ⚡`;
           ui.say(id === 'well' ? `Plan bunara je gotov! Za zidanje trebam ${cost}. Zida se na gradilištu kod kuće.`
             : `Plan je gotov! Za popravak kokošinjca trebam ${cost}.`, 'happy');
           ui.notify(`📐 ${r.name}: gradnja košta ${cost}. Klikni gradilište kad sve imaš (popis je i na radnom stolu).`, 'info');
@@ -563,10 +563,37 @@ function phoneTitle() {
   document.querySelector('.phone-title').textContent = '📱 ' + state.farmer.name;
 }
 
+const levelSelect = document.getElementById('set-level');
+function displayLevel() {
+  const levels = Object.keys(DIFFICULTY);
+  levelSelect.replaceChildren(...levels.map((id, i) => {
+    const option = new Option(DIFFICULTY[id].label, id);
+    option.disabled = i > levels.indexOf(state.difficulty);
+    return option;
+  }));
+  levelSelect.value = state.difficulty;
+  levelSelect.disabled = state.difficulty === levels[0];
+}
+levelSelect.onchange = () => {
+  const id = levelSelect.value;
+  if (window.confirm('Prijeći na ' + DIFFICULTY[id].label + '? Povratak na težu razinu nije moguć. Novac na računu ostaje isti.') &&
+      lowerDifficulty(state, id)) {
+    save();
+    ui.notify('Nova težina · ' + DIFFICULTY[id].label, 'ok');
+    refresh();
+  }
+  displayLevel();
+};
+
 function customize(fresh) {
   creating = fresh;
   document.getElementById('settings').hidden = true;
-  editFarmer(state.farmer, fresh, look => {
+  editFarmer(state.farmer, fresh, (look, level) => {
+    if (fresh) {
+      state.difficulty = level;
+      state.money = zl(DIFFICULTY[level].start);
+      displayLevel();
+    }
     Object.assign(state.farmer, look);
     creating = false;
     phoneTitle();
@@ -1054,6 +1081,7 @@ if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroakti
 if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
 else customize(true);
 phoneTitle();
+displayLevel();
 ui.setSettings(settings);
 ui.setLayout({ order: toolOrder(settings.toolOrder), keys });
 refresh();

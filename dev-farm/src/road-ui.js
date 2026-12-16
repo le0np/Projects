@@ -1,4 +1,4 @@
-import { ROADMAP, FAIR, zl } from './data.js';
+import { DIFFICULTY, ROADMAP, FAIR, zl } from './data.js';
 import { goodById, medalIndex, parseItem, roadmapValues } from './sim.js';
 
 const dialog = () => document.getElementById('road-dialog');
@@ -17,7 +17,7 @@ export function renderRoad(s) {
     '<h3>Sajamski sanduk</h3>',
     'Trajno izdvoji iz torbe po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja.',
     'U sanduku · ' + (r.box.map(id => goodById[id].name).join(', ') || 'prazno'),
-  ] : ['<h3>Release v1.0 ✔</h3>', FAIR.medals[medalIndex(r.score)] + ' · ' + r.score + '/100'];
+  ] : ['<h3>Release v1.0 ✔</h3>', FAIR.medals[medalIndex(r.score, s)] + ' · ' + r.score + '/100'];
   if (r.score === null) {
     const stock = new Map();
     for (const item of s.bag) {
@@ -73,11 +73,11 @@ export function showFair(s, save) {
   if (d.open) d.close();
   d.dataset.fair = 'true';
   d.oncancel = e => e.preventDefault();
-  const medal = medalIndex(r.score);
+  const medal = medalIndex(r.score, s);
   const inventions = ['pump', 'drone', 'replant', 'ads'].filter(k => s.upgrades[k]).length +
     s.sprinklers.length + Object.values(s.online.channels).filter(Boolean).length;
   d.innerHTML = '<canvas width="144" height="40"></canvas><h2>Seoski sajam · dan ' + s.day +
-    '</h2><p>Bravo! ' + FAIR.medals[medal] + ' · ' + r.score + '/100</p><p>Zarada ' +
+    '</h2><p>Bravo! ' + FAIR.medals[medal] + ' · ' + DIFFICULTY[s.fairDifficulty ?? s.difficulty].label + ' · ' + r.score + '/100</p><p>Zarada ' +
     s.totalEarned / zl(1) + ' zl · Berba ' + r.kg + ' kg · Klasa ' + ('★'.repeat(r.best) || '—') +
     '</p><p>Izumi ' + inventions + ' · Igranje ' + duration(r.seconds) + '</p><button>Nastavi igrati</button>';
   d.querySelector('h2').prepend(s.farmer.name + ' · ');

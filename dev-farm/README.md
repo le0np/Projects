@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v50 igriva)
+**Status:** 🚧 u izradi (v51 igriva)
 
 ## Pokretanje
 
@@ -187,7 +187,9 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 ## Simulacija ekonomije
 
-Pokreni `npm run balance` ili `npm run balance -- --difficulty srednje` iz mape dev-farm. Node pokreće tri strategije za seedove 7, 42 i 101 bez preglednika. Ispisuje Markdown i zamjenjuje izvještaj za današnji UTC datum u `docs/balance/`. Do #26 podržana je samo srednja težina.
+Pri izradi farmera odaberi Lagano (50 zl), Srednje (30 zl) ili Teško (20 zl). Stare farme i cijene u ovom vodiču odgovaraju razini Srednje. U postavkama možeš trajno prijeći na lakšu razinu bez promjene salda. Cijene, utrošak energije, štetočine, kvarenje i pragovi medalja ovise o razini. Dan i rast usjeva traju jednako, a sajam je uvijek 60. dana.
+
+Pokreni `npm run balance` za [sve tri težine](docs/balance/2026-12-16-tezine.md) ili `npm run balance -- --difficulty teško` za jednu (lagano, srednje, teško). Node pokreće tri strategije za seedove 7, 42 i 101 te zapisuje izvještaj s datumom i oznakom težine u `docs/balance/`.
 
 [Usporedba triju strategija](docs/balance/2026-12-16.md) prati saldo, udio neiskorištenog novca i prosječan dnevni prihod po fazi. Strategija `roadmap` ulaže u svih pet sprintova. Za Betu otvori 17 parcela, za Scale pošalji 8 paketa, a za zadnji sprint zaradi ukupno 6000 zl. Sajam se održava neovisno o ispunjenju tih ciljeva.
 

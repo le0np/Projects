@@ -1,6 +1,6 @@
 // Run the same clock, paths, queues and transactions as the browser.
 import * as sim from '../src/sim.js';
-import { FAIR, COMPOST_KG, MARKET, BUILDINGS, ONLINE, FISH, ROADMAP, SEED_PACK, CHOP, zl, GAME_MIN_PER_SEC, PASS_OUT } from '../src/data.js';
+import { DIFFICULTY, FAIR, COMPOST_KG, MARKET, BUILDINGS, ONLINE, FISH, ROADMAP, SEED_PACK, CHOP, zl, GAME_MIN_PER_SEC, PASS_OUT } from '../src/data.js';
 import { MAP, LOT, COOP_AREA, STAND, HOUSE_DOOR } from '../src/world.js';
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -16,12 +16,12 @@ const empty = () => Object.fromEntries([...income,...costs].map(k => [k,0]));
 const sum = (row, keys) => keys.reduce((n,k) => n + row[k], 0);
 
 export function play(strategy, seed, days = 60, difficulty = 'srednje') {
-  if (difficulty !== 'srednje') throw Error('Do #26 dostupno je samo --difficulty srednje.');
+  if (!Object.hasOwn(DIFFICULTY, difficulty)) throw Error('Odaberi --difficulty lagano, srednje ili teško.');
   if (!strategies.includes(strategy) || !Number.isInteger(seed) || seed < 1 || seed >= 2147483647 ||
       !Number.isInteger(days) || days < 1 || days > 60) throw Error('Neispravna strategija, seed ili broj dana.');
   const roadmap = strategy === 'roadmap';
   const market = roadmap || strategy === 'tržnica';
-  const s = sim.createState(seed), f = s.farmer;
+  const s = sim.createState(seed,difficulty), f = s.farmer;
   const startMoney = s.money;
   const rows = [], ledger = phases.map(empty);
   const count = id => sim.countWhere(s.bag, k => k === id);
@@ -38,7 +38,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
         if (e.type === 'gigdone') row.honorarci += e.pay;
         if (e.type === 'posted') row.web += e.money;
         if (e.type === 'sprint') row.nagrade += zl(e.reward);
-        if (e.type === 'built' && BUILDINGS[e.what]) row.zgrade += zl(BUILDINGS[e.what].price);
+        if (e.type === 'built' && BUILDINGS[e.what]) row.zgrade += zl(sim.adjusted(s, 'cost', BUILDINGS[e.what].price));
       }
     }
     function action(kind, fn, ...args) {
@@ -82,6 +82,11 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       transfer('bag','chest',id => !sim.isSellable(id));
     if (roadmap && visit(11,8)) transfer('chest','bag',sim.isSellable);
     if (!roadmap && s.chest.some(Boolean) && visit(11,8)) transfer('chest','bag', () => true);
+    // If field work would leave too little energy, build the well before harvesting.
+    if (market && !u.well && s.coop.built && s.fieldOpen.a >= 15 && s.money >= zl(sim.adjusted(s,"cost",BUILDINGS.well.price))) {
+      if (visit(11,8)) transfer("chest","bag",id => id === "wood" || id === "stone");
+      visit(15,6);
+    }
     job('harvest');
     if (s.coop.built && visit(COOP_AREA.x, COOP_AREA.y) && s.coop.feed < 3) {
       const i = s.bag.findIndex(it => it && sim.isSellable(it.id) && sim.parseItem(it.id).crop !== 'egg');
@@ -107,7 +112,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
     if (market && (sellable() || s.online.orders.some(o => o.packed)) && s.roadmap.stand >= zl(20) && visit(LOT.x,LOT.y)) {
       for (const order of s.online.orders) if (!order.packed) action(null,sim.packOrder,order.id);
       if (!s.market.stall) action('klupa',sim.rentStall);
-      if (expand && !s.market.van && u.field2 && u.coldroom && s.money > zl(MARKET.van + 90)) {
+      if (expand && !s.market.van && u.field2 && u.coldroom && s.money > zl(sim.adjusted(s, 'cost', MARKET.van) + 90)) {
         action('izumi',sim.buyVan);
         action(null,sim.hireWorker,true);
       }
@@ -140,7 +145,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
     if (active() && u.axe && count('wood') < wood) {
       s.tool = 'axe';
       for (const [x,y] of trees) {
-        if (!active() || count('wood') >= wood || s.energy < CHOP.energy) break;
+        if (!active() || count('wood') >= wood || s.energy < sim.adjusted(s, 'energy', CHOP.energy)) break;
         if (!sim.chopProblem(s,x,y)) visit(x,y);
       }
       s.tool = 'hand';
@@ -159,12 +164,12 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       if (expand) {
         if (!s.hives.length && !count('hive')) action('izumi',sim.craft,'hive');
         for (const item of ['coldroom','field2']) {
-          if (!u[item] && s.money > zl(sim.recipeById[item].price + 70)) action('izumi',sim.craft,item);
+          if (!u[item] && s.money > zl(sim.adjusted(s, 'cost', sim.recipeById[item].price) + 70)) action('izumi',sim.craft,item);
         }
         if (s.market.worker && s.money > zl(400)) {
           for (const line of ['droneTier','droneSpeed']) {
             const step = sim.nextStep(s,line);
-            if (step && s.money > zl(step.price + 120)) action('nadogradnje',sim.upgrade,line);
+            if (step && s.money > zl(sim.adjusted(s, 'cost', step.price) + 120)) action('nadogradnje',sim.upgrade,line);
           }
         }
       }
@@ -228,7 +233,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       [s.coop.built && 'kokošinjac',s.market.stall && 'klupa',u.bigCan && 'kanta',u.well && 'bunar',
         u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
   }
-  return { strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney };
+  return { strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
 }
 
 const money = sr => (sr / zl(1)).toFixed(2);
@@ -260,19 +265,26 @@ export function report(runs) {
     ...s.tasks.map(([id,title]) => [title, ...runs.map(r => r.roadmap.tasks[id]?.day ?? '—')]),
   ]);
   const sections = [
-    '# Dev Farm · Srednje · 60 dana',
+    '## Dev Farm · ' + DIFFICULTY[runs[0].difficulty].label + ' · 60 dana',
     'Svaki stupac predstavlja strategiju i seed. Crtica znači da cilj nije postignut. Dan 60 završava jutrom sajma. Iznosi su u zl.',
     'Oprezni prodaje rotkvice na štandu i širi se do 12 parcela. Drugi igrač uzgaja mrkvu na najviše 18 parcela, gnoji, ide na tržnicu, gradi navodnjavanje, dron i web kanale te pakira dostupnu robu. Sva tri igrača popravljaju kokošinjac. Hodanje, energiju, trajanje poslova i san računa simulacija. Ako stigne kući na vrijeme, farmer spava u 01:30 ili odmah po kasnijem povratku.',
     'Roadmap ulaže prema aktivnom sprintu. Nakon Bete uz mrkvu sadi krumpir, kupus i rajčicu, radi kompost ★★★ i pakira narudžbe. Nakon trećeg sprinta postavlja košnicu, otvara drugo polje, gradi hladnjaču, kupuje kombi, zapošljava Jožu i nadograđuje dron. Izloške odvaja čim su dostupni. Prve dvije strategije ciljano se ograničavaju na dio sustava.',
     '## Rezultati na sajmu',
     table(['Strategija i seed','Novac','Zarađeno','Troškovi','Paketi','Bodovi','Medalja'],runs.map((r,i) =>
-      [labels[i],money(r.rows.at(-1)[1]),money(r.rows.at(-1)[2]),money(r.ledger.reduce((a,b) => a + sum(b,costs),0)),r.roadmap.posted,r.roadmap.score,r.roadmap.score === null ? '—' : FAIR.medals[sim.medalIndex(r.roadmap.score)]])),
+      [labels[i],money(r.rows.at(-1)[1]),money(r.rows.at(-1)[2]),money(r.ledger.reduce((a,b) => a + sum(b,costs),0)),r.roadmap.posted,r.roadmap.score,r.roadmap.score === null ? '—' : FAIR.medals[sim.medalIndex(r.roadmap.score,r)]])),
     '## Tempo i raspoloživi novac',
     'Odstupanje je broj dana od planiranog kraja sprinta. Novac je saldo na kraju ciljnog razdoblja. Neiskorišteni udio je saldo podijeljen zbrojem početnog novca, dotadašnje zarade i nagrada. Omjer uspoređuje saldo sa stvarnim troškovima iduće faze iste strategije. Vrijednosti iznad 1,5 označuju mogući višak. Prihod po danu isključuje nagrade i sajamsko jutro bez rada.',
     table(['Strategija','Cilj','Završetak','Odstupanje','Novac','Neiskorišteno','Trošak iduće faze','Omjer','Prihod/dan'],
       runs.flatMap((r,i) => phaseStats(r).map(p => [labels[i],p.start+'–'+p.end,p.finished ?? '—',
         p.finished ? p.finished-p.end : '—',money(p.cash),(100*p.unused).toFixed(1)+' %',
         p.next === null ? '—' : money(p.next),p.next ? (p.cash/p.next).toFixed(2) : '—',money(p.daily)]))),
+    '### Omjer zarade i potrošnje',
+    'Svaka ćelija prikazuje prihod bez nagrada podijeljen troškovima faze. Crtica označava fazu bez troškova.',
+    table(['Strategija', ...phases.map((end,i) => ((phases[i-1] ?? 0)+1)+'–'+end)],
+      runs.map((r,i) => [labels[i], ...r.ledger.map(row => {
+        const spent = sum(row,costs);
+        return spent ? ((sum(row,income)-row.nagrade)/spent).toFixed(2) : '—';
+      })])),
     '## Dan dovršetka', table(['Cilj',...labels],goals),
     '## Ekonomija po ciljanim fazama',
     'Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, med i riba izdvojeni su iz prodaje na štandu i tržnici. Paketi se knjiže samo pod web. Nagrade povećavaju saldo, ali se ne računaju u zaradu. Zgrade uključuju materijal, izumi i alate. Nula može značiti da strategija ne koristi taj sustav.',
@@ -291,9 +303,14 @@ export function report(runs) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const difficulty = args.length ? args.join('=').replace(/^--difficulty=/,'').toLowerCase() : 'srednje';
-  const runs = strategies.flatMap(k => [7,42,101].map(seed => play(k,seed,60,difficulty)));
-  const markdown = report(runs);
-  writeFileSync(new URL('../docs/balance/' + new Date().toISOString().slice(0,10) + '.md',import.meta.url), markdown);
+  const selected = args.join('=').replace(/^--difficulty=/,'').toLowerCase().replace('tesko','teško');
+  const levels = selected ? [selected] : Object.keys(DIFFICULTY);
+  const markdown = levels.map(level => {
+    const runs = strategies.flatMap(k => [7,42,101].map(seed => play(k,seed,60,level)));
+    return report(runs);
+  }).join('\n');
+  const suffix = selected ? '-' + selected : '-tezine';
+  const date = new Date().toISOString().slice(0,10);
+  writeFileSync(new URL('../docs/balance/' + date + suffix + '.md',import.meta.url), markdown);
   console.log(markdown);
 }

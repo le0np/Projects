@@ -533,7 +533,7 @@ export function createRenderer(canvas) {
       const x = HOUSE_DOOR[0] * TS + 32, y = HOUSE_DOOR[1] * TS - 18;
       ctx.fillStyle = "#92353a";
       ctx.fillRect(x, y, 10, 8);
-      ctx.fillStyle = FAIR.colors[medalIndex(s.roadmap.score)];
+      ctx.fillStyle = FAIR.colors[medalIndex(s.roadmap.score, s)];
       ctx.fillRect(x, y + 5, 10, 10);
       ctx.fillRect(x - 2, y + 7, 14, 6);
     }

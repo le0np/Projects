@@ -487,9 +487,13 @@ v50 (#29) dodaje strategiju roadmap i [izvještaj za devet farmi](docs/balance/2
 
 Pokus s dronom za 400 zl i šest paketa omogućio je završetak trećeg sprinta već 19. dana. Odabrano je osam paketa, 17 parcela za Betu i dron za 1300 zl kao glavno ulaganje trećeg sprinta. Hladnjača (350 zl), drugo polje (800 zl) i kombi (1100 zl) raspoređuju ulaganja do 46.–47. dana. Cilj zarade od 6000 zl dolazi 52.–53. dana. Trajanje dana i rast ostaju isti. Dnevnik računa i automatske jutarnje vožnje kombija.
 
+## Razine težine 16. prosinca 2026.
+
+v51 (#26) uvodi izbor pri izradi farmera, trajno spuštanje težine i prikaz razine uz medalju. DIFFICULTY u data.js određuje ekonomiju, energiju, rizike i medalje. Na početnim postavkama Teškog bot nije stigao do kombija pa smo ublažili cijene i utrošak energije. Bot sad gradi bunar dok još ima energije.
+
 ## Zadnja automatizirana provjera
 
-Za #29 prošla su 143 testa. Chromium je pokrenuo igru i prešao u drugi dan bez JS grešaka. Devet simulacija završilo je za oko pet sekundi. Sva tri pokušaja strategije roadmap ostvarila su zlato i svaki sprint unutar tri dana od ciljanog kraja.
+Prošlo je 148 testova. Chromium je bez JS grešaka provjerio odabir, ponovno učitavanje, spuštanje težine i sajam. [27 simulacija](docs/balance/2026-12-16-tezine.md) pokazuje da roadmap osvaja tri zlata na Laganom i tri na Srednjem, a na Teškom zlato i dva srebra. Rezultati Srednjeg ostali su isti.
 
 Za #25 prošla su 142 testa. Chromium bez JS grešaka prikazuje skrolanje danju i noću, prioritet poruka te pamti isključenu postavku nakon ponovnog učitavanja.
 
@@ -526,6 +530,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Tri seeda po strategiji i težini daju početnu procjenu. Još treba ljudski playtest.
 
 Skrolanje radi dok je kartica vidljiva. Premotavanje i vrijeme u pozadini ne donose ponude.
 
@@ -566,9 +572,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Pričekati PM pregled i spajanje #29 prije rada na težinama (#26).
+Provjeriti doživljaj težina u igri i usporediti s rezultatima bota.
 
-Nakon #21 provjeriti učinak raznolike sadnje na broj paketa i ponoviti mjerenja kad #26 uvede težine.
 
 Ideje koje su predložene, a još nisu napravljene:
 
@@ -586,9 +591,9 @@ Ideje koje su predložene, a još nisu napravljene:
 
 ## Handoff za novi chat
 
-Za ponavljanje #29 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
+Za ponavljanje #26 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
 
-Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje v12 čuva pregledane objave, djelomičnu minutu i dan posljednje ponude. Na novoj farmi izričiti poziv devFarm.skip potvrđuje prikazani izbor prije premotavanja. Za pregled sprintova koristi devFarm.state.roadmap.
+Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje v13 starim farmama dodjeljuje Srednje i čuva težinu osvojene medalje. I dalje čuva pregledane objave, djelomičnu minutu i dan posljednje ponude. Na novoj farmi izričiti poziv devFarm.skip potvrđuje prikazani izbor prije premotavanja. Za pregled sprintova koristi devFarm.state.roadmap.
 
 1. Repo je `/home/leon/Desktop/Work-Stuff/Projects` (GitHub `le0np/Projects`), radi se na grani `dev`. Projekt je u `dev-farm/`.
 2. Prvo pročitati korijenski `CLAUDE.md`, `dev-farm/README.md` i ovaj dokument.

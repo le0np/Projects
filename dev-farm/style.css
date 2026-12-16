@@ -491,3 +491,13 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .creator-actions button { flex: auto; }
 #creator #start-farm { background: #b9df81; color: #172817; font-weight: bold; }
 .phone-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.settings { max-height: 80vh; overflow-y: auto; }
+#set-level { background: #142120; color: var(--text); padding: 3px 10px; }
+#levels { margin: 10px 0; padding: 8px; border: 1px solid #587168; border-radius: 8px; }
+#level-options { display: flex; gap: 4px; }
+#creator #level-options label { display: flex; justify-content: center; flex: 1; margin: 0; padding: 7px 0; border-radius: 6px; background: #142120; cursor: pointer; font-size: 13px; }
+#level-options label:has(:checked) { color: #b9df81; outline: 1px solid #b9df81; }
+#level-options input { accent-color: #b9df81; margin: 0; }
+#level-note { margin: 8px 0 0; line-height: 1.4; font-size: 12px; }
+@media (max-height: 760px) { #creator .portrait canvas { height: 96px; } }

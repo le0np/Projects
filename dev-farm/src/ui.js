@@ -8,7 +8,7 @@ import {
   COMPOST_KG, FERT_DOSES, DECOR, PETS, REQUESTS, HIVES, UPGRADES, TANK_SIZE, MATERIALS, ONLINE, GIG_ENERGY_PER_HOUR, REPUTATION, HAND_TOOLS, CHOP, QUARRY,
 } from './data.js';
 import {
-  parseItem, isUnlocked, canSize, countWhere, canCraft, salePrice, isSellable, cropById,
+  adjusted, parseItem, isUnlocked, canSize, countWhere, canCraft, salePrice, isSellable, cropById,
   plotUnlocked, qualityScore, tierOf, ripeCount, shopOpen, packPrice, findAt, jobTargets,
   totalSeeds, daysLeft, goodById, forageAt, forageById, matCount,
   upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, fertDoses, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
@@ -289,7 +289,8 @@ export function createUI(cb) {
   $('phone-close').addEventListener('click', () => toggle('phone', false));
 
   // ---- the handbook (phone → Priručnik)
-  const topics = guideTopics();
+  let topics = guideTopics();
+  let guideLevel;
   const openTopics = new Set();
   function guideList(query) {
     const found = searchGuide(query, topics);
@@ -520,7 +521,7 @@ export function createUI(cb) {
     const pct = Math.round((s.energy / MAX_ENERGY) * 100);
     els.energyBar.style.width = `${pct}%`;
     els.energyBar.classList.toggle('low', pct < 20);
-    setText(els.energy, `${Math.floor(s.energy)}/${MAX_ENERGY}`);
+    setText(els.energy, `${Math.floor(s.energy * 100) / 100}/${MAX_ENERGY}`);
 
     // who is on the way to / at / back from the town market
     const { farmer: tf, van: tv } = s.market.trips;
@@ -664,7 +665,7 @@ export function createUI(cb) {
         out.push(el('p', 'muted', 'Materijal za strojeve na radnom stolu: dron, pumpa, mlaznice, hladnjača. Naručuje se na mobitelu ili nađe u šumi.'));
       } else if (p.kind === 'crop') {
         const tier = tiered(p.crop) ? `${TIER_NAMES[p.tier]} · ` : '';
-        out.push(el('p', 'muted', `${tier}na štandu ${formatMoney(salePrice(p.crop, p.tier))}/${unit}${p.tier === 1 ? ', i to samo kad nema boljeg' : ''}`));
+        out.push(el('p', 'muted', `${tier}na štandu ${formatMoney(salePrice(p.crop, p.tier, s))}/${unit}${p.tier === 1 ? ', i to samo kad nema boljeg' : ''}`));
         row.append(button(`Pojedi (+${EAT_ENERGY[p.tier]} ⚡)`, () => cb.onEat(ui.selected), { disabled: s.energy >= MAX_ENERGY }));
         if (ui.panel === 'workbench' && cropById[p.crop]) row.append(button(`Izvadi sjeme (${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]})`, () => cb.onExtract(ui.selected)));
       } else if (p.kind === 'sprinkler') {
@@ -750,7 +751,7 @@ export function createUI(cb) {
         const grid = el('div', 'slots');
         s.stand.forEach((it, i) => {
           const p = it && parseItem(it.id);
-          grid.append(slotButton(it, it ? () => cb.onMove('stand', i, 'bag') : null, { label: p ? `${formatMoney(salePrice(p.crop, p.tier))}/${unitOf(it.id)}` : '', from: 'stand', slot: i }));
+          grid.append(slotButton(it, it ? () => cb.onMove('stand', i, 'bag') : null, { label: p ? `${formatMoney(salePrice(p.crop, p.tier, s))}/${unitOf(it.id)}` : '', from: 'stand', slot: i }));
         });
         return [
           head(),
@@ -766,7 +767,7 @@ export function createUI(cb) {
     } else if (ui.panel === 'workbench') {
       const fruits = s.bag.map((it, i) => [it, i]).filter(([it]) => it && parseItem(it.id).kind === 'crop' && cropById[parseItem(it.id).crop]);
       const pending = Object.entries(BUILDINGS).filter(([id, b]) => s.upgrades[b.plan] && !(id === 'coop' ? s.coop.built : s.upgrades[id]));
-      const have = [Math.floor(s.money / 100), ...Object.keys(MATERIALS).map((m) => matCount(s, m)), Math.floor(s.energy)];
+      const have = [Math.floor(s.money / 100), ...Object.keys(MATERIALS).map((m) => matCount(s, m)), Math.floor(s.energy * 100) / 100];
       const sig = JSON.stringify(['wb', RECIPES.map((r) => canCraft(s, r.id)), fruits, pending.map(([id]) => id), have,
         s.levels, s.tank, s.upgrades, s.fieldOpen, s.money, s.coop.built, s.sprinklers.length, matCount(s, 'hose'), matCount(s, 'sprinkler'), fertDoses(s)]);
       renderIfChanged(els.panel, sig, () => {
@@ -853,7 +854,7 @@ export function createUI(cb) {
       if (!done) {
         const problem = onlineProblem(s, c.id);
         const why = { nowebshop: 'prvo web shop', gigbusy: 'već radiš posao', intown: 'farmer je u gradu' }[problem];
-        row.append(button(why ?? `Napravi · ${c.hours} h · ${c.hours * GIG_ENERGY_PER_HOUR} ⚡`, () => cb.onBuildOnline(c.id), { disabled: Boolean(problem) }));
+        row.append(button(why ?? `Napravi · ${c.hours} h · ${adjusted(s, 'energy', c.hours * GIG_ENERGY_PER_HOUR)} ⚡`, () => cb.onBuildOnline(c.id), { disabled: Boolean(problem) }));
       }
       out.push(row);
     }
@@ -880,22 +881,22 @@ export function createUI(cb) {
       card.append(
         el('div', 'small', `${o.who}: ${o.kg} ${unit} ${goodById[o.crop].gen ?? goodById[o.crop].name.toLowerCase()}${o.tier > 2 || cropById[o.crop] ? ` ${stars(o.tier)} ili bolje` : ''}, poslati ${when}`),
         el('div', 'small muted', o.packed ? `Plaća ${formatMoney(o.pay)} (vrijednost paketa +${Math.round(ONLINE.markup * 100)} %).`
-          : `Plaća vrijednost robe +${Math.round(ONLINE.markup * 100)} %, najmanje ${formatMoney(o.pay)}. U torbi: ${have} ${unit}${have >= o.kg ? ` → ${formatMoney(orderPay({ ...o, items: orderPick(s, o) }))}` : ''}.`),
+          : `Plaća vrijednost robe +${Math.round(ONLINE.markup * 100)} %, najmanje ${formatMoney(o.pay)}. U torbi: ${have} ${unit}${have >= o.kg ? ` → ${formatMoney(orderPay({ ...o, items: orderPick(s, o) }, s))}` : ''}.`),
         o.packed ? el('p', 'small ok', o.carried === 'van' ? `🚐 ${MARKET.worker} ga vozi na poštu` : '✔ Spakirano, čeka poštu')
-          : button(have >= o.kg ? `Spakiraj iz torbe · ${ONLINE.packEnergy} ⚡` : `Fali još ${o.kg - have} ${unit}`, () => cb.onPack(o.id), { disabled: have < o.kg }),
+          : button(have >= o.kg ? `Spakiraj iz torbe · ${adjusted(s, 'energy', ONLINE.packEnergy)} ⚡` : `Fali još ${o.kg - have} ${unit}`, () => cb.onPack(o.id), { disabled: have < o.kg }),
       );
       out.push(card);
     }
     // Kata packs the morning orders from the chest
     const k = ONLINE.packer;
     out.push(el('p', 'small', s.online.packer
-      ? `📦 ${k.name} svako jutro u 6 h spakira nove narudžbe iz škrinje (najslabiju dovoljno dobru robu). Dnevnica ${formatMoney(zl(k.wage))}, samo na dane kad pakira.`
-      : `📦 ${k.name} može svako jutro sama pakirati narudžbe iz škrinje, za ${formatMoney(zl(k.wage))} na dan kad pakira.`));
+      ? `📦 ${k.name} svako jutro u 6 h spakira nove narudžbe iz škrinje (najslabiju dovoljno dobru robu). Dnevnica ${formatMoney(zl(adjusted(s, 'wage', k.wage)))}, samo na dane kad pakira.`
+      : `📦 ${k.name} može svako jutro sama pakirati narudžbe iz škrinje, za ${formatMoney(zl(adjusted(s, 'wage', k.wage)))} na dan kad pakira.`));
     out.push(button(s.online.packer ? `Otpusti: ${k.name}` : `Zaposli: ${k.name}`, () => cb.onHirePacker(!s.online.packer), { cls: 'btn small-btn' }));
     const pp = postTripProblem(s);
     const why = { noparcels: 'Nema spakiranih paketa', intown: 'Farmer je u gradu', posttoolate: `Prekasno: pošta radi do ${formatClock(ONLINE.postClose)}` }[pp];
     out.push(el('p', 'small', `Pošta je u gradu (pješice ${MARKET.walk / 60} h, radi do ${formatClock(ONLINE.postClose)}). Pakete nosi i kad ide na tržnicu.${
-      s.market.worker ? ` ${MARKET.worker} ih ujutro u 6 h sam odveze na poštu prije tržnice (+${formatMoney(zl(MARKET.postWage))} na dnevnicu).` : ''}`));
+      s.market.worker ? ` ${MARKET.worker} ih ujutro u 6 h sam odveze na poštu prije tržnice (+${formatMoney(zl(adjusted(s, 'wage', MARKET.postWage)))} na dnevnicu).` : ''}`));
     out.push(button(why ?? `Odnesi ${parcelsReady(s)} ${parcelsReady(s) === 1 ? 'paket' : parcelsReady(s) < 5 ? 'paketa' : 'paketa'} na poštu`, cb.onGoPost, { cls: 'btn primary', disabled: Boolean(pp) }));
     return out;
   }
@@ -910,7 +911,7 @@ export function createUI(cb) {
       const when = r.due === s.day ? 'danas' : `do ${dayNameGen(r.due)} (dan ${r.due})`;
       card.append(
         el('div', 'small', `${r.who}: ${r.kg} kg ${cropById[r.crop].gen} ${stars(r.tier)} ili bolje, ${when}`),
-        el('div', 'small muted', `Plaća vrijednost robe +${Math.round(REQUESTS.bonus * 100)} %, najmanje ${formatMoney(requestPay(r))}. U torbi: ${have} kg${have >= r.kg ? ` → ${formatMoney(requestPay(r, orderPick(s, r)))}` : ''}.`),
+        el('div', 'small muted', `Plaća vrijednost robe +${Math.round(REQUESTS.bonus * 100)} %, najmanje ${formatMoney(requestPay(r, undefined, s))}. U torbi: ${have} kg${have >= r.kg ? ` → ${formatMoney(requestPay(r, orderPick(s, r), s))}` : ''}.`),
         button(have >= r.kg ? 'Predaj iz torbe' : `Fali još ${r.kg - have} kg`, () => cb.onFulfill(r.id), { disabled: have < r.kg }),
       );
       out.push(card);
@@ -927,7 +928,7 @@ export function createUI(cb) {
     const goods = countWhere(s.bag, isSellable);
     const plan = vanPlan(s);
     const sig = JSON.stringify(['market', Math.round(m.rep), m.stall, m.van, m.worker, tv && [tv.phase, tv.kg, tv.pcs, tv.money, tv.post], s.cargo, fp, vp, goods, plan,
-      s.money >= zl(MARKET.van), s.money >= zl(MARKET.stall), s.online, s.online.orders.map((o) => requestHave(s, o)), postTripProblem(s), s.day]);
+      s.money >= zl(adjusted(s, 'cost', MARKET.van)), s.money >= zl(adjusted(s, 'cost', MARKET.stall)), s.online, s.online.orders.map((o) => requestHave(s, o)), postTripProblem(s), s.day]);
     renderIfChanged(els.panel, sig, () => {
       const out = [head(), ...parcelBox(s), el('p', 'muted', `Cesta na sjever vodi u grad: pješice ${MARKET.walk / 60} h, kombijem ${MARKET.drive} min. Tržnica radi ${formatClock(MARKET.open)}–${formatClock(MARKET.close)}: kupaca je puno više nego na štandu uz cestu i uzimaju po ${MARKET.kg[0]}–${MARKET.kg[1]} kg i plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu.`)];
       out.push(el('p', 'small catalog-head', '🧺 Klupa na tržnici'));
@@ -945,7 +946,7 @@ export function createUI(cb) {
       }
       if (!m.stall) {
         out.push(el('p', 'small', 'Klupa se zakupljuje jednom, za cijelu sezonu.'));
-        out.push(button(`Zakupi klupu · ${formatMoney(zl(MARKET.stall))}`, cb.onRentStall, { cls: 'btn primary', disabled: s.money < zl(MARKET.stall) }));
+        out.push(button(`Zakupi klupu · ${formatMoney(zl(adjusted(s, 'cost', MARKET.stall)))}`, cb.onRentStall, { cls: 'btn primary', disabled: s.money < zl(adjusted(s, 'cost', MARKET.stall)) }));
       } else {
         const why = {
           nothingtosell: 'U torbi nema ničega za prodaju', intown: 'Farmer je na tržnici',
@@ -958,7 +959,7 @@ export function createUI(cb) {
       out.push(el('p', 'small catalog-head', '🚐 Kombi i zaposlenik'));
       if (!m.van) {
         out.push(el('p', 'small', `S kombijem i zaposlenikom roba sama ide na tržnicu: ${MARKET.worker} svako jutro u 6 h odveze ono što je utovareno i vrati se oko ${formatClock(MARKET.close + MARKET.drive)} s novcem.`));
-        out.push(button(`Kupi rabljeni kombi · ${formatMoney(zl(MARKET.van))}`, cb.onBuyVan, { disabled: s.money < zl(MARKET.van) }));
+        out.push(button(`Kupi rabljeni kombi · ${formatMoney(zl(adjusted(s, 'cost', MARKET.van)))}`, cb.onBuyVan, { disabled: s.money < zl(adjusted(s, 'cost', MARKET.van)) }));
         return out;
       }
       if (tv) {
@@ -971,10 +972,10 @@ export function createUI(cb) {
         out.push(el('p', 'small muted', 'U kombiju (klik vraća u torbu):'), sortButton('cargo'), grid);
       }
       if (!m.worker) {
-        out.push(el('p', 'small', `Dnevnica je ${formatMoney(zl(MARKET.wage))} i plaća se samo na dane kad vozi.`));
+        out.push(el('p', 'small', `Dnevnica je ${formatMoney(zl(adjusted(s, 'wage', MARKET.wage)))} i plaća se samo na dane kad vozi.`));
         out.push(button(`Zaposli: ${MARKET.worker}`, () => cb.onHire(true), { cls: 'btn primary' }));
       } else {
-        out.push(el('p', 'small', `${MARKET.worker} vozi svako jutro u 6 h ako u kombiju ima robe ili u kutiji spakiranih paketa. Dnevnica ${formatMoney(zl(MARKET.wage))}, samo na dane kad vozi na tržnicu; pakete prvo odnese na poštu (tržnica se ionako otvara tek u ${formatClock(MARKET.open)}) za još ${formatMoney(zl(MARKET.postWage))}. Ako nema robe, vozi samo pakete.${m.stall ? '' : ' Za tržnicu treba zakupiti klupu.'}`));
+        out.push(el('p', 'small', `${MARKET.worker} vozi svako jutro u 6 h ako u kombiju ima robe ili u kutiji spakiranih paketa. Dnevnica ${formatMoney(zl(adjusted(s, 'wage', MARKET.wage)))}, samo na dane kad vozi na tržnicu; pakete prvo odnese na poštu (tržnica se ionako otvara tek u ${formatClock(MARKET.open)}) za još ${formatMoney(zl(adjusted(s, 'wage', MARKET.postWage)))}. Ako nema robe, vozi samo pakete.${m.stall ? '' : ' Za tržnicu treba zakupiti klupu.'}`));
         const row = el('div', 'row');
         if (!tv) {
           const why = { nothingtosell: 'Kombi je prazan', toolate: 'Danas je prekasno', coins: 'Nema novca za dnevnicu', nostall: 'Nema klupe', posttoolate: 'Prekasno i za poštu' }[vp];
@@ -1008,7 +1009,7 @@ export function createUI(cb) {
         const row = el('div', 'row upgrade-next');
         row.append(el('span', 'small muted grow', 'Sljedeća parcela uz već otvorene (zarasla na mapi); svaka iduća je 10 % skuplja.'),
           button(s.money < price ? 'nedovoljno novca' : 'Kupi parcelu', () => cb.onBuyPlot(f), { disabled: s.money < price }));
-        box.append(row, ...needChips(s, { price: price / 100 }));
+        box.append(row, ...needChips(s, { silver: price }));
       }
       out.push(box);
     }
@@ -1159,7 +1160,7 @@ export function createUI(cb) {
           const cost = packPrice(c.id);
           const k = orderIndex((o) => !o.item && o.crop === c.id);
           // what the crop sells for next to what the seeds cost, so they can be compared
-          row.append(nameBox(c.name, `plod ${formatMoney(zl(c.price))}/kg · ${c.yield} kg po parceli`), price(cost),
+          row.append(nameBox(c.name, `plod ${formatMoney(salePrice(c.id, 2, s))}/kg · ${c.yield} kg po parceli`), price(cost),
             stepper(k, s.orders[k], () => cb.onOrder(c.id), {
               plusOff: s.money < cost,
               plusTitle: s.money < cost ? `Fali ti ${formatMoney(cost - s.money)}` : `Naruči još jedan paket (${SEED_PACK} sjemenki)`,
@@ -1206,7 +1207,7 @@ export function createUI(cb) {
 
   function gigsTab(s) {
     const g = s.gigs.active;
-    const sig = JSON.stringify(['gigs', s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= (g?.energy ?? 0), s.requests, s.day, s.online.orders]);
+    const sig = JSON.stringify(['gigs', s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= adjusted(s, 'energy', g?.energy ?? 0), s.requests, s.day, s.online.orders]);
     renderIfChanged(els.gigsTab, sig, () => {
       const out = [el('p', 'small muted', 'Honorarci za susjede i lokalne firme. Farmer ih radi kod kuće za laptopom: troše vrijeme i energiju, a plaćaju odmah.')];
       if (g) {
@@ -1221,7 +1222,7 @@ export function createUI(cb) {
       for (const o of s.gigs.offers) {
         const row = el('div', 'gig');
         const info = el('span', 'grow');
-        info.append(el('span', '', o.title), el('span', 'muted small', ` · ${o.hours} h · ${o.energy} ⚡`));
+        info.append(el('span', '', o.title), el('span', 'muted small', ` · ${o.hours} h · ${adjusted(s, 'energy', o.energy)} ⚡`));
         row.append(info, button(`${formatMoney(o.pay)}`, () => cb.onAcceptGig(o.id), { disabled: Boolean(g), title: g ? 'Prvo dovrši posao koji radiš' : 'Prihvati posao' }));
         out.push(row);
       }
@@ -1231,7 +1232,7 @@ export function createUI(cb) {
       for (const r of s.requests) {
         const row = el('div', 'gig');
         const when = r.due === s.day ? 'danas' : `do ${dayNameGen(r.due)}`;
-        row.append(icon(r.crop, 'px-icon small-icon'), el('span', 'grow', `${r.who}: ${r.kg} kg ${stars(r.tier)}+ · ${when}`), el('span', 'muted', formatMoney(requestPay(r))));
+        row.append(icon(r.crop, 'px-icon small-icon'), el('span', 'grow', `${r.who}: ${r.kg} kg ${stars(r.tier)}+ · ${when}`), el('span', 'muted', formatMoney(requestPay(r, undefined, s))));
         out.push(row);
       }
       if (hasWebshop(s)) {
@@ -1356,11 +1357,11 @@ export function createUI(cb) {
       } else if (dc && dc.kind !== 'path') {
         text = `${DECOR[dc.kind].name}. Ukloniti se može na mobitelu (Dostava → Uređenje → Ukloni).`;
       } else if (obj === 'quarry') {
-        text = s.upgrades.hammer ? `Kamenolom: klik i farmer čekićem razbije ${QUARRY.stone} kamena (${QUARRY.energy} ⚡). Danas još ${QUARRY.daily - quarryToday(s)}.`
+        text = s.upgrades.hammer ? `Kamenolom: klik i farmer čekićem razbije ${QUARRY.stone} kamena (${adjusted(s, 'energy', QUARRY.energy)} ⚡). Danas još ${QUARRY.daily - quarryToday(s)}.`
           : 'Kamenolom. Za kamen treba čekić (Dostava → Alati).';
       } else if (s.tool === 'axe' && charAt(x, y) === 't') {
         const why = chopProblem(s, x, y);
-        text = why === 'chopped' ? 'Ovo stablo je danas već sječeno. Sutra opet.' : `Stablo: klik i farmer siječe drva (+${CHOP.wood} drva, ${CHOP.energy} ⚡).`;
+        text = why === 'chopped' ? 'Ovo stablo je danas već sječeno. Sutra opet.' : `Stablo: klik i farmer siječe drva (+${CHOP.wood} drva, ${adjusted(s, 'energy', CHOP.energy)} ⚡).`;
       } else if (fo) {
         text = `U šumi: ${forageById[fo.type].name}. Klik: farmer ode ubrati.`;
       } else if (f) {
@@ -1369,12 +1370,12 @@ export function createUI(cb) {
         text = {
           house: s.found.house ? 'Kuća: spavanje (spremanje igre), kava i honorarci za laptopom.' : 'Kuća. Tko zna što je ostalo u ladicama?',
           coop: s.coop.built ? `Kokošinjac: ${s.coop.hens} kokoši, ${s.coop.eggs} jaja čeka, ${kgText(s.coop.feed)} kg u hranilici.`
-            : s.upgrades.coopPlan ? `Stari kokošinjac. Klik: farmer ga popravlja (${formatMoney(zl(BUILDINGS.coop.price))}, ${matsText(BUILDINGS.coop)}).`
+            : s.upgrades.coopPlan ? `Stari kokošinjac. Klik: farmer ga popravlja (${formatMoney(zl(adjusted(s, 'cost', BUILDINGS.coop.price)))}, ${matsText(BUILDINGS.coop)}).`
               : 'Stari kokošinjac. Plan popravka skicira se na radnom stolu.',
           chest: 'Škrinja: spremi višak iz torbe. Ovamo dron nosi urod.',
           stand: 'Štand: stavi plodove, kupci dolaze cestom.',
           well: s.upgrades.well ? 'Bunar: napuni kantu. Izvor za navodnjavanje.'
-            : s.upgrades.wellPlan ? `Gradilište bunara. Klik: farmer ga zida (${formatMoney(zl(WELL_BUILD.price))}, ${matsText(WELL_BUILD)}, ${WELL_BUILD.energy} ⚡).`
+            : s.upgrades.wellPlan ? `Gradilište bunara. Klik: farmer ga zida (${formatMoney(zl(adjusted(s, 'cost', WELL_BUILD.price)))}, ${matsText(WELL_BUILD)}, ${adjusted(s, 'energy', WELL_BUILD.energy)} ⚡).`
               : 'Ovdje će biti bunar. Prvo treba skicirati plan na radnom stolu.',
           workbench: 'Radni stol: sjeme iz plodova, gnojivo, bunar, prskalice i ostali izumi.',
           pond: !s.upgrades.rod ? 'Ribnjak: ovdje se puni kanta. S pecaljkom (radni stol) ovdje se i peca.'
@@ -1409,6 +1410,11 @@ export function createUI(cb) {
   return {
     state: ui,
     update(s, tile, zoom, corner) {
+      if (guideLevel !== s.difficulty) {
+        guideLevel = s.difficulty;
+        topics = guideTopics(s);
+        for (const node of document.querySelectorAll('[data-sig]')) delete node.dataset.sig;
+      }
       hud(s);
       pouch(s);
       bag(s);
