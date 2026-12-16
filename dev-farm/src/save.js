@@ -1,4 +1,4 @@
-import { DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
+import { STORY, STORY_JOB, DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
 import { FARMER_OPTIONS, NAME_LIMIT, FAIR, ROADMAP } from "./data.js";
 import { checkRoadmap } from "./sim.js";
 // Turning state into a string and back. Anything unexpected falls back to safe values.
@@ -61,7 +61,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   if (d.version >= 13 && Object.hasOwn(DIFFICULTY, d.difficulty)) s.difficulty = d.difficulty;
@@ -310,8 +310,45 @@ export function deserialize(raw) {
   s.stats.harvested = int(d.stats?.harvested, 0, big, 0);
   s.stats.sold = int(d.stats?.sold, 0, big, 0);
   restoreRoadmap(s, d);
+  restoreStory(s, d);
   if (s.roadmap.score !== null) s.fairDifficulty = Object.hasOwn(DIFFICULTY, d.fairDifficulty) ? d.fairDifficulty : s.difficulty;
   return { state: s, restored: true, migrated: d.version < 10 };
+}
+
+function restoreStory(s, d) {
+  const t = s.story, old = d.story;
+  if (d.version < 16 || !old) {
+    // Skip old sprint announcements and expired offers on established farms.
+    if (s.day > 1 || s.roadmap.sprints.length) {
+      t.stage = s.roadmap.sprints.length;
+      if (s.roadmap.score === null) {
+        const key = 'start' + t.stage;
+        t.flags.push(key);
+        t.queue = STORY.filter(m => m.trigger === key).map(m => m.id);
+      }
+    }
+    return;
+  }
+  const list = value => Array.isArray(value) ? value : [];
+  const valid = new Set(STORY.map(m => m.id));
+  t.flags = [...new Set(list(old.flags).filter(k => STORY.some(m => m.trigger === k)))];
+  t.stage = int(old.stage, -1, s.roadmap.sprints.length, -1);
+  for (const m of list(old.inbox)) {
+    if (!valid.delete(m?.id)) continue;
+    t.inbox.push({ id: m.id, day: int(m.day, 1, s.day, s.day), clock: int(m.clock, 0, 1439, STORY_JOB.slots[0]) });
+  }
+  t.queue = list(old.queue).filter(id => valid.delete(id));
+  t.seen = int(old.seen, 0, t.inbox.length, 0);
+  if (!t.inbox.some(m => m.id === 'offer')) return;
+  if (['accepted','declined','paid'].includes(old.choice)) t.choice = old.choice;
+  t.firstDay = int(old.firstDay, 0, s.day, 0);
+  const active = d.gigs?.active;
+  if (t.choice === 'accepted' && active?.story && t.firstDay !== s.day) {
+    const { title, hours, energy, pay } = STORY_JOB;
+    const duration = hours * 60 / GAME_MIN_PER_SEC;
+    s.gigs.active = { id: int(active.id, 1, s.nextId, 1), title, hours, energy,
+      story: true, pay: t.firstDay ? pay : 0, left: num(active.left, 0, duration, duration) };
+  }
 }
 
 function restoreRoadmap(s, d) {

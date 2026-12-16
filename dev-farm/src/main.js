@@ -1,3 +1,4 @@
+import { answerStory, storyShift } from './sim.js';
 import { createAudio, soundFor, volume } from './audio.js';
 import { adjusted, lowerDifficulty, idleSession, scrollPhone } from './sim.js';
 import { renovate } from './sim.js';
@@ -54,6 +55,10 @@ document.addEventListener('click', e => {
 }, true);
 
 const ui = createUI({
+  onStory(action) {
+    act(events => action === 'work' ? storyShift(state, events) : answerStory(state, action === 'accept', events));
+    save();
+  },
   onNotice: () => sound.play('notice'),
   onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
@@ -399,6 +404,13 @@ function report(events) {
         if (e.who === 'van') ui.notify(`📮 ${MARKET.worker} je predao ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} na pošti · +${formatMoney(e.money)}`, 'ok');
         else ui.say(`Paketi su poslani! +${formatMoney(e.money)}`, 'happy');
         break;
+      case 'storyBreak':
+        ui.say('Prva smjena gotova. Drugu sutra pokrećeš u Porukama.');
+        save();
+        break;
+      case 'story':
+        sound.play('notice');
+        break;
       case 'gigstart':
         ui.say('Kodiram… 💻');
         break;
@@ -406,6 +418,7 @@ function report(events) {
         ui.say('Posao čeka, nastavit ću poslije.');
         break;
       case 'gigdone':
+        if (e.story) save();
         ui.say(`Gotovo! +${formatMoney(e.pay)}`, 'happy');
         mapNote('house', `💼 Plaćeno: +${formatMoney(e.pay)}`, 'ok');
         break;

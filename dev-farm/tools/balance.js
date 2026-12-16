@@ -15,7 +15,7 @@ const strategies = ['oprezni', 'tržnica', 'roadmap'];
 const empty = () => Object.fromEntries([...income,...costs].map(k => [k,0]));
 const sum = (row, keys) => keys.reduce((n,k) => n + row[k], 0);
 
-export function play(strategy, seed, days = 60, difficulty = 'srednje', optional = true) {
+export function play(strategy, seed, days = 60, difficulty = 'srednje', optional = true, storyChoice = null) {
   if (!Object.hasOwn(DIFFICULTY, difficulty)) throw Error('Odaberi --difficulty lagano, srednje ili teško.');
   if (!strategies.includes(strategy) || !Number.isInteger(seed) || seed < 1 || seed >= 2147483647 ||
       !Number.isInteger(days) || days < 1 || days > 60) throw Error('Neispravna strategija, seed ili broj dana.');
@@ -74,6 +74,10 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       for (const item of [...s.finds]) visit(item.x,item.y);
       if (visit(3,8)) for (const id of ['coopPlan','wellPlan']) action(null,sim.craft,id);
     }
+    if (storyChoice !== null && !s.story.choice && s.story.inbox.some(m => m.id === 'offer')) {
+      action(null, sim.answerStory, storyChoice);
+      wait();
+    } else if (s.story.choice === 'accepted' && action(null, sim.storyShift)) wait();
     const stage = s.roadmap.sprints.length;
     const u = s.upgrades;
     const diversified = roadmap && stage >= 2;
@@ -258,7 +262,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       [s.coop.built && 'kokošinjac',s.market.stall && 'klupa',u.bigCan && 'kanta',u.well && 'bunar',
         u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
   }
-  return { before: control?.money, money: s.money, house: sim.houseLevel(s), extras: HOUSE_EXTRAS.filter(it => s.upgrades[it.id]).length, strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
+  return { choice: s.story.choice, before: control?.money, money: s.money, house: sim.houseLevel(s), extras: HOUSE_EXTRAS.filter(it => s.upgrades[it.id]).length, strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
 }
 
 const money = sr => (sr / zl(1)).toFixed(2);

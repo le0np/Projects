@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v59 igriva)
+**Status:** 🚧 u izradi (v60 igriva)
 
 Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 
@@ -19,6 +19,8 @@ npm test           # testovi pravila igre
 Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `index.html` ne radi jer browseri ne učitavaju JavaScript module s `file://`. Radi i bilo koji statički server, npr. `python3 -m http.server 8080` u ovoj mapi.
 
 ## Kako se igra
+
+**Poruke 💬.** U 8 i 16 h na mobitel može stići po jedna poruka. Marko, Iva, mama, djed Stipe i Borna komentiraju napredak. Nakon trećeg sprinta Marko nudi 200 zl za dvije smjene po dva sata različitih dana. Prihvaćanjem krećeš prema laptopu ako si slobodan. Drugu smjenu pokreni iz Poruka idući dan ili kasnije. Prekinutu smjenu nastavi u Poslovima. Odbijanje vraća do 5 energije. Odgovor je dobrovoljan. Nakon povratka sa sajma nastavi igrati za završne poruke.
 
 **Pauza za mobitel.** Nakon šest sekundi mirovanja farmer čita objave. Klikom prekidaš skrolanje. Svaka minuta skrolanja daje 15 % šanse za dodatnu ponudu na UpWerku, najviše jednu dnevno. Prihvati je pod Mobitel → Poslovi i odradi sat vremena za 3 zl. Skrolanje možeš isključiti u postavkama.
 
@@ -121,7 +123,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 
   Izrađeni izum ostaje na radnom stolu kao kartica s nadogradnjama (bunar, kokošinjac i polje imaju svoje kartice, a malč i košnica nadogradnje na kartici recepta): razina, što donosi sljedeća i gumb „Nadogradi“ s cijenom i materijalom. Na početku strojevi zaostaju za rukama (prskalica 50 % ručnog zalijevanja, dron do ★★), a nadogradnjama se penju do ★★★★★. Tako je potpuno automatska farma cilj za kasnu igru, a ne poklon na početku.
 - **Farmer govori u oblačiću:** kad nešto ne može (nema sjemena, kanta je prazna, nema snage) ili pronađe i ubere nešto, to kaže iznad glave.
-- **Mobitel** ima obavijesti (samo bitne, vidi gore), Dostavu, Poslove i Priručnik. (Ime appa još biramo.)
+- **Mobitel** ima Obavijesti, Poruke, Dostavu, Roadmap, Poslove i Priručnik.
 - **📖 Priručnik (mobitel → Priručnik):** kako se što radi i pravi: gnojivo, sjeme, bunar, navodnjavanje, kokošinjac, šuma, energija, prodaja, tržnica, honorarci, svi izumi s radnog stola i tipke. Tražilica na vrhu (npr. „gnojivo“) otvori najbolju temu, a radni stol ima gumb „Kako se što radi“. Sve brojke u priručniku čitaju se iz `src/data.js`, pa su uvijek iste kao u igri.
 - **Dostava:** radi kao web shop: svaki artikl ima cijenu (sitno, samo zlatnici i srebrenjaci) i brojač „− broj +“. Broj je koliko paketa stiže sutra; + naruči još jedan, − ga otkaže uz povrat novca u cijelosti. Traka na vrhu („📦 Sutra stiže 3 stavke · …“) je uvijek jedan red, pa se popis pri naručivanju ne pomiče i red koji gledaš ostaje na mjestu. Vodena pumpa se ne može naručiti dvaput: bunar treba samo jednu, pa je + zaključan kad je pumpa naručena, u torbi ili škrinji, ili već na bunaru.
 - **Gradnja (bunar, kokošinjac):** cijena piše na kartici plana, a nakon skiciranja radni stol pokazuje popis s kvačicama (novac, drva, kamen, snaga): što imaš, a što još fali. Ako farmer pokuša graditi bez svega, kaže točno što mu fali.
@@ -193,6 +195,8 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 - Upravljanje tipkovnicom (WASD) uz klikove.
 
 ## Simulacija ekonomije
+
+Za [usporedbu odluka o Markovoj ponudi](docs/story/balance.md) pokreni `node tools/story-balance.js`. Izvještaj se ispisuje u terminalu. Provjerava se pomak svih pet sprintova u odnosu na igru bez odgovora.
 
 Pri izradi farmera odaberi Lagano (50 zl), Srednje (30 zl) ili Teško (20 zl). Stare farme i cijene u ovom vodiču odgovaraju razini Srednje. U postavkama možeš trajno prijeći na lakšu razinu bez promjene salda. Cijene, utrošak energije, štetočine, kvarenje i pragovi medalja ovise o razini. Dan i rast usjeva traju jednako, a sajam je uvijek 60. dana.
 

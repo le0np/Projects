@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
 
@@ -635,3 +635,56 @@ export const SOUND = {
     fair: { beat: 0.24, notes: [60,64,67,72,0,74,76,0,72,69,65,0,67,69,71,0,72,76,79,0,77,74,71,67,72,0,0,0] },
   },
 };
+
+export const STORY_JOB = {
+  title: 'Vikend s Markom', pay: zl(200), hours: 2, energy: 12, rest: 5,
+  slots: [8 * 60, 16 * 60], quiet: 20 * 60,
+};
+export const CONTACTS = {
+  boss: { name: 'Marko · bivši CTO', look: 0 },
+  dev: { name: 'Iva · kolegica', look: 1 },
+  mom: { name: 'Mama', look: 2 },
+  stipe: { name: 'Djed Stipe', look: 3 },
+  recruiter: { name: 'Borna · LinkedOut', look: 4 },
+};
+
+// Stable message IDs are also the save format. Array order breaks ties.
+export const STORY = [
+  ['keys','start0','mom','{ime}, ključ je ispod tegle. U ladici ima sjemena. U drugoj su čarape. Nemoj posaditi čarape.'],
+  ['mvp','start0','dev','Prvi sprint bez mene! Što ti je MVP, minimalno održiv peršin?'],
+  ['soil','day2','stipe','Kad stisneš zemlju pa ostane gruda, pričekaj s kantom. I meni je prva godina bila mokra.'],
+  ['desk','day3','boss','Tvoj stol još je slobodan. Vraćaš se za deset posto više? Ovaj put stvarno biramo stolce.'],
+  ['rain','rain','stipe','Čuješ to po crijepu? Danas nebo radi prvu smjenu.'],
+  ['rot','rot','stipe','Trulo van. Nema veze, i meni je lani propala cijela gredica dok sam čekao bolju cijenu.'],
+  ['first','end0','mom','Kupila sam nešto na tvom štandu. Pravila sam se da te ne znam da ti ne bude neugodno.'],
+  ['beta','start1','dev','Beta! Šaljem meme. Gore piše „radi kod mene“, dolje slika jedine mrkve koja je niknula.'],
+  ['job','day8','recruiter','Pozdrav, {ime}! Vidim iskustvo u polju. Zanima li vas pozicija Senior Potato Engineer?'],
+  ['soup','day11','mom','Ostavila sam juhu na štednjaku. Ako je hladna, podgrij je. Ako je nema, Stipe je već bio.'],
+  ['deploy','day13','stipe','Što ti je taj deploy? Ako treba prikolica, moja je slobodna do petka.'],
+  ['market','end1','stipe','Čujem da imaš klupu na tržnici. Dobar je to glas. Do mene je stigao prije autobusa.'],
+  ['scale','start2','boss','Vidio sam tvoj plan širenja. Nudim ti dvadeset posto više i rad od kuće. Dobro, s njive.'],
+  ['beans','day16','dev','Koliko mjesta treba grahu? Na balkonu mi je ostalo točno pola metra između klime i bicikla.'],
+  ['stars','stars','mom','Pet zvjezdica! Pokazala sam sliku svima u frizerskom. Čak i ženi koja je došla samo pitati za termin.'],
+  ['drone','drone','dev','Tvoj dron bere, a naš još čeka odobrenje za let u prezentaciji. Imaš nacrt?'],
+  ['boots','day21','mom','Pitala sam trebaš li nove čizme. Slika blata nije odgovor.'],
+  ['cloud','day24','recruiter','Imamo i rad u oblaku. Ispričavam se, sad vidim da ste napisali „pod vedrim nebom“.'],
+  ['packages','end2','dev','Narudžba stigla! Paket sam otvorila pred ekipom. Na minutu je cijeli ured mirisao na vrt.'],
+  ['offer','end2','boss','{ime}, samo jedan hotfix. Dvije smjene za laptopom, po {hours} h različitih dana. Plaćam {pay} zl nakon druge. Može?'],
+  ['release','start3','stipe','Pred zadnju berbu uvijek provjerim vrata hladnjače. Naučio sam to na skuplji način.'],
+  ['van','van','stipe','Tvoj kombi prošao je kraj mene. Lijepo ide. Samo reci vozaču da je ona rupa još tamo.'],
+  ['chair','day32','boss','Sad nudim trideset posto više. Stolac je stigao. Sjedim na njemu dok razmisliš.'],
+  ['sprout','day36','dev','Grah je niknuo. U kalendar sam stavila „zalij“, a sustav me pita koga još želim pozvati.'],
+  ['frost','day40','stipe','Jutros je bila rosa do gležnja. Tko bi rekao da ćeš ti prvi biti na nogama prije mene.'],
+  ['ready','end3','mom','Čujem da je sve spremno za sajam. Pronašla sam onu kariranu košulju. Za mene, bez brige.'],
+  ['box','start4','dev','Release v1.0! Ako treba netko za testiranje jestivosti izložaka, prijavljujem se.'],
+  ['land','day49','dev','Našla sam oglas za komad zemlje. Ozbiljno pitam, koliko papira treba za OPG?'],
+  ['crate','day54','stipe','Stavi papir na dno sanduka. Na zavoju kod mlina i najbolja jabuka dobije modricu.'],
+  ['bus','eve','mom','Sutra dolazim prvim autobusom. Vidjet ćeš me po žutoj torbi. I po tome što mašem objema rukama.'],
+  ['shipped','end4','dev','Stigla je verzija 1.0! Prvi put nakon izlaska proizvoda ne moram dežurati cijelu noć.'],
+  ['tomato','after','boss','Dobro, priznajem. Kupio sam tvoju rajčicu na sajmu. Prvi put u tri godine ručao sam dalje od tipkovnice.'],
+  ['photo','after','mom','{ime}, na fotografiji sa sajma smiješ se baš kao kad ti je niknuo prvi grah u čašici od jogurta.'],
+  ['neighbour','after','stipe','Dobra ti je zemlja. A i ti si njoj dobar susjed. Sutra kava kod mene.'],
+  ['opg','after','dev','Znaš onaj oglas? U subotu idem pogledati zemlju. Hoćeš sa mnom? OPG mi više nije samo šala.'],
+  ['thanks','paid','boss','Popravak radi. Novac je na računu. Ovaj put gasim laptop prije večere.'],
+  ['pride','declined','stipe','Reći „ne mogu“ i ostati na svojoj zemlji isto je posao. Danas si ga dobro obavio.'],
+].map(([id, trigger, from, text]) => ({ id, trigger, from, text }));

@@ -1495,6 +1495,17 @@ export function crop(id, stage) {
 
 export function icon(name) {
   const p = new Pix(16, 16);
+  if (name.startsWith('contact:')) {
+    const i = Number(name.slice(8));
+    const look = i === 4 ? { ...VILLAGERS[0], hair: HAIR[1], shirt: SHIRTS[2] } : VILLAGERS[i];
+    p.rect(0, 0, 16, 16, ['#7296b1','#b18bcc','#d49a82','#88af76','#d5b24e'][i]);
+    p.blit(person({ ...look, farmer: i === 3, hat: i === 3 }), -4, -2);
+    if (i === 0 || i === 4) {
+      p.rect(4, 7, 8, 1, '#342b37');
+      for (const x of [4,9]) p.rect(x, 8, 3, 1, '#342b37');
+    }
+    return p;
+  }
   switch (name) {
     case 'radish':
       for (const a of [-2.3, -1.57, -0.85]) leaf(p, 8, 7, a, 6, 1.8, RAMP.leaf);
