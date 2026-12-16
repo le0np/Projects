@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { play, report } from '../tools/balance.js';
+import { phaseStats, play, report } from '../tools/balance.js';
 
 test('ten days use repeatable inputs and real sales, spending and milestones', () => {
   const stand = play('oprezni', 42, 10);
@@ -21,4 +21,23 @@ test('ten days use repeatable inputs and real sales, spending and milestones', (
 
 test('unsupported difficulty cannot silently produce a medium report', () => {
   assert.throws(() => play('oprezni', 42, 10, 'teško'), /difficulty/);
+});
+
+test('medium roadmap reaches the fair with a funded expansion and a full exhibit', () => {
+  for (const seed of [7, 42, 101]) {
+    const run = play('roadmap', seed);
+    const stats = phaseStats(run);
+    assert.equal(stats.length, 5);
+    assert.equal(run.roadmap.box.length, 4);
+    assert.ok(run.roadmap.score >= 60);
+    assert.ok(run.ledger.some(row => row.dnevnice > 0));
+    assert.ok(run.ledger.some(row => row.web > 0));
+    assert.ok(run.rows.at(-1)[3] > 18);
+    for (const [i,phase] of stats.entries()) {
+      assert.ok(Math.abs(phase.finished - phase.end) <= 3, 'seed ' + seed + ', phase ' + (i+1));
+      assert.ok(phase.unused >= 0 && phase.unused <= 1);
+      if (phase.next !== null) assert.ok(phase.cash <= 1.5 * phase.next);
+      if (i) assert.ok(phase.daily > stats[i-1].daily);
+    }
+  }
 });
