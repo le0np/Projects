@@ -76,7 +76,11 @@ export function goldenHour(clock) {
 export function daylight(clock) {
   const hour = Math.floor(clock / 60) % 24;
   if (hour === 6) return '#e2efff28';
-  if (goldenHour(clock)) return '#ff960097';
+  if (goldenHour(clock)) {
+    const minutes = clock % 1440;
+    // A softer shoulder on either side of the warmest light.
+    return minutes < 1050 || minutes >= 1110 ? '#ff9d5328' : '#ff9d5348';
+  }
   if (hour === 19 || hour === 20) return '#578aff30';
   return null;
 }
@@ -908,11 +912,11 @@ export function createRenderer(canvas) {
     // Broken streaks across the centre of the pond, clear of the irregular banks.
     if (goldenHour(s.clock)) {
       const phase = environment ? Math.floor(now / 480) % 4 : 0;
-      for (let k = 0; k < 36; k++) {
+      for (let k = 0; k < 6; k++) {
         const x = Math.round(POND_CENTER[0] * TS + (hash01(k, phase, 31) - 0.5) * 64);
-        const y = Math.round(POND_CENTER[1] * TS) + k * 3 - 54;
-        ctx.fillStyle = k % 3 ? '#ffac4088' : '#ffe593df';
-        ctx.fillRect(x, y, 4 + k % 11, k % 4 ? 1 : 2);
+        const y = Math.round(POND_CENTER[1] * TS) + k * 15 - 38;
+        ctx.fillStyle = k % 3 ? '#ffe4a38a' : '#fff2bad0';
+        ctx.fillRect(x, y, 3 + k % 4, 1);
       }
     }
     // water glints
@@ -1058,7 +1062,7 @@ export function createRenderer(canvas) {
   }
 
   function drawNight(s, now, cx, cy, u, idlePose) {
-    const dark = darkness(s.clock) * (goldenHour(s.clock) ? 0.45 : 1);
+    const dark = darkness(s.clock) * (goldenHour(s.clock) ? 0.85 : 1);
     if (dark <= 0) return;
     const glow = Math.min(1, dark / 0.4);
     const h = (s.clock / 60) % 24;

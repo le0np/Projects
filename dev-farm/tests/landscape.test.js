@@ -26,3 +26,12 @@ test('golden reflections and shadows stop exactly at dusk', () => {
   assert.equal(daylight(1140), '#578aff30');
   assert.equal(daylight(540), null);
 });
+
+test('sunset tint peaks near 18 h and fades before blue dusk', () => {
+  const alpha = minute => parseInt(daylight(minute).slice(-2), 16);
+  assert.equal(daylight(960), null);
+  assert.ok(alpha(1020) < alpha(1080));
+  assert.ok(alpha(1080) <= 76);
+  assert.ok(alpha(1139) < alpha(1080));
+  assert.equal(daylight(1080 + 1440), daylight(1080));
+});
