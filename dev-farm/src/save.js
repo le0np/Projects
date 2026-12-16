@@ -387,3 +387,45 @@ function restoreRoadmap(s, d) {
     r.pending = saved.pending === true;
   }
 }
+
+// File imports must not silently fall back to a fresh farm like local startup.
+export const PREVIOUS_KEY = 'dev-farm/before-import';
+
+export function readBackup(raw) {
+  try {
+    const d = JSON.parse(raw);
+    if (!Number.isInteger(d?.version) || d.version < 15 || d.version > SAVE_VERSION) return null;
+    const template = createState();
+    for (const [key, value] of Object.entries(template)) {
+      if ((key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
+      if (!Object.hasOwn(d, key)) return null;
+      if (value === null || (key === 'tutorial' && d[key] === null)) continue;
+      if (d[key] === null || typeof value !== typeof d[key] || Array.isArray(value) !== Array.isArray(d[key])) return null;
+    }
+    if (!Number.isInteger(d.day) || d.day < 1 || d.day > 1e6 ||
+        !Number.isSafeInteger(d.money) || d.money < 0 || !Number.isFinite(d.clock) ||
+        !Object.hasOwn(DIFFICULTY, d.difficulty) || typeof d.farmer.name !== 'string' ||
+        !d.farmer.name.trim() || !Number.isFinite(d.farmer.x) || !Number.isFinite(d.farmer.y) ||
+        !Object.hasOwn(cropById, d.seed) || !Array.isArray(d.roadmap.sprints) ||
+        (d.version >= 16 && !Array.isArray(d.story.inbox))) return null;
+    if (d.clock < DAY_START || d.clock >= PASS_OUT || !TOOLS.includes(d.tool) ||
+        (d.version >= 17 && ![null, 'pending', 'rain', 'hand', 'auto'].includes(d.tutorial))) return null;
+    for (const key of ['bag', 'chest', 'stand', 'cargo']) {
+      if (d[key].length < template[key].length || d[key].some(item => item !== null &&
+          (!parseItem(item.id) || !Number.isInteger(item.n) || item.n < 1 || item.n > STACK_MAX))) return null;
+    }
+    for (const key of Object.keys(template.plots)) {
+      const plot = d.plots[key];
+      if (!plot || (plot.crop !== null && !Object.hasOwn(cropById, plot.crop)) ||
+          !Number.isFinite(plot.progress)) return null;
+    }
+    const { restored, state } = deserialize(raw);
+    return restored ? state : null;
+  } catch {
+    return null;
+  }
+}
+
+export function replaceFarm(storage, current, next) {
+  return storage.set(PREVIOUS_KEY, serialize(current)) && storage.set(SAVE_KEY, serialize(next));
+}

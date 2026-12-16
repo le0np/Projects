@@ -531,7 +531,13 @@ v60 (#46) dodaje karticu Poruke s pet kontakata i 37 poruka, uključujući razli
 
 v61 (#50) zamjenjuje početne obavijesti sklopivom karticom. Gumb šalje farmera običnom naredbom pa vrijede ista pravila kretanja i potrošnje kao za klik na mapi. Kuću i sadnju pratimo postojećim brojačima, a izvor prvog zalijevanja pamtimo i kad se zemlja osuši. Završena kartica nestaje nakon spavanja.
 
+## Kopija farme 16. prosinca 2026.
+
+v62 (#51) koristi isti JSON kao lokalno spremanje. Prije uvoza provjeravamo strukturu datoteke jer redovno učitavanje pri pogrešci pokreće novu farmu. Igrač potvrđuje ime, dan i težinu. Prethodnu farmu spremamo prije zamjene, a ponovnim učitavanjem čistimo otvorene panele i privremene radnje.
+
 ## Zadnja automatizirana provjera
+
+Prošla su 174 testa, uključujući v15, poruke i nedovršenu smjenu iz v16 te odbijen zapis. Chromium je bez JS grešaka provjerio preuzimanje, neispravnu datoteku, odustajanje, uvoz i povratak na prethodnu farmu.
 
 Prošlo je 170 testova uključujući kišu, ručno zalijevanje, preskakanje i prijenos v16. U Chromiumu na novoj farmi bez priručnika i ubrzanja prošlo je 10 s od početka vodiča do zalivene rotkvice, bez JS grešaka.
 
@@ -590,6 +596,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Uvoz datoteke podržava spremanja od v15. Preglednik čuva jednu prethodnu farmu. Postavke i privremene radnje poput hodanja ne prenose se.
 
 - Vrijeme prvog zalijevanja mjeri automatizirani prolaz, bez vremena koje bi novi igrač potrošio na čitanje.
 
@@ -652,7 +660,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Slijede #51 (izvoz i uvoz farme) i #52 (dnevna zarada).
+Provjeriti dojam zvuka tijekom dulje igre. Slijedi #52 (dnevna zarada).
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -675,7 +683,7 @@ Ideje koje su predložene, a još nisu napravljene:
 
 ## Handoff za novi chat
 
-Spremanje v17 dodaje tutorial. Vrijednost null označava staru farmu ili zatvoreni vodič. Pri uvozu u #51 sačuvaj tu vrijednost.
+Spremanje v17 dodaje tutorial. Vrijednost null označava staru farmu ili zatvoreni vodič. Pri promjeni formata dopuni readBackup u src/save.js i testove za starije kopije.
 
 Spremanje v16 bilježi red poruka, pročitane poruke, odluku i smjene. Ne mijenjaj postojeće ID-jeve u STORY. Za provjeru ponude pokreni `node tools/story-balance.js`.
 

@@ -30,6 +30,13 @@
           <label><input id="set-notify" type="checkbox"> Obavijesti u browseru</label>
           <p class="muted small">Kad igra nije u fokusu: sazrijevanje usjeva, prazan štand, povratak kombija i nova narudžba kupca.</p>
           <button id="edit-farmer">Izgled farmera</button>
+          <fieldset>
+            <legend>Kopija farme</legend>
+            <button type="button" id="export-farm">Preuzmi JSON</button>
+            <button type="button" id="import-farm">Uvezi JSON</button>
+            <input type="file" accept=".json,application/json" id="farm-file" hidden>
+            <button type="button" id="restore-farm" hidden>Vrati farmu prije uvoza</button>
+          </fieldset>
           <button id="playlog">Playtest log</button>
           <details class="key-settings">
             <summary>Alatna traka i tipke</summary>

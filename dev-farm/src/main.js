@@ -19,7 +19,7 @@ import {
 } from './sim.js';
 import { ONLINE } from './data.js';
 import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS } from './data.js';
-import { SAVE_KEY, OLDER_KEYS, serialize, deserialize } from './save.js';
+import { SAVE_KEY, OLDER_KEYS, PREVIOUS_KEY, readBackup, replaceFarm, serialize, deserialize } from './save.js';
 import { jobTargets } from './sim.js';
 import { HOUSE_SEEDS } from './data.js';
 import { HOUSE_DOOR, isPlotTile } from './world.js';
@@ -934,6 +934,39 @@ function onZoom(dir) {
   storage.set(ZOOM_KEY, String(z));
   refresh();
 }
+
+document.querySelector('#export-farm').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([serialize(state)], { type: 'application/json' }));
+  link.download = 'dev-farm-dan-' + state.day + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
+function importFarm(raw) {
+  const next = readBackup(raw);
+  if (!next) return window.alert('Neispravna ili nepodržana kopija farme. Odaberi JSON iz Dev Farma od verzije spremanja 15.');
+  const preview = [next.farmer.name, 'Dan ' + next.day, DIFFICULTY[next.difficulty].label].join(' · ');
+  if (!window.confirm(preview + '\nZamijeniti trenutnu farmu? Sačuvat će se samo posljednja farma prije uvoza.')) return;
+  if (!replaceFarm(storage, state, next)) return window.alert('Spremanje nije uspjelo. Trenutna farma ostaje aktivna.');
+  state = next; // pagehide saves again during reload
+  window.location.reload();
+}
+
+const farmFile = document.querySelector('#farm-file');
+document.querySelector('#import-farm').onclick = () => farmFile.click();
+farmFile.onchange = async () => {
+  const file = farmFile.files[0];
+  farmFile.value = '';
+  if (!file) return;
+  let raw;
+  try { raw = await file.text(); }
+  catch { return window.alert('Datoteka se ne može pročitati.'); }
+  importFarm(raw);
+};
+const restoreFarm = document.querySelector('#restore-farm');
+restoreFarm.hidden = !storage.get(PREVIOUS_KEY);
+restoreFarm.onclick = () => importFarm(storage.get(PREVIOUS_KEY));
 
 function onReset() {
   if (!window.confirm('Obrisati farmu i krenuti ispočetka?')) return;
