@@ -499,7 +499,13 @@ v52 (#22) donosi četiri varijante trave, blaže rubove staza i ograda, izražen
 
 v53 (#37) od 17 do 19 h koristi narančasti sloj s načinom miješanja overlay radi kontrasta trave i krovova. Sjene su duže, a ribnjak dobiva zlatne odsjaje koji miruju kad su animacije okoliša isključene. Od 19 h opet vrijedi prethodna rasvjeta.
 
+## Blaži zlatni sat 16. prosinca 2026.
+
+v54 (ponovno otvoren #37) ublažava obojenje nakon PM pregleda. Od 17 h intenzitet je 16 %, od 17.30 do 18.30 iznosi 28 % umjesto prethodnih 59 %, a zatim se vraća na 16 %. Na vodi je šest kratkih odsjaja umjesto 36 pruga. Zatamnjenje postupnije vodi prema postojećem sumraku.
+
 ## Zadnja automatizirana provjera
+
+Prošao je 151 test. Chromium je bez JS grešaka prikazao cijelu farmu u 16, 17, 18 i 19 h. Snimke su u docs/golden-hour/soft-out-*.png.
 
 #37 je prošao 150 testova, uključujući granice zlatnog sata. Chromium bez JS grešaka pri [usporedbi prije i poslije](docs/golden-hour/) u 9, 17, 18 i 19 h.
 
@@ -542,6 +548,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Prijelazi između tonova u 17.30 i 18.30 namjerno su diskretni radi pixel arta.
 
 - Duljina sjene tijekom zlatnog sata je fiksna.
 
@@ -588,6 +596,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+Prema trenutnom redoslijedu slijedi dorada sajma #27.
+
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
 Provjeriti doživljaj težina u igri i usporediti s rezultatima bota.
@@ -608,6 +618,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za najnovije snimke #37 koristi prefiks soft-out. Starije snimke odnose se na #38.
 
 Za #37 vidi goldenHour u src/render.js. Izmjena je samo vizualna, spremanje ostaje v13.
 
