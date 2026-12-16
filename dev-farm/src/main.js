@@ -1057,7 +1057,7 @@ function frame(now) {
       renderer.notify(events, state, now);
     }
   }
-  renderer.draw(state, now, { placing: ui.state.placing, idlePose: phonePose(now, elapsed) });
+  renderer.draw(state, now, { environment: settings.environment, placing: ui.state.placing, idlePose: phonePose(now, elapsed) });
   const head = renderer.worldToCanvas(state.farmer.x * 32 + 16, state.farmer.y * 32 - 4);
   ui.placeBubble(head.x, head.y, now);
   if (now - lastUi > 120) {
@@ -1085,7 +1085,7 @@ displayLevel();
 ui.setSettings(settings);
 ui.setLayout({ order: toolOrder(settings.toolOrder), keys });
 refresh();
-renderer.draw(state, performance.now());
+renderer.draw(state, performance.now(), { environment: settings.environment });
 requestAnimationFrame(frame);
 
 // for poking around in the browser console: devFarm.state, devFarm.redraw(), devFarm.skip(30)
@@ -1102,7 +1102,7 @@ window.devFarm = {
     if (creating) document.getElementById('farmer-form').requestSubmit();
     if (!editing()) act((ev) => advance(state, seconds, ev));
   },
-  redraw() { refresh(); renderer.draw(state, performance.now()); },
+  redraw() { refresh(); renderer.draw(state, performance.now(), { environment: settings.environment }); },
 };
 
 document.getElementById('playlog').onclick = () => showLog(state);

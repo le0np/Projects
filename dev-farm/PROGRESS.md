@@ -491,7 +491,13 @@ Pokus s dronom za 400 zl i šest paketa omogućio je završetak trećeg sprinta 
 
 v51 (#26) uvodi izbor pri izradi farmera, trajno spuštanje težine i prikaz razine uz medalju. DIFFICULTY u data.js određuje ekonomiju, energiju, rizike i medalje. Na početnim postavkama Teškog bot nije stigao do kombija pa smo ublažili cijene i utrošak energije. Bot sad gradi bunar dok još ima energije.
 
+## Življa mapa 16. prosinca 2026.
+
+v52 (#22) donosi četiri varijante trave, blaže rubove staza i ograda, izraženije sjene, jutarnju maglicu, zlatni sat i sumrak. Teren se crta jednom pri izradi i proširenju farme. Za vjetar se ponovno koriste dvije nagnute slike po vrsti spritea. Korijen ostaje na mjestu. Postavka animacija okoliša odnosi se i na lastavice i krijesnice. Spremanje farme ostaje v13.
+
 ## Zadnja automatizirana provjera
+
+#22 je prošao 149 testova. Chromium 1400 × 860 bez JS grešaka, provjereno pamćenje prekidača i [16 snimki](docs/landscape/) s različitim fazama rasta i vlagom. U 180 okvira pri 9 h udaljeni prikaz prije i poslije daje 60,1 i 59,9 FPS, bliži 60,1 i 60,2 FPS.
 
 Prošlo je 148 testova. Chromium je bez JS grešaka provjerio odabir, ponovno učitavanje, spuštanje težine i sajam. [27 simulacija](docs/balance/2026-12-16-tezine.md) pokazuje da roadmap osvaja tri zlata na Laganom i tri na Srednjem, a na Teškom zlato i dva srebra. Rezultati Srednjeg ostali su isti.
 
@@ -530,6 +536,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- FPS je izmjeren u headless Chromiumu. Brzina na fizičkom laptopu ostaje neprovjerena.
 
 - Tri seeda po strategiji i težini daju početnu procjenu. Još treba ljudski playtest.
 
@@ -572,6 +580,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+Pričekati PM pregled #22 i provjeriti prikaz na slabijem laptopu.
+
 Provjeriti doživljaj težina u igri i usporediti s rezultatima bota.
 
 
@@ -590,6 +600,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #22 usporedi snimke prije i poslije u docs/landscape pri 9, 18, 20 i 23 h. Prekidač je u postavkama preglednika unutar igre.
 
 Za ponavljanje #26 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
 

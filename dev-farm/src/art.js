@@ -203,10 +203,12 @@ export function terrain(field2) {
             c = pick(RAMP.bank, 0.25 + small * 0.6 + distWater[i] * 0.08, x, y);
             break;
           }
-          const patch = fbm(x / 22, y / 22, 13, 2);
-          let t = 0.2 + big * 0.5 + (patch - 0.5) * 0.35 + (small - 0.5) * 0.07;
-          if (distTrack[i] < 3) t -= (3 - distTrack[i]) * 0.07;
-          c = pick(RAMP.grass, t, x, y);
+          const fence = MAP[Math.floor(y / TS)][Math.floor(x / TS)] === 'f';
+          const verge = Math.max(0, 1 - distTrack[i] / 7);
+          const shade = fence ? Math.max(0, 1 - Math.abs(y % TS - 21) / 12) : 0;
+          const t = 0.52 + (big - 0.5) * 0.16 + (small - 0.5) * 0.04 - shade * 0.11;
+          c = verge > 0 && hash01(x, y, 81) < verge * 0.5
+            ? '#929747' : pick(RAMP.grass, t + verge * 0.06, x, y);
           break;
         }
         case M_WILD:
@@ -248,10 +250,11 @@ export function terrain(field2) {
   // 3) shadows of things standing on the ground (light from the top left)
   const shadow = withAlpha('#0b1a0c', 0.3);
   for (let ty = 0; ty < H; ty++) {
-    for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 't') p.ellipse(tx * TS + 19, ty * TS + 29, 14, 5, shadow);
+    for (let tx = 0; tx < W; tx++) if (MAP[ty][tx] === 't') p.ellipse(tx * TS + 21, ty * TS + 28, 20, 7, shadow);
   }
   const hx = HOUSE.x * TS;
   const hy = HOUSE.y * TS;
+  p.ellipse(hx + HOUSE.w * 16 + 5, hy + HOUSE.h * TS - 3, HOUSE.w * 16 + 6, 8, shadow);
   for (let y = hy + 80; y < hy + HOUSE.h * TS; y++) {
     const w = 4 + Math.round((y - hy - 80) * 0.1);
     p.rect(hx + HOUSE.w * TS - 4, y, w, 1, shadow);
@@ -270,17 +273,24 @@ export function terrain(field2) {
       const r = rng(ty * 1000 + tx * 7 + 3);
       const ox = tx * TS;
       const oy = ty * TS;
-      if (ch === '.' || ch === '*' || ch === 't') {
-        const tufts = 3 + Math.floor(r() * 4);
+      if (ch === '.' || ch === '*' || ch === 't' || ch === 'f') {
+        const variant = Math.floor(hash01(tx, ty, 77) * 4);
+        const tufts = [0, 1, 3, 2][variant];
         for (let k = 0; k < tufts; k++) {
           const x = ox + 3 + Math.floor(r() * 26);
           const y = oy + 4 + Math.floor(r() * 26);
           if (!isMat(x, y, M_GRASS) || distWater[y * PW + x] < 4) continue;
+          if (variant === 2 && k === 0) {
+            p.line(x, y, x - 2, y - 4, G[4]);
+            p.line(x, y, x + 2, y - 3, G[5]);
+            p.rect(x, y - 5, 1, 4, G[5]);
+            if (r() < 0.25) flower(p, x, y - 5, '#fff4cb', '#f2b348');
+          }
           p.set(x - 1, y, G[1]); p.set(x, y, G[1]); p.set(x + 1, y, G[1]);
           p.set(x - 1, y - 1, G[3]); p.set(x, y - 1, G[5]); p.set(x + 1, y - 1, G[4]);
           p.set(x, y - 2, G[6]); p.set(x - 2, y - 2, G[4]); p.set(x + 2, y - 2, G[5]);
         }
-        if (r() < 0.07) {
+        if (variant === 3 && r() < 0.28) {
           const x = ox + 6 + Math.floor(r() * 20);
           const y = oy + 8 + Math.floor(r() * 18);
           if (isMat(x, y, M_GRASS)) ball(p, x, y, 2.5, 1.8, RAMP.stone, 0.15);
