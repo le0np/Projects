@@ -527,7 +527,13 @@ v59 (#44) stavlja natpis ispod ruba trijema. Slova 5 × 7 s dva dodatna reda za 
 
 v60 (#46) dodaje karticu Poruke s pet kontakata i 37 poruka, uključujući različite odgovore na Markovu ponudu. Red poruka ne koristi slučajne brojeve simulacije. U 8 i 16 h stiže najviše po jedna poruka. Ponuda ostaje dostupna na vrhu razgovora. Dvije smjene koriste postojeći sustav honoraraca, a isplata slijedi tek nakon druge. [Snimke](docs/story/) prikazuju uvod i ponudu na probnoj farmi s ubrzanim sprintovima.
 
+## Prvi dan 16. prosinca 2026.
+
+v61 (#50) zamjenjuje početne obavijesti sklopivom karticom. Gumb šalje farmera običnom naredbom pa vrijede ista pravila kretanja i potrošnje kao za klik na mapi. Kuću i sadnju pratimo postojećim brojačima, a izvor prvog zalijevanja pamtimo i kad se zemlja osuši. Završena kartica nestaje nakon spavanja.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 170 testova uključujući kišu, ručno zalijevanje, preskakanje i prijenos v16. U Chromiumu na novoj farmi bez priručnika i ubrzanja prošlo je 10 s od početka vodiča do zalivene rotkvice, bez JS grešaka.
 
 Prošlo je 167 testova. Provjera #46 pokriva redoslijed, ograničenje isporuke, spremanje i obje odluke. Chromium bez JS grešaka provjerio je šest kartica na 1400, 900 i 640 px, učitavanje između smjena i nakon isplate. [Devet simulacija na Srednjem](docs/story/balance.md) pokazalo je da prihvaćanje ubrzava četvrti sprint za dva dana. Ostali rokovi se ne mijenjaju.
 
@@ -584,6 +590,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Vrijeme prvog zalijevanja mjeri automatizirani prolaz, bez vremena koje bi novi igrač potrošio na čitanje.
 
 - Stare farme ne dobivaju poruke završenih sprintova unatrag. Za epilog treba nastaviti igrati poslije sajma. Ravnoteža izbora izmjerena je na tri seeda na Srednjem.
 
@@ -644,7 +652,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM pregled #46.
+Provjeriti dojam zvuka tijekom dulje igre. Slijede #51 (izvoz i uvoz farme) i #52 (dnevna zarada).
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -666,6 +674,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Spremanje v17 dodaje tutorial. Vrijednost null označava staru farmu ili zatvoreni vodič. Pri uvozu u #51 sačuvaj tu vrijednost.
 
 Spremanje v16 bilježi red poruka, pročitane poruke, odluku i smjene. Ne mijenjaj postojeće ID-jeve u STORY. Za provjeru ponude pokreni `node tools/story-balance.js`.
 

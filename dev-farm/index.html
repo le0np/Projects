@@ -51,6 +51,16 @@
   <main class="layout">
     <div class="world-wrap">
       <canvas id="world" aria-label="Farma. Klikni gdje farmer treba otići."></canvas>
+      <details id="first-day" class="card" hidden open>
+        <summary></summary>
+        <ol>
+          <li>Uzmi sjeme u kući</li>
+          <li>Sjeme → prazna parcela</li>
+          <li>Kanta → posađena parcela</li>
+        </ol>
+        <button id="first-action"></button>
+        <button id="first-dismiss">Preskoči</button>
+      </details>
       <div id="bubble" class="bubble" role="status" aria-live="polite" hidden></div>
       <div class="map-buttons">
         <button id="zoom-in" type="button" title="Približi (+)">+</button>

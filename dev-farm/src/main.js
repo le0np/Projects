@@ -20,7 +20,9 @@ import {
 import { ONLINE } from './data.js';
 import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS } from './data.js';
 import { SAVE_KEY, OLDER_KEYS, serialize, deserialize } from './save.js';
-import { isPlotTile } from './world.js';
+import { jobTargets } from './sim.js';
+import { HOUSE_SEEDS } from './data.js';
+import { HOUSE_DOOR, isPlotTile } from './world.js';
 import { createRenderer } from './render.js';
 import { keymap, actionFor, toolOrder } from './keys.js';
 import { createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
@@ -639,17 +641,28 @@ function customize(fresh) {
 document.getElementById('edit-farmer').onclick = () => customize(false);
 
 function intro() {
-  ui.notify('Dobro došli na farmu, ' + state.farmer.name + '!', 'ok');
-  ui.toggle('phone', true); // a new farm starts with the phone open, so the first tips can be read in peace
-  ui.notify('👋 Dobrodošlica na farmu! Klikni bilo gdje na mapi i farmer ode tamo. Klik na parcelu radi ono što farmer drži u ruci (tipke 1–4): ruke beru, sjeme sadi, kanta zalijeva, gnojivo gnoji. ▾ uz svaki alat radi to na svim parcelama ili samo za jednu vrstu. Kotačić miša mijenja zoom.', 'info');
-  ui.notify('📖 Ne znaš kako se nešto radi ili pravi? Mobitel → Priručnik (npr. gnojivo, bunar, kokoši, prskalice).', 'info');
-  ui.notify('🎒📱 Torba i mobitel su ikone desno na mapi, ispod zooma (tipke T i M). Važne poruke (nešto fali ili treba tvoju pažnju) iskaču u kutu mape i ostaju ovdje na mobitelu. Sitnice, poput prodaje na štandu ili berbe drona, pišu se na mapi iznad štanda, drona, kokošinjca i škrinje.', 'info');
-  ui.notify(`🌱 Sjeme se broji: nađi ga na imanju, izvadi iz plodova na radnom stolu ili naruči ovdje, pod "Dostava".`, 'info');
-  ui.notify('🌲 Dok usjevi rastu: uz rub šume skupljaj gljive, kupine, drva i kamenje, popravi stari kokošinjac kod kuće, a na mobitelu pod Poslovi uzmi koji honorarac.', 'info');
-  ui.notify('🌙 Usjevi rastu preko noći: svako jutro jedan dan ako su dan prije bili zaliveni, pola dana ako nisu. Dovoljno je zaliti jednom dnevno.', 'info');
-  ui.notify('🏪 Plodove stavi na štand uz cestu. Bolja kvaliteta, bolja cijena. Od 18 h možeš spavati u kući: tako se igra sprema.', 'info');
-  setTimeout(() => ui.say('Nova farma! Sjemena još nemam… Možda u kući nešto ima?'), 600);
+  ui.toggle('phone', false);
+  document.querySelector('#first-day').open = true;
 }
+
+document.querySelector('#first-dismiss').onclick = () => {
+  state.tutorial = null;
+  save();
+  refresh();
+};
+
+document.querySelector('#first-action').onclick = () => {
+  let target = [HOUSE_DOOR[0], HOUSE_DOOR[1] - 1];
+  if (state.found.house) {
+    const planting = !state.roadmap.planted;
+    if (planting) state.seed = HOUSE_SEEDS.crop;
+    onTool(planting ? 'seed' : 'can');
+    target = jobTargets(state, planting ? 'plant' : 'water', planting ? state.seed : null)[0];
+  }
+  if (!target) return;
+  ui.state.panel = null;
+  act(ev => command(state, ...target, 'auto', ev));
+};
 
 // ------------------------------------------------------------------ actions
 
