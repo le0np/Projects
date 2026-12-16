@@ -519,7 +519,13 @@ v57 (#34) dodaje [tri razine obnove](docs/house/) i šest trajnih dodataka iz Do
 
 v58 (#40) generira zvuk kroz jedan AudioContext nakon prve interakcije. Glazba za dan, večer i sajam ima nasumične stanke. Efekti prate događaje i sučelje. Kiša zamjenjuje vjetar, a ptice i cvrčci imaju nasumične razmake. Glasnoće i isključivanje zvuka spremaju se u postavke preglednika. Tipka N može se promijeniti.
 
+## Natpis i kiša 16. prosinca 2026.
+
+v59 (#44) stavlja natpis ispod ruba trijema. Slova 5 × 7 s dva dodatna reda za naglaske crtaju se izravno u piksele. Putokazi već imaju pikselna slova. Privremene obavijesti, iznosi i oznake iznad štanda i drona ostaju dio sučelja. Ako kiša nije zalila nijednu parcelu, poruka glasi „Pada kiša.“
+
 ## Zadnja automatizirana provjera
+
+Prošla su 164 testa, uključujući prikaz 16 znakova i hrvatskih slova. Chromium bez JS grešaka prikazao je [natpis i kišu prije i poslije](docs/sign/) na praznoj farmi s trijemom.
 
 #40 je prošao 162 testa. Chromium bez JS grešaka provjerio je početak nakon interakcije, jedan kontekst, tri klizača, ponovno učitavanje, tipku N i gumb. Analizator je zabilježio signal na kiši i sajmu te tišinu nakon isključivanja i simuliranog skrivanja kartice.
 
@@ -572,6 +578,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Natpis koristi latinicu s hrvatskim slovima, znamenke i osnovnu interpunkciju. Za nepodržane znakove prikazuje upitnik. Izvorno ime ostaje spremljeno.
 
 - Provjera audio signala ne obuhvaća slušnu procjenu glasnoće i pucketanja na zvučnicima i slušalicama.
 
@@ -628,7 +636,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Prema prioritetu slijedi #44 za natpise i oznaku kiše.
+Provjeriti dojam zvuka tijekom dulje igre. Prema prioritetu slijedi #46 za priču kroz poruke.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -650,6 +658,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #44 vidi pixelName u src/pixel.js i housePlaque u src/art.js. Spremanje ostaje v15.
 
 Za #40 vidi src/audio.js i SOUND u data.js. Zvuk se ažurira u petlji igre. Node može uvesti modul bez preglednika. Spremanje farme ostaje v15.
 

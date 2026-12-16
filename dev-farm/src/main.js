@@ -240,7 +240,7 @@ function report(events) {
         break;
       }
       case 'rain':
-        mapNote('house', `🌧️ Kiša je zalila sve posađeno (${e.n})`);
+        mapNote('house', e.n === 0 ? '🌧️ Pada kiša.' : `🌧️ Kiša je zalila sve posađeno (${e.n})`);
         break;
       case 'chestdecay':
         ui.notify(`📦 Plodovi u škrinji gube kvalitetu (${e.n} ${e.n === 1 ? 'hrpa' : 'hrpe'} pale za klasu). Hladnjača s radnog stola ih čuva.`, 'err');

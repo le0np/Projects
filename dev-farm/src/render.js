@@ -596,15 +596,8 @@ export function createRenderer(canvas) {
     }
 
     if (s.upgrades.nameSign) {
-      const x = A.HOUSE_SPRITE.x + 104, y = A.HOUSE_SPRITE.y + 121;
-      ctx.save();
-      ctx.font = 'bold 9px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#492a23';
-      ctx.fillRect(x - 48, y - 6, 96, 12);
-      ctx.fillStyle = '#ffe3a2';
-      ctx.fillText(s.farmer.name, x, y + 3, 90);
-      ctx.restore();
+      const plaque = art('plaque:' + s.farmer.name, () => A.housePlaque(s.farmer.name));
+      img(plaque, A.HOUSE_SPRITE.x + 116 - plaque.width / 2, A.HOUSE_SPRITE.y + 120);
     }
     if (s.roadmap.score !== null && !s.roadmap.pending) {
       const x = HOUSE_DOOR[0] * TS + 32, y = HOUSE_DOOR[1] * TS - 18;

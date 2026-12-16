@@ -1,7 +1,7 @@
 // All game art, generated pixel by pixel: terrain, props, people, crops and icons.
 // Every generator returns a Pix buffer (no DOM), so the art is deterministic and testable.
 
-import { Pix, pick, sphere, hash01, rng, vnoise, fbm, rgba, withAlpha } from './pixel.js';
+import { Pix, pixelName, pick, sphere, hash01, rng, vnoise, fbm, rgba, withAlpha } from './pixel.js';
 import { W, H, MAP, HOUSE, STAND } from './world.js';
 
 export const TS = 32; // pixels per tile
@@ -449,6 +449,18 @@ export const HOUSE_SPRITE = { x: HOUSE.x * TS - 8, y: HOUSE.y * TS - 32, w: 208,
 export const HOUSE_WINDOWS = [34, 146].map((wx) => ({ x: wx + 3, y: 129, w: 24, h: 22 }));
 export const HOUSE_LANTERN = { x: 140, y: 140 };
 export const HOUSE_CHIMNEY = { x: 159, y: 2 };
+
+// Fits the 16-character name limit between the porch eaves and door.
+export function housePlaque(name) {
+  const width = Math.max(34, [...name.normalize('NFC')].length * 6 + 8);
+  const p = new Pix(width, 13);
+  p.rect(0, 0, width, 13, '#391d19');
+  p.rect(1, 1, width - 2, 11, '#623326');
+  p.rect(1, 1, width - 2, 1, '#a55a36');
+  for (const x of [2, width - 3]) p.set(x, 6, '#e4aa65');
+  pixelName(p, name, width / 2, 2, '#fff0bd');
+  return p;
+}
 
 export function house(u = {}) {
   const p = new Pix(208, 192);

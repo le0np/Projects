@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v58 igriva)
+**Status:** 🚧 u izradi (v59 igriva)
 
 Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 
@@ -28,7 +28,7 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 **Obnova kuće.** Na radnom stolu skiciraj plan. Nabavi čekić i u torbu stavi kamen i čavle pa u kući odaberi „Obnovi kuću“. Fasada i kapci, trijem s lampionima i zimski vrt na Srednjem koštaju redom 350, 750 i 1450 zl. Plaćaš po završetku radova. Svaka razina daje još 2 ⚡ uz kavu. Možeš graditi i nakon sajma.
 
-Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dovoljna su i tri dijela staze. U Dostavi pod „Kuća“ možeš naručiti plavi krov, zelenu fasadu, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom. Ti su dodaci trajni, stižu ujutro i služe samo za izgled.
+Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dovoljna su i tri dijela staze. U Dostavi pod „Kuća“ možeš naručiti plavi krov, zelenu fasadu, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom. Natpis koristi pikselna slova i podržava hrvatske dijakritičke znakove. Ti su dodaci trajni, stižu ujutro i služe samo za izgled.
 
 **Roadmap i sajam.** Na mobitelu prati pet sprintova. Od prvog dana možeš u Sajamski sanduk trajno izdvojiti po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja. Ujutro 60. dana automatski ideš na Seoski sajam. Na starijim farmama do sajma ostaje barem 20 dana. Na sajmu tvoj farmer izlaže sadržaj sanduka pred žirijem. Nakon dodjele medalje ili vrpce odaberi „Nastavi igrati“ za povratak kući. Odličje ostaje na kući i u Roadmapu (🗺️). Potrošnja uključuje kupnje i dnevnice umanjene za povrate. Na starim farmama potrošnja i omjer zarade i potrošnje prate se od nadogradnje na v55. U Postavkama otvori Playtest log za izvoz vremena i ciljeva u JSON.
 
