@@ -118,6 +118,7 @@ function baseState(seed, difficulty) {
     scrolling: { rng: seed, seen: [], offered: 0, seconds: 0 },
     nextId: 1,
     story: newStory(),
+    tutorial: 'pending',
     stats: { harvested: 0, sold: 0 },
   };
 }
@@ -926,7 +927,7 @@ function plant(s, i, cropId, events, by = 'hand') {
   if (by === 'hand' && !spend(s, ENERGY_COST.plant, events)) return { ok: false, reason: 'tired' };
   s.seeds[cropId]--;
   s.plots[i] = { ...makePlot(), crop: cropId };
-  if (s.weather === 'rain') wetPlot(s.plots[i], 'rain');
+  if (s.weather === 'rain') wetPlot(s, s.plots[i], 'rain');
   const [x, y] = xy(i);
   s.roadmap.planted++;
   events.push({ type: 'plant', crop: cropId, x, y, by });
@@ -939,7 +940,7 @@ function waterPlot(s, i, events) {
   if (s.water <= 0) return fail(events, 'canempty');
   if (!spend(s, ENERGY_COST.water, events)) return { ok: false, reason: 'tired' };
   s.water--;
-  wetPlot(p, 'hand');
+  wetPlot(s, p, 'hand');
   const [x, y] = xy(i);
   events.push({ type: 'water', x, y, by: 'hand' });
   return { ok: true };
@@ -947,7 +948,8 @@ function waterPlot(s, i, events) {
 
 // Water a plot: it stays wet for the day, or as many days as its mulch keeps it moist.
 const mulchDays = (p) => (p.mulch === true ? MULCH_DAYS : p.mulch || 0);
-function wetPlot(p, by) {
+function wetPlot(s, p, by) {
+  if (s.tutorial === 'pending' && p.crop) s.tutorial = by;
   p.wet = true;
   p.wetBy = by;
   p.wetLeft = Math.max(p.wetLeft ?? 0, p.mulch ? mulchDays(p) : 1);
@@ -1347,7 +1349,7 @@ function morning(s, events) {
     let n = 0;
     for (const key of Object.keys(s.plots)) {
       const p = s.plots[key];
-      if (plotUnlocked(s, Number(key)) && needsWater(p)) { wetPlot(p, 'rain'); n++; }
+      if (plotUnlocked(s, Number(key)) && needsWater(p)) { wetPlot(s, p, 'rain'); n++; }
     }
     events.push({ type: 'rain', n });
   }
@@ -1455,7 +1457,7 @@ function newDay(s, events) {
       const p = s.plots[i];
       if (!p || !plotUnlocked(s, i)) continue;
       if (needsWater(p)) {
-        wetPlot(p, 'auto');
+        wetPlot(s, p, 'auto');
         tiles.push([x, y]);
       }
       // fertigation: the best fertilizer in the tank goes to what is growing and not yet fed
@@ -1590,7 +1592,7 @@ function replantByDrone(s, i, crop, events) {
   }
   const p = s.plots[i];
   const v = levelValue(s, 'replant');
-  if (v >= 2 && !p.wet) wetPlot(p, 'hand');
+  if (v >= 2 && !p.wet) wetPlot(s, p, 'hand');
   if (v >= 3) {
     const tier = [3, 2, 1].find((t) => countWhere(s.chest, (id) => id === fertId(t)) > 0);
     if (tier) {
@@ -2581,6 +2583,7 @@ export function sleep(s, events = [], passedOut = false) {
   const night = [];
   newDay(s, night);
   s.day++;
+  if (s.found.house && s.roadmap.planted && s.tutorial !== 'pending') s.tutorial = null;
   s.clock = DAY_START;
   s.energy = passedOut ? Math.round(MAX_ENERGY / 2) : MAX_ENERGY;
   s.customers = [];

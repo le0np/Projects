@@ -250,6 +250,26 @@ export function coinify(root) {
   }
 }
 
+function updateFirstDay(s) {
+  const card = document.querySelector('#first-day');
+  card.hidden = !s.tutorial;
+  if (card.hidden) return;
+  const steps = [s.found.house, s.roadmap.planted > 0, s.tutorial !== 'pending'];
+  const next = steps.indexOf(false);
+  const action = card.querySelector('#first-action');
+  action.disabled = Boolean(s.farmer.busy || s.farmer.path.length);
+  const key = steps.join() + s.tutorial;
+  if (key === card.dataset.progress) return;
+  card.dataset.progress = key;
+  card.querySelector('summary').textContent = '🌱 Prvi dan · ' + steps.filter(Boolean).length + '/3';
+  const rows = card.querySelectorAll('li');
+  rows.forEach((row, i) => row.classList.toggle('done', steps[i]));
+  rows[2].textContent = s.tutorial === 'rain' ? 'Kiša je zalila usjev' : 'Kanta → posađena parcela';
+  action.hidden = next < 0;
+  action.textContent = ['Idi do kuće', 'Posadi rotkvicu', 'Zalij usjev'][next] || '';
+  card.querySelector('#first-dismiss').textContent = next < 0 ? 'Zatvori' : 'Preskoči';
+}
+
 export function createUI(cb) {
   onDropItem = cb.onDrop;
   const sortButton = (which) => button('Sortiraj', () => cb.onSort(which), { cls: 'btn sort-btn' });
@@ -1471,6 +1491,7 @@ export function createUI(cb) {
   return {
     state: ui,
     update(s, tile, zoom, corner) {
+      updateFirstDay(s);
       if (guideLevel !== s.difficulty) {
         guideLevel = s.difficulty;
         topics = guideTopics(s);

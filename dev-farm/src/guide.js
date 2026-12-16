@@ -44,6 +44,10 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
   const energy = value => adjusted(s, 'energy', value);
   const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
   return [
+    { id: 'first-day', icon: '🌱', title: 'Prvi dan', body: [
+      'U kući pronađi sjeme rotkvice. Odaberi Sjeme i klikni praznu parcelu, zatim uzmi Kantu i klikni isti usjev. Kad pada kiša, zalijevanje je već obavljeno.',
+      'Na novoj farmi gumb na kartici šalje farmera na sljedeći korak. Naslov sklapa karticu, a Preskoči je trajno uklanja.',
+    ] },
     { id: 'story', icon: '💬', title: 'Poruke i Markova ponuda', body: [
       'U Poruke na mobitelu stižu do dvije poruke dnevno, u 8 i 16 h. Stare poruke možeš ponovno pročitati. Nakon sajma ostani na farmi još nekoliko dana za epilog.',
       `Nakon trećeg sprinta Marko nudi dvije smjene za laptopom. Svaka traje ${STORY_JOB.hours} h i troši ${energy(STORY_JOB.energy)} ⚡. Isplata od ${STORY_JOB.pay / 100} zl stiže nakon druge smjene. Ako odbiješ, vraćaš do ${STORY_JOB.rest} ⚡.`,
