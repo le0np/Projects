@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daylight, darkness } from '../src/render.js';
+import { daylight, darkness, goldenHour } from '../src/render.js';
 
 test('map tint changes at whole hours and leaves night lighting intact', () => {
   const dawn = daylight(360), gold = daylight(1020), blue = daylight(1140);
@@ -14,4 +14,15 @@ test('map tint changes at whole hours and leaves night lighting intact', () => {
     assert.equal(daylight(hour * 60), null);
     assert.equal(darkness(hour * 60), 0.62);
   }
+});
+
+test('golden reflections and shadows stop exactly at dusk', () => {
+  for (const day of [0, 1440]) {
+    assert.equal(goldenHour(day + 1019.99), false);
+    assert.equal(goldenHour(day + 1020), true);
+    assert.equal(goldenHour(day + 1139.99), true);
+    assert.equal(goldenHour(day + 1140), false);
+  }
+  assert.equal(daylight(1140), '#578aff30');
+  assert.equal(daylight(540), null);
 });

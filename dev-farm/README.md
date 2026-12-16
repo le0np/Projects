@@ -2,9 +2,9 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v52 igriva)
+**Status:** 🚧 u izradi (v53 igriva)
 
-Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h toplo svjetlo, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
+Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h zlatno svjetlo s dužim sjenama i odsjajem na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 
 ## Pokretanje
 

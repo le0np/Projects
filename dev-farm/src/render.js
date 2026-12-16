@@ -68,10 +68,15 @@ function bend(sprite, direction) {
   return frames[direction];
 }
 
+export function goldenHour(clock) {
+  const minutes = clock % 1440;
+  return minutes >= 17 * 60 && minutes < 19 * 60;
+}
+
 export function daylight(clock) {
   const hour = Math.floor(clock / 60) % 24;
   if (hour === 6) return '#e2efff28';
-  if (hour === 17 || hour === 18) return '#ffac392e';
+  if (goldenHour(clock)) return '#ff960097';
   if (hour === 19 || hour === 20) return '#578aff30';
   return null;
 }
@@ -394,6 +399,24 @@ export function createRenderer(canvas) {
     // flagstone paths lie on the ground, under everything else
     for (const d of s.decor) if (d.kind === 'path') img(art(`pathStone${(d.x + d.y) % 3}`, () => A.pathStone((d.x + d.y) % 3)), d.x * TS, d.y * TS);
 
+    const golden = goldenHour(s.clock);
+    if (golden) {
+      // Low sun from the right. Draw stepped silhouettes beneath plots and actors.
+      ctx.fillStyle = '#62251265';
+      for (const p of props) {
+        if (p.phase === undefined) continue;
+        const x = p.x + p.img.width / 2;
+        ctx.fillRect(x - 30, p.base, 34, 4);
+        ctx.fillRect(x - 26, p.base - 2, 22, 2);
+        ctx.fillRect(x - 26, p.base + 4, 20, 2);
+      }
+      for (const { x, y, w, h } of [HOUSE, COOP_AREA, STAND]) {
+        for (let i = 0; i < 5; i++) {
+          ctx.fillRect(x * TS - 4 * (i + 1), (y + h) * TS - 4 + i * 2, w * TS, 2);
+        }
+      }
+    }
+
     // plots and sprinklers
     const x0 = Math.max(0, Math.floor(cx / TS) - 1);
     const y0 = Math.max(0, Math.floor(cy / TS) - 1);
@@ -484,7 +507,7 @@ export function createRenderer(canvas) {
       ...s.customers.map((c) => ({ e: c, kind: 'villager', look: c.look })),
     ];
     const offset = Math.round(3 * Math.cos((s.clock / 60 - 6) * Math.PI / 12));
-    for (const { e } of people) img(shadowSprite(22), e.x * TS + 5 + offset, e.y * TS + 27);
+    for (const { e } of people) img(shadowSprite(golden ? 30 : 22), e.x * TS + (golden ? -3 : 5) + offset, e.y * TS + 27);
     if (s.upgrades.drone) img(shadowSprite(16), s.drone.x * TS + 8, s.drone.y * TS + 26);
 
     // props and people, back to front
@@ -598,8 +621,12 @@ export function createRenderer(canvas) {
     }
     const tint = daylight(s.clock);
     if (tint) {
+      // Overlay preserves contrast in grass and roof tiles.
+      ctx.save();
+      if (golden) ctx.globalCompositeOperation = 'overlay';
       ctx.fillStyle = tint;
       ctx.fillRect(0, 0, W * TS, H * TS);
+      ctx.restore();
     }
     drawMarkers(s, now);
     drawNight(s, now, cx, cy, u, opts.idlePose);
@@ -878,6 +905,16 @@ export function createRenderer(canvas) {
       ctx.fillRect(Math.round(p.x + age * 5 + Math.sin(age * 2 + p.seed * 6) * 2 - size / 2), Math.round(p.y - age * 10 - size / 2), size, size);
     }
 
+    // Broken streaks across the centre of the pond, clear of the irregular banks.
+    if (goldenHour(s.clock)) {
+      const phase = environment ? Math.floor(now / 480) % 4 : 0;
+      for (let k = 0; k < 36; k++) {
+        const x = Math.round(POND_CENTER[0] * TS + (hash01(k, phase, 31) - 0.5) * 64);
+        const y = Math.round(POND_CENTER[1] * TS) + k * 3 - 54;
+        ctx.fillStyle = k % 3 ? '#ffac4088' : '#ffe593df';
+        ctx.fillRect(x, y, 4 + k % 11, k % 4 ? 1 : 2);
+      }
+    }
     // water glints
     if (waterTiles.length) {
       for (let k = 0; k < 9; k++) {
@@ -1021,7 +1058,7 @@ export function createRenderer(canvas) {
   }
 
   function drawNight(s, now, cx, cy, u, idlePose) {
-    const dark = darkness(s.clock);
+    const dark = darkness(s.clock) * (goldenHour(s.clock) ? 0.45 : 1);
     if (dark <= 0) return;
     const glow = Math.min(1, dark / 0.4);
     const h = (s.clock / 60) % 24;

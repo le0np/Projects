@@ -495,7 +495,13 @@ v51 (#26) uvodi izbor pri izradi farmera, trajno spuštanje težine i prikaz raz
 
 v52 (#22) donosi četiri varijante trave, blaže rubove staza i ograda, izraženije sjene, jutarnju maglicu, zlatni sat i sumrak. Teren se crta jednom pri izradi i proširenju farme. Za vjetar se ponovno koriste dvije nagnute slike po vrsti spritea. Korijen ostaje na mjestu. Postavka animacija okoliša odnosi se i na lastavice i krijesnice. Spremanje farme ostaje v13.
 
+## Zlatni sat 16. prosinca 2026.
+
+v53 (#37) od 17 do 19 h koristi narančasti sloj s načinom miješanja overlay radi kontrasta trave i krovova. Sjene su duže, a ribnjak dobiva zlatne odsjaje koji miruju kad su animacije okoliša isključene. Od 19 h opet vrijedi prethodna rasvjeta.
+
 ## Zadnja automatizirana provjera
+
+#37 je prošao 150 testova, uključujući granice zlatnog sata. Chromium bez JS grešaka pri [usporedbi prije i poslije](docs/golden-hour/) u 9, 17, 18 i 19 h.
 
 #22 je prošao 149 testova. Chromium 1400 × 860 bez JS grešaka, provjereno pamćenje prekidača i [16 snimki](docs/landscape/) s različitim fazama rasta i vlagom. U 180 okvira pri 9 h udaljeni prikaz prije i poslije daje 60,1 i 59,9 FPS, bliži 60,1 i 60,2 FPS.
 
@@ -536,6 +542,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Duljina sjene tijekom zlatnog sata je fiksna.
 
 - FPS je izmjeren u headless Chromiumu. Brzina na fizičkom laptopu ostaje neprovjerena.
 
@@ -580,7 +588,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Pričekati PM pregled #22 i provjeriti prikaz na slabijem laptopu.
+Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
 Provjeriti doživljaj težina u igri i usporediti s rezultatima bota.
 
@@ -600,6 +608,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #37 vidi goldenHour u src/render.js. Izmjena je samo vizualna, spremanje ostaje v13.
 
 Za #22 usporedi snimke prije i poslije u docs/landscape pri 9, 18, 20 i 23 h. Prekidač je u postavkama preglednika unutar igre.
 
