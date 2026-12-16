@@ -1,5 +1,5 @@
 import { medalIndex } from "./sim.js";
-import { FAIR, IDLE } from "./data.js";
+import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE } from "./data.js";
 // Draws the world with a camera that follows the farmer.
 // Art comes from art.js (generated once and cached as canvases); game state from sim.js.
 
@@ -10,6 +10,7 @@ import { Pix, hash01, withAlpha } from './pixel.js';
 import * as A from './art.js';
 
 const TS = A.TS;
+const houseKeys = [...RENOVATIONS, ...HOUSE_EXTRAS.map(it => it.id)];
 
 // ------------------------------------------------------------------ art cache
 
@@ -87,7 +88,7 @@ export function daylight(clock) {
 
 // ------------------------------------------------------------------ static props (y-sorted with people)
 
-function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap) {
+function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap, upgrades, appearance) {
   const list = [];
   const at = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? MAP[y][x] : '');
   for (let ty = 0; ty < H; ty++) {
@@ -108,7 +109,7 @@ function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap) {
     }
   }
   const S = A.HOUSE_SPRITE;
-  list.push({ img: art('house', A.house), x: S.x, y: S.y, base: (HOUSE.y + HOUSE.h) * TS - 1 });
+  list.push({ img: art('house:' + appearance, () => A.house(upgrades)), x: S.x, y: S.y, base: (HOUSE.y + HOUSE.h) * TS - 1 });
   list.push({ img: art('stand', A.stand), x: A.STAND_SPRITE.x, y: A.STAND_SPRITE.y, base: (STAND.y + STAND.h) * TS - 1, stand: true });
   list.push({ img: cold ? art('chestCold', () => A.chest(true)) : art('chest', A.chest), x: 11 * TS, y: 8 * TS, base: 8 * TS + 30 });
   list.push(hasWell
@@ -381,10 +382,11 @@ export function createRenderer(canvas) {
     }
     const dt = fx.last ? Math.min(0.1, (now - fx.last) / 1000) : 0;
     fx.last = now;
-    const key = `${s.upgrades.field2}|${s.upgrades.well}|${s.coop.built}|${s.upgrades.pump}|${s.upgrades.coldroom}|${hasTap(s)}`;
+    const appearance = houseKeys.map(id => Number(s.upgrades[id])).join('');
+    const key = `${s.upgrades.field2}|${s.upgrades.well}|${s.coop.built}|${s.upgrades.pump}|${s.upgrades.coldroom}|${hasTap(s)}|${appearance}`;
     if (builtFor !== key) {
       if (!ground || !builtFor || builtFor.split('|')[0] !== String(s.upgrades.field2)) ground = toCanvas(A.terrain(s.upgrades.field2));
-      props = buildProps(s.upgrades.field2, s.upgrades.well, s.coop.built, s.upgrades.pump, s.upgrades.coldroom, hasTap(s));
+      props = buildProps(s.upgrades.field2, s.upgrades.well, s.coop.built, s.upgrades.pump, s.upgrades.coldroom, hasTap(s), s.upgrades, appearance);
       builtFor = key;
     }
     updateCamera(s, dt);
@@ -593,6 +595,17 @@ export function createRenderer(canvas) {
       }
     }
 
+    if (s.upgrades.nameSign) {
+      const x = A.HOUSE_SPRITE.x + 104, y = A.HOUSE_SPRITE.y + 121;
+      ctx.save();
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#492a23';
+      ctx.fillRect(x - 48, y - 6, 96, 12);
+      ctx.fillStyle = '#ffe3a2';
+      ctx.fillText(s.farmer.name, x, y + 3, 90);
+      ctx.restore();
+    }
     if (s.roadmap.score !== null && !s.roadmap.pending) {
       const x = HOUSE_DOOR[0] * TS + 32, y = HOUSE_DOOR[1] * TS - 18;
       drawAward(ctx, medalIndex(s.roadmap.score, s), x + 5, y + 5);

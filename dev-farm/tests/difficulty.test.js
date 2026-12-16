@@ -50,6 +50,7 @@ test('lowering cannot refill funds, increase difficulty or change a past medal',
   s.roadmap.box = ['carrot','radish','potato','honey'];
   s.market.rep = 100;
   s.totalEarned = zl(FAIR.income-1);
+  s.decor = [9,10,11].map(x => ({ kind: "path", x, y: 11 }));
   checkRoadmap(s);
   assert.equal(s.roadmap.score,99);
   const cash = s.money;

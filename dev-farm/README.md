@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v56 igriva)
+**Status:** 🚧 u izradi (v57 igriva)
 
 Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 
@@ -23,6 +23,10 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 **Pauza za mobitel.** Nakon šest sekundi mirovanja farmer čita objave. Klikom prekidaš skrolanje. Svaka minuta skrolanja daje 15 % šanse za dodatnu ponudu na UpWerku, najviše jednu dnevno. Prihvati je pod Mobitel → Poslovi i odradi sat vremena za 3 zl. Skrolanje možeš isključiti u postavkama.
 
 **Novi farmer.** Upiši ime od 1 do 16 znakova i strelicama odaberi frizuru, boju kose, odjeću i šešir. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“. „Kreni na farmu“ pokreće prvi dan. Stare farme zadržavaju izvorni izgled i dobivaju ime Dev. Promjene su dostupne u ⚙ → Izgled farmera.
+
+**Obnova kuće.** Na radnom stolu skiciraj plan. Nabavi čekić i u torbu stavi kamen i čavle pa u kući odaberi „Obnovi kuću“. Fasada i kapci, trijem s lampionima i zimski vrt na Srednjem koštaju redom 350, 750 i 1450 zl. Plaćaš po završetku radova. Svaka razina daje još 2 ⚡ uz kavu. Možeš graditi i nakon sajma.
+
+Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dovoljna su i tri dijela staze. U Dostavi pod „Kuća“ možeš naručiti plavi krov, zelenu fasadu, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom. Ti su dodaci trajni, stižu ujutro i služe samo za izgled.
 
 **Roadmap i sajam.** Na mobitelu prati pet sprintova. Od prvog dana možeš u Sajamski sanduk trajno izdvojiti po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja. Ujutro 60. dana automatski ideš na Seoski sajam. Na starijim farmama do sajma ostaje barem 20 dana. Na sajmu tvoj farmer izlaže sadržaj sanduka pred žirijem. Nakon dodjele medalje ili vrpce odaberi „Nastavi igrati“ za povratak kući. Odličje ostaje na kući i u Roadmapu (🗺️). Potrošnja uključuje kupnje i dnevnice umanjene za povrate. Na starim farmama potrošnja i omjer zarade i potrošnje prate se od nadogradnje na v55. U Postavkama otvori Playtest log za izvoz vremena i ciljeva u JSON.
 
@@ -191,7 +195,7 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 Pri izradi farmera odaberi Lagano (50 zl), Srednje (30 zl) ili Teško (20 zl). Stare farme i cijene u ovom vodiču odgovaraju razini Srednje. U postavkama možeš trajno prijeći na lakšu razinu bez promjene salda. Cijene, utrošak energije, štetočine, kvarenje i pragovi medalja ovise o razini. Dan i rast usjeva traju jednako, a sajam je uvijek 60. dana.
 
-Pokreni `npm run balance` za [sve tri težine](docs/balance/2026-12-16-tezine.md) ili `npm run balance -- --difficulty teško` za jednu (lagano, srednje, teško). Node pokreće tri strategije za seedove 7, 42 i 101 te zapisuje izvještaj s datumom i oznakom težine u `docs/balance/`.
+Bot uspoređuje saldo istog seeda sa i bez dodatne potrošnje. Za iduću fazu čuva 1,5 puta njezin trošak iz kontrolne simulacije. Pokreni `npm run balance` za [sve tri težine](docs/balance/2026-12-16-obnova-tezine.md) ili `npm run balance -- --difficulty teško` za jednu (lagano, srednje, teško). Node pokreće tri strategije za seedove 7, 42 i 101 te zapisuje izvještaj s datumom i oznakom težine u `docs/balance/`.
 
 [Usporedba triju strategija](docs/balance/2026-12-16.md) prati saldo, udio neiskorištenog novca i prosječan dnevni prihod po fazi. Strategija `roadmap` ulaže u svih pet sprintova. Za Betu otvori 17 parcela, za Scale pošalji 8 paketa, a za zadnji sprint zaradi ukupno 6000 zl. Sajam se održava neovisno o ispunjenju tih ciljeva.
 

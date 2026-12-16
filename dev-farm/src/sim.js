@@ -11,7 +11,7 @@ import {
   TIER_PRICE, CUSTOMER_INTERVAL, CUSTOMER_KG, POLLEN_BONUS,
   CROPS, RECIPES, RIPE_PENALTY, ROT_DAY, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, START_FINDS,
   DAILY_FIND_CHANCE, FERTILIZER_PRICE, WELL_BUILD, HOSE_PER_SPRINKLER,
-  PUMP_INSTALL_SECONDS, SHOP_ITEMS, BUILDINGS,
+  PUMP_INSTALL_SECONDS, SHOP_ITEMS, BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, COFFEE_BONUS,
   GOODS, FORAGE, FORAGE_START, FORAGE_DAILY, FORAGE_MAX, COOP, GIGS, GIG_OFFERS, GIG_ENERGY_PER_HOUR, MARKET, FISH, FISHING,
   FERT_BONUS, TIER_AT, MAX_TIER, FERT_DOSES, COMPOST_KG, fertId,
   MATERIALS, MATERIAL_SOURCE, ONLINE, RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, PETS, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, HAND_TOOLS, CHOP, QUARRY, BUYBACK, DAY_NAMES, DAY_NAMES_GEN,
@@ -82,7 +82,9 @@ function baseState(seed, difficulty) {
     forage: [],
     coop: { built: false, hens: 0, feed: 0, eggs: 0, hatch: 0 }, // hatch: mornings the incubator has been warming an egg
     gigs: { offers: [], active: null, done: 0 },
-    upgrades: { wellPlan: false, well: false, pump: false, coopPlan: false, bigCan: false, drone: false, replant: false, ads: false, field2: false, rod: false, coldroom: false, axe: false, hammer: false },
+    upgrades: {
+      ...Object.fromEntries([...RENOVATIONS, ...RENOVATIONS.map(id => BUILDINGS[id].plan), ...HOUSE_EXTRAS.map(it => it.id)].map(id => [id, false])),
+      wellPlan: false, well: false, pump: false, coopPlan: false, bigCan: false, drone: false, replant: false, ads: false, field2: false, rod: false, coldroom: false, axe: false, hammer: false },
     chopped: {}, // tree tile → the day it was last cut (a tree gives wood once a day)
     quarry: { day: 0, n: 0 }, // stone broken at the quarry today
     weather: 'sun', // today: 'sun' or 'rain'
@@ -791,6 +793,17 @@ function moveFarmer(s, dt, events) {
 }
 
 // Buildings (well, coop, …): needs the plan from the workbench, then the farmer builds on site.
+export const houseLevel = s => RENOVATIONS.filter(id => s.upgrades[id]).length;
+export const coffeeEnergy = s => COFFEE.energy + COFFEE_BONUS * houseLevel(s);
+
+export function renovate(s, events = []) {
+  const f = s.farmer;
+  const id = RENOVATIONS[houseLevel(s)];
+  if (!id || f.busy || f.path.length || s.market.trips.farmer ||
+      f.x !== HOUSE_DOOR[0] || f.y !== HOUSE_DOOR[1]) return { ok: false };
+  return startBuilding(s, id, events);
+}
+
 function startBuilding(s, id, events) {
   const b = BUILDINGS[id];
   if (!s.upgrades[b.plan]) return fail(events, 'noplan', { what: id });
@@ -1034,8 +1047,8 @@ export function coffee(s, events = []) {
   if (s.money < zl(COFFEE.price)) return fail(events, 'coins', { need: zl(COFFEE.price) });
   if (s.energy >= MAX_ENERGY) return fail(events, 'full');
   pay(s, zl(COFFEE.price));
-  s.energy = Math.min(MAX_ENERGY, s.energy + COFFEE.energy);
-  events.push({ type: 'coffee', gain: COFFEE.energy });
+  s.energy = Math.min(MAX_ENERGY, s.energy + coffeeEnergy(s));
+  events.push({ type: 'coffee', gain: coffeeEnergy(s) });
   return { ok: true };
 }
 
@@ -1272,7 +1285,7 @@ export function orderItem(s, id, events = []) {
   // the well takes one pump: no second one by mistake
   if (id === 'pump' && pumpStatus(s)) return fail(events, 'pump' + pumpStatus(s));
   // a tool is bought once
-  if (it.tool && (s.upgrades[id] || s.orders.some((o) => o.item === id))) return fail(events, 'havetool', { item: id });
+  if ((it.tool || it.cosmetic) && (s.upgrades[id] || s.orders.some((o) => o.item === id))) return fail(events, 'havetool', { item: id });
   if (s.money < zl(it.price)) return fail(events, 'coins', { need: zl(it.price) });
   pay(s, zl(it.price));
   const o = s.orders.find((x) => x.item === id);
@@ -1373,7 +1386,7 @@ function morning(s, events) {
     if (o.item === 'hen') {
       s.coop.hens = Math.min(hensMax(s), s.coop.hens + o.n);
       events.push({ type: 'delivered', item: 'hen', n: o.n });
-    } else if (shopItemById[o.item]?.tool) {
+    } else if (shopItemById[o.item]?.tool || shopItemById[o.item]?.cosmetic) {
       s.upgrades[o.item] = true;
       events.push({ type: 'delivered', item: o.item, n: 1, tool: true });
     } else if (o.item) {
@@ -2614,6 +2627,7 @@ export function roadmapValues(s) {
     posted: r.posted, rep: m.rep, field: u.field2, cold: u.coldroom, hive: s.hives.some(h => h.honey),
     van: m.van && m.worker, best: r.best, fruit: r.box.filter(x => cropById[x]).length,
     food: r.box.includes('egg') || r.box.includes('honey'), income: s.totalEarned / zl(1),
+    appearance: Math.min(FAIR.appearance, houseLevel(s) + s.decor.length),
     attend: s.day >= r.fairDay,
   };
 }
@@ -2654,7 +2668,7 @@ export function checkRoadmap(s, events = [], migrating = false) {
   }
   if (v.attend) {
     const factors = [v.fruit / FAIR.fruit, (v.fruit + Number(v.food)) / (FAIR.fruit + 1),
-      Number(v.food), v.rep / 100, v.income / FAIR.income];
+      Number(v.food), v.rep / 100, v.income / FAIR.income, v.appearance / FAIR.appearance];
     const points = FAIR.weights.reduce((sum, w, i) => sum + w * Math.min(1, factors[i]), 0);
     // A perfect-score medal requires full credit in every category.
     r.score = DIFFICULTY[s.difficulty].medals[0] === 100 && points < 100

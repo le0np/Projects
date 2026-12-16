@@ -450,10 +450,12 @@ export const HOUSE_WINDOWS = [34, 146].map((wx) => ({ x: wx + 3, y: 129, w: 24, 
 export const HOUSE_LANTERN = { x: 140, y: 140 };
 export const HOUSE_CHIMNEY = { x: 159, y: 2 };
 
-export function house() {
+export function house(u = {}) {
   const p = new Pix(208, 192);
   const r = rng(77);
-  const L = RAMP.log;
+  const L = u.sageWall ? ['#213e37','#355447','#526f59','#699775','#9cbe88','#bcd499'] :
+    u.facade ? ['#603c28','#a26b43','#cc975b','#eab976','#f7d394','#fff0c1'] : RAMP.log;
+  const roof = u.blueRoof ? ['#172b44','#1e425d','#346387','#4884ab','#70a7be','#a1c9dc'] : RAMP.roof;
 
   // log walls
   for (let y = 104; y < 182; y++) {
@@ -560,7 +562,7 @@ export function house() {
         p.set(x, y, pick(RAMP.leaf, 0.35 + (ry < 3 ? 0.2 : 0), x, y));
         continue;
       }
-      p.set(x, y, pick(RAMP.roof, t, x, y));
+      p.set(x, y, pick(roof, t, x, y));
     }
     // barge boards along the slanted edges
     for (let k = 0; k < 3; k++) {
@@ -572,7 +574,7 @@ export function house() {
   for (let x = 28; x <= 180; x++) {
     for (let y = 4; y < 11; y++) {
       const t = 0.75 - Math.abs(y - 6.5) * 0.14 - ((x - 28) % 10 === 0 ? 0.3 : 0);
-      p.set(x, y, pick(RAMP.roof, t, x, y));
+      p.set(x, y, pick(roof, t, x, y));
     }
   }
   // fascia board and the shadow it throws on the wall
@@ -590,6 +592,69 @@ export function house() {
     }
   }
   p.rect(148, 0, 22, 4, (x, y) => pick(RAMP.stone, y === 0 ? 0.85 : 0.45, x, y));
+  if (u.facade) {
+    for (const x of [34, 146]) {
+      p.rect(x - 9, 123, 48, 3, '#fff1bd');
+      for (const dx of [-7, 30]) {
+        p.rect(x + dx, 126, 7, 28, '#215854');
+        for (let y = 128; y < 153; y += 3) p.rect(x + dx, y, 6, 1, '#65b9a0');
+      }
+    }
+  }
+  if (u.porch) {
+    for (let y = 179; y < 191; y++) p.rect(9, y, 190, 1, RAMP.wood[y % 4 + 1]);
+    for (const x of [16, 90, 187]) {
+      p.rect(x, 115, 6, 66, '#693b29');
+      p.rect(x, 116, 3, 64, '#edc480');
+    }
+    for (let y = 0; y < 12; y++) {
+      p.rect(10 - (y >> 1), 105 + y, 188 + (y >> 1) * 2, 1, roof[y % 4 + 1]);
+    }
+    p.rect(4, 117, 199, 3, '#532c27');
+    for (const x of [26, 82, 141, 181]) {
+      p.rect(x, 120, 1, 6, '#542d26');
+      p.rect(x - 3, 125, 7, 10, '#b8432f');
+      p.rect(x - 2, 126, 5, 7, '#ffad36');
+      p.rect(x - 1, 127, 2, 5, '#fff2a1');
+    }
+    p.rect(31, 167, 34, 13, '#633824');
+    for (const y of [167, 171, 176]) p.rect(30, y, 36, 3, '#e8a356');
+  }
+  if (u.conservatory) {
+    // A glazed bay projecting from the roof, clear of the chimney and windows.
+    for (let y = 0; y < 58; y++) {
+      const w = Math.min(39, y * 2);
+      p.rect(92 - w, 42 + y, w * 2 + 1, 1, '#285253');
+      if (w < 5) continue;
+      for (let x = -w + 3; x <= w - 3; x++) {
+        const frame = x % 12 === 0 || y === 23 || y === 45;
+        p.set(92 + x, 42 + y, frame ? '#f8e0a0' : (x + y + 60) % 18 < 4 ? '#bceadb' : '#569ba5');
+      }
+    }
+    for (let x = 63; x < 125; x += 12) {
+      p.rect(x, 91, 8, 7, '#af5533');
+      p.ellipse(x + 3, 86, 5, 7, '#30713a');
+      flower(p, x + 3, 83, '#ffdb73');
+    }
+    p.rect(50, 99, 85, 4, '#ffdf99');
+  }
+  if (u.windowBox) for (const x of [32, 144]) {
+    p.rect(x, 155, 34, 9, '#25636d');
+    p.rect(x - 1, 155, 36, 2, '#95d3ca');
+    for (let i = 0; i < 8; i++) flower(p, x + i * 4 + 2, 151 - i % 3, i % 2 ? '#ff7796' : '#fff6d6');
+  }
+  if (u.vane) {
+    p.rect(65, 1, 2, 21, '#49302c');
+    p.rect(52, 7, 28, 2, '#ffe067');
+    for (let i = 0; i < 5; i++) p.rect(80 - i, 7 - i, 1, 2 * i + 1, '#ffcf42');
+    p.rect(52, 4, 6, 8, '#ef6135');
+  }
+  if (u.catHouse) {
+    p.rect(157, 169, 26, 20, '#ffd98b');
+    for (let i = 0; i < 10; i++) p.rect(170 - i * 2, 161 + i, 1 + 4 * i, 1, '#993d36');
+    p.ellipse(170, 183, 6, 6, '#402937');
+    p.rect(164, 183, 12, 6, '#402937');
+  }
   return p.outline(0.4);
 }
 
@@ -1676,6 +1741,13 @@ export function icon(name) {
       p.line(3, 3, 8, 1, RAMP.metal[2]); p.line(8, 1, 13, 3, RAMP.metal[2]);
       break;
     // sketches on the workbench cards: what is being made
+    case 'facade': case 'porch': case 'conservatory':
+    case 'facadePlan': case 'porchPlan': case 'conservatoryPlan':
+    case 'blueRoof': case 'sageWall': case 'windowBox': case 'vane': case 'catHouse': case 'nameSign':
+      p.rect(3, 7, 10, 8, '#f8cb83');
+      for (let i = 0; i < 7; i++) p.rect(8-i, 1+i, 1+i*2, 1, name === 'blueRoof' ? '#407899' : '#ac4228');
+      p.rect(7, 10, 3, 5, '#66402c');
+      break;
     case 'well':
       // a round stone well with a little roof and a bucket
       p.rect(3, 2, 10, 2, (x, y) => pick(RAMP.roof, 0.75 - (y - 2) * 0.25, x, y));

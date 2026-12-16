@@ -1,3 +1,5 @@
+import { houseLevel, coffeeEnergy } from './sim.js';
+import { RENOVATIONS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
 // the farmer's speech bubble, the inspector line and the tab title.
@@ -713,15 +715,22 @@ export function createUI(cb) {
     if (ui.panel === 'house') {
       const canSleep = s.clock >= SLEEP_FROM;
       const gig = s.gigs.active;
-      const sig = JSON.stringify(['house', s.money >= zl(COFFEE.price), s.energy >= MAX_ENERGY, canSleep, gig?.title, Boolean(s.farmer.busy),
+      const next = BUILDINGS[RENOVATIONS[houseLevel(s)]];
+      const sig = JSON.stringify(['house', s.upgrades, s.money, s.energy, s.bag, canSleep, gig?.title, Boolean(s.farmer.busy),
         s.online.channels, s.online.orders.length, s.market.trips.farmer ? 1 : 0]);
       renderIfChanged(els.panel, sig, () => [
         head(),
         ...(gig && !s.farmer.busy ? [button(`💻 Nastavi posao: ${gig.title}`, cb.onGoWork, { cls: 'btn' })] : []),
+        ...(next ? [
+          el('p', 'small', '🏡 ' + next.name + ' · obnova ' + (houseLevel(s) + 1) + '/3'),
+          ...(s.upgrades[next.plan] ? [...needChips(s, next, 'obnova:'),
+            button('Obnovi kuću', cb.onRenovate, { disabled: Boolean(s.farmer.busy) })]
+            : [el('p', 'muted', 'Skiciraj plan na radnom stolu.')]),
+        ] : [el('p', 'small', '🏡 Kuća je potpuno obnovljena.')]),
         ...laptop(s),
         el('p', 'muted', 'Spavanjem završavaš dan i spremaš igru. Usjevi rastu preko noći, a zreli te strpljivo čekaju. Ujutro stiže naručena dostava.'),
         button(canSleep ? 'Spavaj do 06:00 i spremi' : `Spava se od ${formatClock(SLEEP_FROM)}`, cb.onSleep, { cls: 'btn primary', disabled: !canSleep }),
-        button(`Skuhaj kavu · ${formatMoney(zl(COFFEE.price))} · +${COFFEE.energy} ⚡`, cb.onCoffee, {
+        button(`Skuhaj kavu · ${formatMoney(zl(COFFEE.price))} · +${coffeeEnergy(s)} ⚡`, cb.onCoffee, {
           disabled: s.money < zl(COFFEE.price) || s.energy >= MAX_ENERGY,
         }),
       ]);
@@ -776,8 +785,8 @@ export function createUI(cb) {
         // plans already sketched: what the build needs and what is still missing
         for (const [id, b] of pending) {
           const card = el('div', 'recipe');
-          const top = cardHead(id, `${b.name} · plan je gotov`, id === 'well' ? 'gradilište kod kuće' : 'stari kokošinjac');
-          card.append(top, ...needChips(s, b, 'gradnja:'), el('p', 'small muted', 'Plaća se tek kad je gradnja gotova. Klikni gradilište na mapi i farmer počne.'));
+          const top = cardHead(id, `${b.name} · plan je gotov`, b.renovation ? 'kuća' : id === 'well' ? 'gradilište kod kuće' : 'stari kokošinjac');
+          card.append(top, ...needChips(s, b, 'gradnja:'), el('p', 'small muted', b.renovation ? 'Otvori kuću i odaberi obnovu. Plaća se nakon završetka.' : 'Plaća se tek kad je gradnja gotova. Klikni gradilište na mapi i farmer počne.'));
           list.append(card);
         }
         const seedBox = el('div', 'recipe');
@@ -809,6 +818,7 @@ export function createUI(cb) {
         }
         for (const r of RECIPES) {
           const problem = canCraft(s, r.id);
+          if (problem === 'requires' && RENOVATIONS.includes(r.requires)) continue;
           if (problem === 'owned') {
             // made already: what it can still become
             const lines = Object.keys(UPGRADES).filter((k) => UPGRADES[k].of === r.once);
@@ -1100,7 +1110,7 @@ export function createUI(cb) {
     els.badge.hidden = !ui.unread;
     if (ui.phoneTab !== 'shop') return;
     const pump = pumpStatus(s);
-    const sig = JSON.stringify(['shop', s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer]);
+    const sig = JSON.stringify(['shop', s.upgrades, s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer]);
     renderIfChanged(els.shopTab, sig, () => {
       const out = [];
       // Like a web shop: every row has its price and a "− count +" stepper. The count is how many
@@ -1132,7 +1142,7 @@ export function createUI(cb) {
       const shopRow = (it) => {
         const row = el('div', 'catalog-row');
         const why = it.id === 'hen' && !s.coop.built ? 'treba kokošinjac'
-          : it.tool && s.upgrades[it.id] ? 'već ga imaš' : it.tool && s.orders.some((o) => o.item === it.id) ? 'već naručen'
+          : (it.tool || it.cosmetic) && s.upgrades[it.id] ? 'već ga imaš' : (it.tool || it.cosmetic) && s.orders.some((o) => o.item === it.id) ? 'već naručen'
           : it.id === 'pump' && pump ? { installed: 'već je na bunaru', ordered: 'već naručena', have: 'već je imaš' }[pump] : '';
         const k = orderIndex((o) => o.item === it.id);
         const cost = zl(it.price);
@@ -1174,6 +1184,7 @@ export function createUI(cb) {
       }
 
       // decorating the farm: order, then put down from the bag; take back with "Ukloni"
+      group('Kuća · samo izgled', HOUSE_EXTRAS.map(it => it.id));
       group('Uređenje farme', SHOP_ITEMS.filter((it) => it.decor).map((it) => it.id));
       out.push(el('p', 'small muted', 'Ukrasi stižu u škrinju; iz torbe se postave na travu. Ograda i klupa zaprečuju prolaz, ali nikad ne smiju zatvoriti put.'));
       out.push(button(ui.placing === 'remove' ? 'Uklanjanje je uključeno (Esc za kraj)' : '🧹 Ukloni košnicu ili ukras', () => cb.onRemoveMode(), { cls: 'btn' }));

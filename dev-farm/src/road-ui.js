@@ -16,6 +16,7 @@ export function renderRoad(s) {
     '<h3>' + (sprint?.name ?? 'Spremno za sajam') + '</h3>',
     ...(sprint?.tasks ?? []).map(([key, title, goal = 1]) =>
       (r.tasks[key] ? '✓ ' : '□ ') + title + (!r.tasks[key] && goal > 1 ? ' · ' + Math.floor(v[key]) + '/' + goal : '')),
+    'Izgled farme · ' + v.appearance + '/' + FAIR.appearance + ' bodova (obnova ili postavljeni ukrasi)',
     '<h3>Sajamski sanduk</h3>',
     'Trajno izdvoji iz torbe po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja.',
     'U sanduku · ' + (r.box.map(id => goodById[id].name).join(', ') || 'prazno'),
