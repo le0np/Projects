@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createState, answerStory, advance } from '../src/sim.js';
+import { serialize, readBackup, replaceFarm, PREVIOUS_KEY, SAVE_KEY } from '../src/save.js';
+
+test('v15 imports without inventing messages or starting the tutorial', () => {
+  const s = createState(42, 'lagano');
+  s.version = 15;
+  delete s.story;
+  delete s.tutorial;
+  s.day = 9;
+  s.farmer.name = 'Đuro';
+  const next = readBackup(serialize(s));
+  assert.deepEqual([next.farmer.name, next.day, next.difficulty], ['Đuro', 9, 'lagano']);
+  assert.deepEqual(next.story.inbox, []);
+  assert.equal(next.tutorial, null);
+});
+
+test('v16 imports messages and remaining time of the active shift', () => {
+  const s = createState();
+  s.version = 16;
+  delete s.tutorial;
+  s.story.inbox.push({ id: 'offer', day: 1, clock: 480 });
+  assert.ok(answerStory(s, true).ok);
+  advance(s, 10);
+  const next = readBackup(serialize(s));
+  assert.deepEqual(next.story.inbox, s.story.inbox);
+  assert.equal(next.gigs.active.left, 50);
+  assert.ok(next.gigs.active.story);
+  assert.equal(next.tutorial, null);
+});
+
+test('invalid files cannot silently become new farms', () => {
+  const s = createState();
+  for (const raw of ['{', 'null', '{}', '{"version":17}', ...[
+    {version: 999}, {plots: {}}, {day: -5}, {farmer: {}}, {money: null}, {story: {}}, {bag: []}, {clock: -1},
+  ].map(change => JSON.stringify({...s, ...change}))]) assert.equal(readBackup(raw), null);
+});
+
+test('replacement writes the previous farm first and stops on storage failure', () => {
+  const s = createState(), next = createState();
+  next.tutorial = null;
+  next.day = 3;
+  for (const fail of [PREVIOUS_KEY, SAVE_KEY, null]) {
+    const data = new Map([[SAVE_KEY, serialize(s)]]);
+    const storage = { set: (key, value) => key !== fail && Boolean(data.set(key, value)) };
+    assert.equal(replaceFarm(storage, s, next), !fail);
+    assert.equal(data.get(SAVE_KEY), serialize(fail ? s : next));
+    if (fail !== PREVIOUS_KEY) assert.equal(data.get(PREVIOUS_KEY), serialize(s));
+    assert.equal(readBackup(data.get(SAVE_KEY)).tutorial, fail ? 'pending' : null);
+  }
+});
