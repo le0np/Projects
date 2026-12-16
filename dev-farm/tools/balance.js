@@ -1,6 +1,6 @@
 // Run the same clock, paths, queues and transactions as the browser.
 import * as sim from '../src/sim.js';
-import { BUILDINGS, ONLINE, FISH, ROADMAP, SEED_PACK, CHOP, zl, GAME_MIN_PER_SEC, PASS_OUT } from '../src/data.js';
+import { FAIR, COMPOST_KG, MARKET, BUILDINGS, ONLINE, FISH, ROADMAP, SEED_PACK, CHOP, zl, GAME_MIN_PER_SEC, PASS_OUT } from '../src/data.js';
 import { MAP, LOT, COOP_AREA, STAND, HOUSE_DOOR } from '../src/world.js';
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -11,7 +11,7 @@ const trees = MAP.flatMap((row, y) => [...row].flatMap((c, x) => c === 't' ? [[x
 const income = ['štand','tržnica','web','honorarci','jaja','med','riba','nagrade'];
 const costs = ['sjeme','izumi','zgrade','parcele','dnevnice','nadogradnje','gnojivo','kokoši','klupa'];
 const products = new Map([['egg','jaja'],['honey','med'],...FISH.map(f => [f.id,'riba'])]);
-const strategies = ['oprezni', 'tržnica'];
+const strategies = ['oprezni', 'tržnica', 'roadmap'];
 const empty = () => Object.fromEntries([...income,...costs].map(k => [k,0]));
 const sum = (row, keys) => keys.reduce((n,k) => n + row[k], 0);
 
@@ -19,8 +19,10 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
   if (difficulty !== 'srednje') throw Error('Do #26 dostupno je samo --difficulty srednje.');
   if (!strategies.includes(strategy) || !Number.isInteger(seed) || seed < 1 || seed >= 2147483647 ||
       !Number.isInteger(days) || days < 1 || days > 60) throw Error('Neispravna strategija, seed ili broj dana.');
-  const market = strategy === strategies[1];
+  const roadmap = strategy === 'roadmap';
+  const market = roadmap || strategy === 'tržnica';
   const s = sim.createState(seed), f = s.farmer;
+  const startMoney = s.money;
   const rows = [], ledger = phases.map(empty);
   const count = id => sim.countWhere(s.bag, k => k === id);
   const stock = id => count(id) + sim.countWhere(s.chest, k => k === id);
@@ -32,6 +34,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       for (const e of events) {
         if (e.type === 'sale' || e.type === 'marketsale')
           row[products.get(e.crop) ?? (e.type === 'sale' ? 'štand' : 'tržnica')] += e.money;
+        if (e.type === 'tripstart' && e.who === 'van') row.dnevnice += e.wage;
         if (e.type === 'gigdone') row.honorarci += e.pay;
         if (e.type === 'posted') row.web += e.money;
         if (e.type === 'sprint') row.nagrade += zl(e.reward);
@@ -69,26 +72,71 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       for (const item of [...s.finds]) visit(item.x,item.y);
       if (visit(3,8)) for (const id of ['coopPlan','wellPlan']) action(null,sim.craft,id);
     }
-    if (s.chest.some(Boolean) && visit(11,8)) transfer('chest','bag', () => true);
+    const stage = s.roadmap.sprints.length;
+    const u = s.upgrades;
+    const diversified = roadmap && stage >= 2;
+    const expand = roadmap && stage >= 3;
+    const mix = ['potato','cabbage','tomato'];
+    // Stow supplies before harvest to free the eight slots for different crops.
+    if (roadmap && s.bag.some(i => i && !sim.isSellable(i.id)) && visit(11,8))
+      transfer('bag','chest',id => !sim.isSellable(id));
+    if (roadmap && visit(11,8)) transfer('chest','bag',sim.isSellable);
+    if (!roadmap && s.chest.some(Boolean) && visit(11,8)) transfer('chest','bag', () => true);
     job('harvest');
     if (s.coop.built && visit(COOP_AREA.x, COOP_AREA.y) && s.coop.feed < 3) {
       const i = s.bag.findIndex(it => it && sim.isSellable(it.id) && sim.parseItem(it.id).crop !== 'egg');
       if (i >= 0 && active()) sim.feedHens(s,i,[],3);
     }
-    if (market && sellable() && s.roadmap.stand >= zl(20) && visit(LOT.x,LOT.y)) {
-      for (const order of s.online.orders) action(null,sim.packOrder,order.id);
+    if (diversified && active()) {
+      for (const it of s.bag) {
+        const item = sim.parseItem(it?.id);
+        if (item?.tier === 5) sim.exhibit(s,item.crop);
+      }
+      if (s.hives[0]?.honey >= FAIR.honey && !s.roadmap.tasks.food) {
+        if (visit(11,8)) transfer('chest','bag',id => id === 'jar');
+        if (visit(s.hives[0].x,s.hives[0].y)) sim.exhibit(s,'honey');
+      }
+      for (const order of s.online.orders) if (!order.packed) action(null,sim.packOrder,order.id);
+      // Turn bulky, cheap harvests into high-grade fertilizer at the bench.
+      if (stock('fertilizer:3') < 12 && visit(3,8)) {
+        const slot = s.bag.findIndex(it => it && it.n >= COMPOST_KG &&
+          ['carrot','potato','cabbage'].includes(sim.parseItem(it.id)?.crop) && sim.parseItem(it.id).tier >= 3);
+        if (slot >= 0) action(null,sim.makeCompost,slot);
+      }
+    }
+    if (market && (sellable() || s.online.orders.some(o => o.packed)) && s.roadmap.stand >= zl(20) && visit(LOT.x,LOT.y)) {
+      for (const order of s.online.orders) if (!order.packed) action(null,sim.packOrder,order.id);
       if (!s.market.stall) action('klupa',sim.rentStall);
-      if (action(null,sim.goToMarket)) wait();
+      if (expand && !s.market.van && u.field2 && u.coldroom && s.money > zl(MARKET.van + 90)) {
+        action('izumi',sim.buyVan);
+        action(null,sim.hireWorker,true);
+      }
+      if (s.market.worker && s.money > zl(60)) {
+        transfer('bag','cargo',sim.isSellable);
+        action(null,sim.sendVan);
+      } else if (action(null,sim.goToMarket) || action(null,sim.goToPost)) wait();
     }
     if (sellable() && visit(STAND.x,STAND.y)) transfer('bag','stand',sim.isSellable);
     const crop = market ? 'carrot' : 'radish';
+    if (roadmap && visit(11,8)) transfer('chest','bag',id => !sim.isSellable(id));
+    if (diversified) {
+      for (const id of mix) {
+        const growing = Object.values(s.plots).filter(p => p.crop === id).length;
+        const target = (u.field2 ? 5 : 3) + Number(s.online.orders.some(o => o.crop === id));
+        if (growing >= target || !s.seeds[id] || !active()) continue;
+        s.seed = id;
+        const tiles = sim.jobTargets(s,'plant',id).slice(0,target-growing);
+        if (action(null,sim.startJobOn,'plant',tiles)) wait();
+      }
+    }
     job('plant',crop);
     job('plant');
     job('water');
     if (market) job('fertilize');
 
-    const u = s.upgrades;
-    const wood = !s.coop.built ? 10 : market && !u.well ? 6 : 0;
+    const needHive = expand && !s.hives.length && !count('hive');
+    const wood = !s.coop.built ? BUILDINGS.coop.wood : market && !u.well ? BUILDINGS.well.wood :
+      needHive ? sim.recipeById.hive.mats.wood : 0;
     if (active() && u.axe && count('wood') < wood) {
       s.tool = 'axe';
       for (const [x,y] of trees) {
@@ -97,7 +145,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       }
       s.tool = 'hand';
     }
-    if (!s.coop.built && count('wood') >= 10) visit(COOP_AREA.x,COOP_AREA.y);
+    if (!s.coop.built && count('wood') >= BUILDINGS.coop.wood) visit(COOP_AREA.x,COOP_AREA.y);
     if (market && s.coop.built && (!u.well || count('pump'))) visit(15,6);
     if (market && u.pump) {
       for (const y of [10,8,6]) for (const x of [22,24,20,26])
@@ -106,7 +154,28 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
     if (market && s.money > zl(100) && !u.bigCan && visit(3,8)) action('nadogradnje',sim.craft,'bigCan');
     if (market && u.pump && !u.drone && count('iron') && visit(3,8)) action('izumi',sim.craft,'drone');
 
-    if (market && u.drone && active()) {
+    if (diversified && active() && visit(3,8)) {
+      if (s.levels.nozzles < 3 && s.money > zl(250)) action('nadogradnje',sim.upgrade,'nozzles');
+      if (expand) {
+        if (!s.hives.length && !count('hive')) action('izumi',sim.craft,'hive');
+        for (const item of ['coldroom','field2']) {
+          if (!u[item] && s.money > zl(sim.recipeById[item].price + 70)) action('izumi',sim.craft,item);
+        }
+        if (s.market.worker && s.money > zl(400)) {
+          for (const line of ['droneTier','droneSpeed']) {
+            const step = sim.nextStep(s,line);
+            if (step && s.money > zl(step.price + 120)) action('nadogradnje',sim.upgrade,line);
+          }
+        }
+      }
+    }
+    if (expand && count('hive') && active()) {
+      for (let x=16;x<=28;x++) {
+        if (sim.placeProblem(s,x,13,'hive')) continue;
+        if (sim.command(s,x,13,'placeitem',[],'hive').ok) { wait(); break; }
+      }
+    }
+    if (market && (u.drone || diversified) && active()) {
       const next = ONLINE.channels.find(c => !s.online.channels[c.id]);
       if (s.gigs.active) action(null,sim.goWork);
       else if (next) action(null,sim.buildOnline,next.id);
@@ -117,14 +186,21 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
     for (let n = s.seeds[crop]; n < s.fieldOpen.a + 1; n += SEED_PACK)
       if (!action('sjeme',sim.orderSeeds,crop)) break;
     const order = (id, kind = 'izumi') => action(kind,sim.orderItem,id);
+    if (diversified) {
+      for (const id of mix) if (s.seeds[id] < 5) action('sjeme',sim.orderSeeds,id);
+      if (stock('plastic') < (s.market.worker ? 10 : 6)) order('plastic');
+      if (stock('iron') < 6) order('iron');
+      if (expand && !s.roadmap.tasks.food && !stock('jar')) order('jar');
+    }
     if (!u.axe) order('axe');
     if (!u.hammer) order('hammer');
     if (!s.coop.built && !stock('nails')) order('nails','zgrade');
     if (stock('stone') < (!s.coop.built ? 4 : market && !u.well ? 12 : 0)) order('stone','zgrade');
     if (s.coop.built && !s.coop.hens) order('hen','kokoši');
-    if (market && stock('fertilizer:2') < s.fieldOpen.a && s.money > zl(15)) order('fertilizer','gnojivo');
+    if (market && stock('fertilizer:2') + stock('fertilizer:3') < s.fieldOpen.a && s.money > zl(15)) order('fertilizer','gnojivo');
     if (s.fieldOpen.a < (market ? 18 : 12) && s.money > sim.plotPrice(s,'a') + zl(30))
       action('parcele',sim.buyPlot,'a');
+    if (expand && u.field2 && s.fieldOpen.b < 16 && s.money > zl(180)) action('parcele',sim.buyPlot,'b');
     if (market && u.well && !u.pump && !stock('pump')) order('pump');
     if (market && u.pump && s.sprinklers.length < 6 && s.money > zl(20)) {
       if (!stock('hose')) order('hose');
@@ -145,19 +221,36 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       } else if (active()) record(sim.advance(s, (PASS_OUT - s.clock) / GAME_MIN_PER_SEC + 0.01));
     }
     if (s.money !== start + sum(row,income) - sum(row,costs) ||
-        s.totalEarned !== earned + sum(row,income) - row.nagrade) throw Error('Saldo, dan ' + day);
+        s.totalEarned !== earned + sum(row,income) - row.nagrade) throw Error('Saldo ili zarada ne odgovara dnevniku za dan ' + day);
     const phase = ledger[phases.findIndex(end => day <= end)];
     for (const k of Object.keys(row)) phase[k] += row[k];
-    rows.push([day,s.money,s.totalEarned,s.fieldOpen.a,
+    rows.push([day,s.money,s.totalEarned,s.fieldOpen.a+s.fieldOpen.b,
       [s.coop.built && 'kokošinjac',s.market.stall && 'klupa',u.bigCan && 'kanta',u.well && 'bunar',
-        u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
+        u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
   }
-  return { strategy, seed, rows, ledger, roadmap:s.roadmap };
+  return { strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney };
 }
 
 const money = sr => (sr / zl(1)).toFixed(2);
 function table(header, rows) {
   return [header, header.map(() => '---'), ...rows].map(row => '| ' + row.join(' | ') + ' |').join('\n');
+}
+
+// Compare identical calendar windows, including when a sprint was never completed.
+export function phaseStats(run) {
+  let previous = 0, rewards = 0;
+  return phases.flatMap((end,i) => {
+    if (end > run.rows.length) return [];
+    const start = i ? phases[i-1] + 1 : 1;
+    const [,cash,earned] = run.rows[end-1];
+    const next = i + 1 < phases.length && phases[i+1] <= run.rows.length ?
+      sum(run.ledger[i+1],costs) : null;
+    rewards += run.ledger[i].nagrade;
+    const daily = (earned - previous) / (end - start + 1 - Number(end === FAIR.day));
+    previous = earned;
+    return [{ start, end, daily, cash, next, unused: cash / (run.startMoney + earned + rewards),
+      finished: run.roadmap.sprints[i]?.day }];
+  });
 }
 
 export function report(runs) {
@@ -169,11 +262,17 @@ export function report(runs) {
   const sections = [
     '# Dev Farm · Srednje · 60 dana',
     'Svaki stupac predstavlja strategiju i seed. Crtica znači da cilj nije postignut. Dan 60 završava jutrom sajma. Iznosi su u zl.',
-    'Oprezni prodaje rotkvice na štandu i širi se do 12 parcela. Drugi igrač uzgaja mrkvu na najviše 18 parcela, gnoji, ide na tržnicu, gradi navodnjavanje, dron i web kanale te pakira dostupnu robu. Oba popravljaju kokošinjac. Hodanje, energiju, trajanje poslova i san računa simulacija. Ako stigne kući na vrijeme, farmer spava u 01:30 ili odmah po kasnijem povratku.',
-    'Ovo su dvije specijalizirane strategije. Ne ciljaju sve zadatke ni pun sanduk. Neostvareni ciljevi sami po sebi ne dokazuju da je igra preteška.',
+    'Oprezni prodaje rotkvice na štandu i širi se do 12 parcela. Drugi igrač uzgaja mrkvu na najviše 18 parcela, gnoji, ide na tržnicu, gradi navodnjavanje, dron i web kanale te pakira dostupnu robu. Sva tri igrača popravljaju kokošinjac. Hodanje, energiju, trajanje poslova i san računa simulacija. Ako stigne kući na vrijeme, farmer spava u 01:30 ili odmah po kasnijem povratku.',
+    'Roadmap ulaže prema aktivnom sprintu. Nakon Bete uz mrkvu sadi krumpir, kupus i rajčicu, radi kompost ★★★ i pakira narudžbe. Nakon trećeg sprinta postavlja košnicu, otvara drugo polje, gradi hladnjaču, kupuje kombi, zapošljava Jožu i nadograđuje dron. Izloške odvaja čim su dostupni. Prve dvije strategije ciljano se ograničavaju na dio sustava.',
     '## Rezultati na sajmu',
-    table(['Strategija i seed','Novac','Zarađeno','Troškovi','Paketi','Bodovi'],runs.map((r,i) =>
-      [labels[i],money(r.rows.at(-1)[1]),money(r.rows.at(-1)[2]),money(r.ledger.reduce((a,b) => a + sum(b,costs),0)),r.roadmap.posted,r.roadmap.score])),
+    table(['Strategija i seed','Novac','Zarađeno','Troškovi','Paketi','Bodovi','Medalja'],runs.map((r,i) =>
+      [labels[i],money(r.rows.at(-1)[1]),money(r.rows.at(-1)[2]),money(r.ledger.reduce((a,b) => a + sum(b,costs),0)),r.roadmap.posted,r.roadmap.score,r.roadmap.score === null ? '—' : FAIR.medals[sim.medalIndex(r.roadmap.score)]])),
+    '## Tempo i raspoloživi novac',
+    'Odstupanje je broj dana od planiranog kraja sprinta. Novac je saldo na kraju ciljnog razdoblja. Neiskorišteni udio je saldo podijeljen zbrojem početnog novca, dotadašnje zarade i nagrada. Omjer uspoređuje saldo sa stvarnim troškovima iduće faze iste strategije. Vrijednosti iznad 1,5 označuju mogući višak. Prihod po danu isključuje nagrade i sajamsko jutro bez rada.',
+    table(['Strategija','Cilj','Završetak','Odstupanje','Novac','Neiskorišteno','Trošak iduće faze','Omjer','Prihod/dan'],
+      runs.flatMap((r,i) => phaseStats(r).map(p => [labels[i],p.start+'–'+p.end,p.finished ?? '—',
+        p.finished ? p.finished-p.end : '—',money(p.cash),(100*p.unused).toFixed(1)+' %',
+        p.next === null ? '—' : money(p.next),p.next ? (p.cash/p.next).toFixed(2) : '—',money(p.daily)]))),
     '## Dan dovršetka', table(['Cilj',...labels],goals),
     '## Ekonomija po ciljanim fazama',
     'Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, med i riba izdvojeni su iz prodaje na štandu i tržnici. Paketi se knjiže samo pod web. Nagrade povećavaju saldo, ali se ne računaju u zaradu. Zgrade uključuju materijal, izumi i alate. Nula može značiti da strategija ne koristi taj sustav.',

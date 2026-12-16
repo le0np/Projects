@@ -475,7 +475,21 @@ v48 (#24) donosi ime, pet frizura, šest boja, četiri odjevne kombinacije i opc
 
 v49 (#25) dodaje 30 objava, pozu s mobitelom i povremeni honorarac. Farmer se nakon šest sekundi mirovanja okrene prema kameri. Objave se biraju svakih 8–12 sekundi iz dostupnih nepročitanih objava. Poruke igre imaju prednost. UpWerk nudi 3 zl za sat rada uz uobičajenu potrošnju energije. Odvojeni generator slučajnih brojeva čuva slijed događaja na farmi.
 
+## Balans Srednjeg 16. prosinca 2026.
+
+v50 (#29) dodaje strategiju roadmap i [izvještaj za devet farmi](docs/balance/2026-12-16.md). Usporedba sa starim cijenama koristi istog bota i seedove. Prikazani su dani završetka pet sprintova i saldo nakon ulaganja.
+
+| Seed | Dani prije | Dani poslije | Saldo prije (zl) | Saldo poslije (zl) |
+| --- | --- | --- | ---: | ---: |
+| 7 | 5, 13, 28, 32, 60 | 5, 14, 31, 47, 60 | 1793,32 | 875,12 |
+| 42 | 5, 12, 26, 31, 60 | 5, 13, 27, 46, 60 | 2415,15 | 848,30 |
+| 101 | 5, 12, 41, 44, 60 | 5, 13, 27, 46, 60 | 1566,51 | 129,51 |
+
+Pokus s dronom za 400 zl i šest paketa omogućio je završetak trećeg sprinta već 19. dana. Odabrano je osam paketa, 17 parcela za Betu i dron za 1300 zl kao glavno ulaganje trećeg sprinta. Hladnjača (350 zl), drugo polje (800 zl) i kombi (1100 zl) raspoređuju ulaganja do 46.–47. dana. Cilj zarade od 6000 zl dolazi 52.–53. dana. Trajanje dana i rast ostaju isti. Dnevnik računa i automatske jutarnje vožnje kombija.
+
 ## Zadnja automatizirana provjera
+
+Za #29 prošla su 143 testa. Chromium je pokrenuo igru i prešao u drugi dan bez JS grešaka. Devet simulacija završilo je za oko pet sekundi. Sva tri pokušaja strategije roadmap ostvarila su zlato i svaki sprint unutar tri dana od ciljanog kraja.
 
 Za #25 prošla su 142 testa. Chromium bez JS grešaka prikazuje skrolanje danju i noću, prioritet poruka te pamti isključenu postavku nakon ponovnog učitavanja.
 
@@ -517,11 +531,11 @@ Skrolanje radi dok je kartica vidljiva. Premotavanje i vrijeme u pozadini ne don
 
 Slamnjača prekriva vrh frizure. Za pregled cijele frizure može se skinuti.
 
-Bot uspoređuje iste ciljne dane i kad sprint kasni. Ne koristi sve izvore prihoda i ne pokušava završiti svaki sprint. Neiskorišteni sustavi imaju nule.
+Bot uspoređuje ista razdoblja čak i kad sprint kasni. Oprezni i tržnica namjerno prestaju ulagati u dio sustava.
 
 Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ubranih kilograma ni vremena. Ti se brojači vode od prijenosa. Raniji ciljevi zaključuju se iz sačuvanog stanja.
 
-- Tempo i ekonomija nisu isprobani stvarnim igranjem; cijene, trajanje rasta i cijene izuma su procjene u `src/data.js`.
+- Simulacija #29 pokriva tri seeda po strategiji. Najviši omjer salda i troška iduće faze za roadmap je 0,43. Oprezni i tržnica još gomilaju novac i imaju ravan kasni prihod. Za ocjenu težine treba i ljudski Playtest log.
 - Cijene nadogradnji (v27, v29) su procjene. Staklenik, Roj i Inkubator mogu znatno ubrzati zaradu; nije isprobano igranjem koliko.
 - Ravnoteža web shopa (šanse po kanalu, +30 %, rok, trajanje izrade) nije isprobana igranjem.
 - Postoci ljestvice cijena (+5 / +10 / +30 %) su procjene i nisu isprobani igranjem. Kanali se rade samo jednom i nemaju nadogradnje.
@@ -545,14 +559,14 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 - Glatkoća zooma nije provjerena automatski, samo da konačni prikaz radi.
 - Dijelovi pločica ribnjaka uz uglove izgledaju kao trava, ali farmer na njih ne može.
 - Ime aplikacije na mobitelu još nije odabrano (zasad „📱 Mobitel“).
-- Grad se ne vidi: farmer i kombi samo odu s mape, a prodaja na tržnici se simulira. Ravnoteža tržnice (zakup, kombi, dnevnica, broj kupaca) nije isprobana igranjem.
+- Grad se ne vidi: farmer i kombi samo odu s mape, a prodaja na tržnici se simulira. Tržnicu i dnevnice mjeri #29, a ručna provjera ostaje otvorena.
 - Na uskim ekranima (ispod oko 700 px) ploče nad mapom prekrivaju velik dio mape; mobilni raspored nije posebno rađen.
 - Pumpa koja je već dostavljena dvaput (prije v15) ostaje u škrinji; višak se zasad ne može prodati.
 - `pixel-runner` nije pokretan na ovom računalu (nema Pygame).
 
 ## Sljedeći koraci
 
-Prije težina (#26) provjeriti ekonomiju kroz strategiju koja slijedi Roadmap (#29).
+Pričekati PM pregled i spajanje #29 prije rada na težinama (#26).
 
 Nakon #21 provjeriti učinak raznolike sadnje na broj paketa i ponoviti mjerenja kad #26 uvede težine.
 
@@ -572,7 +586,7 @@ Ideje koje su predložene, a još nisu napravljene:
 
 ## Handoff za novi chat
 
-Za ponavljanje #21 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
+Za ponavljanje #29 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
 
 Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje v12 čuva pregledane objave, djelomičnu minutu i dan posljednje ponude. Na novoj farmi izričiti poziv devFarm.skip potvrđuje prikazani izbor prije premotavanja. Za pregled sprintova koristi devFarm.state.roadmap.
 

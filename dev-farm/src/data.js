@@ -159,7 +159,7 @@ export const MARKET = {
   stall: 25, // zl, the stall is rented once for the season
   interval: [3, 6], // real seconds between customers: far busier than the stand by the road
   kg: [2, 6], // a market customer buys 2–6 kg
-  van: 800, // zl, a used van
+  van: 1100, // zl, a used van
   wage: 30, // zl, the hired hand's pay for a day at the market (only on days he drives)
   // zl on top of the wage when he takes the packed parcels to the post office in town first (owner, 16. 11.:
   // he gets there before the market opens anyway); with no produce to sell he drives just to the post for it
@@ -380,7 +380,7 @@ export const RECIPES = [
     desc: 'Obojena klupa od drva i čavala. Postavlja se iz torbe na travu.',
   },
   {
-    id: 'coldroom', name: 'Hladnjača', once: 'coldroom', price: 150, mats: { iron: 6, plastic: 4 },
+    id: 'coldroom', name: 'Hladnjača', once: 'coldroom', price: 350, mats: { iron: 6, plastic: 4 },
     desc: 'Škrinja postaje hladnjača: plodovi u njoj više ne gube kvalitetu.',
   },
   {
@@ -388,7 +388,7 @@ export const RECIPES = [
     desc: `Kanta drži 30 umjesto ${CAN_SIZE} zalijevanja; kasnije se nadograđuje.`,
   },
   {
-    id: 'drone', name: 'harvest-drone', once: 'drone', price: 300, mats: { iron: 3, plastic: 3 },
+    id: 'drone', name: 'harvest-drone', once: 'drone', price: 1300, mats: { iron: 3, plastic: 3 },
     desc: 'Bere zrele usjeve i nosi ih u škrinju. Plodove bolje od svoje kamere ostavlja tebi; kamera, motori i košara se nadograđuju.',
   },
   {
@@ -400,7 +400,7 @@ export const RECIPES = [
     desc: 'Plakat na stupu uz cestu: kupci na štandu dolaze 10 % češće. Nadogradnje: letci, novine, radio i jumbo plakat, svaka još +10 %.',
   },
   {
-    id: 'field2', name: 'git clone polje', once: 'field2', price: 400,
+    id: 'field2', name: 'git clone polje', once: 'field2', price: 800,
     desc: 'Raščisti zaraslo polje južno od staze: prvih 8 parcela uz ulaz, ostale se kupuju jedna po jedna kao na prvom polju.',
   },
 ];
@@ -518,7 +518,7 @@ export const UPGRADES = {
 };
 
 
-export const FAIR = { day: 60, grace: 20, fruit: 3, honey: 3, egg: 12, income: 3000,
+export const FAIR = { day: 60, grace: 20, fruit: 3, honey: 3, egg: 12, income: 6000,
   thresholds: [85, 60, 30, 0], medals: ['Zlatna', 'Srebrna', 'Brončana', 'Sudjelovanje'],
   colors: ['#ffce43', '#e4ecff', '#df8956', '#95cb86'], weights: [30, 20, 10, 20, 20] };
 
@@ -527,11 +527,11 @@ export const ROADMAP = [
     ['planted', 'Posadi parcele', 8], ['harvest', 'Prva berba'], ['stand', 'Prodaja na štandu (zl)', 20],
     ['coop', 'Popravi kokošinjac'], ['egg', 'Prvo jaje']] },
   { name: 'v0.2 Beta', reward: 40, tasks: [
-    ['well', 'Sazidaj bunar'], ['plots', 'Otvori parcele', 16], ['stall', 'Zakupi klupu'],
+    ['well', 'Sazidaj bunar'], ['plots', 'Otvori parcele', 17], ['stall', 'Zakupi klupu'],
     ['sold', 'Prodaj na štandu i tržnici (kg)', 50], ['quality', 'Uberi ★★★★ ili bolje', 4]] },
   { name: 'v0.5 Scale', reward: 60, tasks: [
     ['spray', 'Postavi prskalice', 6], ['drone', 'Izradi harvest-drone'], ['web', 'Pokreni web shop'],
-    ['posted', 'Pošalji pakete', 10], ['rep', 'Ugled', 40]] },
+    ['posted', 'Pošalji pakete', 8], ['rep', 'Ugled', 40]] },
   { name: 'v0.9 Release candidate', reward: 100, tasks: [
     ['field', 'Otvori drugo polje'], ['cold', 'Nabavi hladnjaču'], ['hive', 'Med u košnici'],
     ['van', 'Kombi i Joža'], ['best', 'Uberi ★★★★★', 5]] },
