@@ -480,7 +480,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   background: linear-gradient(#a6d9e1 65%, #83b367 65% 71%, #709c51 71%);
   border-radius: 8px; text-align: center; padding: 8px; margin-bottom: 12px;
 }
-.portrait canvas { display: block; height: clamp(96px, 24vh, 192px); margin: auto; image-rendering: pixelated; }
+.portrait canvas { display: block; width: 288px; height: 96px; margin: auto; image-rendering: pixelated; }
 #creator label, #choices > div { display: grid; grid-template-columns: 26% 1fr; align-items: center; gap: 5px; margin: 6px 0; }
 #choices > div { grid-template-columns: 26% 34px 1fr 34px; }
 #choices output { text-align: center; font-weight: bold; }
@@ -500,7 +500,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #level-options label:has(:checked) { color: #b9df81; outline: 1px solid #b9df81; }
 #level-options input { accent-color: #b9df81; margin: 0; }
 #level-note { margin: 8px 0 0; line-height: 1.4; font-size: 12px; }
-@media (max-height: 760px) { #creator .portrait canvas { height: 96px; } }
+@media (max-width: 370px) { #creator .portrait canvas { width: 192px; height: 64px; } }
 .phone-tabs button { font-size: 16px; }
 #road-dialog.travelling { padding: 0; border: 0; background: transparent; }
 #road-dialog.travelling::backdrop { background: transparent; }

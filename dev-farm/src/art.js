@@ -1182,6 +1182,26 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
   const hairPixel = (x, y, t) => p.set(x, y, pick(hair, t, x, y));
   if (style === 'bald') {
     if (dir === 'up') p.ellipse(hcx, 9, 5.5, 5.6, (nx,ny) => pick(S, sphere(nx,ny)));
+  } else if (farmer && !hat && dir === 'up' && style === 'short') {
+    // Taper the locks above the nape. Dots leave the ears and neck exposed.
+    const locks = [
+      '....232.....',
+      '..23442321..',
+      '.2344332321.',
+      '.3433243221.',
+      '.3322432210.',
+      '.2323321210.',
+      '.1221212110.',
+      '..12121110..',
+      '..01101010..',
+      '....0..0....',
+    ];
+    locks.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] !== '.') p.set(x + 6, y + 3, hair[Number(row[x])]);
+      }
+    });
+    p.rect(10, 13, 4, 2, S[2]);
   } else if (dir === 'up') {
     p.ellipse(hcx, 9, 5.5, 5.6, (nx, ny, x, y) => (y > 13 ? null : pick(hair, 0.2 + sphere(nx, ny) * 0.7, x, y)));
   } else if (!farmer || !hat) {

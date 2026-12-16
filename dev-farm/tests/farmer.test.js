@@ -42,3 +42,13 @@ test('all farmer combinations render in each direction and work pose', () => {
               assert.ok(pix.alpha(12,20));
             }
 });
+
+test('short hair retains highlights and a visible neck in every palette', () => {
+  const rear = hairColor => person({ ...farmerLook({ ...DEFAULT_FARMER, hairColor, hat: false }), dir: 'up' });
+  for (const color of FARMER_OPTIONS.hairColor.keys()) {
+    const sprite = rear(color);
+    assert.notDeepEqual(sprite.get(10, 4), sprite.get(10, 11));
+    assert.deepEqual(sprite.get(11, 13), rear(0).get(11, 13));
+    assert.equal(sprite.alpha(11, 13), 255);
+  }
+});
