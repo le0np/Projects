@@ -507,7 +507,13 @@ v54 (ponovno otvoren #37) ublažava obojenje nakon PM pregleda. Od 17 h intenzit
 
 v55 (#27) prikazuje putovanje cestom, farmera s odabranim izgledom, štand s izlošcima, žiri, konfete i poruku prema ishodu. Odličje se prikazuje i na kući i u Roadmapu. Kartice mobitela imaju ikone i pune opise. Prvo jaje prihvaća svih pet klasa. Povrati smanjuju evidentiranu potrošnju. Za vrijeme puta animira se kopija farmera kako spremanje ne bi ostavilo igrača na cesti.
 
+## Pregled farmera 16. prosinca 2026.
+
+v56 (#31) prikazuje sva četiri smjera hoda istodobno na jednom platnu. Kratka kosa straga bez šešira ima sjenčane pramenove i sužava se iznad vrata. Mobitel prikazuje naziv i ime farmera. Nasumični odabir predlaže ime dok igrač ne upiše svoje. Pri naknadnom uređivanju čuva spremljeno ime.
+
 ## Zadnja automatizirana provjera
+
+#31 je prošao 154 testa. Chromium bez JS grešaka provjerio je širine 1400, 640, 360 i 320 px, nasumični odabir, ponovno učitavanje, naslov mobitela i naknadno uređivanje. [Snimke](docs/farmer/) prikazuju pet frizura u šest boja bez šešira i sva četiri smjera.
 
 #27 pokriva 153 testa, uključujući klase jaja, povrate i prijenos spremanja. Chromium je provjerio kartice na 1400, 900 i 640 px. [Četiri ishoda](docs/fair/) uključuju sudjelovanje bez berbe i tri medalje sa zadanim probnim rezultatima.
 
@@ -554,6 +560,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Do širine 370 px pregled koristi dvostruko povećanje umjesto trostrukog kako bi sva četiri smjera stala u isti red.
 
 - Spremanja prije v14 nemaju potpune podatke o kupnjama. Omjer i potrošnja na njima obuhvaćaju samo razdoblje od nadogradnje. Ponovno učitavanje usred puta ponavlja odlazak.
 
@@ -604,7 +612,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Prema trenutnom redoslijedu slijedi dorada izgleda farmera #31.
+Prema trenutnom redoslijedu slijedi opcionalna potrošnja #34 uz PM pregled.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -626,6 +634,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #31 vidi src/creator.js i src/art.js. Imena su u FARMER_NAMES. Spremanje ostaje v14.
 
 Za najnovije snimke #37 koristi prefiks soft-out. Starije snimke odnose se na #38.
 

@@ -49,7 +49,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Težina utječe na početni novac, prodaju, ulaganja, dnevnice, potrošnju energije, štetnike i kvarenje. Rast i datum sajma ostaju isti. U postavkama možeš prijeći samo na lakše. Zadržavaš saldo i već osvojenu medalju.',
     ] },
     { id: 'farmer', icon: '👒', title: 'Izgled farmera', body: [
-      'Prije prvog dana odaberi ime (1–16 znakova), frizuru, boju kose, odjeću i šešir. Za pregled frizure odaberi Bez šešira. Nasumično mijenja izgled i zadržava ime.',
+      'Prije prvog dana odaberi ime (1–16 znakova), frizuru, boju kose, odjeću i šešir. Za pregled frizure odaberi Bez šešira. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“.',
       'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani vraća prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
     ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [

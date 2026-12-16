@@ -554,6 +554,7 @@ export const FARMER_OPTIONS = {
   outfit: ['Klasični farmer', 'Dev hoodie', 'Radni kombinezon', 'Majica OK'],
   hat: ['Bez šešira', 'Slamnjača'],
 };
+export const FARMER_NAMES = ['Ivo', 'Ana', 'Marko', 'Petra', 'Luka', 'Maja', 'Dev', 'Kodek'];
 export const DEFAULT_FARMER = { name: 'Dev', hair: 0, hairColor: 0, outfit: 0, hat: true };
 export const NAME_LIMIT = 16;
 

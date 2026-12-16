@@ -1,4 +1,4 @@
-import { DIFFICULTY, FARMER_OPTIONS, NAME_LIMIT } from './data.js';
+import { DIFFICULTY, FARMER_NAMES, FARMER_OPTIONS, NAME_LIMIT } from './data.js';
 import { farmerImage } from './render.js';
 
 const labels = { hair: 'Frizura', hairColor: 'Boja kose', outfit: 'Odjeća', hat: 'Šešir' };
@@ -30,7 +30,11 @@ export function editFarmer(farmer, fresh, apply) {
   input.value = farmer.name;
   input.maxLength = NAME_LIMIT;
   input.setCustomValidity('');
-  input.oninput = () => input.setCustomValidity(input.value.trim() ? '' : 'Upiši ime.');
+  let keepName = !fresh;
+  input.oninput = () => {
+    keepName = Boolean(input.value.trim());
+    input.setCustomValidity(keepName ? '' : 'Upiši ime.');
+  };
   get('creator-title').textContent = fresh ? 'Novi farmer' : 'Izgled farmera';
   get('start-farm').textContent = fresh ? 'Kreni na farmu' : 'Spremi';
   get('cancel-look').hidden = fresh;
@@ -60,7 +64,14 @@ export function editFarmer(farmer, fresh, apply) {
     select(Number(farmer[key]));
     randomize.push(() => select(Math.floor(Math.random() * values.length)));
   }
-  get('shuffle').onclick = () => randomize.forEach(pick => pick());
+  get('shuffle').onclick = () => {
+    randomize.forEach(pick => pick());
+    if (!keepName) {
+      const names = FARMER_NAMES.filter(name => name !== input.value);
+      input.value = names[Math.floor(Math.random() * names.length)];
+      input.setCustomValidity('');
+    }
+  };
   get('farmer-form').onsubmit = event => {
     event.preventDefault();
     dialog.close();
@@ -69,12 +80,14 @@ export function editFarmer(farmer, fresh, apply) {
   const ctx = dialog.querySelector('canvas').getContext('2d');
   let step = 0;
   function preview() {
-    const dir = ['down','right','up','left'][Math.floor(step / 8) % 4];
-    ctx.clearRect(0,0,24,32);
-    ctx.save();
-    if (dir === 'left') { ctx.translate(24,0); ctx.scale(-1,1); }
-    ctx.drawImage(farmerImage(draft,dir,step % 4),0,0);
-    ctx.restore();
+    ctx.clearRect(0, 0, 96, 32);
+    ['down', 'right', 'up', 'left'].forEach((dir, i) => {
+      ctx.save();
+      ctx.translate(24 * i, 0);
+      if (dir === 'left') { ctx.translate(24, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(farmerImage(draft, dir, step % 4), 0, 0);
+      ctx.restore();
+    });
     step++;
   }
   preview();

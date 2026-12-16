@@ -560,7 +560,7 @@ function nightReport(e) {
 
 
 function phoneTitle() {
-  document.querySelector('.phone-title').textContent = '📱 ' + state.farmer.name;
+  document.querySelector('.phone-title').textContent = '📱 Mobitel · ' + state.farmer.name;
 }
 
 const levelSelect = document.getElementById('set-level');
