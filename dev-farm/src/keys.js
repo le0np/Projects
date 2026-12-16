@@ -20,6 +20,7 @@ export const ACTIONS = [
   { id: 'phone', name: 'Mobitel', key: 'm' },
   { id: 'zoomIn', name: 'Približi', key: '+' },
   { id: 'zoomOut', name: 'Udalji', key: '-' },
+  { id: 'mute', name: 'Uključi ili isključi zvuk', key: 'n' },
 ];
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map((a) => [a.id, a.key]));
 

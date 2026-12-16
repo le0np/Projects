@@ -1262,6 +1262,7 @@ export function createUI(cb) {
   }
 
   function notify(text, kind = '') {
+    cb.onNotice?.();
     const atBottom = els.feed.scrollHeight - els.feed.scrollTop - els.feed.clientHeight < 24;
     const line = el('div', `note ${kind}`);
     line.append(el('span', 'note-time', formatClock(ui.clock)), el('span', 'note-text', text));

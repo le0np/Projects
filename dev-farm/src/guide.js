@@ -44,6 +44,11 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
   const energy = value => adjusted(s, 'energy', value);
   const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
   return [
+    { id: 'audio', icon: '🎵', title: 'Zvuk i glazba', body: [
+      'Zvuk počinje nakon prvog klika ili pritiska tipke. U Postavkama odvojeno namjesti glazbu, efekte i ambijent. Postavke ostaju u ovom pregledniku.',
+      'Tipka N uključuje ili isključuje sve zvukove. Možeš je promijeniti u Alatna traka i tipke. Kad je kartica skrivena, igra utihne.',
+      'Glazba ima stanke. Ujutro se čuju ptice, noću cvrčci, a za kiše kapi. Isključi Animacije okoliša za igru bez šuma vjetra.',
+    ] },
     { id: 'difficulty', icon: '🌱', title: 'Težina farme', body: [
       `Trenutačno · ${level.label}. ${level.description} Pragovi za zlato, srebro i broncu su ${level.medals.slice(0,3).join(', ')} bodova.`,
       'Težina utječe na početni novac, prodaju, ulaganja, dnevnice, potrošnju energije, štetnike i kvarenje. Rast i datum sajma ostaju isti. U postavkama možeš prijeći samo na lakše. Zadržavaš saldo i već osvojenu medalju.',

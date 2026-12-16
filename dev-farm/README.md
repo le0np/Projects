@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v57 igriva)
+**Status:** 🚧 u izradi (v58 igriva)
 
 Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 
@@ -21,6 +21,8 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 ## Kako se igra
 
 **Pauza za mobitel.** Nakon šest sekundi mirovanja farmer čita objave. Klikom prekidaš skrolanje. Svaka minuta skrolanja daje 15 % šanse za dodatnu ponudu na UpWerku, najviše jednu dnevno. Prihvati je pod Mobitel → Poslovi i odradi sat vremena za 3 zl. Skrolanje možeš isključiti u postavkama.
+
+**Zvuk.** Nakon prvog klika ili pritiska tipke Web Audio stvara glazbu, efekte i ambijent bez dodatnih datoteka. U ⚙ → Zvuk promijeni glasnoće ili isključi sve tipkom N. Prečac je promjenjiv u rasporedu tipki. Odabir se pamti u pregledniku. Skrivena kartica je tiha. Isključivanje animacija okoliša utišava vjetar. Glazba ima stanke i mijenja se navečer i na sajmu.
 
 **Novi farmer.** Upiši ime od 1 do 16 znakova i strelicama odaberi frizuru, boju kose, odjeću i šešir. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“. „Kreni na farmu“ pokreće prvi dan. Stare farme zadržavaju izvorni izgled i dobivaju ime Dev. Promjene su dostupne u ⚙ → Izgled farmera.
 
@@ -188,7 +190,6 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 - Grad kao vlastita scena po kojoj se hoda (tržnica, trgovina, drugi prodavači).
 - Godišnja doba (kiša i prognoza već postoje).
 - Reputacija štanda (narudžbe kupaca već postoje).
-- Zvukovi s gumbom za isključivanje.
 - Upravljanje tipkovnicom (WASD) uz klikove.
 
 ## Simulacija ekonomije

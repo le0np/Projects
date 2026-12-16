@@ -624,3 +624,14 @@ export const DIFFICULTY = {
   teško: { label: 'Teško', description: 'Manja zarada, skuplji izumi i više štetnika.',
     start: 20, sale: 0.91, cost: 1.15, wage: 1.2, energy: 1.1, risk: 1.5, medals: [100, 70, 40, 0] },
 };
+
+// MIDI pitches, zero is a rest. Each phrase leaves a quiet gap before repeating.
+export const SOUND = {
+  levels: { music: 18, effects: 55, ambient: 24 },
+  largeSale: zl(10),
+  tunes: {
+    day: { beat: 0.32, notes: [64,67,69,0,72,0,69,67,64,0,62,60,0,0,55,0,60,64,67,0,69,72,74,0,72,69,67,64,60,0,0,0] },
+    evening: { beat: 0.46, notes: [57,60,64,0,67,64,0,60,55,59,62,0,64,0,0,0,53,57,60,64,62,0,59,0,57,60,59,55,52,0,0,0] },
+    fair: { beat: 0.24, notes: [60,64,67,72,0,74,76,0,72,69,65,0,67,69,71,0,72,76,79,0,77,74,71,67,72,0,0,0] },
+  },
+};
