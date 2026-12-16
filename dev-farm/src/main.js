@@ -1,3 +1,4 @@
+import { createAudio, soundFor, volume } from './audio.js';
 import { adjusted, lowerDifficulty, idleSession, scrollPhone } from './sim.js';
 import { renovate } from './sim.js';
 import { FAIR, DIFFICULTY, IDLE } from './data.js';
@@ -41,7 +42,19 @@ const renderer = createRenderer(canvas);
 const savedZoom = Number(storage.get(ZOOM_KEY));
 if (savedZoom > 0) renderer.setZoom(savedZoom);
 
+const settings = (() => { try { return { bgTime: false, ...JSON.parse(storage.get(SETTINGS_KEY) ?? '{}') }; } catch { return { bgTime: false }; } })();
+const sound = createAudio(settings);
+sound.hide(document.hidden);
+for (const event of ['pointerdown', 'keydown', 'click']) {
+  window.addEventListener(event, e => { if (e.isTrusted) sound.unlock(); }, true);
+}
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (button && !['mute-audio', 'phone-btn'].includes(button.id)) sound.play('click');
+}, true);
+
 const ui = createUI({
+  onNotice: () => sound.play('notice'),
   onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
@@ -195,6 +208,8 @@ let jobTally = null; // quality counts while "harvest all" runs
 const tallyText = (t) => [5, 4, 3, 2, 1].filter((k) => t[k]).map((k) => `${stars(k)} ${t[k]} kg`).join(', ');
 
 function report(events) {
+  // The fair fanfare follows the walk into town, including on restored games.
+  for (const id of new Set(events.map(soundFor))) if (id && id !== 'fair') sound.play(id);
   for (const e of events) {
     switch (e.type) {
       case 'fail': {
@@ -718,11 +733,32 @@ function onGoPost() {
 }
 
 // ---- settings, and time passing while the game is not on screen
-const settings = (() => { try { return { bgTime: false, ...JSON.parse(storage.get(SETTINGS_KEY) ?? '{}') }; } catch { return { bgTime: false }; } })();
 // the toolbar order and keys are settings too
 let keys = keymap(settings.keys);
+const mute = document.getElementById('mute-audio');
+function muteLabel() {
+  mute.textContent = (settings.muted ? 'Uključi zvuk' : 'Isključi zvuk') +
+    (keys.mute ? ' (' + keys.mute.toUpperCase() + ')' : '');
+  mute.setAttribute('aria-pressed', String(Boolean(settings.muted)));
+}
+function toggleMute() {
+  onSetting('muted', !settings.muted);
+  sound.mix();
+  muteLabel();
+}
+mute.onclick = toggleMute;
+muteLabel();
+for (const channel of ['music', 'effects', 'ambient']) {
+  const slider = document.getElementById('audio-' + channel);
+  slider.value = Math.round(volume(settings, channel) * 100);
+  slider.oninput = () => {
+    onSetting(channel, Number(slider.value));
+    sound.mix();
+  };
+}
 function onLayout(layout) {
   keys = layout.keys;
+  muteLabel();
   onSetting('keys', layout.keys);
   onSetting('toolOrder', layout.order);
 }
@@ -987,6 +1023,12 @@ canvas.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 window.addEventListener('keydown', (e) => {
+  if (actionFor(keys, e.key) === 'mute' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      (!e.target.matches?.('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable]'))) {
+    if (!e.repeat) toggleMute();
+    e.preventDefault();
+    return;
+  }
   if (document.querySelector("dialog[open]")) return;
   if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
   // the player's own keys (settings → Alatna traka i tipke)
@@ -1014,7 +1056,10 @@ window.addEventListener('resize', () => renderer.resize());
 let lastFrame = performance.now();
 let lastUi = 0;
 
+let phoneWasOpen = false;
 function refresh() {
+  if (ui.state.phoneOpen && !phoneWasOpen) sound.play('phone');
+  phoneWasOpen = ui.state.phoneOpen;
   ui.update(state, hoverTile, { canIn: renderer.canZoom(1), canOut: renderer.canZoom(-1) }, hoverCorner);
 }
 
@@ -1073,6 +1118,7 @@ function fairFrame(now, dt) {
   if (progress < 1) return;
   if (!journey.returning) {
     journey.scene = true;
+    sound.play('fair');
     showFair(state, () => {
       dialog.replaceChildren();
       dialog.classList.add('travelling');
@@ -1098,6 +1144,7 @@ function frame(now) {
   if (!document.hidden && Date.now() - lastReal > 1500) catchUp();
   lastReal = Date.now();
   if (editing()) { requestAnimationFrame(frame); return; }
+  sound.update(state, Boolean(journey?.scene));
   if (state.roadmap.pending) {
     if (!document.hidden) fairFrame(now, dt);
     requestAnimationFrame(frame);
@@ -1124,6 +1171,7 @@ function frame(now) {
 // quiet autosave so closing the tab never loses much; sleeping is the "real" save
 setInterval(save, 30_000);
 document.addEventListener('visibilitychange', () => {
+  sound.hide(document.hidden);
   if (document.hidden) save();
   else catchUp();
   lastFrame = performance.now();

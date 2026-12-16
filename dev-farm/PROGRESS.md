@@ -515,7 +515,13 @@ v56 (#31) prikazuje sva četiri smjera hoda istodobno na jednom platnu. Kratka k
 
 v57 (#34) dodaje [tri razine obnove](docs/house/) i šest trajnih dodataka iz Dostave. Planovi, čekić, materijal i plaćanje po završetku koriste postojeća pravila gradnje. Kava daje još 2 ⚡ po razini. Tri boda prenesena su sa zarade na izgled. Svaka razina ili postavljeni ukras donosi po jedan. Tri dijela staze dovoljna su i za savršen rezultat bez skupe obnove. Dodaci iz Dostave ne nose bodove.
 
+## Zvuk 16. prosinca 2026.
+
+v58 (#40) generira zvuk kroz jedan AudioContext nakon prve interakcije. Glazba za dan, večer i sajam ima nasumične stanke. Efekti prate događaje i sučelje. Kiša zamjenjuje vjetar, a ptice i cvrčci imaju nasumične razmake. Glasnoće i isključivanje zvuka spremaju se u postavke preglednika. Tipka N može se promijeniti.
+
 ## Zadnja automatizirana provjera
+
+#40 je prošao 162 testa. Chromium bez JS grešaka provjerio je početak nakon interakcije, jedan kontekst, tri klizača, ponovno učitavanje, tipku N i gumb. Analizator je zabilježio signal na kiši i sajmu te tišinu nakon isključivanja i simuliranog skrivanja kartice.
 
 Prošlo je 158 testova. Chromium bez JS grešaka na probnoj farmi s unaprijed dodijeljenim materijalima i novcem. Provjereni su planovi, gradnja na kući i jutarnja dostava. [45 simulacija](docs/balance/2026-12-16-obnova-tezine.md) pokriva tri težine i tri seeda, uključujući kontrolne igre. Na Srednjem oprezni završava s 405–423 zl umjesto 2734–2752, a tržnica s 869–875 umjesto 3206–3211. Roadmap osvaja tri zlata unutar ciljanih rokova na Srednjem.
 
@@ -566,6 +572,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Provjera audio signala ne obuhvaća slušnu procjenu glasnoće i pucketanja na zvučnicima i slušalicama.
 
 - Kozmetički dodaci nakon dostave ostaju na kući. Bot procjenjuje trošak pomoću kontrolne igre i u završnoj fazi koristi trošak te iste faze.
 
@@ -620,7 +628,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Pričekati PM pregled #34. Sljedeći otvoreni zadatak je zvuk #40.
+Provjeriti dojam zvuka tijekom dulje igre. Prema prioritetu slijedi #44 za natpise i oznaku kiše.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -642,6 +650,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #40 vidi src/audio.js i SOUND u data.js. Zvuk se ažurira u petlji igre. Node može uvesti modul bez preglednika. Spremanje farme ostaje v15.
 
 Spremanje v15 čuva planove, obnovu i dodatke u upgrades. Stare farme počinju bez njih. Za #34 vidi RENOVATIONS i HOUSE_EXTRAS u data.js.
 

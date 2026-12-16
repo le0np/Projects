@@ -507,3 +507,8 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #road-dialog[data-fair] { width: min(90vw, 490px); }
 #road-dialog[data-fair] h2 { font-size: 18px; overflow-wrap: anywhere; }
 #road-dialog[data-fair] strong { color: #ffd477; }
+.audio-controls { margin: 0; padding: 6px 10px 10px; border: 1px solid #52745e; border-radius: 8px; }
+.audio-controls label { justify-content: space-between; align-items: center; min-height: 26px; }
+.audio-controls input { width: 65%; accent-color: var(--green); }
+.audio-controls button { width: 100%; margin-top: 6px; }
+.audio-controls button[aria-pressed=true] { color: #ffda87; }
