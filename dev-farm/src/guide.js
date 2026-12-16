@@ -53,9 +53,9 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani vraća prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
     ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
-      "Mobitel → Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
+      "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
       `Za zadnji sprint ciljaj ukupnu zaradu od ${FAIR.income} zl. Kupnja opreme smanjuje saldo, ali sva dosadašnja zarada i dalje vrijedi za cilj.`,
-      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Kvaliteta, raznolikost, ugled i zarada određuju medalju. Nakon sajma možeš nastaviti igrati. U postavkama je Playtest log."
+      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Kvaliteta, raznolikost, ugled i zarada određuju medalju. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
     ] },
     {
       id: 'fertilizer', icon: '🧪', title: 'Gnojivo',

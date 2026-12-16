@@ -61,7 +61,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   if (d.version >= 13 && Object.hasOwn(DIFFICULTY, d.difficulty)) s.difficulty = d.difficulty;
@@ -70,6 +70,9 @@ export function deserialize(raw) {
   s.clock = num(d.clock, DAY_START, PASS_OUT - 1, DAY_START);
   s.money = legacy ? int(d.coins, 0, big / 40, 0) * 40 : int(d.money, 0, big, s.money);
   s.totalEarned = legacy ? int(d.totalEarned, 0, big / 40, 0) * 40 : int(d.totalEarned, 0, big, 0);
+  s.totalSpent = d.version >= 14 ? int(d.totalSpent, 0, big, 0) : 0;
+  s.earningsBaseline = d.version < 14 ? s.totalEarned :
+    d.earningsBaseline == null ? null : int(d.earningsBaseline, 0, s.totalEarned, 0);
   s.energy = num(d.energy, 0, MAX_ENERGY, MAX_ENERGY);
   if (TOOLS.includes(d.tool)) s.tool = d.tool;
   for (const k of Object.keys(s.upgrades)) s.upgrades[k] = d.upgrades?.[k] === true;

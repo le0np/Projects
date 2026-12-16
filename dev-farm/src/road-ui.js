@@ -1,3 +1,5 @@
+import { drawAward, farmerImage, toCanvas } from './render.js';
+import { person, VILLAGERS, icon } from './art.js';
 import { DIFFICULTY, ROADMAP, FAIR, zl } from './data.js';
 import { goodById, medalIndex, parseItem, roadmapValues } from './sim.js';
 
@@ -17,7 +19,7 @@ export function renderRoad(s) {
     '<h3>Sajamski sanduk</h3>',
     'Trajno izdvoji iz torbe po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja.',
     'U sanduku · ' + (r.box.map(id => goodById[id].name).join(', ') || 'prazno'),
-  ] : ['<h3>Release v1.0 ✔</h3>', FAIR.medals[medalIndex(r.score, s)] + ' · ' + r.score + '/100'];
+  ] : ['<h3>Release v1.0 ✔ · ' + award(medalIndex(r.score, s)) + '</h3>', 'Bodovi · ' + r.score + '/100'];
   if (r.score === null) {
     const stock = new Map();
     for (const item of s.bag) {
@@ -67,40 +69,75 @@ export function showLog(s) {
   d.showModal();
 }
 
-export function showFair(s, save) {
+const award = m => FAIR.medals[m] + (m < 3 ? ' medalja' : '');
+
+function fairScene(canvas, s, medal) {
+  const c = canvas.getContext('2d');
+  const rect = (color, ...args) => { c.fillStyle = color; c.fillRect(...args); };
+  rect('#92d8eb', 0, 0, 224, 96);
+  for (let x = 0; x < 224; x += 32) {
+    rect('#fff6d8', x, 10 + x % 7, 23, 3);
+    rect('#fff6d8', x + 5, 7 + x % 7, 12, 4);
+    rect('#50916a', x, 38 + x % 11, 32, 24);
+    rect('#67aa68', x + 3, 34 + x % 11, 24, 10);
+  }
+  rect('#91bd5c', 0, 58, 224, 38);
+  rect('#d7a45b', 0, 79, 224, 17);
+  for (let x = 2; x < 224; x += 8) {
+    const y = Math.round(4 + 5 * Math.abs(Math.sin(x / 35)));
+    rect('#664133', x, y, 8, 1);
+    for (let j = 0; j < 3; j++) rect(x % 16 === 2 ? '#e85443' : '#ffda62', x + j, y + 1 + j * 2, 6 - 2 * j, 2);
+  }
+  for (const x of [7, 145]) {
+    rect('#573343', x, 34, 72, 43);
+    rect('#af5839', x + 2, 61, 68, 14);
+    for (let i = 0; i < 9; i++) {
+      rect(i % 2 ? '#fff1ba' : x === 7 ? '#cf4040' : '#217a83', x + i * 8, 23, 8, 13);
+      rect('#ffdb91', x + i * 8 + 1, 36, 6, 2);
+      rect('#884832', x + i * 8, 63, 1, 12);
+    }
+  }
+  VILLAGERS.slice(0, 3).forEach((look, i) => c.drawImage(toCanvas(person(look)), 145 + i * 24, 31));
+  for (const x of [5, 143]) rect('#ffd185', x, 60, 76, 4);
+  s.roadmap.box.forEach((id, i) => c.drawImage(toCanvas(icon(id)), 11 + i * 16, 44));
+  rect('#683b32', 89, 78, 46, 9);
+  rect('#ffd87e', 87, 76, 50, 4);
+  c.drawImage(farmerImage(s.farmer, 'down', 0), 100, 44);
+  drawAward(c, medal, 112, 26);
+  const still = c.getImageData(0, 0, 224, 96);
+  const start = performance.now();
+  function confetti(now) {
+    if (!canvas.isConnected) return;
+    c.putImageData(still, 0, 0);
+    const t = (now - start) / FAIR.confettiMs;
+    if (t >= 1) return;
+    for (let i = 0; i < 66; i++) {
+      rect(['#fff299', '#ff6262', '#49cabb'][i % 3],
+        Math.round(i * 73 % 224 + 5 * Math.sin(i + t * 10)), Math.floor(t * 140 - i % 42), 2, 3);
+    }
+    requestAnimationFrame(confetti);
+  }
+  requestAnimationFrame(confetti);
+}
+
+export function showFair(s, onReturn) {
   const d = dialog(), r = s.roadmap;
-  if (d.open && d.dataset.fair) return;
-  if (d.open) d.close();
-  d.dataset.fair = 'true';
-  d.oncancel = e => e.preventDefault();
   const medal = medalIndex(r.score, s);
+  const lines = FAIR.messages[medal];
   const inventions = ['pump', 'drone', 'replant', 'ads'].filter(k => s.upgrades[k]).length +
     s.sprinklers.length + Object.values(s.online.channels).filter(Boolean).length;
-  d.innerHTML = '<canvas width="144" height="40"></canvas><h2>Seoski sajam · dan ' + s.day +
-    '</h2><p>Bravo! ' + FAIR.medals[medal] + ' · ' + DIFFICULTY[s.fairDifficulty ?? s.difficulty].label + ' · ' + r.score + '/100</p><p>Zarada ' +
-    s.totalEarned / zl(1) + ' zl · Berba ' + r.kg + ' kg · Klasa ' + ('★'.repeat(r.best) || '—') +
-    '</p><p>Izumi ' + inventions + ' · Igranje ' + duration(r.seconds) + '</p><button>Nastavi igrati</button>';
+  const ratio = s.totalSpent ? ((s.totalEarned - (s.earningsBaseline ?? 0)) / s.totalSpent).toFixed(2).replace('.', ',') : null;
+  const harvest = r.kg ? 'Berba ' + r.kg + ' kg · Klasa ' + '★'.repeat(r.best) : 'još nema berbe';
+  d.classList.remove('travelling');
+  d.innerHTML = `<canvas width="224" height="96"></canvas><h2>Seoski sajam · dan ${s.day}</h2>
+    <strong>${award(medal)} · ${DIFFICULTY[s.fairDifficulty ?? s.difficulty].label} · ${r.score}/100</strong>
+    <p>${lines[(r.score + s.farmer.name.length) % lines.length]}</p>
+    <p>Zarada ${s.totalEarned / zl(1)} zl · ${harvest}</p>
+    <p>Potrošeno ${s.totalSpent / zl(1)} zl${ratio ? ' · Zarada / potrošnja ' + ratio : ''}
+    ${s.earningsBaseline === null ? '' : '<br>(potrošnja i omjer od nadogradnje)'}</p>
+    <p>Izumi ${inventions} · Igranje ${duration(r.seconds)}</p><button>Nastavi igrati</button>`;
   d.querySelector('h2').prepend(s.farmer.name + ' · ');
-  const c = d.querySelector('canvas').getContext('2d');
-  function rect(color, ...args) { c.fillStyle = color; c.fillRect(...args); }
-  rect('#9adbe5', 0, 0, 144, 40);
-  rect('#809c50', 0, 30, 144, 10);
-  for (const x of [8, 100]) {
-    rect('#76442d', x, 14, 36, 21);
-    rect('#412936', x + 3, 17, 30, 10);
-    for (let i = 0; i < 10; i++) rect(i % 2 ? '#ffedb2' : '#cc4846', x - 2 + i * 4, 10, 4, 8);
-    for (let i = 0; i < 7; i++) rect(i % 2 ? '#f59d43' : '#97bc38', x + 4 + i * 4, 24, 3, 3);
-  }
-  rect('#ae3844', 65, 3, 14, 14);
-  rect(FAIR.colors[medal], 62, 14, 20, 14);
-  rect(FAIR.colors[medal], 65, 11, 14, 20);
-  rect('#fff9c8', 66, 15, 4, 3);
-  d.querySelector('button').onclick = () => {
-    r.pending = false;
-    delete d.dataset.fair;
-    d.oncancel = null;
-    d.close();
-    save();
-  };
-  d.showModal();
+  fairScene(d.querySelector('canvas'), s, medal);
+  d.querySelector('button').onclick = onReturn;
+  d.querySelector('button').focus();
 }

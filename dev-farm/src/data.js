@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
 
@@ -518,7 +518,15 @@ export const UPGRADES = {
 };
 
 
-export const FAIR = { day: 60, grace: 20, fruit: 3, honey: 3, egg: 12, income: 6000,
+export const FAIR = {
+  travelMs: 3400, confettiMs: 1600,
+  messages: [
+    ['Bravo! Žiri traži recept za tvoju zemlju.', 'Bravo! Zlatna berba za pamćenje.', 'Bravo! Danas svi pitaju za tvoju farmu.'],
+    ['Bravo! Srebro sjaji sve do sela.', 'Bravo! Zlato je bilo na dlaku.', 'Bravo! Žiri se vraća po još.'],
+    ['Bravo! Bronca stiže kući.', 'Bravo! Tvoja je farma na postolju.', 'Bravo! Susjedi već pripremaju doček.'],
+    ['Žiri je pohvalio entuzijazam. Iduće godine!', 'Prvi korak je doći. Drugi je ponijeti više uroda!', 'Vrpca je tu, a vrt već kuje plan za dogodine.'],
+  ],
+  day: 60, grace: 20, fruit: 3, honey: 3, egg: 12, income: 6000,
   thresholds: [85, 60, 30, 0], medals: ['Zlatna', 'Srebrna', 'Brončana', 'Sudjelovanje'],
   colors: ['#ffce43', '#e4ecff', '#df8956', '#95cb86'], weights: [30, 20, 10, 20, 20] };
 
