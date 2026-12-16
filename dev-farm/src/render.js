@@ -13,7 +13,7 @@ const TS = A.TS;
 
 // ------------------------------------------------------------------ art cache
 
-function toCanvas(pix) {
+export function toCanvas(pix) {
   const c = document.createElement('canvas');
   c.width = pix.w;
   c.height = pix.h;
@@ -593,13 +593,9 @@ export function createRenderer(canvas) {
       }
     }
 
-    if (s.roadmap.score !== null) {
+    if (s.roadmap.score !== null && !s.roadmap.pending) {
       const x = HOUSE_DOOR[0] * TS + 32, y = HOUSE_DOOR[1] * TS - 18;
-      ctx.fillStyle = "#92353a";
-      ctx.fillRect(x, y, 10, 8);
-      ctx.fillStyle = FAIR.colors[medalIndex(s.roadmap.score, s)];
-      ctx.fillRect(x, y + 5, 10, 10);
-      ctx.fillRect(x - 2, y + 7, 14, 6);
+      drawAward(ctx, medalIndex(s.roadmap.score, s), x + 5, y + 5);
     }
     drawBees(s, now);
     drawParcels(s);
@@ -632,7 +628,7 @@ export function createRenderer(canvas) {
       ctx.fillRect(0, 0, W * TS, H * TS);
       ctx.restore();
     }
-    drawMarkers(s, now);
+    if (!s.roadmap.pending) drawMarkers(s, now);
     drawNight(s, now, cx, cy, u, opts.idlePose);
     drawNotes(s, now, cx, cy);
   }
@@ -1188,4 +1184,30 @@ export function createRenderer(canvas) {
       return { x: (wx - Math.round(cam.x * u) / u) * view, y: (wy - Math.round(cam.y * u) / u) * view };
     },
   };
+}
+
+// Shared by the fair podium and the house wall.
+export function drawAward(ctx, medal, x, y) {
+  const fill = (color, dx, dy, w, h) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + dx, y + dy, w, h);
+  };
+  const color = FAIR.colors[medal];
+  const ribbon = medal === 3;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 7; i++) {
+      const offset = side * (2 + Math.floor(i / 2));
+      fill(ribbon ? '#377751' : '#992739', offset - 2, ribbon ? i + 4 : -i - 4, 5, 1);
+      fill(ribbon ? color : '#e74840', offset - 1, ribbon ? i + 4 : -i - 4, 3, 1);
+    }
+  }
+  for (let i = -7; i <= 7; i++) {
+    const w = Math.floor(Math.sqrt(53 - i * i));
+    fill('#563439', -w - 1, i, w * 2 + 3, 2);
+    fill(color, -w, i, w * 2 + 1, 1);
+  }
+  const star = ['....#....','...###...','#########','.#######.','..#####..','..##.##..','.##...##.'];
+  star.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) if (row[i] === '#') fill('#fffce0', i - 4, j - 3, 1, 1);
+  });
 }

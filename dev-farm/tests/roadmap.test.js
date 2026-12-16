@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, checkRoadmap, exhibit, advance, medalIndex, sleep } from '../src/sim.js';
+import { createState, checkRoadmap, orderSeeds, cancelOrder, exhibit, advance, medalIndex, sleep } from '../src/sim.js';
 import { ROADMAP, zl } from '../src/data.js';
 import { serialize, deserialize } from '../src/save.js';
 
@@ -69,9 +69,35 @@ test('v9 keeps the farm and recognizes known achievements without rewards', () =
   old.stats.harvested = 12;
   old.upgrades.well = true;
   const { state: s } = deserialize(serialize(old));
-  assert.equal(s.version, 13);
+  assert.equal(s.version, 14);
   assert.equal(s.money, old.money);
   assert.equal(s.roadmap.fairDay, 95);
   assert.equal(s.roadmap.tasks.well.day, 75);
   assert.ok(s.roadmap.tasks.planted);
+});
+
+test('first egg accepts every quality tier', () => {
+  for (let tier = 1; tier <= 5; tier++) {
+    const s = createState();
+    s.chest[0] = { id: 'crop:egg:' + tier, n: 1 };
+    checkRoadmap(s);
+    assert.equal(s.roadmap.tasks.egg.day, 1);
+  }
+});
+
+test('spending survives reload, reverses refunds and marks pre-counter farms', () => {
+  const s = createState();
+  const start = s.money;
+  orderSeeds(s, s.seed);
+  assert.ok(s.totalSpent > 0);
+  assert.equal(s.totalSpent, start - s.money);
+  const { state } = deserialize(serialize(s));
+  assert.equal(state.totalSpent, s.totalSpent);
+  cancelOrder(state, 0);
+  assert.equal(state.totalSpent, 0);
+  s.version = 13;
+  s.totalEarned = 120;
+  const migrated = deserialize(serialize(s)).state;
+  assert.equal(migrated.totalSpent, 0);
+  assert.equal(deserialize(serialize(migrated)).state.earningsBaseline, 120);
 });

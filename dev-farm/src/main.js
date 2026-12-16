@@ -1,5 +1,5 @@
 import { adjusted, lowerDifficulty, idleSession, scrollPhone } from './sim.js';
-import { DIFFICULTY, IDLE } from './data.js';
+import { FAIR, DIFFICULTY, IDLE } from './data.js';
 import { editing, editFarmer } from "./creator.js";
 import { showFair, showLog } from "./road-ui.js";
 import { exhibit, checkRoadmap } from "./sim.js";
@@ -1040,6 +1040,51 @@ function phonePose(now, elapsed) {
   if (now < pocketUntil && !f.busy && !f.path.length && !f.job && !f.task) return 'pocket';
 }
 
+// The fair is a cutscene. Saves always keep the farmer safely at the house.
+let journey;
+function fairFrame(now, dt) {
+  const dialog = document.getElementById('road-dialog');
+  if (!journey) {
+    if (dialog.open) dialog.close();
+    dialog.replaceChildren();
+    dialog.classList.add('travelling');
+    dialog.dataset.fair = 'true';
+    dialog.oncancel = e => e.preventDefault();
+    dialog.showModal();
+    journey = { elapsed: 0, returning: false };
+    save();
+  }
+  if (journey.scene) return;
+  journey.elapsed += dt * 1000;
+  const progress = Math.min(1, journey.elapsed / FAIR.travelMs);
+  // From the front door down to the path, east to the road and south to town.
+  const distance = (journey.returning ? 1 - progress : progress) * 58;
+  const x = 8 + Math.min(35, Math.max(0, distance - 3));
+  const y = 9 + Math.min(3, distance) + Math.max(0, distance - 38);
+  const horizontal = distance > 3 && distance < 38;
+  const dir = journey.returning ? (horizontal ? 'left' : 'up') : (horizontal ? 'right' : 'down');
+  const farmer = { ...state.farmer, x, y, dir, path: [[x, y]] };
+  renderer.draw({ ...state, farmer }, now, { environment: settings.environment });
+  if (progress < 1) return;
+  if (!journey.returning) {
+    journey.scene = true;
+    showFair(state, () => {
+      dialog.replaceChildren();
+      dialog.classList.add('travelling');
+      journey = { elapsed: 0, returning: true };
+    });
+  } else {
+    journey = null;
+    state.roadmap.pending = false;
+    delete dialog.dataset.fair;
+    dialog.classList.remove('travelling');
+    dialog.oncancel = null;
+    dialog.close();
+    save();
+    refresh();
+  }
+}
+
 function frame(now) {
   // time only runs while the tab is visible; long gaps (sleeping laptop) are capped
   const elapsed = Math.max(0, (now - lastFrame) / 1000);
@@ -1048,8 +1093,12 @@ function frame(now) {
   if (!document.hidden && Date.now() - lastReal > 1500) catchUp();
   lastReal = Date.now();
   if (editing()) { requestAnimationFrame(frame); return; }
-  if (state.roadmap.pending) showFair(state, save);
-  else if (!document.hidden && dt > 0) {
+  if (state.roadmap.pending) {
+    if (!document.hidden) fairFrame(now, dt);
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (!document.hidden && dt > 0) {
     state.roadmap.seconds += elapsed < 1.5 ? elapsed : dt;
     const events = tick(state, dt, []);
     if (events.length) {

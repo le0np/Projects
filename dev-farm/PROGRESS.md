@@ -503,7 +503,13 @@ v53 (#37) od 17 do 19 h koristi narančasti sloj s načinom miješanja overlay r
 
 v54 (ponovno otvoren #37) ublažava obojenje nakon PM pregleda. Od 17 h intenzitet je 16 %, od 17.30 do 18.30 iznosi 28 % umjesto prethodnih 59 %, a zatim se vraća na 16 %. Na vodi je šest kratkih odsjaja umjesto 36 pruga. Zatamnjenje postupnije vodi prema postojećem sumraku.
 
+## Seoski sajam 16. prosinca 2026.
+
+v55 (#27) prikazuje putovanje cestom, farmera s odabranim izgledom, štand s izlošcima, žiri, konfete i poruku prema ishodu. Odličje se prikazuje i na kući i u Roadmapu. Kartice mobitela imaju ikone i pune opise. Prvo jaje prihvaća svih pet klasa. Povrati smanjuju evidentiranu potrošnju. Za vrijeme puta animira se kopija farmera kako spremanje ne bi ostavilo igrača na cesti.
+
 ## Zadnja automatizirana provjera
+
+#27 pokriva 153 testa, uključujući klase jaja, povrate i prijenos spremanja. Chromium je provjerio kartice na 1400, 900 i 640 px. [Četiri ishoda](docs/fair/) uključuju sudjelovanje bez berbe i tri medalje sa zadanim probnim rezultatima.
 
 Prošao je 151 test. Chromium je bez JS grešaka prikazao cijelu farmu u 16, 17, 18 i 19 h. Snimke su u docs/golden-hour/soft-out-*.png.
 
@@ -548,6 +554,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Spremanja prije v14 nemaju potpune podatke o kupnjama. Omjer i potrošnja na njima obuhvaćaju samo razdoblje od nadogradnje. Ponovno učitavanje usred puta ponavlja odlazak.
 
 - Prijelazi između tonova u 17.30 i 18.30 namjerno su diskretni radi pixel arta.
 
@@ -596,7 +604,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Prema trenutnom redoslijedu slijedi dorada sajma #27.
+Prema trenutnom redoslijedu slijedi dorada izgleda farmera #31.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -621,13 +629,13 @@ Ideje koje su predložene, a još nisu napravljene:
 
 Za najnovije snimke #37 koristi prefiks soft-out. Starije snimke odnose se na #38.
 
-Za #37 vidi goldenHour u src/render.js. Izmjena je samo vizualna, spremanje ostaje v13.
+Spremanje v14 dodaje totalSpent i earningsBaseline. Za #27 vidi fairFrame u main.js i fairScene u road-ui.js.
 
 Za #22 usporedi snimke prije i poslije u docs/landscape pri 9, 18, 20 i 23 h. Prekidač je u postavkama preglednika unutar igre.
 
 Za ponavljanje #26 koristi `npm run balance`. PM odlučuje o promjenama u data.js.
 
-Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Spremanje v13 starim farmama dodjeljuje Srednje i čuva težinu osvojene medalje. I dalje čuva pregledane objave, djelomičnu minutu i dan posljednje ponude. Na novoj farmi izričiti poziv devFarm.skip potvrđuje prikazani izbor prije premotavanja. Za pregled sprintova koristi devFarm.state.roadmap.
+Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi PM pregled. Migracija verzija prije v13 starim farmama dodjeljuje Srednje i čuva težinu osvojene medalje. I dalje čuva pregledane objave, djelomičnu minutu i dan posljednje ponude. Na novoj farmi izričiti poziv devFarm.skip potvrđuje prikazani izbor prije premotavanja. Za pregled sprintova koristi devFarm.state.roadmap.
 
 1. Repo je `/home/leon/Desktop/Work-Stuff/Projects` (GitHub `le0np/Projects`), radi se na grani `dev`. Projekt je u `dev-farm/`.
 2. Prvo pročitati korijenski `CLAUDE.md`, `dev-farm/README.md` i ovaj dokument.

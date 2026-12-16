@@ -501,3 +501,9 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #level-options input { accent-color: #b9df81; margin: 0; }
 #level-note { margin: 8px 0 0; line-height: 1.4; font-size: 12px; }
 @media (max-height: 760px) { #creator .portrait canvas { height: 96px; } }
+.phone-tabs button { font-size: 16px; }
+#road-dialog.travelling { padding: 0; border: 0; background: transparent; }
+#road-dialog.travelling::backdrop { background: transparent; }
+#road-dialog[data-fair] { width: min(90vw, 490px); }
+#road-dialog[data-fair] h2 { font-size: 18px; overflow-wrap: anywhere; }
+#road-dialog[data-fair] strong { color: #ffd477; }

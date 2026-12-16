@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v54 igriva)
+**Status:** 🚧 u izradi (v55 igriva)
 
 Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 
@@ -24,7 +24,7 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 **Novi farmer.** Upiši ime od 1 do 16 znakova i strelicama odaberi frizuru, boju kose, odjeću i šešir. „Nasumično“ zadržava ime. „Kreni na farmu“ pokreće prvi dan. Stare farme zadržavaju izvorni izgled i dobivaju ime Dev. Promjene su dostupne u ⚙ → Izgled farmera.
 
-**Roadmap i sajam.** Na mobitelu prati pet sprintova. Od prvog dana možeš u Sajamski sanduk trajno izdvojiti po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja. Ujutro 60. dana automatski ideš na Seoski sajam. Na starijim farmama do sajma ostaje barem 20 dana. Nakon dodjele medalje odaberi „Nastavi igrati“. U Postavkama otvori Playtest log za izvoz vremena i ciljeva u JSON.
+**Roadmap i sajam.** Na mobitelu prati pet sprintova. Od prvog dana možeš u Sajamski sanduk trajno izdvojiti po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja. Ujutro 60. dana automatski ideš na Seoski sajam. Na starijim farmama do sajma ostaje barem 20 dana. Na sajmu tvoj farmer izlaže sadržaj sanduka pred žirijem. Nakon dodjele medalje ili vrpce odaberi „Nastavi igrati“ za povratak kući. Odličje ostaje na kući i u Roadmapu (🗺️). Potrošnja uključuje kupnje i dnevnice umanjene za povrate. Na starim farmama potrošnja i omjer zarade i potrošnje prate se od nadogradnje na v55. U Postavkama otvori Playtest log za izvoz vremena i ciljeva u JSON.
 
 
 - **Kretanje:** klikni bilo gdje na mapi i farmer ode tamo najkraćim putem. Klik na zgradu ili parcelu znači „idi tamo i napravi nešto“.
