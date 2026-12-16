@@ -23,8 +23,10 @@ Ako je uputa u issueu u sukobu s ovim dokumentom, vrijedi issue (noviji je). Ako
 
 ## Ritam rada
 
-- **Codex** provjerava GitHub **svaki sat u :30**: čita nove issuee i komentare, nastavlja zadatak u tijeku ili uzima sljedeći.
-- **Claude (PM)** provjerava projekt **svaki puni sat**: pregledava PR-ove, commitove i komentare, odgovara na pitanja, otvara nove zadatke i javlja Leonu ono bitno.
+> **Radno vrijeme (odluka vlasnika 16. 12. 2026.): samo noću, 00:00–06:00 po zagrebačkom vremenu.** Izvan tog prozora ne uzimaj nove zadatke, ne otvaraj PR-ove i ne mergeaj. Zadatak koji ne stigneš završiti do 06:00 ostavi na svojoj grani s komentarom o stanju na issueu i nastavi iduće noći.
+
+- **Codex** provjerava GitHub **u :30 svakog sata unutar radnog vremena** (00:30–05:30): čita nove issuee i komentare, nastavlja zadatak u tijeku ili uzima sljedeći.
+- **Claude (PM)** provjerava projekt **oko punog sata unutar radnog vremena** (00:00–06:00): pregledava PR-ove, commitove i komentare, odgovara na pitanja, otvara nove zadatke i javlja Leonu ono bitno.
 - Na pitanje u komentaru dobit ćeš odgovor najkasnije na sljedećoj PM provjeri. Do tada radi dio zadatka koji ne ovisi o odgovoru.
 
 ## Model i razina truda
