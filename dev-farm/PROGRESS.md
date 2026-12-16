@@ -535,7 +535,13 @@ v61 (#50) zamjenjuje početne obavijesti sklopivom karticom. Gumb šalje farmera
 
 v62 (#51) koristi isti JSON kao lokalno spremanje. Prije uvoza provjeravamo strukturu datoteke jer redovno učitavanje pri pogrešci pokreće novu farmu. Igrač potvrđuje ime, dan i težinu. Prethodnu farmu spremamo prije zamjene, a ponovnim učitavanjem čistimo otvorene panele i privremene radnje.
 
+## Radni stol 17. prosinca 2026.
+
+v63 (#55) uvodi [Stol za crtanje](docs/workbench/) prema skici B. Planovi zgrada vode do gradilišta ili kuće. Odvojena ladica za sve nadogradnje pokazuje i buduće razine prije kupnje osnovnog izuma. Na uskom ekranu detalj je ispod pločica. Cijena plana prikazuje trošak gradnje, a dostupnost govori možeš li sada skicirati ili graditi. Pamte se samo ladica i poredak kako prazna pretraga ne bi zbunila igrača nakon učitavanja.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 177 testova. Chromium je na 1400, 900 i 640 px provjerio svih sedam ladica, a na probnoj farmi i otvaranje klikom na stol, Esc, torbu, pamćenje postavki, priručnik i izradu plana.
 
 Prošla su 174 testa, uključujući v15, poruke i nedovršenu smjenu iz v16 te odbijen zapis. Chromium je bez JS grešaka provjerio preuzimanje, neispravnu datoteku, odustajanje, uvoz i povratak na prethodnu farmu.
 
@@ -596,6 +602,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Na 640 px mreža i detalji imaju zasebno okomito pomicanje. Stvarnu gradnju i obnovu pokrećeš na mapi ili u kući.
 
 - Uvoz datoteke podržava spremanja od v15. Preglednik čuva jednu prethodnu farmu. Postavke i privremene radnje poput hodanja ne prenose se.
 
@@ -660,7 +668,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Slijedi #52 (dnevna zarada).
+Provjeriti dojam zvuka tijekom dulje igre. Prvo #56 (glazba, lastavice, skrolanje), potom #52 (dnevna zarada).
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -682,6 +690,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #55 vidi src/blueprints.js i drawDesk u src/ui.js. Novi recept uvrsti u odgovarajuću ladicu i provjeri tests/blueprints.test.js. Format farme ostaje v17.
 
 Spremanje v17 dodaje tutorial. Vrijednost null označava staru farmu ili zatvoreni vodič. Pri promjeni formata dopuni readBackup u src/save.js i testove za starije kopije.
 

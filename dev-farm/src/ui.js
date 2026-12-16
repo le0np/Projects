@@ -1,3 +1,5 @@
+import { icon as sprite } from './art.js';
+import { blueprints, drawers, filterPlans } from './blueprints.js';
 import { houseLevel, coffeeEnergy } from './sim.js';
 import { STORY, STORY_JOB, CONTACTS, RENOVATIONS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
@@ -139,6 +141,39 @@ const SKETCH = {
   drone: 'drone', replant: 'script', ads: 'poster', field2: 'field', well: 'well', coop: 'coop', field: 'field',
   fenceKit: 'deco:fence', benchKit: 'deco:bench',
 };
+// Trace each boundary once, using the original 16 × 16 sprite as the plan.
+function diagram(key) {
+  const box = el('div','diagram');
+  const {d, w, h} = sprite(key);
+  const canvas = el('canvas');
+  canvas.width = 192;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const tone = (x,y) => {
+    const i = (y*w+x)*4;
+    return x<0 || x>=w || y<0 || y>=h || !d[i+3] ? -1 : (d[i]+d[i+1]+d[i+2])/3;
+  };
+  ctx.fillStyle = '#fff';
+  const edge = (a,b) => (a<0) !== (b<0) || Math.abs(a-b)>54;
+  for (let y=0;y<=h;y++) for (let x=0;x<=w;x++) {
+    const c = tone(x,y);
+    if (edge(c,tone(x-1,y))) ctx.fillRect(32+x*6,6+y*6,2,8);
+    if (edge(c,tone(x,y-1))) ctx.fillRect(32+x*6,6+y*6,8,2);
+  }
+  ctx.font = '11px monospace';
+  ctx.fillRect(32,111,97,1);
+  for (const x of [32,128]) ctx.fillRect(x,107,1,9);
+  ctx.fillText('16 px',64,124);
+  if (key === 'drone') {
+    ctx.fillRect(111,25,32,1);
+    ctx.fillText('motor',146,28);
+    ctx.fillRect(91,78,52,1);
+    ctx.fillText('košara',146,81);
+  }
+  box.append(canvas);
+  return box;
+}
+
 function cardHead(sketchOf, title, note = '') {
   const top = el('div', 'recipe-head');
   const name = el('span', 'recipe-title');
@@ -724,7 +759,12 @@ export function createUI(cb) {
 
   // ---- building panels
   function panel(s) {
-    els.panel.hidden = !ui.panel; // only shown when a building is open
+    if (ui.panel !== 'workbench' && desk.open) {
+      bagParent.insertBefore($('bag-card'), els.panel.nextSibling);
+      $('desk-bag').hidden = true;
+      desk.close();
+    }
+    els.panel.hidden = !ui.panel || ui.panel === 'workbench'; // only shown when a building is open
     if (!ui.panel) return;
     const head = () => {
       const h = el('div', 'panel-head');
@@ -795,78 +835,140 @@ export function createUI(cb) {
     } else if (ui.panel === 'market') {
       marketPanel(s, head);
     } else if (ui.panel === 'workbench') {
-      const fruits = s.bag.map((it, i) => [it, i]).filter(([it]) => it && parseItem(it.id).kind === 'crop' && cropById[parseItem(it.id).crop]);
-      const pending = Object.entries(BUILDINGS).filter(([id, b]) => s.upgrades[b.plan] && !(id === 'coop' ? s.coop.built : s.upgrades[id]));
-      const have = [Math.floor(s.money / 100), ...Object.keys(MATERIALS).map((m) => matCount(s, m)), Math.floor(s.energy * 100) / 100];
-      const sig = JSON.stringify(['wb', RECIPES.map((r) => canCraft(s, r.id)), fruits, pending.map(([id]) => id), have,
-        s.levels, s.tank, s.upgrades, s.fieldOpen, s.money, s.coop.built, s.sprinklers.length, matCount(s, 'hose'), matCount(s, 'sprinkler'), fertDoses(s)]);
-      renderIfChanged(els.panel, sig, () => {
-        const list = el('div', 'recipes');
-        // plans already sketched: what the build needs and what is still missing
-        for (const [id, b] of pending) {
-          const card = el('div', 'recipe');
-          const top = cardHead(id, `${b.name} · plan je gotov`, b.renovation ? 'kuća' : id === 'well' ? 'gradilište kod kuće' : 'stari kokošinjac');
-          card.append(top, ...needChips(s, b, 'gradnja:'), el('p', 'small muted', b.renovation ? 'Otvori kuću i odaberi obnovu. Plaća se nakon završetka.' : 'Plaća se tek kad je gradnja gotova. Klikni gradilište na mapi i farmer počne.'));
-          list.append(card);
-        }
-        const seedBox = el('div', 'recipe');
-        seedBox.append(cardHead('seeds', 'Sjeme i kompost iz plodova'));
-        seedBox.append(
-          el('p', 'small', `Sjeme: 1 plod → ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki.`),
-          el('p', 'small', `Kompost: ${COMPOST_KG} kg ploda → vreća gnojiva (${FERT_DOSES} doza) iste kvalitete, najviše ★★★.`),
-          el('p', 'small', 'Samo ★★★ gnojivo daje plod ★★★★★.'),
-        );
-        if (!fruits.length) seedBox.append(el('p', 'small muted', 'Nemaš plodova u torbi. Neprodani plod je najbolji izvor sjemena i komposta.'));
-        for (const [it, i] of fruits) {
-          const row = el('div', 'row fruit-row');
-          const ct = Math.min(3, parseItem(it.id).tier);
-          row.append(icon(parseItem(it.id).crop), el('span', 'small', `${itemName(it.id)} × ${it.n}`), button('Sjeme', () => cb.onExtract(i), { title: `1 plod → ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki` }),
-            button(`Kompost ${stars(ct)}`, () => cb.onCompost(i), { disabled: it.n < COMPOST_KG, title: it.n < COMPOST_KG ? `Za kompost treba ${COMPOST_KG} kg` : `${COMPOST_KG} kg → vreća gnojiva ${stars(ct)} (${FERT_DOSES} doza)` }));
-          seedBox.append(row);
-        }
-        list.append(seedBox);
-        if (s.upgrades.well) list.append(irrigationCard(s));
-        // buildings and the fields have upgrades too, on cards of their own
-        for (const [key, title, note] of [['well', 'Bunar', 'sazidan'], ['coop', 'Kokošinjac', 'popravljen'], ['field', 'Polje', 'parcele']]) {
-          if (!owns(s, key)) continue;
-          const card = el('div', `recipe${key === 'field' ? '' : ' owned'}`);
-          const top = cardHead(key, `${key === 'field' ? '' : '✔ '}${title}`, note);
-          if (key === 'field') card.append(top, ...plotRows(s));
-          else card.append(top);
-          card.append(...Object.keys(UPGRADES).filter((k) => UPGRADES[k].of === key).map((k) => upgradeLine(s, k)));
-          list.append(card);
-        }
-        for (const r of RECIPES) {
-          const problem = canCraft(s, r.id);
-          if (problem === 'requires' && RENOVATIONS.includes(r.requires)) continue;
-          if (problem === 'owned') {
-            // made already: what it can still become
-            const lines = Object.keys(UPGRADES).filter((k) => UPGRADES[k].of === r.once);
-            if (!lines.length) continue;
-            const card = el('div', 'recipe owned');
-            const top = cardHead(r.id, `✔ ${r.name}`, 'nadogradnje');
-            card.append(top, ...lines.map((k) => upgradeLine(s, k)));
-            list.append(card);
-            continue;
-          }
-          const card = el('div', 'recipe');
-          const bld = Object.values(BUILDINGS).find((b) => b.plan === r.id);
-          const top = cardHead(r.id, r.name, bld ? 'plan je besplatan' : '');
-          const why = {
-            coins: 'nedovoljno novca', nomats: 'fali materijala',
-            bagfull: 'torba je puna',
-            requires: { well: 'prvo sazidaj bunar', drone: 'prvo izradi harvest-drone', coop: 'prvo popravi kokošinjac' }[r.requires],
-          }[problem];
-          const desc = r.nLine ? `${r.desc} Vreća ima ${recipeAmount(s, r)} doza.` : r.desc;
-          // a building's plan is free: the chips show what the build itself will need
-          const chips = bld ? needChips(s, bld, 'gradnja:') : needChips(s, { price: r.price, ...r.mats });
-          card.append(top, el('p', 'small', desc), ...chips, button(why ?? (bld ? 'Skiciraj plan' : 'Izradi'), () => cb.onCraft(r.id), { disabled: Boolean(problem) }));
-          // things made many times (mulch, hives) are upgraded on their own card
-          card.append(...Object.keys(UPGRADES).filter((k) => UPGRADES[k].of === r.id).map((k) => upgradeLine(s, k)));
-          list.append(card);
-        }
-        return [head(), button('📖 Kako se što radi (priručnik)', () => openGuide('workbench'), { cls: 'btn guide-link' }), list];
-      });
+      const sig = JSON.stringify([s.money, s.bag, s.upgrades, s.levels, s.tank, s.fieldOpen,
+        s.coop.built, s.sprinklers, s.energy, s.roadmap.tasks, s.roadmap.sprints, s.difficulty]);
+      if (!desk.open) {
+        desk.showModal();
+        $('desk-bag').append($('bag-card'));
+        desk.dataset.sig = '';
+      }
+      if (desk.dataset.sig !== sig) {
+        desk.dataset.sig = sig;
+        drawDesk(s);
+      }
+    }
+  }
+
+  const desk = $('desk');
+  const bagParent = $('bag-card').parentNode;
+  const query = $('desk-query'), sort = $('desk-sort'), available = $('desk-ready');
+  let group = 'all', selected = '';
+  try {
+    const pref = JSON.parse(localStorage.getItem('dev-farm/desk'));
+    if (pref && Object.hasOwn(drawers, pref.group)) group = pref.group;
+    if (['default','price','ready'].includes(pref?.sort)) sort.value = pref.sort;
+  } catch { /* optional preferences */ }
+  function changeDesk() {
+    try { localStorage.setItem('dev-farm/desk', JSON.stringify({group, sort: sort.value})); } catch { /* optional */ }
+    desk.dataset.sig = '';
+    $('desk-grid').scrollTop = 0;
+    cb.onChange();
+  }
+  sort.onchange = available.onchange = query.oninput = changeDesk;
+  desk.oncancel = e => { e.preventDefault(); cb.onClosePanel(); };
+  $('desk-close').onclick = cb.onClosePanel;
+  $('desk-guide').onclick = () => { ui.panel = null; openGuide('workbench'); };
+  $('desk-toggle').onclick = () => { $('desk-bag').hidden = !$('desk-bag').hidden; };
+  $('desk-hide').onclick = () => { $('desk-bag').hidden = true; };
+
+  function drawDesk(s) {
+    const items = blueprints(s);
+    const grid = $('desk-grid'), detail = $('desk-detail');
+    const plans = filterPlans(items, group, sort.value, available.checked, query.value);
+    const active = plans.find(i => i.id === selected) ?? plans[0];
+    const tabs = Object.entries(drawers).map(([key, [name, img]]) => {
+      const count = items.filter(i => key === 'all' || i.group === key).length;
+      const tab = button(name, () => { group = key; changeDesk(); }, {cls:'drawer'});
+      tab.prepend(icon(img));
+      tab.append(el('span', '', count));
+      tab.setAttribute('aria-pressed', group === key);
+      return tab;
+    });
+    $('desk-tabs').replaceChildren(...tabs);
+    $('desk-stock').replaceChildren(el('strong','',formatMoney(s.money)), ...Object.keys(MATERIALS).map(key => {
+      const n = el('span','',matCount(s,key));
+      n.prepend(icon(key));
+      n.title = NEED_LABEL[key];
+      return n;
+    }));
+    const scroll = grid.scrollTop;
+    grid.replaceChildren(...plans.map(i => {
+      const tile = button('', () => { selected = i.id; drawDesk(s); }, {cls:'blueprint'});
+      tile.dataset.id = i.id;
+      tile.setAttribute('aria-pressed', i === active);
+      const status = i.problem === 'max' ? 'MAKS.' : i.locked ? 'ZAKLJUČANO' : i.problem ? 'FALI' : 'MOŽE';
+      tile.append(icon(SKETCH[i.sketch] ?? i.sketch), el('b','',i.name),
+        el('span','',i.id === 'water' ? 'water.sh' : i.price ? formatMoney(i.price) : '0 zl'),
+        el('small', i.locked ? 'locked' : i.problem ? 'missing' : 'ready', status));
+      if (i.roadmap) tile.prepend(el('em','','ROADMAP'));
+      return tile;
+    }));
+    grid.scrollTop = scroll;
+    if (!active) {
+      grid.append(el('p','', 'Nema takvih nacrta. Promijeni pretragu ili filtre.'));
+      detail.replaceChildren();
+      return;
+    }
+    if (detail.dataset.id !== active.id) detail.scrollTop = 0;
+    detail.dataset.id = active.id;
+    selected = active.id;
+    const {name, sketch, r, building, planned, line, fruits, f, needs, problem} = active;
+    const art = diagram(SKETCH[sketch] ?? sketch);
+    detail.replaceChildren(el('small','','DETALJ NACRTA'), el('h2','',name), art);
+    if (line) {
+      detail.append(el('p','', 'Za ' + (RECIPES.find(v=>v.id === sketch)?.name ?? BUILDINGS[sketch]?.name ??
+        (sketch === 'field' ? 'polje' : 'navodnjavanje'))), upgradeLine(s,line));
+    } else if (f) detail.append(plotRows(s)[f === 'a' ? 0 : 1]);
+    else if (fruits) {
+      detail.append(
+        el('p', 'small', `Sjeme: 1 plod → ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki.`),
+        el('p', 'small', `Kompost: ${COMPOST_KG} kg ploda → vreća gnojiva (${FERT_DOSES} doza) iste kvalitete, najviše ★★★.`),
+        el('p', 'small', 'Samo ★★★ gnojivo daje plod ★★★★★.'),
+      );
+      if (!fruits.length) detail.append(el('p', 'small muted', 'Nemaš plodova u torbi. Neprodani plod je najbolji izvor sjemena i komposta.'));
+      for (const [it, i] of fruits) {
+        const row = el('div', 'row fruit-row');
+        const ct = Math.min(3, parseItem(it.id).tier);
+        row.append(icon(parseItem(it.id).crop), el('span', 'small', `${itemName(it.id)} × ${it.n}`), button('Sjeme', () => cb.onExtract(i), { title: `1 plod → ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki` }),
+          button(`Kompost ${stars(ct)}`, () => cb.onCompost(i), { disabled: it.n < COMPOST_KG, title: it.n < COMPOST_KG ? `Za kompost treba ${COMPOST_KG} kg` : `${COMPOST_KG} kg → vreća gnojiva ${stars(ct)} (${FERT_DOSES} doza)` }));
+        detail.append(row);
+      }
+    } else if (!r) detail.append(irrigationCard(s));
+    else {
+      detail.append(el('p','',r.desc + (r.nLine ? ' Vreća ima ' + recipeAmount(s,r) + ' doza.' : '')));
+      if (building) detail.append(el('b','',planned ? 'Plan je gotov' : 'Skica je besplatna · trošak gradnje'));
+    }
+    if (needs.length) {
+      detail.append(el('strong','','Imaš / treba'));
+      for (const n of needs) {
+        const row = el('div',n.ok ? 'ready' : 'missing');
+        const label = n.what === 'money' ? 'Novac' : n.what === 'tool' ? HAND_TOOLS[n.id].name :
+          n.what === 'energy' ? 'Snaga' : NEED_LABEL[n.what];
+        const amount = n.what === 'money' ? formatMoney : String;
+        row.append(label, el('b','',amount(n.have) + ' / ' + amount(n.need)));
+        detail.append(row);
+      }
+      const sources = [...new Set(needs.filter(n=>!n.ok && n.where).map(n=>n.where))];
+      if (sources.length) detail.append(el('p','small', sources.join(' · ')));
+    }
+    if (r) {
+      const later = Object.values(UPGRADES).filter(u => u.of === sketch).map(u => u.name);
+      if (later.length) detail.append(el('p','', 'Poslije → ' + later.join(', ')));
+      if (planned) {
+        detail.append(el('p','', building.renovation ? 'Otvori kuću i odaberi obnovu.' : 'Klikni gradilište na mapi za početak gradnje.'),
+          button('Natrag na mapu', cb.onClosePanel));
+      } else {
+        const requires = BUILDINGS[r.requires]?.name ?? RECIPES.find(v=>v.id === r.requires)?.name;
+        const label = problem === 'requires' ? 'Prvo → ' + requires : problem === 'bagfull' ? 'Torba je puna' :
+          building ? 'Skiciraj plan' : 'Izradi';
+        detail.append(button(label, () => cb.onCraft(r.id), {disabled: Boolean(problem)}));
+      }
+    }
+    if (['coins','nomats'].includes(problem) && !planned) {
+      const missing = needs.filter(n=>!n.ok).map(n => n.what === 'money' ? formatMoney(n.need - n.have) :
+        (n.need - n.have) + ' ' + NEED_LABEL[n.what]);
+      const action = detail.querySelector('button');
+      if (action) action.textContent = 'Fali ' + missing.join(' i ');
     }
   }
 

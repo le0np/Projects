@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v62 igriva)
+**Status:** 🚧 u izradi (v63 igriva)
 
 **Prijenos farme** — U Postavkama odaberi **Preuzmi JSON**. Za nastavak u drugom pregledniku pokreni farmu, odaberi **Uvezi JSON** pa provjeri ime, dan i težinu prije potvrde. **Vrati farmu prije uvoza** vraća posljednju zamijenjenu farmu iz tog preglednika. Za dugotrajnu kopiju sačuvaj datoteku.
 
@@ -103,7 +103,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 - **Ljubimac:** pas Šarko ili mačka Maca iz skloništa (5 zl, Dostava → Ljubimac) prati farmera i sjedne kad stane; klik na ljubimca je maženje, a jednom na dan daje +5 ⚡. Ime mu biraš sam (Dostava → Ljubimac → „Promijeni ime“).
 - **Obavijesti:** na mobitel (i u kut mape) stiže samo ono što traži igrača: dronu fali sjeme ili gnojivo, škrinja je puna, štand je prazan, gladne kokoši, trulež, prazan spremnik gnojiva, narudžbe kupaca i jutarnji izvještaj. Ponavljajuća upozorenja stižu jednom na dan. Sitnice (kupac na štandu, berba drona, jaja, dostava, kombi) pišu se kratko na mapi, iznad štanda, drona, kokošinjca, škrinje ili parkirališta, i nestanu za 5 s.
 - **Obavijesti u browseru** (⚙ postavke): kad igra nije u fokusu, browser javi da je nešto sazrelo, da je štand prazan, da se kombi vratio ili da je stigla narudžba kupca.
-- **Radni stol (izumi):** svaka kartica ima sličicu onoga što se radi i oznake za sve što treba: zeleno ✔ kad to imaš, crveno koliko imaš od potrebnog (4/6 drva) i koliko novca fali, a ispod piše gdje se nabavlja ono što fali.
+- **[Radni stol](docs/workbench/)** otvara nacrte preko mape. Odaberi ladicu, potraži nacrt po imenu ili uključi „Samo dostupno“. Poredaj nacrte po napretku, cijeni ili mogućnosti izrade. Odaberi pločicu za troškove i gumb za izradu. Skica zgrade je besplatna, a prikazana cijena vrijedi za gradnju. Torbu otvori na vrhu, a Esc zatvara stol. Preglednik pamti ladicu i sortiranje.
 
   | Izum | Što radi |
   | --- | --- |

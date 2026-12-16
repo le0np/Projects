@@ -527,3 +527,85 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .story-avatar { width: 32px; height: 32px; image-rendering: pixelated; border-radius: 5px; }
 .story-job { padding: 10px; border: 1px solid #c4ac64; border-radius: 8px; background: #302b21; }
 .story-job button { margin: 3px; }
+
+/* Drawing board */
+#desk {
+  --muted: #cce5ff; --green: #adffca;
+  width: 89vw; height: 89dvh; padding: 14px; color: white;
+  background-color: #20599a;
+  background-image: linear-gradient(#aadfff19 1px,transparent 1px),linear-gradient(90deg,#aadfff19 1px,transparent 1px);
+  background-size: 16px 16px;
+  border: 5px solid #513120;
+  box-shadow: 0 0 0 6px #bb7844, 0 0 0 9px #88502c, 0 0 0 12px #38241e;
+  font: 13px/1.4 var(--mono);
+}
+#desk[open] { display:grid; grid-template: auto minmax(0,1fr) / 17% minmax(0,1fr) 27%; gap:12px; }
+#desk::backdrop { background:#071421bb; }
+#desk::before,#desk::after { content:''; position:absolute; top:2px; left:2px; width:8px; height:8px; background:#ff5541; border:2px solid #702725; box-shadow:2px 2px #172e53; }
+#desk::after { left:auto; right:2px; }
+#desk header { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; border-bottom:2px solid white; padding-bottom:10px; }
+#desk-title { letter-spacing:3px; font-size:19px; margin-right:auto; }
+#desk button,#desk select,#desk-query { background:#123d72aa; color:white; border:1px solid #c2e3ff; font:inherit; padding:6px; border-radius:0; }
+#desk select { background:#153f72; }
+#desk-query { width:15%; min-width:120px; }
+#desk-query::placeholder { color:#d0eaff; }
+#desk button:hover,#desk .drawer[aria-pressed=true] { background:#427fba; }
+#desk img { image-rendering:pixelated; }
+#desk aside,#desk-grid,#desk-detail { overflow:auto; min-width:0; scrollbar-color:#97c6eb #1d4a7e; }
+#desk aside { display:flex; flex-direction:column; gap:16px; }
+#desk-tabs { display:grid; gap:5px; }
+#desk .drawer { display:flex; align-items:center; gap:6px; border-color:transparent; text-align:left; }
+#desk .drawer[aria-pressed=true] { border-color:white; }
+.drawer span { margin-left:auto; }
+#desk-stock { margin-top:auto; display:grid; grid-template-columns:repeat(3,1fr); background:#14396088; padding:6px; gap:6px; }
+#desk-stock strong { grid-column:1/-1; color:#ffe276; }
+#desk-stock img { vertical-align:middle; margin-right:4px; }
+#desk-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; align-content:start; padding:3px; }
+#desk .blueprint { display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; gap:3px; min-height:132px; overflow-wrap:anywhere; }
+.blueprint img { width:48px; height:48px; }
+.blueprint em { position:absolute; top:0; left:0; background:#ffdb60; color:#20334d; font:bold 10px var(--mono); padding:2px; }
+#desk .blueprint[aria-pressed=true] { outline:3px solid #ffe572; background:#366eac; }
+.blueprint:has(.locked) { opacity:.69; }
+.blueprint small { border:1px dashed; padding:1px 4px; }
+#desk .ready { color:#aaffe0; }
+#desk .missing { color:#ffbfb4; }
+#desk-detail { border-left:1px solid #def; padding:4px 10px; overflow-wrap:anywhere; }
+#desk-detail h2 { margin:4px 0; font-size:17px; }
+#desk-detail .diagram { display:grid; place-items:center; height:136px; border:1px dashed #b2dcff; background:#86b9ee33; margin:10px 0; }
+#desk-detail > div:is(.ready,.missing) { display:flex; justify-content:space-between; gap:6px; margin:4px 0; }
+#desk-detail .upgrade,#desk-detail .recipe { background:#143c6a88; padding:6px; }
+#desk-detail :is(.row,.upgrade-head) { flex-wrap:wrap; }
+#desk-detail button { width:100%; margin-top:8px; background:#ffdb65; color:#18304d; font-weight:bold; padding:11px 5px; white-space:normal; }
+#desk-detail button:disabled { opacity:1; background:#eedcb1; }
+#desk-bag { position:absolute; right:12px; top:12%; width:min(340px,90%); max-height:85%; overflow:auto; padding:8px; background:#122942; box-shadow:0 6px 20px #0b234b; }
+#desk-bag #bag-close { display:none; }
+@media(max-width:1190px) {
+  #desk[open] { grid-template-columns:155px minmax(0,1fr) 30%; font-size:12px; }
+  #desk-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:980px) {
+  #desk-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #desk[open] { width:93vw; padding:10px; gap:7px; }
+}
+@media(max-width:820px) {
+  #desk[open] { grid-template: auto auto minmax(0,1fr) / 52% minmax(0,1fr); }
+  #desk aside { grid-column:1/-1; gap:4px; }
+  #desk-tabs { display:flex; flex-wrap:wrap; gap:2px; }
+  #desk .drawer { padding:3px; gap:4px; }
+  #desk-stock { display:flex; flex-wrap:wrap; padding:3px; gap:10px; }
+  #desk-title { font-size:14px; letter-spacing:1px; }
+  #desk header { gap:4px; padding-bottom:5px; }
+  #desk header > :is(button,input,select) { padding:4px; }
+  #desk-detail .diagram { height:104px; }
+}
+.diagram canvas { max-width:100%; max-height:130px; }
+@media(max-width:820px) { .diagram canvas { max-height:100px; } }
+@media(max-width:700px) {
+  #desk[open] { grid-template: auto auto minmax(0, 4fr) minmax(0, 6fr) / minmax(0,1fr); }
+  #desk-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #desk .blueprint { min-height:110px; }
+  .blueprint img { width:32px; height:32px; }
+  #desk-detail { border-left:0; border-top:1px solid #def; }
+  #desk-detail .diagram { float:right; width:35%; margin:0 0 6px 10px; }
+  #desk-detail > button { clear:both; }
+}
