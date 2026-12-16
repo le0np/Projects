@@ -488,6 +488,7 @@ export function createUI(cb) {
     // composedPath: a button that redrew itself is no longer in the page, but it was clicked inside
     if (!settingsBox.hidden && !e.composedPath().includes(settingsBox.parentElement)) { settingsBox.hidden = true; capturing = null; }
   });
+  $('set-environment').addEventListener('change', e => cb.onSetting('environment', e.target.checked));
   $('set-scroll').addEventListener('change', e => cb.onSetting('scroll', e.target.checked));
   $('set-bgtime').addEventListener('change', (e) => cb.onSetting('bgTime', e.target.checked));
   $('set-notify').addEventListener('change', (e) => cb.onNotifySetting(e.target.checked));
@@ -1437,6 +1438,7 @@ export function createUI(cb) {
     clear() { els.feed.textContent = ''; },
     setLayout,
     setSettings(set) {
+      $('set-environment').checked = set.environment !== false;
       $('set-scroll').checked = set.scroll !== false;
       $('set-bgtime').checked = Boolean(set.bgTime);
       $('set-notify').checked = Boolean(set.notify);

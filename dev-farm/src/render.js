@@ -49,6 +49,33 @@ const shadowSprite = (w) => art(`shadow:${w}`, () => {
   return p;
 });
 
+// Cache two bent silhouettes per sprite. Roots and trunks stay anchored.
+const windFrames = new WeakMap();
+function bend(sprite, direction) {
+  if (!direction) return sprite;
+  if (!windFrames.has(sprite)) windFrames.set(sprite, {});
+  const frames = windFrames.get(sprite);
+  if (!frames[direction]) {
+    const frame = document.createElement('canvas');
+    frame.width = sprite.width;
+    frame.height = sprite.height;
+    const brush = frame.getContext('2d');
+    const top = Math.floor(frame.height * 0.65);
+    brush.drawImage(sprite, direction, 0, frame.width, top, 0, 0, frame.width, top);
+    brush.drawImage(sprite, 0, top, frame.width, frame.height - top, 0, top, frame.width, frame.height - top);
+    frames[direction] = frame;
+  }
+  return frames[direction];
+}
+
+export function daylight(clock) {
+  const hour = Math.floor(clock / 60) % 24;
+  if (hour === 6) return '#e2efff28';
+  if (hour === 17 || hour === 18) return '#ffac392e';
+  if (hour === 19 || hour === 20) return '#578aff30';
+  return null;
+}
+
 // ------------------------------------------------------------------ static props (y-sorted with people)
 
 function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap) {
@@ -63,7 +90,7 @@ function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap) {
         const v = Math.floor(h * 1000) % 3;
         const img = pine ? art(`pine${v % 2}`, () => A.pineTree(40 + v)) : art(`tree${v}`, () => A.roundTree(10 + v * 7));
         const cx = pine ? 22 : 26;
-        list.push({ img, x: tx * TS + 16 - cx, y: ty * TS + 31 - 61, base: ty * TS + 28 });
+        list.push({ img, phase: (tx * 2 + ty) % 21, x: tx * TS + 16 - cx, y: ty * TS + 31 - 61, base: ty * TS + 28 });
       } else if (ch === 'f') {
         const mask = (at(tx - 1, ty) === 'f' ? 1 : 0) | (at(tx + 1, ty) === 'f' ? 2 : 0)
           | (at(tx, ty - 1) === 'f' ? 4 : 0) | (at(tx, ty + 1) === 'f' ? 8 : 0);
@@ -224,6 +251,8 @@ export function createRenderer(canvas) {
 
   const img = (c, x, y) => ctx.drawImage(c, Math.round(x), Math.round(y));
 
+  let environment = true;
+  const wind = new Int8Array(21);
   function drawPlot(s, i, now) {
     const p = s.plots[i];
     const [x, y] = xy(i);
@@ -238,8 +267,9 @@ export function createRenderer(canvas) {
     if (!p.crop) return;
     const stage = p.rotten ? 'rotten' : p.progress >= 1 ? 'ripe' : p.progress < 0.34 ? 'sprout' : 'young';
     img(shadowSprite(18), px + 7, py + 26);
-    const bob = stage === 'ripe' && Math.sin(now / 380 + i) > 0.7 ? -1 : 0;
-    img(art(`crop:${p.crop}:${stage}`, () => A.crop(p.crop, stage)), px + 4, py + 2 + bob);
+    const crop = art(`crop:${p.crop}:${stage}`, () => A.crop(p.crop, stage));
+    const tilt = environment && stage === 'ripe' ? wind[(x * 2 + y) % wind.length] : 0;
+    img(bend(crop, tilt), px + 4, py + 2);
     if (stage === 'ripe' && Math.floor(now / 140 + i * 5) % 14 === 0) {
       ctx.fillStyle = '#fffbe0';
       ctx.fillRect(px + 24, py + 4, 1, 3);
@@ -336,6 +366,10 @@ export function createRenderer(canvas) {
   }
 
   function draw(s, now, opts = {}) {
+    environment = opts.environment !== false;
+    if (environment) {
+      for (let i = 0; i < wind.length; i++) wind[i] = Math.round(Math.sin(now / 620 + i * 0.3));
+    }
     const dt = fx.last ? Math.min(0.1, (now - fx.last) / 1000) : 0;
     fx.last = now;
     const key = `${s.upgrades.field2}|${s.upgrades.well}|${s.coop.built}|${s.upgrades.pump}|${s.upgrades.coldroom}|${hasTap(s)}`;
@@ -449,7 +483,8 @@ export function createRenderer(canvas) {
       ...(inside ? [] : [{ e: s.farmer, kind: 'farmer', look: 0 }]),
       ...s.customers.map((c) => ({ e: c, kind: 'villager', look: c.look })),
     ];
-    for (const { e } of people) img(shadowSprite(18), e.x * TS + 7, e.y * TS + 27);
+    const offset = Math.round(3 * Math.cos((s.clock / 60 - 6) * Math.PI / 12));
+    for (const { e } of people) img(shadowSprite(22), e.x * TS + 5 + offset, e.y * TS + 27);
     if (s.upgrades.drone) img(shadowSprite(16), s.drone.x * TS + 8, s.drone.y * TS + 26);
 
     // props and people, back to front
@@ -465,7 +500,9 @@ export function createRenderer(canvas) {
     items.sort((a, b) => a.base - b.base);
     for (const it of items) {
       if (it.p) {
-        img(it.p.img, it.p.x, it.p.y);
+        const { img: sprite, phase, x, y } = it.p;
+        const tilt = environment && phase !== undefined ? wind[phase] : 0;
+        img(bend(sprite, tilt), x, y);
         if (it.p.stand) drawGoods(s);
       } else if (it.hen) {
         const h = it.hen;
@@ -542,6 +579,28 @@ export function createRenderer(canvas) {
     drawPlacing(s, opts, now);
     drawEffects(s, now, dt, cx, cy, viewW, viewH);
     if (s.weather === 'rain') drawRain(now, cx, cy, viewW, viewH);
+    if (environment && s.weather !== 'rain' && s.clock >= 420 && s.clock < 1140) {
+      // A pair of swallows crosses the farm once every 24 seconds.
+      const t = (now % 24000) / 9000;
+      if (t < 1) {
+        ctx.fillStyle = '#302739';
+        for (let k = 0; k < 2; k++) {
+          const x = Math.round((W * TS + 60) * t) - 10 - k * 24;
+          const y = Math.round(H * TS * (0.25 + t * 0.45) + Math.sin(t * 15) * 10) + k * 12;
+          const flap = Math.floor(now / 135 + k) % 2 ? 1 : -1;
+          ctx.fillRect(x, y, 4, 2);
+          for (const side of [-1, 1]) {
+            ctx.fillRect(x + side * 3, y + flap, 3, 1);
+            ctx.fillRect(x + side * 5, y + flap * 2, 2, 1);
+          }
+        }
+      }
+    }
+    const tint = daylight(s.clock);
+    if (tint) {
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, W * TS, H * TS);
+    }
     drawMarkers(s, now);
     drawNight(s, now, cx, cy, u, opts.idlePose);
     drawNotes(s, now, cx, cy);
@@ -1024,7 +1083,7 @@ export function createRenderer(canvas) {
       ctx.fillStyle = grad;
       ctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
     }
-    if (dark > 0.3) {
+    if (environment && dark > 0.3) {
       fireflyHomes.forEach(([fx0, fy0], k) => {
         if (Math.sin(now / 340 + k * 1.7) < 0.2) return;
         const wx = fx0 * TS + 16 + Math.sin(now / 1700 + k) * 18;
