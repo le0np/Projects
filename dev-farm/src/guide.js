@@ -59,7 +59,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     ] },
     { id: 'renovation', icon: '🏡', title: 'Obnova kuće', body: [
       'Na radnom stolu skiciraj sljedeću razinu. S čekićem, kamenom i čavlima u torbi otvori kuću i odaberi Obnovi kuću. Plaćaš kad posao završi. Obnova ostaje dostupna i nakon sajma.',
-      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
+      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
     ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
       "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
