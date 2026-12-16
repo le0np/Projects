@@ -122,6 +122,24 @@
 
 
   <script type="module" src="src/main.js"></script>
+  <dialog id="desk" aria-labelledby="desk-title">
+    <header>
+      <strong id="desk-title">RADNI STOL</strong>
+      <select id="desk-sort" aria-label="Sortiranje">
+        <option value="default">Napredak</option><option value="price">Cijena ↑</option><option value="ready">Mogu izraditi</option>
+      </select>
+      <input id="desk-query" type="search" placeholder="Traži nacrt…" aria-label="Traži nacrt">
+      <button id="desk-toggle">Torba</button><button id="desk-guide">Priručnik</button><button id="desk-close">✕ Esc</button>
+    </header>
+    <aside>
+      <nav id="desk-tabs"></nav>
+      <label><input type="checkbox" id="desk-ready"> Samo dostupno</label>
+      <div id="desk-stock"></div>
+    </aside>
+    <div id="desk-grid"></div>
+    <section id="desk-detail"></section>
+    <div id="desk-bag" hidden><button id="desk-hide">Sakrij torbu</button></div>
+  </dialog>
   <dialog id="creator" aria-labelledby="creator-title">
     <form id="farmer-form">
       <h2 id="creator-title">Novi farmer</h2>

@@ -318,13 +318,15 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'workbench', icon: '🔧', title: 'Radni stol: svi izumi',
       body: [
+        'Klikni stol i odaberi ladicu ili upiši ime nacrta. Žuta oznaka ROADMAP pokazuje što pomaže u ovom sprintu. „Samo dostupno“ prikazuje što sada možeš napraviti. Kod zgrada možeš besplatno skicirati plan prije nabave materijala.',
+        'Odaberi pločicu za detalje i izradu. Na užem ekranu detalji su ispod mreže. Torba je na vrhu, a Esc zatvara stol. Ladica i sortiranje pamte se u pregledniku.',
         `Na radnom stolu se izvadi sjeme iz plodova, od ${COMPOST_KG} kg ploda napravi vreća komposta (vidi „Gnojivo“) i izrađuje sve ovo:`,
         { list: RECIPES.map((r) => {
           const b = Object.values(BUILDINGS).find((x) => x.plan === r.id);
           const materialCost = b ? `plan besplatno, gradnja ${build(b)}` : [r.price ? cost(r.price) : 'besplatno', matsText(r.mats)].filter(Boolean).join(' + ');
           return `${r.name} (${materialCost}): ${r.desc}`;
         }) },
-        'Izrađeni izumi ostaju na radnom stolu s nadogradnjama (vidi „Nadogradnje izuma“).',
+        'Izrađene izume dalje razvijaš u ladici Nadogradnje.',
         'Svaka kartica ima sličicu onoga što se radi i oznake za sve što treba: zeleno ✔ znači da to već imaš, crveno pokazuje koliko imaš od potrebnog (npr. 4/6 drva) i koliko novca fali. Ispod piše gdje se nabavlja ono što fali (drva i kamen uz rub šume, željezo i plastika u Dostavi ili među odbačenim dijelovima u šumi).',
       ],
     },
