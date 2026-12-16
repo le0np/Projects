@@ -1,4 +1,5 @@
 import { adjusted, lowerDifficulty, idleSession, scrollPhone } from './sim.js';
+import { renovate } from './sim.js';
 import { FAIR, DIFFICULTY, IDLE } from './data.js';
 import { editing, editFarmer } from "./creator.js";
 import { showFair, showLog } from "./road-ui.js";
@@ -41,7 +42,7 @@ const savedZoom = Number(storage.get(ZOOM_KEY));
 if (savedZoom > 0) renderer.setZoom(savedZoom);
 
 const ui = createUI({
-  onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
+  onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
   onPlaceItem, onRemoveMode, onFulfill, onSellBack, onAdopt, onNotifySetting, onBuildOnline, onPack, onGoPost,
@@ -456,20 +457,23 @@ function report(events) {
         ui.say(`+${e.n} kamena. Danas još ${e.left}.`, 'happy');
         break;
       case 'delivered':
-        if (e.tool) ui.notify(`📦 Stigao je alat: ${shopItemById[e.item].name}.${e.item === 'axe' ? ' Sjekira je alat 7: klik na stablo u šumi daje drva.' : ' Čekićem se gradi i razbija kamen u kamenolomu na jugu.'}`, 'ok');
+        if (shopItemById[e.item]?.cosmetic) ui.notify("🏡 Stiglo na kuću · " + shopItemById[e.item].name, "ok");
+        else if (e.tool) ui.notify(`📦 Stigao je alat: ${shopItemById[e.item].name}.${e.item === 'axe' ? ' Sjekira je alat 7: klik na stablo u šumi daje drva.' : ' Čekićem se gradi i razbija kamen u kamenolomu na jugu.'}`, 'ok');
         else if (e.item === 'hen') mapNote('coop', `🐔 Stiglo kokoši: ${e.n}`, 'ok');
         else mapNote('chest', e.item ? `📦 ${shopItemById[e.item].name} · ${e.n} ${shopItemById[e.item].unit}` : `📦 Sjeme: ${name(e.crop)} × ${e.n}`, 'ok');
         break;
       case 'buildstart':
+        if (BUILDINGS[e.what]?.renovation) { ui.say('Obnavljam kuću…'); break; }
         ui.say({ pump: 'Montiram pumpu na bunar…', coop: 'Popravljam kokošinjac…' }[e.what] ?? 'Plan je tu. Zidam bunar…');
         break;
       case 'buildcancel':
-        ui.say('Bunar ću dovršiti drugi put.');
+        ui.say('Gradnju ću dovršiti drugi put.');
         break;
       case "sprint":
         ui.notify(e.name + " dovršen!" + (e.reward ? " +" + e.reward + " zl" : ""), "ok");
         break;
       case 'built':
+        if (BUILDINGS[e.what]?.renovation) { ui.notify('🏡 Obnova gotova · ' + BUILDINGS[e.what].name, 'ok'); break; }
         if (e.what === 'coop') {
           ui.say('Kokošinjac je popravljen! Sad još trebaju kokoši.', 'happy');
           ui.notify('🐔 Kokošinjac je popravljen. Kokoši naruči na mobitelu (Dostava), jednu po jednu.', 'ok');
@@ -510,6 +514,7 @@ function report(events) {
         const bld = Object.entries(BUILDINGS).find(([, b]) => b.plan === e.recipe);
         if (bld) {
           const [id, b] = bld;
+          if (b.renovation) { ui.say('Plan je spreman. Otvori kuću pa odaberi obnovu.'); break; }
           const cost = `${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${b.wood} drva, ${b.stone} kamena i ${adjusted(state, 'energy', b.energy)} ⚡`;
           ui.say(id === 'well' ? `Plan bunara je gotov! Za zidanje trebam ${cost}. Zida se na gradilištu kod kuće.`
             : `Plan je gotov! Za popravak kokošinjca trebam ${cost}.`, 'happy');

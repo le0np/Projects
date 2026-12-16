@@ -34,7 +34,10 @@ test('handbook: lists every invention, building cost and crop', () => {
   const all = guideTopics().map(topicText).join(' ');
   for (const r of RECIPES) assert.ok(all.includes(r.name), r.name);
   for (const c of CROPS) assert.ok(all.includes(c.name), c.name);
-  for (const b of Object.values(BUILDINGS)) assert.ok(all.includes(`${b.wood} drva, ${b.stone} kamena`), b.name);
+  for (const b of Object.values(BUILDINGS)) {
+    const materials = [b.wood && b.wood + ' drva', b.stone && b.stone + ' kamena', b.nails && b.nails + ' čavala'].filter(Boolean);
+    assert.ok(materials.length && all.includes(materials.join(', ')), b.name);
+  }
 });
 
 test('handbook: field work explains dragging, the series and how long work takes', () => {

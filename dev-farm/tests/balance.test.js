@@ -41,3 +41,11 @@ test('medium roadmap reaches the fair with a funded expansion and a full exhibit
     }
   }
 });
+
+test('optional purchases reduce both smaller farms’ cash without exhausting it', () => {
+  for (const strategy of ['oprezni', 'tržnica']) {
+    const run = play(strategy, 42);
+    assert.ok(run.money > 0 && run.money < run.before);
+    assert.ok(run.house > 0 && run.extras > 0);
+  }
+});

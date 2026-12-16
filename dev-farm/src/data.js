@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
 
@@ -77,10 +77,18 @@ export const fertId = (tier) => `fertilizer:${tier}`;
 // The well: a plan is sketched at the workbench, then the farmer builds it on site.
 // Buildings: a plan is sketched at the workbench, then the farmer builds on site.
 // Every future building follows the same pattern: add it here and give it a plan recipe.
+export const RENOVATIONS = ['facade', 'porch', 'conservatory'];
+export const COFFEE_BONUS = 2;
 export const BUILDINGS = {
+  facade: { name: 'Nova fasada i kapci', price: 350, stone: 4, nails: 5 },
+  porch: { name: 'Trijem s lampionima', price: 750, stone: 6, nails: 10 },
+  conservatory: { name: 'Zimski vrt', price: 1450, stone: 10, nails: 15 },
   well: { name: 'Bunar', plan: 'wellPlan', price: 150, wood: 6, stone: 12, energy: 30, seconds: 6, tool: 'hammer' },
   coop: { name: 'Kokošinjac', plan: 'coopPlan', price: 25, wood: 10, stone: 4, nails: 10, energy: 20, seconds: 6, tool: 'hammer' },
 };
+for (const id of RENOVATIONS) Object.assign(BUILDINGS[id], {
+  plan: id + 'Plan', renovation: true, energy: 10, seconds: 6, tool: 'hammer',
+});
 export const WELL_BUILD = BUILDINGS.well;
 
 // Irrigation is a system built from parts: a water pump on the well, hose (10 m per
@@ -125,7 +133,13 @@ export const CHOP = { wood: 2, energy: 4 };
 export const QUARRY = { stone: 2, energy: 5, daily: 12 };
 
 // Delivered to the chest the next morning, ordered on the phone.
+export const HOUSE_EXTRAS = [
+  ['blueRoof', 'Plavi krov', 280], ['sageWall', 'Zelena fasada', 240],
+  ['windowBox', 'Sanduci za cvijeće', 140], ['vane', 'Vjetrokaz', 180],
+  ['catHouse', 'Mačja kućica', 220], ['nameSign', 'Natpis s imenom', 160],
+].map(([id, name, price]) => ({ id, name, price, n: 1, unit: 'kom', cosmetic: true }));
 export const SHOP_ITEMS = [
+  ...HOUSE_EXTRAS,
   { id: 'fertilizer', name: 'Gnojivo ★★ (vreća)', n: 10, unit: 'doza', price: 6, give: 'fertilizer:2' },
   { id: 'pump', name: 'Vodena pumpa', n: 1, unit: 'kom', price: 70 },
   { id: 'hose', name: 'Crijevo', n: 10, unit: 'm', price: 9 },
@@ -349,6 +363,11 @@ export const GIG_OFFERS = [1, 3]; // new offers each morning
 export const GIG_ENERGY_PER_HOUR = 6;
 
 export const RECIPES = [
+  ...RENOVATIONS.map((id, i) => ({
+    id: BUILDINGS[id].plan, name: 'Obnova ' + (i + 1) + ' · ' + BUILDINGS[id].name,
+    once: BUILDINGS[id].plan, price: 0, requires: RENOVATIONS[i - 1],
+    desc: 'Skiciraj plan pa u kući pokreni obnovu. Kava daje još ' + COFFEE_BONUS + ' ⚡ po razini.',
+  })),
   {
     id: 'coopPlan', name: 'Plan popravka kokošinjca', once: 'coopPlan', price: 0,
     desc: 'Skiciraj popravak starog kokošinjca. Farmer ga zatim popravlja na licu mjesta; kokoši se naručuju na mobitelu.',
@@ -528,7 +547,7 @@ export const FAIR = {
   ],
   day: 60, grace: 20, fruit: 3, honey: 3, egg: 12, income: 6000,
   thresholds: [85, 60, 30, 0], medals: ['Zlatna', 'Srebrna', 'Brončana', 'Sudjelovanje'],
-  colors: ['#ffce43', '#e4ecff', '#df8956', '#95cb86'], weights: [30, 20, 10, 20, 20] };
+  colors: ['#ffce43', '#e4ecff', '#df8956', '#95cb86'], appearance: 3, weights: [30, 20, 10, 20, 17, 3] };
 
 export const ROADMAP = [
   { name: 'v0.1 MVP', reward: 21, tasks: [

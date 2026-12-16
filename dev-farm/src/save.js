@@ -8,7 +8,7 @@ import {
   chestSize, hensMax, feederCap, hiveCap, levelValue, goodById, channelById, orderPay,
 } from './sim.js';
 import {
-  SAVE_VERSION, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
+  SHOP_ITEMS, CROPS, SAVE_VERSION, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
   REQUESTS, HIVES, DECOR, PETS, ONLINE, REPUTATION,
 } from './data.js';
 import { W, H, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER } from './world.js';
@@ -61,7 +61,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   if (d.version >= 13 && Object.hasOwn(DIFFICULTY, d.difficulty)) s.difficulty = d.difficulty;
@@ -93,7 +93,7 @@ export function deserialize(raw) {
       .map((f) => ({ x: f.x, y: f.y, crop: f.crop, n: int(f.n, 1, 99, 1), what: typeof f.what === 'string' ? f.what.slice(0, 40) : 'sjeme' }));
   }
   if (Array.isArray(d.orders)) {
-    s.orders = d.orders.slice(0, 20).filter((o) => o && (o.item ? shopItemById[o.item] : cropById[o.crop]))
+    s.orders = d.orders.slice(0, SHOP_ITEMS.length + CROPS.length).filter((o) => o && (o.item ? shopItemById[o.item] : cropById[o.crop]))
       .map((o) => (o.item ? { item: o.item, n: int(o.n, 1, 999, 1) } : { crop: o.crop, n: int(o.n, 1, 999, 5) }));
   }
   // before v5 sprinklers worked without a pump: keep old farms watering

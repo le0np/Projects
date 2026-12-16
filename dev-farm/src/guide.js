@@ -5,7 +5,7 @@
 
 import { adjusted, matsText, shopItemById } from './sim.js';
 import {
-  DIFFICULTY, FAIR, CROPS, RECIPES, BUILDINGS, SHOP_ITEMS, GOODS, FORAGE, COOP, MARKET, GIGS, CAN_SIZE, UPGRADES, TANK_SIZE, COFFEE, EAT_ENERGY,
+  COFFEE_BONUS, DIFFICULTY, FAIR, CROPS, RECIPES, BUILDINGS, SHOP_ITEMS, GOODS, FORAGE, COOP, MARKET, GIGS, CAN_SIZE, UPGRADES, TANK_SIZE, COFFEE, EAT_ENERGY,
   ENERGY_COST, TIER_PRICE, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, FERTILIZER_PRICE,
   TIER_NAMES, FERT_BONUS, FERT_DOSES, COMPOST_KG, BOUGHT_FERT_TIER,
   RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, PETS, BUYBACK, REPUTATION, PESTS, CHOP, QUARRY,
@@ -42,7 +42,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
   const wage = value => zl(adjusted(s, 'wage', value));
   const sale = value => zl(adjusted(s, 'sale', value));
   const energy = value => adjusted(s, 'energy', value);
-  const build = (b) => `${cost(b.price)}, ${b.wood} drva, ${b.stone} kamena i ${energy(b.energy)} ⚡`;
+  const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
   return [
     { id: 'difficulty', icon: '🌱', title: 'Težina farme', body: [
       `Trenutačno · ${level.label}. ${level.description} Pragovi za zlato, srebro i broncu su ${level.medals.slice(0,3).join(', ')} bodova.`,
@@ -52,10 +52,14 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Prije prvog dana odaberi ime (1–16 znakova), frizuru, boju kose, odjeću i šešir. Za pregled frizure odaberi Bez šešira. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“.',
       'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani vraća prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
     ] },
+    { id: 'renovation', icon: '🏡', title: 'Obnova kuće', body: [
+      'Na radnom stolu skiciraj sljedeću razinu. S čekićem, kamenom i čavlima u torbi otvori kuću i odaberi Obnovi kuću. Plaćaš kad posao završi. Obnova ostaje dostupna i nakon sajma.',
+      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
+    ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
       "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
       `Za zadnji sprint ciljaj ukupnu zaradu od ${FAIR.income} zl. Kupnja opreme smanjuje saldo, ali sva dosadašnja zarada i dalje vrijedi za cilj.`,
-      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Kvaliteta, raznolikost, ugled i zarada određuju medalju. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
+      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Kozmetika kuće ne daje bodove. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
     ] },
     {
       id: 'fertilizer', icon: '🧪', title: 'Gnojivo',
@@ -229,7 +233,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       body: [
         `Energije ima ${MAX_ENERGY}. Poslovi je troše (sadnja ${energy(ENERGY_COST.plant)}, zalijevanje, gnojenje i berba po ${energy(ENERGY_COST.harvest)}), a hodanje je besplatno.`,
         { list: [
-          `kava u kući: ${zl(COFFEE.price)}, +${COFFEE.energy} ⚡`,
+          `kava u kući: ${zl(COFFEE.price)}, +${COFFEE.energy} ⚡ i još ${COFFEE_BONUS} ⚡ po razini obnove`,
           `pojedi nešto iz torbe (plod, jaje, gljive, ribu): +${EAT_ENERGY[1]} do +${EAT_ENERGY[4]} ⚡ po kg ili komadu, ovisno o kvaliteti (jaje +${EAT_ENERGY[2]} ⚡)`,
           `spavanje (od ${hour(SLEEP_FROM)}) vraća svu energiju`,
         ] },
@@ -294,7 +298,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         `Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva (+${CHOP.wood} drva, ${energy(CHOP.energy)} ⚡, ${secs(WORK_SECONDS.chop)}). Jedno stablo daje drva jednom na dan, a stabala ima puno.`,
         `Kamenolom je na jugu mape, uz šumu. S čekićem klik na stijenu daje ${QUARRY.stone} kamena (${energy(QUARRY.energy)} ⚡), najviše ${QUARRY.daily} na dan. Kamen se može i naručiti (vreća od 10).`,
         'Čavli i boja stižu samo Dostavom (Građevinski materijal). Grane i kamenje uz rub šume i dalje se skupljaju rukama.',
-        `Za svaku gradnju (bunar, kokošinjac) treba čekić. Kokošinjac traži i ${BUILDINGS.coop.nails} čavala. Na radnom stolu se od drva i čavala rade ograda i klupa (klupa treba i boju).`,
+        `Za svaku gradnju (bunar, kokošinjac, obnova kuće) treba čekić. Kokošinjac traži i ${BUILDINGS.coop.nails} čavala. Na radnom stolu se od drva i čavala rade ograda i klupa (klupa treba i boju).`,
       ],
     },
     {

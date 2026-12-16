@@ -1,6 +1,6 @@
 // Run the same clock, paths, queues and transactions as the browser.
 import * as sim from '../src/sim.js';
-import { DIFFICULTY, FAIR, COMPOST_KG, MARKET, BUILDINGS, ONLINE, FISH, ROADMAP, SEED_PACK, CHOP, zl, GAME_MIN_PER_SEC, PASS_OUT } from '../src/data.js';
+import { HOUSE_EXTRAS, RENOVATIONS, DIFFICULTY, FAIR, COMPOST_KG, MARKET, BUILDINGS, ONLINE, FISH, ROADMAP, SEED_PACK, CHOP, zl, GAME_MIN_PER_SEC, PASS_OUT } from '../src/data.js';
 import { MAP, LOT, COOP_AREA, STAND, HOUSE_DOOR } from '../src/world.js';
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -9,17 +9,19 @@ const phases = [6, 16, 30, 46, 60];
 const trees = MAP.flatMap((row, y) => [...row].flatMap((c, x) => c === 't' ? [[x,y]] : []))
   .sort(([x,y],[a,b]) => Math.hypot(x-12,y-5) - Math.hypot(a-12,b-5));
 const income = ['štand','tržnica','web','honorarci','jaja','med','riba','nagrade'];
-const costs = ['sjeme','izumi','zgrade','parcele','dnevnice','nadogradnje','gnojivo','kokoši','klupa'];
+const costs = ['sjeme','izumi','zgrade','parcele','dnevnice','nadogradnje','gnojivo','kokoši','klupa','izgled'];
 const products = new Map([['egg','jaja'],['honey','med'],...FISH.map(f => [f.id,'riba'])]);
 const strategies = ['oprezni', 'tržnica', 'roadmap'];
 const empty = () => Object.fromEntries([...income,...costs].map(k => [k,0]));
 const sum = (row, keys) => keys.reduce((n,k) => n + row[k], 0);
 
-export function play(strategy, seed, days = 60, difficulty = 'srednje') {
+export function play(strategy, seed, days = 60, difficulty = 'srednje', optional = true) {
   if (!Object.hasOwn(DIFFICULTY, difficulty)) throw Error('Odaberi --difficulty lagano, srednje ili teško.');
   if (!strategies.includes(strategy) || !Number.isInteger(seed) || seed < 1 || seed >= 2147483647 ||
       !Number.isInteger(days) || days < 1 || days > 60) throw Error('Neispravna strategija, seed ili broj dana.');
   const roadmap = strategy === 'roadmap';
+  // Paired control run supplies both the comparison and next phase's actual costs.
+  const control = optional && !roadmap ? play(strategy, seed, days, difficulty, false) : null;
   const market = roadmap || strategy === 'tržnica';
   const s = sim.createState(seed,difficulty), f = s.farmer;
   const startMoney = s.money;
@@ -215,6 +217,29 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       if (!stock('iron')) order('iron');
       if (!stock('plastic')) order('plastic');
     }
+    if (control && active() && day < FAIR.day - 1) {
+      const i = phases.findIndex(end => day <= end);
+      const reserve = 1.5 * sum(control.ledger[Math.min(i + 1, phases.length - 1)], costs);
+      const id = RENOVATIONS[sim.houseLevel(s)];
+      const b = BUILDINGS[id];
+      if (b && u.hammer && s.money > reserve + zl(sim.adjusted(s, 'cost', b.price) + 10)) {
+        if (!u[b.plan] && visit(3,8)) action(null, sim.craft, b.plan);
+        for (const mat of ['stone','nails']) if (stock(mat) < b[mat]) order(mat,'zgrade');
+        if (count('stone') >= b.stone && count('nails') >= b.nails && visit(8,8) &&
+            action(null, sim.renovate)) wait();
+      } else {
+        const it = HOUSE_EXTRAS.find(it => !u[it.id] && s.money > reserve + zl(it.price));
+        if (it) order(it.id, 'izgled');
+      }
+    }
+    // A cheap path can earn all three appearance points without a renovation.
+    if (roadmap && day === 55 && s.money >= zl(4)) order('deco:path','izgled');
+    if (roadmap && day >= 56 && stock('deco:path') && s.decor.length < FAIR.appearance) {
+      if (!count('deco:path') && visit(11,8)) transfer('chest','bag',id => id === 'deco:path');
+      for (let x = 9; x <= 16 && active() && s.decor.length < FAIR.appearance; x++) {
+        if (!sim.placeProblem(s,x,11,'deco:path') && sim.command(s,x,11,'placeitem',[],'deco:path').ok) wait();
+      }
+    }
     // Day 60 is the morning of the fair, not another full working day.
     if (active()) {
       const home = visit(HOUSE_DOOR[0],HOUSE_DOOR[1] - 1);
@@ -233,7 +258,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje') {
       [s.coop.built && 'kokošinjac',s.market.stall && 'klupa',u.bigCan && 'kanta',u.well && 'bunar',
         u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
   }
-  return { strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
+  return { before: control?.money, money: s.money, house: sim.houseLevel(s), extras: HOUSE_EXTRAS.filter(it => s.upgrades[it.id]).length, strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
 }
 
 const money = sr => (sr / zl(1)).toFixed(2);
@@ -269,6 +294,10 @@ export function report(runs) {
     'Svaki stupac predstavlja strategiju i seed. Crtica znači da cilj nije postignut. Dan 60 završava jutrom sajma. Iznosi su u zl.',
     'Oprezni prodaje rotkvice na štandu i širi se do 12 parcela. Drugi igrač uzgaja mrkvu na najviše 18 parcela, gnoji, ide na tržnicu, gradi navodnjavanje, dron i web kanale te pakira dostupnu robu. Sva tri igrača popravljaju kokošinjac. Hodanje, energiju, trajanje poslova i san računa simulacija. Ako stigne kući na vrijeme, farmer spava u 01:30 ili odmah po kasnijem povratku.',
     'Roadmap ulaže prema aktivnom sprintu. Nakon Bete uz mrkvu sadi krumpir, kupus i rajčicu, radi kompost ★★★ i pakira narudžbe. Nakon trećeg sprinta postavlja košnicu, otvara drugo polje, gradi hladnjaču, kupuje kombi, zapošljava Jožu i nadograđuje dron. Izloške odvaja čim su dostupni. Prve dvije strategije ciljano se ograničavaju na dio sustava.',
+    '## Neobavezna potrošnja',
+    'Isti seed bez i s ulaganjem. Bot čuva 1,5 puta trošak sljedeće faze kontrolne igre (u završnoj fazi trošak te faze). Roadmap zasebno kupuje stazu za sajam.',
+    table(['Strategija i seed','Prije (zl)','Poslije (zl)','Razina kuće','Kozmetika'],runs.flatMap((r,i) =>
+      r.before == null ? [] : [[labels[i],money(r.before),money(r.money),r.house,r.extras]])),
     '## Rezultati na sajmu',
     table(['Strategija i seed','Novac','Zarađeno','Troškovi','Paketi','Bodovi','Medalja'],runs.map((r,i) =>
       [labels[i],money(r.rows.at(-1)[1]),money(r.rows.at(-1)[2]),money(r.ledger.reduce((a,b) => a + sum(b,costs),0)),r.roadmap.posted,r.roadmap.score,r.roadmap.score === null ? '—' : FAIR.medals[sim.medalIndex(r.roadmap.score,r)]])),
@@ -311,6 +340,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }).join('\n');
   const suffix = selected ? '-' + selected : '-tezine';
   const date = new Date().toISOString().slice(0,10);
-  writeFileSync(new URL('../docs/balance/' + date + suffix + '.md',import.meta.url), markdown);
+  writeFileSync(new URL('../docs/balance/' + date + '-obnova' + suffix + '.md',import.meta.url), markdown);
   console.log(markdown);
 }
