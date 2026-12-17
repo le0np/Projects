@@ -1,5 +1,5 @@
 import { medalIndex } from "./sim.js";
-import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE } from "./data.js";
+import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE, SWALLOWS } from "./data.js";
 // Draws the world with a camera that follows the farmer.
 // Art comes from art.js (generated once and cached as canvases); game state from sim.js.
 
@@ -166,7 +166,38 @@ function noteAnchor(s, at) {
 
 // ------------------------------------------------------------------ renderer
 
+// Stable paths per flight, independent of frame rate and the farm's random sequence.
+export function swallows(now, seed) {
+  const {cycle, maxBirds, flight, stagger, turnChance, radius, margin, flap} = SWALLOWS;
+  const round = Math.floor(now / cycle);
+  const random = (key, bird = -1) => hash01(round, key + bird * 10, seed);
+  const count = Math.floor(random(0) * (maxBirds + 1));
+  const reverse = random(1) < 0.5;
+  const height = H * TS * (0.2 + random(2) * 0.6);
+  const slope = (random(3) - 0.5) * H * TS * 0.3;
+  const birds = [];
+  for (let i = 0; i < count; i++) {
+    const duration = flight[0] + (flight[1] - flight[0]) * random(0, i);
+    const t = (now % cycle - i * stagger) / duration;
+    if (t < 0 || t >= 1) continue;
+    let x = t * (W * TS + 2 * margin) - margin;
+    let y = height + slope * (t - 0.5) + (i - 2) * 12 + Math.sin(t * 15 + i) * 10;
+    if (random(1, i) < turnChance) {
+      // Slow forward motion while tracing a loop, then rejoin the crossing.
+      const u = Math.min(1, Math.max(0, (t - 0.35) / 0.3));
+      const turn = u * u * (3 - 2 * u);
+      const angle = turn * Math.PI * 2;
+      x += radius * Math.sin(angle) - (turn - t) * (W * TS + 2 * margin) * 0.3;
+      y += radius * (1 - Math.cos(angle));
+    }
+    birds.push({ x: Math.round(reverse ? W * TS - x : x), y: Math.round(y),
+      flap: Math.floor(now / flap + i) % 2 ? 1 : -1 });
+  }
+  return birds;
+}
+
 export function createRenderer(canvas) {
+  const flightSeed = Math.floor(Math.random() * 0x7fffffff);
   const ctx = canvas.getContext('2d');
   const light = document.createElement('canvas');
   const lctx = light.getContext('2d');
@@ -609,19 +640,12 @@ export function createRenderer(canvas) {
     drawEffects(s, now, dt, cx, cy, viewW, viewH);
     if (s.weather === 'rain') drawRain(now, cx, cy, viewW, viewH);
     if (environment && s.weather !== 'rain' && s.clock >= 420 && s.clock < 1140) {
-      // A pair of swallows crosses the farm once every 24 seconds.
-      const t = (now % 24000) / 9000;
-      if (t < 1) {
-        ctx.fillStyle = '#302739';
-        for (let k = 0; k < 2; k++) {
-          const x = Math.round((W * TS + 60) * t) - 10 - k * 24;
-          const y = Math.round(H * TS * (0.25 + t * 0.45) + Math.sin(t * 15) * 10) + k * 12;
-          const flap = Math.floor(now / 135 + k) % 2 ? 1 : -1;
-          ctx.fillRect(x, y, 4, 2);
-          for (const side of [-1, 1]) {
-            ctx.fillRect(x + side * 3, y + flap, 3, 1);
-            ctx.fillRect(x + side * 5, y + flap * 2, 2, 1);
-          }
+      ctx.fillStyle = '#302739';
+      for (const {x, y, flap} of swallows(now, flightSeed)) {
+        ctx.fillRect(x, y, 4, 2);
+        for (const side of [-1, 1]) {
+          ctx.fillRect(x + side * 3, y + flap, 3, 1);
+          ctx.fillRect(x + side * 5, y + flap * 2, 2, 1);
         }
       }
     }

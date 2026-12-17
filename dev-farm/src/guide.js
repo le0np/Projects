@@ -56,7 +56,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     { id: 'audio', icon: '🎵', title: 'Zvuk i glazba', body: [
       'Zvuk počinje nakon prvog klika ili pritiska tipke. U Postavkama odvojeno namjesti glazbu, efekte i ambijent. Postavke ostaju u ovom pregledniku.',
       'Tipka N uključuje ili isključuje sve zvukove. Možeš je promijeniti u Alatna traka i tipke. Kad je kartica skrivena, igra utihne.',
-      'Glazba ima stanke. Ujutro se čuju ptice, noću cvrčci, a za kiše kapi. Isključi Animacije okoliša za igru bez šuma vjetra.',
+      'Glazba se ponavlja bez stanke, uz kratak predah pri promjeni melodije. Noću svira sporije. Ujutro se čuju ptice, noću cvrčci, a za kiše kapi. Isključi Animacije okoliša za igru bez šuma vjetra.',
     ] },
     { id: 'difficulty', icon: '🌱', title: 'Težina farme', body: [
       `Trenutačno · ${level.label}. ${level.description} Pragovi za zlato, srebro i broncu su ${level.medals.slice(0,3).join(', ')} bodova.`,
@@ -301,7 +301,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       id: 'gigs', icon: '💼', title: 'Honorarci',
       body: [
         `Mobitel → Poslovi: svako jutro stigne nekoliko ponuda. Prihvaćeni posao farmer radi kod kuće za laptopom (${Math.min(...GIGS.map((g) => g.hours))}–${Math.max(...GIGS.map((g) => g.hours))} h, ${energy(GIG_ENERGY_PER_HOUR)} ⚡ po satu) i odmah je plaćen (${zl(Math.min(...GIGS.map((g) => g.pay[0])))}–${zl(Math.max(...GIGS.map((g) => g.pay[1])))}).`,
-        'Kad se dosađuje, farmer skrola. Na UpWerku može pronaći još jedan posao dnevno. Skrolanje možeš isključiti u postavkama.',
+        'Kad se dosađuje, farmer skrola. Prvi oblačić stiže nakon 10 sekundi skrolanja, ostali svakih 25–40 sekundi. Na UpWerku može pronaći još jedan posao dnevno. Skrolanje možeš isključiti u postavkama.',
         'Ako ga pozoveš van, napredak ostaje. Posao se nastavlja iz kuće ili s mobitela.',
       ],
     },

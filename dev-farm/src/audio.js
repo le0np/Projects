@@ -135,9 +135,9 @@ export function createAudio(settings) {
       callAt = now + 6 + Math.random() * 14;
     }
     if (tune !== scene.tune) {
+      next = tune ? now + SOUND.changePause : now;
       tune = scene.tune;
       index = 0;
-      next = now + (fair ? 1.6 : 0.5);
     }
     if (now < next || !volume(settings, 'music')) return;
     const { notes, beat } = SOUND.tunes[tune];
@@ -148,7 +148,7 @@ export function createAudio(settings) {
       if (index % 4 === 1) note('music', hz / 2, 0, beat * 2, 0.035, 'square');
     }
     next = now + beat;
-    if (index === notes.length) { index = 0; next += 12 + Math.random() * 18; }
+    if (index === notes.length) index = 0;
   }
   return { unlock, mix, play, update, hide(value) { hidden = value; mix(); } };
 }
