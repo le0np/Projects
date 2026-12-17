@@ -128,6 +128,24 @@ const button = (label, onClick, { disabled = false, cls = 'btn', title = '' } = 
 // What a workbench card costs, as chips: an icon and the amount, green when the farmer has it,
 // red with what is missing when not; a line under them says where missing materials are found.
 const NEED_LABEL = { wood: 'drva', stone: 'kamena', iron: 'željeza', plastic: 'plastike', nails: 'čavala', paint: 'boje' };
+function sourceHints(needs) {
+  const groups = new Map();
+  for (const n of needs) {
+    if (n.ok || !n.where) continue;
+    if (!groups.has(n.where)) groups.set(n.where, []);
+    groups.get(n.where).push(n.what === 'tool' ? HAND_TOOLS[n.id].name : MATERIALS[n.what].name);
+  }
+  if (!groups.size) return [];
+  const box = el('div', 'small need-where');
+  box.append(el('strong', '', 'Gdje naći'));
+  for (const [where, names] of groups) {
+    const line = el('div');
+    line.append(el('b', '', names.join(' i ')), ' — ' + where);
+    box.append(line);
+  }
+  return [box];
+}
+
 function needChips(s, cost, label = '') {
   const needs = costNeeds(s, cost);
   if (!needs.length) return [];
@@ -150,8 +168,7 @@ function needChips(s, cost, label = '') {
     }
     row.append(chip);
   }
-  const where = [...new Set(needs.filter((n) => !n.ok && n.where).map((n) => n.where))];
-  return where.length ? [row, el('p', 'small need-where', `Gdje naći: ${where.join('; ')}.`)] : [row];
+  return [row, ...sourceHints(needs)];
 }
 // The picture on each workbench card: what is being made (a little sketch, 16 × 16 pixels).
 const SKETCH = {
@@ -935,7 +952,7 @@ export function createUI(cb) {
     detail.replaceChildren(el('small','','DETALJ NACRTA'), el('h2','',name), art);
     if (line) {
       detail.append(el('p','', 'Za ' + (RECIPES.find(v=>v.id === sketch)?.name ?? BUILDINGS[sketch]?.name ??
-        (sketch === 'field' ? 'polje' : 'navodnjavanje'))), upgradeLine(s,line));
+        (sketch === 'field' ? 'polje' : 'navodnjavanje'))), upgradeLine(s, line, false));
     } else if (f) detail.append(plotRows(s)[f === 'a' ? 0 : 1]);
     else if (fruits) {
       detail.append(
@@ -957,17 +974,16 @@ export function createUI(cb) {
       if (building) detail.append(el('b','',planned ? 'Plan je gotov' : 'Skica je besplatna · trošak gradnje'));
     }
     if (needs.length) {
-      detail.append(el('strong','','Imaš / treba'));
+      detail.append(el('strong','desk-amounts','Imaš / treba'));
       for (const n of needs) {
         const row = el('div',n.ok ? 'ready' : 'missing');
         const label = n.what === 'money' ? 'Novac' : n.what === 'tool' ? HAND_TOOLS[n.id].name :
-          n.what === 'energy' ? 'Snaga' : NEED_LABEL[n.what];
+          n.what === 'energy' ? 'Snaga' : MATERIALS[n.what].name;
         const amount = n.what === 'money' ? formatMoney : String;
         row.append(label, el('b','',amount(n.have) + ' / ' + amount(n.need)));
         detail.append(row);
       }
-      const sources = [...new Set(needs.filter(n=>!n.ok && n.where).map(n=>n.where))];
-      if (sources.length) detail.append(el('p','small', sources.join(' · ')));
+      detail.append(...sourceHints(needs));
     }
     if (r) {
       const later = Object.values(UPGRADES).filter(u => u.of === sketch).map(u => u.name);
@@ -1168,7 +1184,7 @@ export function createUI(cb) {
   }
 
   // One upgrade line: name, level meter, what it gives now and next, and the button.
-  function upgradeLine(s, line) {
+  function upgradeLine(s, line, showChips = true) {
     const u = UPGRADES[line];
     const level = s.levels[line];
     const max = u.values.length;
@@ -1189,7 +1205,7 @@ export function createUI(cb) {
         button(why ?? 'Nadogradi', () => cb.onUpgrade(line), { disabled: Boolean(problem) }));
       box.append(row);
       // until the thing itself is there, its upgrades only say so; then the chips show the price
-      if (problem !== 'requires') box.append(...needChips(s, step));
+      if (showChips && problem !== 'requires') box.append(...needChips(s, step));
     } else box.append(el('p', 'small muted', 'Najviša razina.'));
     return box;
   }
