@@ -319,7 +319,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       id: 'workbench', icon: '🔧', title: 'Radni stol: svi izumi',
       body: [
         'Klikni stol i odaberi ladicu ili upiši ime nacrta. Žuta oznaka ROADMAP pokazuje što pomaže u ovom sprintu. „Samo dostupno“ prikazuje što sada možeš napraviti. Kod zgrada možeš besplatno skicirati plan prije nabave materijala.',
-        'Odaberi pločicu za detalje i izradu. Na užem ekranu detalji su ispod mreže. Torba je na vrhu, a Esc zatvara stol. Ladica i sortiranje pamte se u pregledniku.',
+        'Odaberi pločicu za detalje i izradu. Usporedi količine u stupcu „Imaš / treba“ pa pod „Gdje naći“ provjeri što možeš skupiti ili naručiti. Na užem ekranu detalji su ispod mreže. Torba je na vrhu, a Esc zatvara stol. Ladica i sortiranje pamte se u pregledniku.',
         `Na radnom stolu se izvadi sjeme iz plodova, od ${COMPOST_KG} kg ploda napravi vreća komposta (vidi „Gnojivo“) i izrađuje sve ovo:`,
         { list: RECIPES.map((r) => {
           const b = Object.values(BUILDINGS).find((x) => x.plan === r.id);

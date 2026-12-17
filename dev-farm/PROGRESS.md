@@ -547,7 +547,13 @@ v64 (#56) spaja melodije završnim notama. Predah od 1,6 s dodaje se samo kad se
 
 v65 (#52) prati pet izvora prihoda, povrate, nagrade i potrošnju u srebrenjacima. Dan zaključujemo prije jutarnjeg pakiranja i polaska kombija. Zato se dnevnice i nagrade novog jutra prikazuju zasebno i ulaze tek u sljedeći obračun. Povrat ne povećava zaradu za otključavanje usjeva.
 
+## Materijali na nacrtu 17. prosinca 2026.
+
+v66 (#58) razdvaja cijenu gradnje od zaglavlja količina. Nazivi dolaze iz tablica materijala i alata. Stavke s istim izvorom dijele jedan redak pod „Gdje naći“. Na uskom ekranu mreža ima obrub i pomiče se po redovima. [Snimke](docs/workbench/#detalji-nakon-dorade-58).
+
 ## Zadnja automatizirana provjera
+
+Prošla su 182 testa. Chromium bez JS grešaka provjerio je nazive i izvore na 1400 × 900, 640 × 900 i 640 × 760, uključujući vidljivost oznake ZAKLJUČANO nakon pomicanja.
 
 Prošla su 182 testa. Chromium je bez JS grešaka nakon učitavanja i prisilnog sna prikazao +16 zl (17,50 zl sa štanda, 3 zl potrošnje i 1,50 zl povrata). Testovi simulacije pokrivaju svih pet izvora, dnevnice, nagrade, prijenos v17 i novi dan.
 
@@ -614,6 +620,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Pri širini od 640 px vidi se jedan red nacrta odjednom. Za dulje popise koristi ladice i tražilicu.
 
 - Za v17 i starije prvi obračun počinje pri učitavanju jer prethodna spremanja ne razlikuju dnevne od ukupnih iznosa.
 
@@ -684,7 +692,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Slijedi #58 (tekstovi radnog stola).
+Provjeriti dojam zvuka tijekom dulje igre. Sljedeći zadatak prema odluci PM-a.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -706,6 +714,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #58 vidi sourceHints u src/ui.js i pravila za #desk-grid u style.css. Spremanje ostaje v18.
 
 Spremanje v18 čuva daily. Za nove prihode navedi izvor u addMoney i dopuni closeLedger te dailyReport. Uvoz v15–17 ostaje podržan.
 

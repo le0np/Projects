@@ -11,3 +11,7 @@ Probna farma ima 845 zl kako bi se vidjela razlika između dostupnih i preskupih
 | Recepti | [1400 px](1400-recipes.png) | [640 px](640-recipes.png) |
 | Polje | [1400 px](1400-field.png) | [640 px](640-field.png) |
 | Uređenje | [1400 px](1400-decor.png) | [640 px](640-decor.png) |
+
+## Detalji nakon dorade #58
+
+Plan kokošinjca na [1400 px](1400-materials.png) i [640 px](640-materials.png) te [zaključani nacrti i izvori materijala](640-locked.png) prikazuju novu farmu s 30 zl.
