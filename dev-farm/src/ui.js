@@ -33,6 +33,24 @@ export function formatMoney(sr) {
   if (!gold) return `${silver} sr`;
   return silver ? `${numberFormat.format(gold)} zl ${silver} sr` : `${numberFormat.format(gold)} zl`;
 }
+export function dailyReport({ yesterday: d, morningWages, morningRewards }) {
+  const labels = { stand: 'štand', market: 'tržnica', jobs: 'poslovi', online: 'web shop', requests: 'narudžbe kupaca' };
+  const sources = Object.entries(labels).filter(([key]) => d[key])
+    .map(([key, name]) => name + ' ' + formatMoney(d[key]));
+  const sign = d.change < 0 ? '−' : d.change > 0 ? '+' : '';
+  const lines = [
+    (d.partial ? 'Jučer od učitavanja' : 'Jučer') + ' · zarada ' + formatMoney(d.earned) +
+      (sources.length ? ' (' + sources.join(', ') + ')' : ''),
+    'potrošnja ' + formatMoney(d.spent),
+    'nagrade ' + formatMoney(d.rewards),
+  ];
+  if (d.refunds) lines.push('povrati ' + formatMoney(d.refunds));
+  lines.push('promjena salda ' + sign + formatMoney(Math.abs(d.change)));
+  if (morningWages) lines.push('jutrošnje dnevnice ' + formatMoney(morningWages));
+  if (morningRewards) lines.push('jutrošnje nagrade ' + formatMoney(morningRewards));
+  return lines.join(' · ') + '.';
+}
+
 // 3.4 → "3,4"
 export const kgText = (kg) => new Intl.NumberFormat('hr-HR', { maximumFractionDigits: 1 }).format(kg);
 export const days = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'dan' : 'dana'}`;

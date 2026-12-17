@@ -2,7 +2,9 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v64 igriva)
+**Status:** 🚧 u izradi (v65 igriva)
+
+**Jutarnji obračun** u obavijestima na mobitelu prikazuje jučerašnju zaradu po izvorima, potrošnju, povrate, nagrade i promjenu salda. Jutrošnje dnevnice i nagrade prikazane su zasebno i ulaze u novi dan. Na staroj farmi prvi obračun pokriva samo vrijeme od učitavanja.
 
 **Prijenos farme** — U Postavkama odaberi **Preuzmi JSON**. Za nastavak u drugom pregledniku pokreni farmu, odaberi **Uvezi JSON** pa provjeri ime, dan i težinu prije potvrde. **Vrati farmu prije uvoza** vraća posljednju zamijenjenu farmu iz tog preglednika. Za dugotrajnu kopiju sačuvaj datoteku.
 
