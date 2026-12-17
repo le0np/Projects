@@ -1,0 +1,8 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:1400px;height:860px;overflow:hidden;font:13px/1.4 ui-monospace,"JetBrains Mono","DejaVu Sans Mono",monospace;color:#fff}
+body{background:url(bg.png) 0 0/1400px 860px}
+body:before{content:"";position:fixed;inset:0;background:#0b0f14b8}
+svg{display:block}
+.dlg{position:absolute;z-index:1}
+button{font:inherit;cursor:pointer}
+.tag{font-size:11px;letter-spacing:1px}
