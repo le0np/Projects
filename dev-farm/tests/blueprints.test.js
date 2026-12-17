@@ -1,3 +1,4 @@
+import { readBackup, serialize } from '../src/save.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blueprints, filterPlans } from '../src/blueprints.js';
@@ -38,4 +39,26 @@ test('search, affordability and price ordering keep original progress order inta
   const ready = filterPlans(items,'all','ready',false,'');
   assert.deepEqual(ready.slice(0,items.filter(i=>!i.problem).length),items.filter(i=>!i.problem));
   assert.deepEqual(filterPlans(items,'buildings','default',true,'BUNAR').map(i=>i.id),['wellPlan']);
+});
+
+test('tracking survives export, ignores unknown plans and migrates v18', () => {
+  const s = createState();
+  s.trackedPlan = 'up-can';
+  assert.equal(readBackup(serialize(s)).trackedPlan, 'up-can');
+  s.trackedPlan = 'unknown';
+  assert.equal(readBackup(serialize(s)).trackedPlan, null);
+  delete s.trackedPlan;
+  s.version = 18;
+  assert.equal(readBackup(serialize(s)).trackedPlan, null);
+});
+
+test('only a successful craft of the tracked recipe clears it', () => {
+  const s = createState();
+  s.trackedPlan = 'rod';
+  assert.ok(!craft(s, 'rod').ok);
+  assert.ok(craft(s, 'bigCan').ok);
+  assert.equal(s.trackedPlan, 'rod');
+  s.bag[0] = {id:'wood', n:2};
+  assert.ok(craft(s, 'rod').ok);
+  assert.equal(s.trackedPlan, null);
 });

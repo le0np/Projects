@@ -1,3 +1,4 @@
+import { blueprints } from './blueprints.js';
 import { STORY, STORY_JOB, DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
 import { FARMER_OPTIONS, NAME_LIMIT, FAIR, ROADMAP } from "./data.js";
 import { checkRoadmap } from "./sim.js";
@@ -61,7 +62,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -318,6 +319,8 @@ export function deserialize(raw) {
   restoreRoadmap(s, d);
   restoreStory(s, d);
   if (s.roadmap.score !== null) s.fairDifficulty = Object.hasOwn(DIFFICULTY, d.fairDifficulty) ? d.fairDifficulty : s.difficulty;
+  if (d.version >= 19 && typeof d.trackedPlan === 'string' &&
+      blueprints(s).some(i => i.id === d.trackedPlan && i.problem !== 'max')) s.trackedPlan = d.trackedPlan;
   return { state: s, restored: true, migrated: d.version < 10 };
 }
 
@@ -402,7 +405,7 @@ export function readBackup(raw) {
     if (!Number.isInteger(d?.version) || d.version < 15 || d.version > SAVE_VERSION) return null;
     const template = createState();
     for (const [key, value] of Object.entries(template)) {
-      if ((key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
+      if ((key === 'trackedPlan' && d.version < 19) || (key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
       if (!Object.hasOwn(d, key)) return null;
       if (value === null || (key === 'tutorial' && d[key] === null)) continue;
       if (d[key] === null || typeof value !== typeof d[key] || Array.isArray(value) !== Array.isArray(d[key])) return null;

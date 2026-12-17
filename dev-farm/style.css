@@ -616,3 +616,6 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   #desk-detail .diagram { float:right; width:35%; margin:0 0 6px 10px; }
   #desk-detail > button { clear:both; }
 }
+#desk-detail .track-btn { width:auto; margin:0; padding:4px 8px; background:#20497a; color:white; }
+#tracked-plan { display:grid; gap:6px; padding:8px; margin-top:8px; border:1px solid #719ace; background:#1e344c; }
+#tracked-plan .panel-head { gap:6px; margin:0; }
