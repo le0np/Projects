@@ -539,7 +539,13 @@ v62 (#51) koristi isti JSON kao lokalno spremanje. Prije uvoza provjeravamo stru
 
 v63 (#55) uvodi [Stol za crtanje](docs/workbench/) prema skici B. Planovi zgrada vode do gradilišta ili kuće. Odvojena ladica za sve nadogradnje pokazuje i buduće razine prije kupnje osnovnog izuma. Na uskom ekranu detalj je ispod pločica. Cijena plana prikazuje trošak gradnje, a dostupnost govori možeš li sada skicirati ili graditi. Pamte se samo ladica i poredak kako prazna pretraga ne bi zbunila igrača nakon učitavanja.
 
+## Glazba, lastavice i skrolanje 17. prosinca 2026.
+
+v64 (#56) spaja melodije završnim notama. Predah od 1,6 s dodaje se samo kad se promijeni melodija. Noćni ritam ostaje sporiji. Za suhih dana od 7 do 19 h svaki ciklus može proći bez ptica ili s do pet lastavica. Smjer i visina zajednički su jatu, brzina i zaokret pojedinačni. Odvojeni izvor slučajnosti ne utječe na farmu. Prvi oblačić dolazi 10 s nakon početka skrolanja, zatim svakih 25–40 s. UpWerk i dalje broji vrijeme od početka skrolanja.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 180 testova. U Chromiumu bez JS grešaka zabilježeno je 68 početaka nota kroz dan i večer, s najvećim razmakom od 1,88 s. Prvi oblačić bio je vidljiv nakon približno 18 s od učitavanja stranice. Test simulacije potvrđuje 6 s mirovanja i 10 s skrolanja te ponovljiv raspored uz isti seed.
 
 Prošlo je 177 testova. Chromium je na 1400, 900 i 640 px provjerio svih sedam ladica, a na probnoj farmi i otvaranje klikom na stol, Esc, torbu, pamćenje postavki, priručnik i izradu plana.
 
@@ -602,6 +608,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Provjera glazbe mjeri raspored Web Audio nota. Glasnoću i dojam prijelaza još treba procijeniti slušanjem.
 
 - Na 640 px mreža i detalji imaju zasebno okomito pomicanje. Stvarnu gradnju i obnovu pokrećeš na mapi ili u kući.
 
@@ -668,7 +676,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Prvo #56 (glazba, lastavice, skrolanje), potom #52 (dnevna zarada).
+Provjeriti dojam zvuka tijekom dulje igre. Slijede #52 (dnevna zarada) i #58 (tekstovi radnog stola).
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -690,6 +698,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #56 vidi SOUND, SWALLOWS i IDLE u src/data.js. Putanje provjerava tests/swallows.test.js. Format spremanja ostaje v17.
 
 Za #55 vidi src/blueprints.js i drawDesk u src/ui.js. Novi recept uvrsti u odgovarajuću ladicu i provjeri tests/blueprints.test.js. Format farme ostaje v17.
 

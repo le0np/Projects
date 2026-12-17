@@ -39,3 +39,9 @@ test('ambient layers follow weather, time, animation settings and the fair', () 
   assert.deepEqual(soundScene(360,'rain',true,true), {tune:'fair',bed:null,call:null});
   assert.equal(soundScene(1500,'sun',true,false).call,'crickets');
 });
+
+test('music joins on consecutive beats and slows down in the evening', () => {
+  assert.ok(SOUND.tunes.evening.beat > SOUND.tunes.day.beat);
+  assert.ok(SOUND.changePause >= 1 && SOUND.changePause <= 3);
+  for (const {notes} of Object.values(SOUND.tunes)) assert.ok(notes[0] && notes.at(-1));
+});

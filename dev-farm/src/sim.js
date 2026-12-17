@@ -2763,7 +2763,7 @@ export function checkRoadmap(s, events = [], migrating = false) {
 
 // Only live, visible frames call this clock. Keep it independent of farm RNG and skip().
 export function idleSession() {
-  return { elapsed: 0, next: IDLE.delay, day: 0 };
+  return { elapsed: 0, next: IDLE.delay + IDLE.firstPost, day: 0 };
 }
 
 export function scrollPhone(s, session, dt, canSpeak = true) {

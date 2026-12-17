@@ -2,13 +2,13 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v63 igriva)
+**Status:** 🚧 u izradi (v64 igriva)
 
 **Prijenos farme** — U Postavkama odaberi **Preuzmi JSON**. Za nastavak u drugom pregledniku pokreni farmu, odaberi **Uvezi JSON** pa provjeri ime, dan i težinu prije potvrde. **Vrati farmu prije uvoza** vraća posljednju zamijenjenu farmu iz tog preglednika. Za dugotrajnu kopiju sačuvaj datoteku.
 
 Na novoj farmi kartica **Prvi dan** vodi te do sjemena u kući, prve sadnje i zalijevanja. Klikni naslov za sklapanje ili **Preskoči** za trajno skrivanje. Kiša zalijeva umjesto tebe.
 
-Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
+Za suha dana povremeno preleti do pet lastavica. Jata mijenjaju smjer, visinu i brzinu, a poneka ptica zakruži. Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 
 ## Pokretanje
 
@@ -26,9 +26,9 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 **Poruke 💬.** U 8 i 16 h na mobitel može stići po jedna poruka. Marko, Iva, mama, djed Stipe i Borna komentiraju napredak. Nakon trećeg sprinta Marko nudi 200 zl za dvije smjene po dva sata različitih dana. Prihvaćanjem krećeš prema laptopu ako si slobodan. Drugu smjenu pokreni iz Poruka idući dan ili kasnije. Prekinutu smjenu nastavi u Poslovima. Odbijanje vraća do 5 energije. Odgovor je dobrovoljan. Nakon povratka sa sajma nastavi igrati za završne poruke.
 
-**Pauza za mobitel.** Nakon šest sekundi mirovanja farmer čita objave. Klikom prekidaš skrolanje. Svaka minuta skrolanja daje 15 % šanse za dodatnu ponudu na UpWerku, najviše jednu dnevno. Prihvati je pod Mobitel → Poslovi i odradi sat vremena za 3 zl. Skrolanje možeš isključiti u postavkama.
+**Pauza za mobitel.** Nakon šest sekundi mirovanja farmer čita objave. Prvi oblačić stiže nakon deset sekundi skrolanja, a sljedeći svakih 25–40 sekundi. Klikom prekidaš skrolanje. Svaka minuta skrolanja daje 15 % šanse za dodatnu ponudu na UpWerku, najviše jednu dnevno. Prihvati je pod Mobitel → Poslovi i odradi sat vremena za 3 zl. Skrolanje možeš isključiti u postavkama.
 
-**Zvuk.** Nakon prvog klika ili pritiska tipke Web Audio stvara glazbu, efekte i ambijent bez dodatnih datoteka. U ⚙ → Zvuk promijeni glasnoće ili isključi sve tipkom N. Prečac je promjenjiv u rasporedu tipki. Odabir se pamti u pregledniku. Skrivena kartica je tiha. Isključivanje animacija okoliša utišava vjetar. Glazba ima stanke i mijenja se navečer i na sajmu.
+**Zvuk.** Nakon prvog klika ili pritiska tipke Web Audio stvara glazbu, efekte i ambijent bez dodatnih datoteka. U ⚙ → Zvuk promijeni glasnoće ili isključi sve tipkom N. Prečac je promjenjiv u rasporedu tipki. Odabir se pamti u pregledniku. Skrivena kartica je tiha. Isključivanje animacija okoliša utišava vjetar. Glazba se ponavlja bez stanke. Kratki predah čuje se pri promjeni melodije navečer i na sajmu. Noćni tempo je sporiji.
 
 **Novi farmer.** Upiši ime od 1 do 16 znakova i strelicama odaberi frizuru, boju kose, odjeću i šešir. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“. „Kreni na farmu“ pokreće prvi dan. Stare farme zadržavaju izvorni izgled i dobivaju ime Dev. Promjene su dostupne u ⚙ → Izgled farmera.
 

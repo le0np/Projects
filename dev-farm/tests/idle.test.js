@@ -7,7 +7,9 @@ import { serialize, deserialize } from '../src/save.js';
 test('idle clock excludes movement, fishing, jobs, town, the fair and skipped time', () => {
   const s = createState(), session = idleSession();
   assert.ok(!scrollPhone(s, session, 5).scrolling);
-  assert.ok(scrollPhone(s, session, 1).post);
+  const start = scrollPhone(s, session, 1);
+  assert.ok(start.scrolling && !start.post);
+  assert.ok(scrollPhone(s, session, IDLE.firstPost).post);
   for (const [target,key,value] of [[s.farmer,'busy',{what:'fish'}], [s.farmer,'path',[{}]],
     [s.farmer,'job',{}], [s.market.trips,'farmer',{}], [s.roadmap,'pending',true]]) {
     const old = target[key];
@@ -17,7 +19,7 @@ test('idle clock excludes movement, fishing, jobs, town, the fair and skipped ti
     assert.ok(!scrollPhone(s, session, 5).scrolling);
   }
   advance(s, 120);
-  assert.equal(s.scrolling.seconds, 0);
+  assert.equal(s.scrolling.seconds, IDLE.firstPost);
   assert.equal(s.gigs.offers.length, 0);
 });
 
@@ -34,7 +36,7 @@ test('seeded feed exhausts eligible posts without disturbing farm RNG or urgent 
     assert.ok(posts.every(Boolean));
     assert.ok(posts.some(p => p.includes(s.farmer.name + ',')));
     assert.equal(s.rng, rng);
-    assert.notEqual(scrollPhone(s,session,12).post,posts.at(-1));
+    assert.notEqual(scrollPhone(s,session,IDLE.interval[1]).post,posts.at(-1));
     return posts;
   }
   assert.deepEqual(read(),read());
@@ -68,4 +70,22 @@ test('v11 retains the farmer and receives an empty feed history', () => {
   assert.deepEqual(state.scrolling.seen,[]);
   assert.equal(state.scrolling.offered,0);
   assert.equal(state.version, 17);
+});
+
+test('first post follows ten seconds of scrolling, then seeded gaps of 25–40 seconds', () => {
+  function timings(seed) {
+    const s = createState(seed), session = idleSession(), times = [];
+    for (let tick = 1; tick <= 1200; tick++) {
+      if (scrollPhone(s, session, 0.25).post) times.push(tick / 4);
+    }
+    assert.equal(times[0], 16);
+    assert.ok(times.length >= 8);
+    for (let i = 1; i < times.length; i++) {
+      const gap = times[i] - times[i - 1];
+      assert.ok(gap >= 25 && gap <= 40);
+    }
+    return times;
+  }
+  assert.deepEqual(timings(23), timings(23));
+  assert.notDeepEqual(timings(23), timings(42));
 });
