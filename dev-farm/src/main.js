@@ -68,6 +68,7 @@ const ui = createUI({
   onPlaceItem, onRemoveMode, onFulfill, onSellBack, onAdopt, onNotifySetting, onBuildOnline, onPack, onGoPost,
   onClosePanel: closePanel,
   onChange: refresh,
+  onTrack(id) { state.trackedPlan = id; save(); refresh(); },
 });
 
 let creating = false;

@@ -379,7 +379,9 @@ test('watering uses the can; the pond refills it, the well only once it is built
 
   s.water = 0;
   s.money = zl(500);
+  s.trackedPlan = 'wellPlan';
   assert.ok(craft(s, 'wellPlan').ok);
+  assert.equal(s.trackedPlan, 'wellPlan');
   assert.ok(!s.upgrades.well, 'the workbench only sketches the plan');
   assert.ok(walkTo(s, 15, 6).events.some((e) => e.reason === 'nomats'), 'stone and wood are needed');
   addItem(s.bag, 'wood', 6);
@@ -387,6 +389,7 @@ test('watering uses the can; the pond refills it, the well only once it is built
   assert.ok(walkTo(s, 15, 6).events.some((e) => e.type === 'buildstart'));
   assert.ok(advance(s, 7).some((e) => e.type === 'built'));
   assert.ok(s.upgrades.well);
+  assert.equal(s.trackedPlan, null);
   assert.equal(s.money, zl(350));
   assert.equal(matCount(s, 'stone') + matCount(s, 'wood'), 0, 'materials used up');
   walkTo(s, 15, 6);

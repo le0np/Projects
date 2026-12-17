@@ -551,7 +551,13 @@ v65 (#52) prati pet izvora prihoda, povrate, nagrade i potrošnju u srebrenjacim
 
 v66 (#58) razdvaja cijenu gradnje od zaglavlja količina. Nazivi dolaze iz tablica materijala i alata. Stavke s istim izvorom dijele jedan redak pod „Gdje naći“. Na uskom ekranu mreža ima obrub i pomiče se po redovima. [Snimke](docs/workbench/#detalji-nakon-dorade-58).
 
+## Praćenje nacrta 17. prosinca 2026.
+
+v67 (#63) dodaje Prati u detalj nacrta. Torba iznova računa potrebe iz istih podataka kao radni stol. Spremamo samo oznaku odabranog nacrta. Skiciranje plana zadržava praćenje do završetka gradnje. Kod ponovljivih radnji praćenje završava nakon prvog uspjeha, a kod navodnjavanja nakon postavljanja prskalice.
+
 ## Zadnja automatizirana provjera
+
+Prošla su 184 testa. Chromium bez JS grešaka provjerio je skiciranje bunara, zamjenu nacrta pecaljkom, učitavanje, osvježenje nakon dodavanja drva i automatski prestanak praćenja nakon izrade na 640 px.
 
 Prošla su 182 testa. Chromium bez JS grešaka provjerio je nazive i izvore na 1400 × 900, 640 × 900 i 640 × 760, uključujući vidljivost oznake ZAKLJUČANO nakon pomicanja.
 
@@ -620,6 +626,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Prati se jedan nacrt. Materijali u škrinji ne broje se dok ih ne prebaciš u torbu.
 
 - Pri širini od 640 px vidi se jedan red nacrta odjednom. Za dulje popise koristi ladice i tražilicu.
 
@@ -692,7 +700,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Sljedeći zadatak prema odluci PM-a.
+Provjeriti dojam zvuka tijekom dulje igre. Slijedi #64, povijest dnevnih obračuna.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -714,6 +722,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Spremanje v19 dodaje trackedPlan. Starije farme počinju bez odabira. Za nove vrste nacrta poveži uspješnu radnju s finishPlan u src/sim.js.
 
 Za #58 vidi sourceHints u src/ui.js i pravila za #desk-grid u style.css. Spremanje ostaje v18.
 

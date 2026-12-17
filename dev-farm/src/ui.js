@@ -720,7 +720,37 @@ export function createUI(cb) {
   }
 
   // ---- bag
+  function trackedPlan(s) {
+    const box = $('tracked-plan');
+    box.hidden = !s.trackedPlan;
+    if (box.hidden || !bagShown()) return;
+    const sig = JSON.stringify([s.trackedPlan, s.money, s.bag, s.upgrades, s.coop.built,
+      s.energy, s.levels, s.fieldOpen, s.sprinklers.length, s.difficulty]);
+    renderIfChanged(box, sig, () => {
+      const plan = blueprints(s).find(i => i.id === s.trackedPlan);
+      if (!plan) return [];
+      const { name, cost, problem, building, planned, line, r } = plan;
+      const head = el('div', 'panel-head');
+      head.append(el('strong', '', 'Pratim · ' + name), button('Ukloni', () => cb.onTrack(null)));
+      let hint = '';
+      if (problem === 'requires') {
+        const key = r?.requires ?? UPGRADES[line]?.of;
+        const prerequisite = BUILDINGS[key]?.name ?? RECIPES.find(item => item.id === key)?.name ?? 'pumpa';
+        hint = 'Prvo → ' + prerequisite;
+      } else if (building && !planned) hint = 'Najprije skiciraj besplatan plan.';
+      else if (problem === 'bagfull') hint = 'Oslobodi mjesto u torbi.';
+      else if (plan.fruits) hint = plan.fruits.length ? 'Plod je spreman za preradu.' : 'Trebaš plod u torbi.';
+      else if (!problem) hint = building ? 'Spremno za gradnju.' : 'Spremno na radnom stolu.';
+      if (plan.id === 'water') {
+        hint = { nowell: 'Sagradi bunar.', nopump: 'Montiraj pumpu na bunar.', pumpfull: 'Nadogradi pumpu.',
+          nosprinkler: 'Nabavi prskalicu.', nohose: 'Trebaš još crijeva za prskalicu.' }[irrigationMissing(s)] ?? 'Postavi prskalicu.';
+      }
+      return [head, ...needChips(s, cost), ...(hint ? [el('div','',hint)] : [])];
+    });
+  }
+
   function bag(s) {
+    trackedPlan(s);
     const loading = ui.panel === 'market' && s.market.van && !s.market.trips.van; // loading the van
     const transfer = ui.panel === 'chest' || ui.panel === 'stand' || ui.panel === 'coop' || loading;
     const sig = JSON.stringify([s.bag, ui.selected, ui.panel, loading]);
@@ -870,7 +900,7 @@ export function createUI(cb) {
     } else if (ui.panel === 'market') {
       marketPanel(s, head);
     } else if (ui.panel === 'workbench') {
-      const sig = JSON.stringify([s.money, s.bag, s.upgrades, s.levels, s.tank, s.fieldOpen,
+      const sig = JSON.stringify([s.trackedPlan, s.money, s.bag, s.upgrades, s.levels, s.tank, s.fieldOpen,
         s.coop.built, s.sprinklers, s.energy, s.roadmap.tasks, s.roadmap.sprints, s.difficulty]);
       if (!desk.open) {
         desk.showModal();
@@ -949,7 +979,14 @@ export function createUI(cb) {
     selected = active.id;
     const {name, sketch, r, building, planned, line, fruits, f, needs, problem} = active;
     const art = diagram(SKETCH[sketch] ?? sketch);
-    detail.replaceChildren(el('small','','DETALJ NACRTA'), el('h2','',name), art);
+    const heading = el('div','panel-head');
+    heading.append(el('small','','DETALJ NACRTA'));
+    if (problem !== 'max') {
+      const tracking = s.trackedPlan === active.id;
+      heading.append(button(tracking ? 'Prestani pratiti' : 'Prati',
+        () => cb.onTrack(tracking ? null : active.id), {cls:'track-btn'}));
+    }
+    detail.replaceChildren(heading, el('h2','',name), art);
     if (line) {
       detail.append(el('p','', 'Za ' + (RECIPES.find(v=>v.id === sketch)?.name ?? BUILDINGS[sketch]?.name ??
         (sketch === 'field' ? 'polje' : 'navodnjavanje'))), upgradeLine(s, line, false));
@@ -1001,7 +1038,7 @@ export function createUI(cb) {
     if (['coins','nomats'].includes(problem) && !planned) {
       const missing = needs.filter(n=>!n.ok).map(n => n.what === 'money' ? formatMoney(n.need - n.have) :
         (n.need - n.have) + ' ' + NEED_LABEL[n.what]);
-      const action = detail.querySelector('button');
+      const action = detail.querySelector('button:not(.track-btn)');
       if (action) action.textContent = 'Fali ' + missing.join(' i ');
     }
   }

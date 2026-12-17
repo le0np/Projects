@@ -67,6 +67,7 @@ function baseState(seed, difficulty) {
     clock: DAY_START,
     difficulty,
     money: zl(DIFFICULTY[difficulty].start), // srebrenjaci
+    trackedPlan: null,
     daily: newLedger(),
     totalSpent: 0, earningsBaseline: null,
     totalEarned: 0, // srebrenjaci
@@ -183,6 +184,7 @@ export function buyPlot(s, f = 'a', events = []) {
   pay(s, price);
   s.fieldOpen[f]++;
   const [x, y] = xy(i);
+  finishPlan(s, 'plot-' + f);
   events.push({ type: 'plotbought', field: f, x, y, price, open: s.fieldOpen[f] });
   return { ok: true };
 }
@@ -1032,6 +1034,7 @@ function placeSprinkler(s, x, y, events) {
   if (missing) return fail(events, missing, { hose: countWhere(s.bag, (id) => id === 'hose') });
   takeWhere(s.bag, (id) => id === 'sprinkler', 1);
   takeWhere(s.bag, (id) => id === 'hose', HOSE_PER_SPRINKLER);
+  finishPlan(s, 'water');
   s.sprinklers.push({ x, y });
   events.push({ type: 'placed', x, y });
   return { ok: true };
@@ -1189,6 +1192,10 @@ export function canCraft(s, id) {
   return null;
 }
 
+function finishPlan(s, id) {
+  if (s.trackedPlan === id) s.trackedPlan = null;
+}
+
 export function craft(s, id, events = []) {
   const problem = canCraft(s, id);
   if (problem) return fail(events, problem, { recipe: id });
@@ -1199,6 +1206,7 @@ export function craft(s, id, events = []) {
   if (r.once) s.upgrades[r.once] = true;
   if (r.once === 'bigCan') s.water = canSize(s);
   if (r.once === 'field2') s.fieldOpen.b = Math.max(s.fieldOpen.b, FIELD_PLOTS.start);
+  if (!Object.values(BUILDINGS).some(b => b.plan === id)) finishPlan(s, id);
   events.push({ type: 'craft', recipe: id });
   return { ok: true };
 }
@@ -1226,6 +1234,7 @@ export function upgrade(s, line, events = []) {
   if (problem) return fail(events, problem, { line, mats: step, need: step && zl(adjusted(s, 'cost', step.price)) });
   pay(s, zl(adjusted(s, 'cost', step.price)));
   useMats(s, step);
+  finishPlan(s, 'up-' + line);
   s.levels[line]++;
   if (line === 'can') s.water = canSize(s);
   if (line === 'coldSize') while (s.chest.length < chestSize(s)) s.chest.push(null);
@@ -1263,6 +1272,7 @@ export function extractSeeds(s, slot, events = []) {
   const [lo, hi] = SEEDS_FROM_FRUIT;
   const n = lo + Math.floor(rand(s) * (hi - lo + 1));
   s.seeds[p.crop] += n;
+  finishPlan(s, 'seeds');
   events.push({ type: 'extracted', crop: p.crop, n });
   return { ok: true, n };
 }
@@ -1285,6 +1295,7 @@ export function makeCompost(s, slot, events = []) {
     return fail(events, 'bagfull');
   }
   addItem(s.bag, fertId(tier), FERT_DOSES);
+  finishPlan(s, 'seeds');
   events.push({ type: 'composted', crop: p.crop, from: p.tier, tier, doses: FERT_DOSES });
   return { ok: true, tier };
 }
@@ -2568,6 +2579,7 @@ function build(s, dt, events) {
     s.energy -= adjusted(s, 'energy', bld.energy);
     if (b.what === 'coop') s.coop.built = true;
     else s.upgrades[b.what] = true;
+    finishPlan(s, bld.plan);
     events.push({ type: 'built', what: b.what });
     return;
   }
