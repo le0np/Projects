@@ -2384,6 +2384,7 @@ test('packer: hired at the parcel box, packs the morning orders from the chest b
   s.online.orders = [];
   const before = s.money;
   const quiet = nextDay(s);
+  assert.equal(s.ledgers.reduce((sum, d) => sum + d.spent, 0), summary.morningWages);
   assert.ok(!quiet.some((e) => e.type === 'packerdone'));
   assert.equal(s.money, before);
   // not enough money for her wage: she does not pack

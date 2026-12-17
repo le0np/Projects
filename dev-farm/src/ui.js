@@ -1,6 +1,6 @@
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { houseLevel, coffeeEnergy } from './sim.js';
+import { ledgerTotals, houseLevel, coffeeEnergy } from './sim.js';
 import { STORY, STORY_JOB, CONTACTS, RENOVATIONS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
@@ -33,13 +33,13 @@ export function formatMoney(sr) {
   if (!gold) return `${silver} sr`;
   return silver ? `${numberFormat.format(gold)} zl ${silver} sr` : `${numberFormat.format(gold)} zl`;
 }
-export function dailyReport({ yesterday: d, morningWages, morningRewards }) {
+export function dailyReport({ yesterday: d, morningWages, morningRewards }, label = 'Jučer') {
   const labels = { stand: 'štand', market: 'tržnica', jobs: 'poslovi', online: 'web shop', requests: 'narudžbe kupaca' };
   const sources = Object.entries(labels).filter(([key]) => d[key])
     .map(([key, name]) => name + ' ' + formatMoney(d[key]));
   const sign = d.change < 0 ? '−' : d.change > 0 ? '+' : '';
   const lines = [
-    (d.partial ? 'Jučer od učitavanja' : 'Jučer') + ' · zarada ' + formatMoney(d.earned) +
+    (d.partial ? label + ' od učitavanja' : label) + ' · zarada ' + formatMoney(d.earned) +
       (sources.length ? ' (' + sources.join(', ') + ')' : ''),
     'potrošnja ' + formatMoney(d.spent),
     'nagrade ' + formatMoney(d.rewards),
@@ -1314,6 +1314,24 @@ export function createUI(cb) {
     });
   }
 
+  function ledgerHistory(s) {
+    const box = $('phone-ledgers');
+    renderIfChanged(box, JSON.stringify(s.ledgers), () => {
+      const title = el('h3', '', 'Dnevni obračuni');
+      if (!s.ledgers.length) return [title, el('p', '', 'Prvi obračun stiže nakon spavanja.')];
+      return [title, ...s.ledgers.map((row, i) => {
+        const d = ledgerTotals(row);
+        const card = el('details');
+        card.open = i === 0;
+        const head = el('summary', '', 'Dan ' + d.day);
+        const sign = d.change < 0 ? '−' : d.change > 0 ? '+' : '';
+        head.append(el('span', d.change < 0 ? 'loss' : 'gain', sign + formatMoney(Math.abs(d.change))));
+        card.append(head, el('p', 'small', dailyReport({ yesterday: d }, 'Dan ' + d.day)));
+        return card;
+      })];
+    });
+  }
+
   function phone(s) {
     ui.clock = s.clock;
     els.phone.hidden = !ui.phoneOpen;
@@ -1336,6 +1354,8 @@ export function createUI(cb) {
     if (!ui.phoneOpen) return;
     setText(els.phoneTime, formatClock(s.clock));
     for (const tab of document.querySelectorAll('.phone-tabs button')) tab.classList.toggle('active', tab.dataset.tab === ui.phoneTab);
+    $('phone-ledgers').hidden = ui.phoneTab !== 'ledgers';
+    if (ui.phoneTab === 'ledgers') ledgerHistory(s);
     els.feed.hidden = ui.phoneTab !== 'feed';
     els.shopTab.hidden = ui.phoneTab !== 'shop';
     els.gigsTab.hidden = ui.phoneTab !== 'gigs';

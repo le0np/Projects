@@ -4,7 +4,7 @@ import { STORY, STORY_JOB, DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
 // Functions mutate the state object and push what happened into an `events` array.
 
 import {
-  SAVE_VERSION, MAX_ENERGY, BAG_SIZE, CHEST_SIZE, STAND_SIZE, STACK_MAX, zl,
+  SAVE_VERSION, LEDGER_DAYS, MAX_ENERGY, BAG_SIZE, CHEST_SIZE, STAND_SIZE, STACK_MAX, zl,
   GAME_MIN_PER_SEC, DAY_START, NIGHT_START, PASS_OUT, SLEEP_FROM, SHOP_OPEN, SHOP_CLOSE,
   WALK_SPEED, NPC_SPEED, DRONE_COOLDOWN, DRY_RATE,
   CAN_SIZE, UPGRADES, TANK_SIZE, ENERGY_COST, WORK_SECONDS, COFFEE, EAT_ENERGY,
@@ -69,6 +69,7 @@ function baseState(seed, difficulty) {
     money: zl(DIFFICULTY[difficulty].start), // srebrenjaci
     trackedPlan: null,
     daily: newLedger(),
+    ledgers: [],
     totalSpent: 0, earningsBaseline: null,
     totalEarned: 0, // srebrenjaci
     energy: MAX_ENERGY,
@@ -333,12 +334,18 @@ function newLedger() {
     spent: 0, refunds: 0, rewards: 0, partial: false };
 }
 
-function closeLedger(s) {
-  const ledger = s.daily;
+export function ledgerTotals(ledger) {
   const earned = ledger.stand + ledger.market + ledger.jobs + ledger.online + ledger.requests;
   const change = earned + ledger.refunds + ledger.rewards - ledger.spent;
-  s.daily = newLedger();
   return { ...ledger, earned, change };
+}
+
+function closeLedger(s) {
+  const entry = { ...s.daily, day: s.day };
+  s.ledgers.unshift(entry);
+  if (s.ledgers.length > LEDGER_DAYS) s.ledgers.pop();
+  s.daily = newLedger();
+  return ledgerTotals(entry);
 }
 
 function pay(s, amount) {

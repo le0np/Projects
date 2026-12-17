@@ -555,7 +555,13 @@ v66 (#58) razdvaja cijenu gradnje od zaglavlja količina. Nazivi dolaze iz tabli
 
 v67 (#63) dodaje Prati u detalj nacrta. Torba iznova računa potrebe iz istih podataka kao radni stol. Spremamo samo oznaku odabranog nacrta. Skiciranje plana zadržava praćenje do završetka gradnje. Kod ponovljivih radnji praćenje završava nakon prvog uspjeha, a kod navodnjavanja nakon postavljanja prskalice.
 
+## Povijest obračuna 17. prosinca 2026.
+
+v68 (#64) dodaje karticu 📊 Obračuni. Najnoviji dan je otvoren, ostale igrač može proširiti za usporedbu. Spremamo iznose po izvorima, a zbrojeve računamo kao za jutarnju obavijest. Povijest nastaje prije jutarnjih dnevnica pa se svaka dnevnica uračuna samo u dan isplate.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 186 testova uključujući v18, v19, JSON kopiju i dnevnice. Chromium je nakon devet dana i ponovnog učitavanja prikazao dane 9 do 3 bez JS grešaka i bez vodoravnog rezanja na 1400, 900 i 640 px.
 
 Prošla su 184 testa. Chromium bez JS grešaka provjerio je skiciranje bunara, zamjenu nacrta pecaljkom, učitavanje, osvježenje nakon dodavanja drva i automatski prestanak praćenja nakon izrade na 640 px.
 
@@ -626,6 +632,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Tekući dan ulazi u povijest nakon spavanja. Za ranije verzije nema podataka o zaključenim danima.
 
 - Prati se jedan nacrt. Materijali u škrinji ne broje se dok ih ne prebaciš u torbu.
 
@@ -700,7 +708,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Slijedi #64, povijest dnevnih obračuna.
+Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -722,6 +730,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Spremanje v20 uvodi ledgers. Zadržava se LEDGER_DAYS dana. V18 i v19 prenose obračun u tijeku bez dodavanja prošlih dana.
 
 Spremanje v19 dodaje trackedPlan. Starije farme počinju bez odabira. Za nove vrste nacrta poveži uspješnu radnju s finishPlan u src/sim.js.
 
