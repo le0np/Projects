@@ -9,7 +9,7 @@ import {
   chestSize, hensMax, feederCap, hiveCap, levelValue, goodById, channelById, orderPay,
 } from './sim.js';
 import {
-  SHOP_ITEMS, CROPS, SAVE_VERSION, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
+  SHOP_ITEMS, CROPS, SAVE_VERSION, LEDGER_DAYS, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
   REQUESTS, HIVES, DECOR, PETS, ONLINE, REPUTATION,
 } from './data.js';
 import { W, H, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER } from './world.js';
@@ -62,7 +62,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -77,6 +77,18 @@ export function deserialize(raw) {
     if (key !== 'partial' && d.version >= 18) s.daily[key] = int(d.daily?.[key], 0, big, 0);
   }
   s.daily.partial = d.version < 18 || !d.daily || d.daily.partial === true;
+  if (d.version >= 20 && Array.isArray(d.ledgers)) {
+    const amounts = Object.keys(s.daily).filter(key => key !== 'partial');
+    let before = s.day;
+    for (const row of d.ledgers.slice(0, LEDGER_DAYS)) {
+      if (!Number.isInteger(row?.day) || row.day < Math.max(1, s.day - LEDGER_DAYS) || row.day >= before ||
+          !amounts.every(key => Number.isSafeInteger(row[key]) && row[key] >= 0)) continue;
+      const entry = { day: row.day, partial: row.partial === true };
+      for (const key of amounts) entry[key] = row[key];
+      s.ledgers.push(entry);
+      before = row.day;
+    }
+  }
   s.totalSpent = d.version >= 14 ? int(d.totalSpent, 0, big, 0) : 0;
   s.earningsBaseline = d.version < 14 ? s.totalEarned :
     d.earningsBaseline == null ? null : int(d.earningsBaseline, 0, s.totalEarned, 0);
@@ -405,7 +417,7 @@ export function readBackup(raw) {
     if (!Number.isInteger(d?.version) || d.version < 15 || d.version > SAVE_VERSION) return null;
     const template = createState();
     for (const [key, value] of Object.entries(template)) {
-      if ((key === 'trackedPlan' && d.version < 19) || (key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
+      if ((key === 'ledgers' && d.version < 20) || (key === 'trackedPlan' && d.version < 19) || (key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
       if (!Object.hasOwn(d, key)) return null;
       if (value === null || (key === 'tutorial' && d[key] === null)) continue;
       if (d[key] === null || typeof value !== typeof d[key] || Array.isArray(value) !== Array.isArray(d[key])) return null;

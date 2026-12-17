@@ -315,7 +315,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .phone-top { display: flex; justify-content: space-between; padding: 2px 10px 8px; font-size: 11px; color: var(--muted); }
 .phone-title { color: var(--text); font-weight: 700; }
 /* four equal tabs that always fit the phone; badges sit on the corner and never widen a tab */
-.phone-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 4px 0 6px; }
+.phone-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 4px 0 6px; }
 .phone-tabs button { position: relative; min-width: 0; padding: 6px 2px; background: #1d1f23; border: 1px solid transparent; border-radius: 8px; font-size: 11px; }
 .phone-tabs .tab-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone-tabs .badge { position: absolute; top: -6px; right: -3px; z-index: 1; }
@@ -619,3 +619,10 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #desk-detail .track-btn { width:auto; margin:0; padding:4px 8px; background:#20497a; color:white; }
 #tracked-plan { display:grid; gap:6px; padding:8px; margin-top:8px; border:1px solid #719ace; background:#1e344c; }
 #tracked-plan .panel-head { gap:6px; margin:0; }
+
+#phone-ledgers details { padding:8px; border-bottom:1px solid var(--line); }
+#phone-ledgers summary { cursor:pointer; font-weight:bold; }
+#phone-ledgers summary > span { float:right; }
+#phone-ledgers .loss { color:#ffaaa0; }
+#phone-ledgers .gain { color:#96e8ae; }
+#phone-ledgers p { line-height:1.5; margin:6px 0; }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, answerStory, advance } from '../src/sim.js';
+import { createState, answerStory, advance, sleep, ledgerTotals } from '../src/sim.js';
 import { serialize, readBackup, replaceFarm, PREVIOUS_KEY, SAVE_KEY } from '../src/save.js';
 
 test('v15 imports without inventing messages or starting the tutorial', () => {
@@ -48,5 +48,40 @@ test('replacement writes the previous farm first and stops on storage failure', 
     assert.equal(data.get(SAVE_KEY), serialize(fail ? s : next));
     if (fail !== PREVIOUS_KEY) assert.equal(data.get(PREVIOUS_KEY), serialize(s));
     assert.equal(readBackup(data.get(SAVE_KEY)).tutorial, fail ? 'pending' : null);
+  }
+});
+
+
+test('only the seven latest closed days survive backup, newest first', () => {
+  const s = createState();
+  for (let day = 1; day <= 9; day++) {
+    Object.assign(s.daily, {stand: day, market: 10, jobs: 15, online: 5, requests: 3,
+      spent: 60, refunds: 7, rewards: 2});
+    s.clock = 1200;
+    sleep(s);
+  }
+  const t = readBackup(serialize(s));
+  assert.deepEqual(t.ledgers.map(d => d.day), [9,8,7,6,5,4,3]);
+  assert.deepEqual(t.ledgers, s.ledgers);
+  assert.equal(ledgerTotals(t.ledgers[0]).earned, 42);
+  assert.equal(ledgerTotals(t.ledgers[0]).change, -9);
+  assert.equal(t.daily.spent, 0);
+});
+
+test('pre-history backups keep the open day without fabricating closed days', () => {
+  for (const version of [18,19]) {
+    const s = createState();
+    s.version = version;
+    s.day = 22;
+    s.daily.spent = 405;
+    delete s.ledgers;
+    if (version === 18) delete s.trackedPlan;
+    const t = readBackup(serialize(s));
+    assert.deepEqual(t.ledgers, []);
+    t.clock = 1200;
+    sleep(t);
+    assert.equal(t.ledgers.length, 1);
+    assert.equal(t.ledgers[0].day, 22);
+    assert.equal(t.ledgers[0].spent, 405);
   }
 });
