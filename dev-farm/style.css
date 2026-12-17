@@ -27,20 +27,6 @@ body {
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 
-/* ---------- top bar */
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--line);
-  background: var(--card);
-}
-.brand { font-weight: 700; }
-.brand .user { color: var(--green); }
-.brand .path { color: var(--blue); }
 .settings-wrap { position: relative; }
 .settings-btn { padding: 2px 8px; background: transparent; border: 1px solid var(--line); border-radius: 6px; font-size: 16px; }
 .settings {
@@ -259,14 +245,14 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 @keyframes pop { from { transform: translate(-50%, calc(-100% - 4px)) scale(.9); } }
 
 .map-buttons { position: absolute; z-index: 4; top: 8px; right: 8px; display: grid; gap: 4px; }
-.map-buttons button {
+.map-buttons > button {
   width: 34px; height: 34px;
   background: rgba(30, 31, 34, .85); color: var(--text);
   border: 1px solid var(--line); border-radius: 6px;
   font-size: 18px; font-weight: 700; line-height: 1;
 }
-.map-buttons button:hover:not(:disabled) { background: #2f3b30; }
-.map-buttons button:disabled { opacity: .35; }
+.map-buttons > button:hover:not(:disabled) { background: #2f3b30; }
+.map-buttons > button:disabled { opacity: .35; }
 .map-buttons .map-btn { position: relative; width: 44px; height: 44px; margin-top: 6px; padding: 0; }
 .map-buttons .map-btn + .map-btn { margin-top: 0; }
 .map-buttons .map-btn img { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }

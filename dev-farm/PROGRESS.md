@@ -559,7 +559,13 @@ v67 (#63) dodaje Prati u detalj nacrta. Torba iznova računa potrebe iz istih po
 
 v68 (#64) dodaje karticu 📊 Obračuni. Najnoviji dan je otvoren, ostale igrač može proširiti za usporedbu. Spremamo iznose po izvorima, a zbrojeve računamo kao za jutarnju obavijest. Povijest nastaje prije jutarnjih dnevnica pa se svaka dnevnica uračuna samo u dan isplate.
 
+## Drveni okvir AD1 18. prosinca 2026.
+
+v69 (#69) prenosi podatke s gornje trake na papiriće, postavke uz desni rub, a alate u sanduke. Izbor sjemena i gnojiva otvara se klikom na sanduk, skupni posao strelicom. Zadnje dvije poruke ostaju na papiru, a pogreške se i dalje prikazuju preko mape. [Snimke prije i poslije](docs/frame/). Lokalni Pixelify Sans ima priloženu licencu OFL.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 186 testova. Chromium bez JS grešaka provjerio je prvi dan, položaj farmera na rubovima, svih sedam sanduka, izbor sjemena, skupni izbornik, prečac, zum, postavke, torbu, mobitel i poruke. Snimljeni su dan i noć na 1400 × 860, dan na 1024 × 700 i zlatni sat na 1920 × 1080.
 
 Prošlo je 186 testova uključujući v18, v19, JSON kopiju i dnevnice. Chromium je nakon devet dana i ponovnog učitavanja prikazao dane 9 do 3 bez JS grešaka i bez vodoravnog rezanja na 1400, 900 i 640 px.
 
@@ -632,6 +638,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Okvir je namijenjen računalu od 1024 × 700. Duge poruke skraćene su na papiriću. Cijeli tekst dostupan je u mobitelu.
 
 - Tekući dan ulazi u povijest nakon spavanja. Za ranije verzije nema podataka o zaključenim danima.
 
@@ -730,6 +738,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Za #69 stilovi okvira su u frame.css. Kamera koristi veličinu roditelja platna i čuva ručno odabrani zum nakon promjene veličine prozora. Spremanje ostaje v20.
 
 Spremanje v20 uvodi ledgers. Zadržava se LEDGER_DAYS dana. V18 i v19 prenose obračun u tijeku bez dodavanja prošlih dana.
 
