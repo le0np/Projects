@@ -25,7 +25,7 @@ import { HOUSE_SEEDS } from './data.js';
 import { HOUSE_DOOR, isPlotTile } from './world.js';
 import { createRenderer } from './render.js';
 import { keymap, actionFor, toolOrder } from './keys.js';
-import { createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
+import { dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
 
 const ZOOM_KEY = 'dev-farm/zoom';
 const SETTINGS_KEY = 'dev-farm/settings';
@@ -585,6 +585,7 @@ function nightReport(e) {
   else ui.say('Dobro jutro! Novi dan na farmi.', 'happy');
   const parts = [`🌙 Dan ${e.day}.`, saved ? 'Igra je spremljena.' : 'Spremanje nije uspjelo (browser ne dopušta).'];
   if (e.type === 'passout') parts.push(state.farmer.name + ' je zaspao na nogama: danas s pola energije.');
+  parts.push(dailyReport(e.summary));
   if (e.summary.ripened) {
     parts.push(`Preko noći sazrelo: ${e.summary.ripened}.`);
     browserNote('🌾 Sazrelo je', `Za berbu: ${e.summary.ripened}. Dan ${e.day}.`);

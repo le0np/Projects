@@ -543,7 +543,13 @@ v63 (#55) uvodi [Stol za crtanje](docs/workbench/) prema skici B. Planovi zgrada
 
 v64 (#56) spaja melodije završnim notama. Predah od 1,6 s dodaje se samo kad se promijeni melodija. Noćni ritam ostaje sporiji. Za suhih dana od 7 do 19 h svaki ciklus može proći bez ptica ili s do pet lastavica. Smjer i visina zajednički su jatu, brzina i zaokret pojedinačni. Odvojeni izvor slučajnosti ne utječe na farmu. Prvi oblačić dolazi 10 s nakon početka skrolanja, zatim svakih 25–40 s. UpWerk i dalje broji vrijeme od početka skrolanja.
 
+## Jutarnji obračun 17. prosinca 2026.
+
+v65 (#52) prati pet izvora prihoda, povrate, nagrade i potrošnju u srebrenjacima. Dan zaključujemo prije jutarnjeg pakiranja i polaska kombija. Zato se dnevnice i nagrade novog jutra prikazuju zasebno i ulaze tek u sljedeći obračun. Povrat ne povećava zaradu za otključavanje usjeva.
+
 ## Zadnja automatizirana provjera
+
+Prošla su 182 testa. Chromium je bez JS grešaka nakon učitavanja i prisilnog sna prikazao +16 zl (17,50 zl sa štanda, 3 zl potrošnje i 1,50 zl povrata). Testovi simulacije pokrivaju svih pet izvora, dnevnice, nagrade, prijenos v17 i novi dan.
 
 Prošlo je 180 testova. U Chromiumu bez JS grešaka zabilježeno je 68 početaka nota kroz dan i večer, s najvećim razmakom od 1,88 s. Prvi oblačić bio je vidljiv nakon približno 18 s od učitavanja stranice. Test simulacije potvrđuje 6 s mirovanja i 10 s skrolanja te ponovljiv raspored uz isti seed.
 
@@ -608,6 +614,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 | Headless Firefox (do v13, scenariji u scratchpadu) | iscrtavanje bez JS grešaka; provjereni hodanje, škrinja, skupna sadnja, zalijevanje s odlaskom po vodu, zidanje bunara, doseg prskalice, izbornik koji se zatvara, novčići u HUD-u, izbornici sva četiri alata, prekid skupnih poslova, štand uz cestu, šuma, kokošinjac s kokošima, honorarac u kući, prskalice na križanjima s pumpom i pregledom dosega, noć |
 
 ## Poznata ograničenja
+
+- Za v17 i starije prvi obračun počinje pri učitavanju jer prethodna spremanja ne razlikuju dnevne od ukupnih iznosa.
 
 - Provjera glazbe mjeri raspored Web Audio nota. Glasnoću i dojam prijelaza još treba procijeniti slušanjem.
 
@@ -676,7 +684,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti dojam zvuka tijekom dulje igre. Slijede #52 (dnevna zarada) i #58 (tekstovi radnog stola).
+Provjeriti dojam zvuka tijekom dulje igre. Slijedi #58 (tekstovi radnog stola).
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
 
@@ -698,6 +706,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+Spremanje v18 čuva daily. Za nove prihode navedi izvor u addMoney i dopuni closeLedger te dailyReport. Uvoz v15–17 ostaje podržan.
 
 Za #56 vidi SOUND, SWALLOWS i IDLE u src/data.js. Putanje provjerava tests/swallows.test.js. Format spremanja ostaje v17.
 

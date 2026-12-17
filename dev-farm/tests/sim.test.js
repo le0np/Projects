@@ -548,6 +548,7 @@ test('customers take the best on the stand; ★ only when nothing better is left
   assert.ok(s.clock >= SHOP_OPEN);
   const sales = advance(s, 300).filter((e) => e.type === 'sale');
   assert.ok(sales.length >= 2, `only ${sales.length} sales`);
+  assert.equal(s.daily.stand, sales.reduce((sum, sale) => sum + sale.money, 0));
   assert.ok(sales.every((e) => e.qty >= 1 && e.qty <= 4));
   const firstBad = sales.findIndex((e) => e.tier === 1);
   if (firstBad >= 0) {
@@ -1032,6 +1033,7 @@ test('side gigs: offered each morning, worked at home, paid when done', () => {
   assert.equal(s.gigs.active, null);
   assert.equal(s.money, money + g.pay);
   assert.ok(events.some((e) => e.type === 'gigdone'));
+  assert.equal(s.daily.jobs, g.pay);
 });
 
 test('the stand is by the road', () => {
@@ -1584,6 +1586,7 @@ test('customers order ahead: hand it over at the stand for extra pay, or it is m
   addItem(s.bag, cropItem(r.crop, better), r.kg);
   const money = s.money;
   assert.ok(fulfillRequest(s, r.id).ok);
+  assert.equal(s.daily.requests, s.money - money);
   assert.equal(s.money - money, Math.round(salePrice(r.crop, better) * r.kg * (1 + REQUESTS.bonus)), 'a better class is paid at its own price plus the bonus');
   assert.ok(requestPay(r) > salePrice(r.crop, r.tier) * r.kg, 'pays more than the stand');
   // a mix: the worst good-enough goes first, each unit paid at its class
@@ -2228,6 +2231,9 @@ test('van: Joža posts the parcels before the market for the post wage on top of
   assert.ok(events.some((e) => e.type === 'marketsale'), 'and he still sells at the market');
   const sold = events.filter((e) => e.type === 'marketsale' && e.who === 'van').reduce((a, e) => a + e.money, 0);
   assert.equal(s.money - money, o.pay + sold - zl(MARKET.wage + MARKET.postWage));
+  assert.equal(s.daily.market, sold);
+  assert.equal(s.daily.online, o.pay);
+  assert.equal(s.daily.spent, start.wage);
 });
 
 test('van: only parcels and nothing to sell: Joža drives just to the post office, for the post wage', () => {
@@ -2367,6 +2373,10 @@ test('packer: hired at the parcel box, packs the morning orders from the chest b
   const start = events.find((e) => e.type === 'tripstart' && e.who === 'van');
   assert.equal(start?.parcels, 1);
   assert.equal(money - s.money, zl(ONLINE.packer.wage) + zl(MARKET.postWage), 'her wage and the post wage');
+  const summary = events.find(e => e.type === 'slept').summary;
+  assert.equal(summary.yesterday.spent, 0);
+  assert.equal(summary.morningWages, money - s.money);
+  assert.equal(deserialize(serialize(s)).state.daily.spent, summary.morningWages);
   // a day with nothing to pack costs nothing
   s.online.orders = [];
   const before = s.money;
@@ -2607,4 +2617,44 @@ test('buildings need the hammer; wooden decorations are made at the workbench', 
   assert.ok(craft(t, 'benchKit').ok);
   assert.equal(countWhere(t.bag, (id) => id === 'deco:bench'), 1);
   assert.equal(matCount(t, 'paint'), 0);
+});
+
+test('daily ledger separates refunds and rewards after reload and resets on passout', () => {
+  const s = createState(), opening = s.money;
+  assert.ok(orderSeeds(s, s.seed).ok);
+  const paid = opening - s.money;
+  const t = deserialize(serialize(s)).state;
+  assert.ok(cancelOrder(t, 0).ok);
+  t.roadmap.planted = 8;
+  t.stats.harvested = 1;
+  t.roadmap.stand = zl(20);
+  t.coop.built = true;
+  t.coop.eggs = 1;
+  const events = nextDay(t);
+  const d = events.find(e => e.type === 'slept').summary.yesterday;
+  assert.equal(d.refunds, paid);
+  assert.equal(d.spent, paid);
+  assert.equal(d.earned, 0);
+  assert.ok(d.rewards > 0);
+  assert.equal(d.change, d.rewards);
+  assert.equal(d.change, t.money - opening);
+  const next = [];
+  sleep(t, next, true);
+  assert.equal(next.find(e => e.type === 'passout').summary.yesterday.change, 0);
+});
+
+test('v17 starts a partial day without treating lifetime income as today’s sales', () => {
+  const s = createState();
+  delete s.daily;
+  s.version = 17;
+  s.totalEarned = zl(200);
+  const t = deserialize(serialize(s)).state;
+  const start = t.money;
+  orderSeeds(t, t.seed);
+  const d = nextDay(t).find(e => e.type === 'slept').summary.yesterday;
+  assert.equal(d.partial, true);
+  assert.equal(d.earned, 0);
+  assert.equal(d.change, t.money - start);
+  assert.ok(d.change < 0);
+  assert.equal(t.daily.partial, false);
 });

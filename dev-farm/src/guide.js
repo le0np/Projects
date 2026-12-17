@@ -403,6 +403,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       body: [
         'Dan traje 10 minuta (06 h do 02 h). Usjevi rastu ujutro, dok farmer spava.',
         'Postavke → Preuzmi JSON sprema farmu u datoteku. Uvezi JSON prikazuje ime, dan i težinu prije potvrde. Vrati farmu prije uvoza vraća posljednju zamijenjenu farmu u istom pregledniku.',
+        'Jutarnja obavijest zbraja prodaju na štandu i tržnici, poslove, web shop i narudžbe kupaca. Promjena salda je zarada uvećana za nagrade i povrate, umanjena za potrošnju. Jutrošnje dnevnice i nagrade pripadaju novom danu.',
         `Spava se u kući od ${hour(SLEEP_FROM)}: završava dan, vraća energiju i sprema igru. Igra se tiho sprema i svakih 30 s i kad zatvoriš tab.`,
         'Dok je tab skriven, vrijeme stoji (osim ako u ⚙ postavkama uključiš da teče).',
         '⚙ Postavke → „Obavijesti u browseru“: kad igra nije u fokusu, browser javi da je nešto sazrelo, da je štand prazan, da se kombi vratio ili da je stigla narudžba kupca.',

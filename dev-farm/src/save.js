@@ -61,7 +61,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -71,6 +71,11 @@ export function deserialize(raw) {
   s.clock = num(d.clock, DAY_START, PASS_OUT - 1, DAY_START);
   s.money = legacy ? int(d.coins, 0, big / 40, 0) * 40 : int(d.money, 0, big, s.money);
   s.totalEarned = legacy ? int(d.totalEarned, 0, big / 40, 0) * 40 : int(d.totalEarned, 0, big, 0);
+  // Older saves have lifetime totals only. Start counting at migration.
+  for (const key of Object.keys(s.daily)) {
+    if (key !== 'partial' && d.version >= 18) s.daily[key] = int(d.daily?.[key], 0, big, 0);
+  }
+  s.daily.partial = d.version < 18 || !d.daily || d.daily.partial === true;
   s.totalSpent = d.version >= 14 ? int(d.totalSpent, 0, big, 0) : 0;
   s.earningsBaseline = d.version < 14 ? s.totalEarned :
     d.earningsBaseline == null ? null : int(d.earningsBaseline, 0, s.totalEarned, 0);
@@ -397,7 +402,7 @@ export function readBackup(raw) {
     if (!Number.isInteger(d?.version) || d.version < 15 || d.version > SAVE_VERSION) return null;
     const template = createState();
     for (const [key, value] of Object.entries(template)) {
-      if ((key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
+      if ((key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
       if (!Object.hasOwn(d, key)) return null;
       if (value === null || (key === 'tutorial' && d[key] === null)) continue;
       if (d[key] === null || typeof value !== typeof d[key] || Array.isArray(value) !== Array.isArray(d[key])) return null;

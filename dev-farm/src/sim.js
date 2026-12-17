@@ -67,6 +67,7 @@ function baseState(seed, difficulty) {
     clock: DAY_START,
     difficulty,
     money: zl(DIFFICULTY[difficulty].start), // srebrenjaci
+    daily: newLedger(),
     totalSpent: 0, earningsBaseline: null,
     totalEarned: 0, // srebrenjaci
     energy: MAX_ENERGY,
@@ -325,7 +326,22 @@ function fail(events, reason, extra = {}) {
 }
 
 // Track cash purchases and reverse refunds without counting them as income.
+function newLedger() {
+  return { stand: 0, market: 0, jobs: 0, online: 0, requests: 0,
+    spent: 0, refunds: 0, rewards: 0, partial: false };
+}
+
+function closeLedger(s) {
+  const ledger = s.daily;
+  const earned = ledger.stand + ledger.market + ledger.jobs + ledger.online + ledger.requests;
+  const change = earned + ledger.refunds + ledger.rewards - ledger.spent;
+  s.daily = newLedger();
+  return { ...ledger, earned, change };
+}
+
 function pay(s, amount) {
+  if (amount < 0) s.daily.refunds -= amount;
+  else s.daily.spent += amount;
   s.money -= amount;
   s.totalSpent = Math.max(0, s.totalSpent + amount);
 }
@@ -340,7 +356,8 @@ function spend(s, cost, events) {
   return true;
 }
 
-function addMoney(s, sr, events) {
+function addMoney(s, sr, events, source) {
+  s.daily[source] += sr;
   const before = s.totalEarned;
   s.money += sr;
   s.totalEarned += sr;
@@ -1650,7 +1667,7 @@ function sellOne(s, slots, [lo, hi], events, extra = 0) {
   if (it.n === 0) slots[slot] = null;
   s.stats.sold += qty;
   if (slots === s.stand) s.roadmap.stand += money;
-  addMoney(s, money, events);
+  addMoney(s, money, events, slots === s.stand ? 'stand' : 'market');
   return { crop, tier, qty, money };
 }
 
@@ -1853,7 +1870,7 @@ function finishGig(s, events) {
     trigger(s, 'paid');
   }
   s.gigs.done++;
-  addMoney(s, g.pay, events);
+  addMoney(s, g.pay, events, 'jobs');
   events.push({ type: 'gigdone', title: g.title, pay: g.pay, ...(g.story ? { story: true } : {}) });
 }
 
@@ -1977,7 +1994,7 @@ function postParcels(s, events, who = 'farmer') {
   s.online.orders = s.online.orders.filter((o) => !brought(o));
   s.roadmap.posted += sent.length;
   const money = sent.reduce((a, o) => a + o.pay, 0);
-  addMoney(s, money, events);
+  addMoney(s, money, events, 'online');
   events.push({ type: 'posted', who, n: sent.length, money, orders: sent.map((o) => o.id) });
 }
 
@@ -2272,7 +2289,7 @@ export function fulfillRequest(s, id, events = []) {
   for (const it of items) takeWhere(s.bag, (x) => x === it.id, it.n);
   s.requests.splice(k, 1);
   const pay = requestPay(r, items, s);
-  addMoney(s, pay, events);
+  addMoney(s, pay, events, 'requests');
   events.push({ type: 'requestdone', ...r, pay });
   return { ok: true, pay };
 }
@@ -2582,6 +2599,8 @@ export function sleep(s, events = [], passedOut = false) {
   for (const who of ['farmer', 'van']) if (s.market.trips[who]) endTrip(s, who, events);
   const night = [];
   newDay(s, night);
+  // Morning wages and newly unlocked rewards belong to the next day.
+  const yesterday = closeLedger(s);
   s.day++;
   if (s.found.house && s.roadmap.planted && s.tutorial !== 'pending') s.tutorial = null;
   s.clock = DAY_START;
@@ -2596,6 +2615,7 @@ export function sleep(s, events = [], passedOut = false) {
   const left = leftForHand(s);
   if (left.length) mornEvents.push({ type: 'droneleft', n: left.length, tier: droneTier(s) });
   const summary = {
+    yesterday, morningWages: s.daily.spent, morningRewards: s.daily.rewards,
     ripened: night.filter((e) => e.type === 'ripe').length,
     rotted: night.filter((e) => e.type === 'rot').length,
     sprinkled: night.filter((e) => e.type === 'sprinkle').reduce((a, e) => a + e.tiles.length, 0),
@@ -2743,6 +2763,7 @@ export function checkRoadmap(s, events = [], migrating = false) {
     if (!sprint.tasks.every(([key]) => r.tasks[key])) break;
     r.sprints.push(stamp);
     if (!migrating) {
+      s.daily.rewards += zl(sprint.reward);
       s.money += zl(sprint.reward);
       events.push({ type: 'sprint', name: sprint.name, reward: sprint.reward });
     }
