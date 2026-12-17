@@ -1,0 +1,10 @@
+@font-face{font-family:Pix;src:url(pix4.ttf)}
+@font-face{font-family:Pix;src:url(pix7.ttf);font-weight:700}
+@font-face{font-family:Silk;src:url(silk.ttf)}
+@font-face{font-family:VT;src:url(vt.ttf)}
+*{box-sizing:border-box}
+html,body{margin:0;width:1400px;height:860px;overflow:hidden}
+img{image-rendering:pixelated}
+.map{background:url(canvas.png) center/cover;image-rendering:pixelated;position:relative}
+.ic{width:32px;height:32px;image-rendering:pixelated}
+.ic.s{width:24px;height:24px}
