@@ -104,6 +104,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'crops', icon: '🥕', title: 'Usjevi: rast, urod i cijena',
       body: [
+        'Pšenica i kukuruz daju mnogo kilograma. Prodaj ih izravno ili na radnom stolu izdvoji sjeme za iduću sjetvu.',
         'Usjevi rastu svako jutro: cijeli dan ako su dan prije bili zaliveni, pola dana ako nisu. Što parcela više vrijedi, to dulje raste.',
         { list: CROPS.map((c) => `${c.name}: ${days(c.days)} · ${c.yield} kg po parceli · ${sale(c.price)}/kg (★★) · sjeme ${zl(c.pack)}${c.unlock ? ` · u katalogu od ${zl(c.unlock)} ukupne zarade` : ''}`) },
         `Zreo plod najbolji je isti dan. Svaki dan čekanja oduzima kvalitetu, a ${ROT_DAY}. jutro istrune (klik očisti parcelu).`,

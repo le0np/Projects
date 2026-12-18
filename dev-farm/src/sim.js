@@ -1921,6 +1921,9 @@ export function buildOnline(s, id, events = []) {
 // What can be ordered online: the crops in the catalogue, eggs if there are hens, honey if there are hives.
 function onlineGoods(s) {
   const out = CROPS.filter((c) => isUnlocked(s, c.id)).map((c) => ({ crop: c.id, n: ONLINE.kg }));
+  // Customers are more likely to order produce they can see growing on the farm.
+  const growing = new Set(Object.values(s.plots).map(p => p.crop));
+  out.push(...out.filter(g => growing.has(g.crop)));
   if (s.coop.built && s.coop.hens) out.push({ crop: 'egg', n: [ONLINE.kg[0] * 2, ONLINE.kg[1] * 2], tier: 2 });
   if (s.hives.length) out.push({ crop: 'honey', n: [1, 3], tier: 2 });
   return out;

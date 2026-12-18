@@ -108,6 +108,7 @@ const el = (tag, cls, text) => {
   return e;
 };
 
+const seedIcon = id => ['corn','wheat'].includes(id) ? 'seed:' + id : id;
 const icon = (name, cls = 'px-icon') => {
   const img = new Image();
   img.src = iconUrl(name);
@@ -739,7 +740,7 @@ export function createUI(cb) {
         const b = button('', () => cb.onSeed(c.id), { cls: 'seed', disabled: n <= 0 });
         b.classList.toggle('selected', s.seed === c.id);
         b.title = `${c.name}: ${n} ${n === 1 ? 'sjemenka' : 'sjemenki'} · raste ${days(cropDays(s, c.id))} · ${c.yield} kg po parceli`;
-        b.append(icon(c.id, ''), el('span', 'seed-name', c.name), el('span', 'seed-count', `× ${n}`));
+        b.append(icon(seedIcon(c.id), ''), el('span', 'seed-name', c.name), el('span', 'seed-count', `× ${n}`));
         return b;
       });
     });
@@ -1453,7 +1454,7 @@ export function createUI(cb) {
       out.push(el('p', 'small catalog-head', `Sjeme (paket od ${SEED_PACK} sjemenki)`));
       for (const c of CROPS) {
         const row = el('div', 'catalog-row');
-        row.append(icon(c.id));
+        row.append(icon(seedIcon(c.id)));
         if (isUnlocked(s, c.id)) {
           const cost = packPrice(c.id);
           const k = orderIndex((o) => !o.item && o.crop === c.id);
