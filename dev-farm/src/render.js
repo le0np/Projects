@@ -225,10 +225,9 @@ export function createRenderer(canvas) {
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();
     cssW = Math.max(200, Math.floor(box.width));
-    // the map takes the whole width; below it only the tools and one line of text
-    cssH = Math.max(300, Math.min(960, Math.floor(window.innerHeight - 170)));
+    cssH = Math.max(200, Math.floor(box.height));
     dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-    zoom = closestZoom(userZoom ?? Math.max(32, Math.min(64, cssW / 16)) / TS);
+    zoom = closestZoom(userZoom ?? Math.max(1, Math.ceil(cssW / (W * TS))));
     canvas.style.width = `${cssW}px`;
     canvas.style.height = `${cssH}px`;
     canvas.width = Math.round(cssW * dpr);
@@ -250,7 +249,7 @@ export function createRenderer(canvas) {
     const levels = zoomLevels();
     const i = levels.indexOf(zoom);
     const next = levels[Math.max(0, Math.min(levels.length - 1, i + dir))];
-    userZoom = next * TS;
+    userZoom = next;
     zoom = next;
     return next;
   }
@@ -265,11 +264,15 @@ export function createRenderer(canvas) {
     }
     const viewW = cssW / view;
     const viewH = cssH / view;
-    const clamp = (c, v, size) => (v >= size ? size / 2 : Math.min(size - v / 2, Math.max(v / 2, c)));
+    // At the boundaries leave room for the pinned notes and the tool crates.
+    const clamp = (c, v, size, start, end) => {
+      const center = v >= size ? size / 2 : Math.min(size - v / 2, Math.max(v / 2, c));
+      return Math.min(c + v / 2 - start / view, Math.max(c - v / 2 + end / view, center));
+    };
     // while the farmer is in town the camera waits at the parking lot
     const away = s.market.trips.farmer;
-    const tx = clamp(away ? (LOT.x + 1) * TS : s.farmer.x * TS + TS / 2, viewW, W * TS);
-    const ty = clamp(away ? (LOT.y + 1) * TS : s.farmer.y * TS + TS / 2, viewH, H * TS);
+    const tx = clamp(away ? (LOT.x + 1) * TS : s.farmer.x * TS + TS / 2, viewW, W * TS, 0, 65);
+    const ty = clamp(away ? (LOT.y + 1) * TS : s.farmer.y * TS + TS / 2, viewH, H * TS, 132, 150);
     if (!cam.ready) {
       cam.cx = tx;
       cam.cy = ty;
@@ -428,7 +431,7 @@ export function createRenderer(canvas) {
     const viewH = cssH / view;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#16171a';
+    ctx.fillStyle = '#384a34';
     ctx.fillRect(0, 0, cssW, cssH);
     ctx.setTransform(u, 0, 0, u, -cx * u, -cy * u);
     ctx.imageSmoothingEnabled = false;
@@ -1196,7 +1199,7 @@ export function createRenderer(canvas) {
     },
     zoomIn: () => stepZoom(1),
     zoomOut: () => stepZoom(-1),
-    setZoom(z) { userZoom = z * TS; zoom = closestZoom(z); },
+    setZoom(z) { userZoom = z; zoom = closestZoom(z); },
     get zoom() { return zoom; },
     canZoom(dir) {
       const levels = zoomLevels();

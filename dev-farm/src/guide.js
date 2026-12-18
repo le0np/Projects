@@ -84,7 +84,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
           `Kompost na radnom stolu: ${COMPOST_KG} kg jedne vrste ploda iz torbe daju 1 vreću (${FERT_DOSES} doza). Kompost je iste kvalitete kao plod: od škarta (★) je ★ gnojivo, od II. klase ★★, a od I. klase i boljeg ★★★.`,
           `Mobitel → Dostava → Gnojivo: ${zl(FERTILIZER_PRICE)} za vreću (${FERT_DOSES} doza) gnojiva ${stars(BOUGHT_FERT_TIER)}. Stiže sutra ujutro u škrinju, a odande ga prebaci u torbu.`,
         ] },
-        `Gnoji se biljka koja još raste (ne zrela). Uzmi gnojivo u ruku (tipka 4) i klikni biljku, ili ▾ uz gnojivo (tipka G) pognoji sve redom, koliko ima doza u torbi. Jedna doza = jedna biljka, ${energy(ENERGY_COST.fertilize)} ⚡. Prvo se troši najbolje gnojivo iz torbe, osim ako ispod alata (dok je gnojivo u ruci) odabereš jedno: tada se troši samo ono, a ostalo čuvaš, npr. ★★★ za skuplje usjeve.`,
+        `Gnoji se biljka koja još raste (ne zrela). Uzmi gnojivo u ruku (tipka 4) i klikni biljku, ili ▾ uz gnojivo (tipka G) pognoji sve redom, koliko ima doza u torbi. Jedna doza = jedna biljka, ${energy(ENERGY_COST.fertilize)} ⚡. Prvo se troši najbolje gnojivo iz torbe, osim ako u izborniku sanduka (dok je gnojivo u ruci) odabereš jedno: tada se troši samo ono, a ostalo čuvaš, npr. ★★★ za skuplje usjeve.`,
         `Što je gnojivo bolje, to bolji plod: ★ gnojivo +${FERT_BONUS[1]}, ★★ +${FERT_BONUS[2]}, ★★★ +${FERT_BONUS[3]} bodova kvalitete. Plod ★★★★★ (${TIER_NAMES[5]}) može dati samo ★★★ gnojivo, uz zalijevanje svaki dan i berbu isti dan kad sazri.`,
       ],
     },
@@ -98,7 +98,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
           `Iz plodova na radnom stolu: 1 plod iz torbe daje ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki, nasumično. Neprodani plod je najbolji izvor sjemena.`,
           `Dostavom: mobitel → Dostava, paket od ${SEED_PACK} sjemenki stiže sutra ujutro ravno u vrećicu. Skuplji usjevi pojave se u katalogu kad ukupno dovoljno zaradiš.`,
         ] },
-        `Sadnja: uzmi sjeme (tipka 2), u vrećici ispod alata odaberi vrstu i klikni praznu parcelu (${energy(ENERGY_COST.plant)} ⚡). ▾ uz sjeme (tipka P) posadi sve slobodne parcele.`,
+        `Sadnja: uzmi sjeme (tipka 2), u izborniku sanduka odaberi vrstu i klikni praznu parcelu (${energy(ENERGY_COST.plant)} ⚡). ▾ uz sjeme (tipka P) posadi sve slobodne parcele.`,
       ],
     },
     {
@@ -153,7 +153,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       body: [
         `Otprilike svaki ${Math.round(1 / RAIN_CHANCE)}. dan pada kiša. Kiša ujutro zalije sve posađeno, a i ono što se posadi tog dana: zalijevanje taj dan ne treba. Kiša vrijedi kao ručno zalijevanje.`,
         `Po kiši na štand dolazi manje kupaca (oko ${Math.round(RAIN_CUSTOMERS * 100)} %).`,
-        'Prognoza za sutra stiže svako jutro na mobitel, a piše i kad mišem prijeđeš preko sata u gornjoj traci (☀️ ili 🌧️).',
+        'Prognoza za sutra stiže svako jutro na mobitel, a piše i kad mišem prijeđeš preko sata (☀️ ili 🌧️).',
       ],
     },
     {
@@ -270,7 +270,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         `Ugled na tržnici (0–${REPUTATION.max}) donosi više kupaca, do +${Math.round(REPUTATION.bonus * 100)} % kad je pun. Raste svaki put kad kupac dobije robu ★★★ ili bolju (★★★★★ najviše), pada od škarta (★), a svako jutro nakon dana bez prodaje na tržnici malo padne. Piše na parkiralištu, uz klupu.`,
         `Tržnica radi ${hour(MARKET.open)}–${hour(MARKET.close)}, do grada je pješice ${MARKET.walk / 60} h, a kombijem ${MARKET.drive} min. Kupaca je puno više nego na štandu i uzimaju ${MARKET.kg[0]}–${MARKET.kg[1]} kg, a plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu (klupa, put i dnevnica koštaju).`,
         { list: [
-          'Sam: napuni torbu robom i na parkiralištu klikni „Idi na tržnicu s torbom“. Farmer se vraća kad sve proda ili kad se tržnica zatvori. Klik na 🧺 u gornjoj traci vraća ga ranije.',
+          'Sam: napuni torbu robom i na parkiralištu klikni „Idi na tržnicu s torbom“. Farmer se vraća kad sve proda ili kad se tržnica zatvori. Klik na 🧺 na papiriću sa satom vraća ga ranije.',
           `Kombi (${cost(MARKET.van)}) i vozač ${MARKET.worker}: utovari robu u kombi (${MARKET.vanSize} mjesta). ${MARKET.worker} svako jutro u 6 h odveze sve na tržnicu i vrati se s novcem. Dnevnica je ${wage(MARKET.wage)}, samo na dane kad vozi.`,
         ] },
       ],

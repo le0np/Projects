@@ -6,57 +6,23 @@
   <title>dev-farm</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frame.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="user">dev@farma</span>:<span class="path">~/dev-farm</span>$</div>
-    <div class="hud">
-      <span class="settings-wrap">
-        <button id="settings-btn" type="button" class="settings-btn" title="Postavke" aria-haspopup="true">⚙</button>
-        <div id="settings" class="settings" hidden>
-          <label>Težina <select id="set-level"></select></label>
-          <small>Na ovoj farmi možeš odabrati samo lakšu razinu.</small>
-          <fieldset class="audio-controls">
-            <legend>Zvuk</legend>
-            <label>Glazba <input id="audio-music" type="range" min="0" max="100"></label>
-            <label>Efekti <input id="audio-effects" type="range" min="0" max="100"></label>
-            <label>Ambijent <input id="audio-ambient" type="range" min="0" max="100"></label>
-            <button id="mute-audio" type="button">Isključi zvuk</button>
-          </fieldset>
-          <label><input id="set-environment" type="checkbox"> Animacije okoliša</label>
-          <label><input id="set-scroll" type="checkbox"> Farmer skrola kad se dosađuje</label>
-          <label><input id="set-bgtime" type="checkbox"> Vrijeme teče i kad igra nije na ekranu</label>
-          <p class="muted small">Isključeno: dok je tab skriven, farma stoji. Uključeno: dan ide dalje, kupci kupuju, usjevi rastu.</p>
-          <label><input id="set-notify" type="checkbox"> Obavijesti u browseru</label>
-          <p class="muted small">Kad igra nije u fokusu: sazrijevanje usjeva, prazan štand, povratak kombija i nova narudžba kupca.</p>
-          <button id="edit-farmer">Izgled farmera</button>
-          <fieldset>
-            <legend>Kopija farme</legend>
-            <button type="button" id="export-farm">Preuzmi JSON</button>
-            <button type="button" id="import-farm">Uvezi JSON</button>
-            <input type="file" accept=".json,application/json" id="farm-file" hidden>
-            <button type="button" id="restore-farm" hidden>Vrati farmu prije uvoza</button>
-          </fieldset>
-          <button id="playlog">Playtest log</button>
-          <details class="key-settings">
-            <summary>Alatna traka i tipke</summary>
-            <div id="set-keys"></div>
-          </details>
-          <button id="reset" type="button" class="reset">rm -rf farma</button>
-        </div>
-      </span>
-      <span class="hud-item"><strong id="hud-day">Dan 1</strong> · <span id="hud-clock">06:00</span></span>
-      <span class="hud-item muted" id="hud-shop"></span>
-      <button id="hud-trip" type="button" class="hud-item trip" hidden></button>
-      <span class="hud-item coins" id="hud-money"><img id="hud-gold-icon" class="coin" alt="zlatnici"><span id="hud-gold">0</span><img id="hud-silver-icon" class="coin" alt="srebrenjaci"><span id="hud-silver" class="silver">0</span></span>
-      <span class="hud-item energy" title="Energija">
-        ⚡ <span class="bar"><span id="hud-energy-bar"></span></span> <span id="hud-energy" class="muted"></span>
-      </span>
-    </div>
-  </header>
-
   <main class="layout">
     <div class="world-wrap">
+      <div class="hud">
+        <div class="paper calendar"><span id="weekday"></span><strong id="hud-day"></strong><small id="fair-day"></small></div>
+        <div class="paper clock"><strong id="hud-clock"></strong> <span id="hud-shop"></span>
+          <button id="hud-trip" type="button" class="hud-item trip" hidden></button>
+        </div>
+        <div class="wallet">
+          <span class="paper hud-item coins" id="hud-money"><img id="hud-gold-icon" class="coin" alt="zlatnici"><span id="hud-gold">0</span><img id="hud-silver-icon" class="coin" alt="srebrenjaci"><span id="hud-silver" class="silver">0</span></span>
+          <span class="paper hud-item energy" title="Energija">
+            ⚡ <span class="bar"><span id="hud-energy-bar"></span></span> <span id="hud-energy" class="muted"></span>
+          </span>
+        </div>
+      </div>
       <canvas id="world" aria-label="Farma. Klikni gdje farmer treba otići."></canvas>
       <details id="first-day" class="card" hidden open>
         <summary></summary>
@@ -74,6 +40,40 @@
         <button id="zoom-out" type="button" title="Udalji (−)">−</button>
         <button id="bag-btn" type="button" class="map-btn" title="Torba (T)" aria-label="Torba"><img id="bag-btn-icon" alt=""></button>
         <button id="phone-btn" type="button" class="map-btn" title="Mobitel (M)" aria-label="Mobitel"><img id="phone-btn-icon" alt=""><span id="phone-btn-badge" class="badge" hidden></span></button>
+        <span class="settings-wrap">
+          <button id="settings-btn" type="button" class="settings-btn" title="Postavke" aria-label="Postavke" aria-haspopup="true">⚙</button>
+          <div id="settings" class="settings" hidden>
+            <label>Težina <select id="set-level"></select></label>
+            <small>Na ovoj farmi možeš odabrati samo lakšu razinu.</small>
+            <fieldset class="audio-controls">
+              <legend>Zvuk</legend>
+              <label>Glazba <input id="audio-music" type="range" min="0" max="100"></label>
+              <label>Efekti <input id="audio-effects" type="range" min="0" max="100"></label>
+              <label>Ambijent <input id="audio-ambient" type="range" min="0" max="100"></label>
+              <button id="mute-audio" type="button">Isključi zvuk</button>
+            </fieldset>
+            <label><input id="set-environment" type="checkbox"> Animacije okoliša</label>
+            <label><input id="set-scroll" type="checkbox"> Farmer skrola kad se dosađuje</label>
+            <label><input id="set-bgtime" type="checkbox"> Vrijeme teče i kad igra nije na ekranu</label>
+            <p class="muted small">Isključeno: dok je tab skriven, farma stoji. Uključeno: dan ide dalje, kupci kupuju, usjevi rastu.</p>
+            <label><input id="set-notify" type="checkbox"> Obavijesti u browseru</label>
+            <p class="muted small">Kad igra nije u fokusu: sazrijevanje usjeva, prazan štand, povratak kombija i nova narudžba kupca.</p>
+            <button id="edit-farmer">Izgled farmera</button>
+            <fieldset>
+              <legend>Kopija farme</legend>
+              <button type="button" id="export-farm">Preuzmi JSON</button>
+              <button type="button" id="import-farm">Uvezi JSON</button>
+              <input type="file" accept=".json,application/json" id="farm-file" hidden>
+              <button type="button" id="restore-farm" hidden>Vrati farmu prije uvoza</button>
+            </fieldset>
+            <button id="playlog">Playtest log</button>
+            <details class="key-settings">
+              <summary>Alatna traka i tipke</summary>
+              <div id="set-keys"></div>
+            </details>
+            <button id="reset" type="button" class="reset">rm -rf farma</button>
+          </div>
+        </span>
       </div>
 
       <!-- whatever is open floats over the map: a building, the bag, the phone -->
@@ -117,10 +117,12 @@
       <div id="toasts" class="toasts" aria-hidden="true"></div>
     </div>
     <div class="toolbar">
+      <div class="paper tool-caption" id="tool-caption"></div>
       <div id="hotbar" class="hotbar" aria-label="Alati"></div>
-      <div id="seeds" class="seeds" aria-label="Vrećica sa sjemenom"></div>
+      <div hidden id="seeds" class="seeds" aria-label="Vrećica sa sjemenom"></div>
     </div>
-    <p id="inspect" class="inspect" aria-live="polite"></p>
+    <div class="paper advice"><div id="tool-tip"></div><p id="inspect" class="inspect" aria-live="polite"></p></div>
+    <div class="paper recent" id="recent"></div>
   </main>
 
 

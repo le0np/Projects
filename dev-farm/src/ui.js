@@ -443,7 +443,14 @@ export function createUI(cb) {
   const moreBtns = new Map();
   const toolNodes = new Map(); // what stands on the hotbar for each tool (the split pair or the button)
   for (const t of tools) {
-    const b = button('', () => cb.onTool(t.id), { cls: 'tool' });
+    const b = button('', () => {
+      const repeat = lastState?.tool === t.id;
+      cb.onTool(t.id);
+      if (t.id === 'seed' || t.id === 'fert') els.seeds.hidden = repeat ? !els.seeds.hidden : false;
+    }, { cls: 'tool' });
+    b.setAttribute('aria-label', t.name);
+    b.title = t.name;
+    b.append(el('span', 'quantity'));
     b.append(el('kbd', '', t.key), icon(t.icon, 'tool-icon'), el('span', 'tool-name', t.name), el('span', 'tool-sub'));
     const kind = SPLIT[t.id];
     if (kind) {
@@ -459,6 +466,13 @@ export function createUI(cb) {
     }
     toolEls.set(t.id, { b, sub: b.querySelector('.tool-sub'), kbd: b.querySelector('kbd') });
   }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.tool')) els.seeds.hidden = true;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') els.seeds.hidden = true;
+  });
 
   // bulk jobs: each button opens a menu — everything, or one kind of crop
   const jobs = [
@@ -602,11 +616,13 @@ export function createUI(cb) {
   };
 
   function hud(s) {
-    setText(els.day, `Dan ${s.day} · ${dayName(s.day).slice(0, 3)}`);
+    setText(els.day, String(s.day));
+    setText($('weekday'), dayName(s.day).slice(0, 3).toUpperCase());
+    setText($('fair-day'), 'od ' + s.roadmap.fairDay + ' · sajam');
     const night = s.clock >= 20 * 60 || s.clock < 6 * 60;
     setText(els.clock, `${formatClock(s.clock)} ${night ? '🌙' : s.weather === 'rain' ? '🌧️' : '☀️'}`);
     els.clock.title = `Danas: ${s.weather === 'rain' ? 'kiša (sve je zaliveno)' : 'sunčano'}. Sutra: ${s.tomorrow === 'rain' ? 'kiša' : 'sunčano'}.`;
-    setText(els.shop, shopOpen(s.clock) ? '🏪 otvoreno' : `🏪 ${formatClock(SHOP_OPEN).slice(0, 2)}–${formatClock(SHOP_CLOSE).slice(0, 2)} h`);
+    setText(els.shop, shopOpen(s.clock) ? 'štand otvoren' : `štand ${formatClock(SHOP_OPEN).slice(0, 2)}–${formatClock(SHOP_CLOSE).slice(0, 2)} h`);
     els.shop.title = shopOpen(s.clock) ? 'Štand je otvoren' : `Štand radi od ${formatClock(SHOP_OPEN)} do ${formatClock(SHOP_CLOSE)}`;
     setText(els.gold, numberFormat.format(Math.floor(s.money / 100)));
     setText(els.silver, String(Math.round(s.money % 100)));
@@ -627,10 +643,12 @@ export function createUI(cb) {
     els.trip.disabled = !tf || tf.phase === 'back';
     els.trip.title = tf && tf.phase !== 'back' ? 'Klik: farmer spakira robu i vrati se kući' : `Kombi se vraća oko ${formatClock(MARKET.close + MARKET.drive)}`;
 
+    const mulchDoses = countWhere(s.bag, (id) => id === 'mulch');
+    const quantities = { hand: ripeCount(s), seed: s.seeds[s.seed], can: s.water, fert: usableFert(s),
+      rod: s.pond.caught, mulch: mulchDoses, axe: matCount(s, 'wood') };
     for (const t of tools) {
       const { b, sub } = toolEls.get(t.id);
       b.classList.toggle('selected', s.tool === t.id && !ui.placing);
-      const mulchDoses = countWhere(s.bag, (id) => id === 'mulch');
       const hide = (t.id === 'rod' && !s.upgrades.rod) || (t.id === 'mulch' && !mulchDoses && s.tool !== 'mulch') || (t.id === 'axe' && !s.upgrades.axe);
       (b.parentElement.classList.contains('tool-split') ? b.parentElement : b).hidden = hide;
       const fishing = s.farmer.busy?.what === 'fish' ? s.farmer.busy : null;
@@ -641,6 +659,8 @@ export function createUI(cb) {
         : t.id === 'can' ? `💧 ${s.water}/${canSize(s)}`
           : t.id === 'fert' ? fertSub(s) : handSub(s);
       setText(sub, text);
+      setText(b.querySelector('.quantity'), String(quantities[t.id]));
+      b.title = t.name + ' (' + toolEls.get(t.id).kbd.textContent + ') · ' + text;
     }
 
     lastState = s;
@@ -666,6 +686,12 @@ export function createUI(cb) {
       }
     }
     if (running && !menu.hidden) closeMenu();
+    const active = tools.find(t => t.id === s.tool);
+    if (active) setText($('tool-caption'), active.name + ' · ' + toolEls.get(active.id).sub.textContent);
+    if (!['seed','fert'].includes(s.tool)) els.seeds.hidden = true;
+    const empty = !totalSeeds(s);
+    setText($('tool-tip'), empty ? 'Nema sjemena. Potraži ga na imanju ili naruči dostavu.' :
+      ['seed','fert'].includes(s.tool) ? 'Klikni sanduk za odabir vrste.' : 'Strelica ▾ pokreće skupne poslove.');
   }
 
   // the fertilizer tool: how many doses, and the best quality (it is used first)
@@ -1529,10 +1555,14 @@ export function createUI(cb) {
     line.append(el('span', 'note-time', formatClock(ui.clock)), el('span', 'note-text', text));
     coinify(line);
     els.feed.append(line);
+    const entry = el('div', '', text);
+    entry.title = text;
+    $('recent').append(entry);
+    while ($('recent').childElementCount > 2) $('recent').firstElementChild.remove();
     while (els.feed.childElementCount > 120) els.feed.firstElementChild.remove();
     if (atBottom) els.feed.scrollTop = els.feed.scrollHeight;
     if (!ui.phoneOpen || ui.phoneTab !== 'feed') ui.unread++;
-    if (!ui.phoneOpen) toast(text, kind);
+    if (!ui.phoneOpen && kind === 'err') toast(text, kind);
   }
 
   // While the phone is closed, new messages pop up briefly in the corner of the map.
@@ -1709,7 +1739,7 @@ export function createUI(cb) {
     openGuide,
     // Esc: close whatever floats over the map
     closeAll() { ui.panel = null; ui.bagOpen = false; ui.phoneOpen = false; },
-    clear() { els.feed.textContent = ''; },
+    clear() { els.feed.textContent = ''; $('recent').replaceChildren(); },
     setLayout,
     setSettings(set) {
       $('set-environment').checked = set.environment !== false;

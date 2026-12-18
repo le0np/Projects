@@ -1,0 +1,105 @@
+@font-face {
+  font-family: Pixelify;
+  src: url("fonts/PixelifySans.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --ink: #3a2414;
+  --sheet: #f3e6c4;
+  --rim: clamp(14px, 1.45vw, 20px);
+  --crate: clamp(64px, 6vw, 84px);
+  --pin: #c0463a;
+}
+body { overflow:hidden; }
+.layout {
+  display:block; position:relative; height:100dvh; max-width:none; padding:var(--rim);
+  background:repeating-linear-gradient(45deg,#89552f 0 11px,#986638 11px 20px,#754325 20px 23px);
+  box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 7px #bc8854;
+}
+.layout::before {
+  content:""; position:absolute; left:6px; top:6px; width:8px; height:8px;
+  background:#cdc7ad; box-shadow:calc(100vw - 20px) 0 #cdc7ad,0 calc(100dvh - 20px) #cdc7ad,calc(100vw - 20px) calc(100dvh - 20px) #cdc7ad;
+}
+.world-wrap { height:100%; overflow:visible; border:0; border-radius:0; outline:4px solid var(--ink); }
+.paper {
+  position:relative; font:500 16px/1.2 Pixelify,monospace; color:var(--ink);
+  background:var(--sheet); border:3px solid var(--ink); padding:10px 14px;
+  box-shadow:inset 0 -4px #d9c393,4px 4px #26140666;
+}
+.paper::before {
+  content:""; position:absolute; left:calc(50% - 5px); top:-6px; width:9px; height:9px;
+  background:var(--pin); border:2px solid #61251d; box-shadow:inset 2px 2px #ff9475,2px 2px #51291555;
+}
+.hud { position:absolute; inset:-7px 12px auto; z-index:2; align-items:flex-start; gap:12px; pointer-events:none; }
+.calendar { text-align:center; padding:0 0 8px; width:108px; transform:rotate(-1deg); }
+#weekday { display:block; background:var(--pin); color:white; padding:6px; border-bottom:3px solid var(--ink); letter-spacing:2px; }
+#hud-day { display:block; font-size:46px; line-height:1.05; }
+#fair-day { color:#824722; }
+.clock { margin-top:4px; max-width:40vw; }
+#hud-clock { font-size:21px; margin-right:8px; }
+#hud-shop { font-size:14px; }
+#hud-trip { display:block; white-space:normal; pointer-events:auto; background:#e5cc99; color:var(--ink); margin-top:5px; }
+.wallet { margin-left:auto; display:grid; justify-items:end; gap:9px; }
+.hud .coins { color:var(--ink); font-size:22px; gap:8px; }
+.hud .coins .silver, #hud-energy { color:var(--ink); }
+.energy { padding:8px 12px; }
+.energy .bar { border:2px solid var(--ink); height:17px; width:124px; background:#bda37a; border-radius:0; position:relative; }
+#hud-energy-bar { background:#ed8c23; box-shadow:inset 0 3px #ffbe49; }
+#hud-energy-bar.low { background:#cf4825; }
+.energy .bar::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 10px,#653b1e 10px 12px); }
+.map-buttons { right:12px; top:115px; gap:9px; }
+.map-buttons > button, .map-buttons > .map-btn, #settings-btn {
+  width:46px; height:46px; margin:0; background:#925b32; border:3px solid var(--ink);
+  border-radius:0; box-shadow:inset 3px 3px #c99054,inset -3px -3px #68391e,3px 3px #311d1266;
+  font:bold 24px Pixelify,monospace; color:var(--sheet);
+}
+.map-buttons > button:hover:not(:disabled), #settings-btn:hover { background:#ac7344; }
+.map-buttons > button:disabled { opacity:.75; }
+.map-buttons > .map-btn.on { border-color:#ffda5a; }
+.settings { position:fixed; top:7vh; right:calc(var(--rim) + 74px); }
+.overlays { top:110px; right:74px; bottom:calc(var(--crate) + 14px); }
+#first-day { top:76px; left:50%; transform:translateX(-50%); border-color:#734927; }
+.overlays .card, .phone { border-color:#604128; }
+.toolbar {
+  position:absolute; bottom:var(--rim); left:50%; transform:translateX(-50%); z-index:3;
+  display:flex; flex-direction:column; align-items:center; gap:14px; width:max-content; pointer-events:none;
+}
+.hotbar { flex-wrap:nowrap; gap:10px; }
+.tool-caption { padding:6px 14px; font-weight:600; }
+.tool-caption::before { display:none; }
+.tool-split { position:relative; }
+.hotbar, .seeds { pointer-events:auto; }
+.hotbar .tool {
+  min-width:0; width:var(--crate); height:calc(var(--crate) - 4px); display:grid; grid-template:1fr / 1fr;
+  padding:0; place-items:center; background:repeating-linear-gradient(0deg,#b07a45 0 17px,#8c5c33 17px 20px);
+  border:4px solid var(--ink); box-shadow:inset 0 0 0 3px #d49b63,3px 3px #28160766; border-radius:0;
+}
+.hotbar .tool.selected { outline:4px solid #ffda58; outline-offset:1px; }
+.hotbar .tool:hover { filter:brightness(1.12); }
+.tool-name,.tool-sub { display:none; }
+.hotbar .tool-icon { width:calc(var(--crate) * .56); height:auto; grid-row:auto; }
+.hotbar kbd,.quantity,.tool-more { font:700 14px Pixelify,monospace; position:absolute; }
+.hotbar kbd { left:-4px; right:auto; top:-4px; background:var(--ink); color:#ffdb65; padding:1px 5px; }
+.quantity { right:1px; bottom:0; color:var(--ink); padding:0 4px; background:var(--sheet); border:2px solid var(--ink); }
+.tool-more { right:0; top:0; border:0; border-radius:0; width:23px; height:22px; background:var(--ink); color:#ffe5ad; }
+.seeds { position:absolute; bottom:calc(100% + 6px); width:min(460px,60vw); overflow:auto; max-height:38vh; padding:10px; background:#392718; border:3px solid #ba814f; }
+.advice,.recent { position:absolute; bottom:calc(var(--rim) + 6px); width:min(23vw,335px); font-size:15px; pointer-events:none; }
+.advice { left:calc(var(--rim) + 10px); transform:rotate(-1deg); }
+.recent { right:calc(var(--rim) + 10px); transform:rotate(1deg); }
+.recent:empty::after { content:'Poruke stižu na mobitel.'; }
+.recent > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.recent > div::before { content:'› '; color:#426b30; font-weight:bold; }
+.inspect { color:#673816; margin-top:3px; max-height:5em; overflow:auto; }
+.toasts { bottom:135px; }
+@media(max-width:1200px) {
+  .advice,.recent { width:21vw; font-size:13px; padding:9px; }
+  .calendar { width:94px; }
+  #hud-day { font-size:37px; }
+}
+@media(max-width:1600px) {
+  .map-buttons { top:107px; gap:5px; }
+  .map-buttons > button,.map-buttons > .map-btn,#settings-btn { width:37px; height:37px; }
+  .map-buttons .map-btn img { width:28px; height:28px; }
+}
+#hud-clock, #hud-money { pointer-events:auto; }
