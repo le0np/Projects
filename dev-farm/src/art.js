@@ -1367,6 +1367,21 @@ const tomatoBall = (p, x, y, r, ripe) => {
   p.set(x - 1, y - r + 0.5, RAMP.leaf[2]); p.set(x, y - r, RAMP.leaf[3]); p.set(x + 1, y - r + 0.5, RAMP.leaf[2]);
 };
 
+function spike(p, x, y) {
+  p.rect(x, y, 1, 10, '#bd7623');
+  for (let i = 0; i < 3; i++) {
+    p.line(x - 2, y + 2*i, x, y + 2*i + 2, '#fff19a');
+    p.line(x + 2, y + 2*i, x, y + 2*i + 2, '#f4b932');
+  }
+}
+
+function cob(p, x, y) {
+  p.ellipse(x, y, 3, 5, '#d77a16');
+  for (let j = -3; j <= 3; j += 2)
+    for (let i = -2; i <= 2; i += 2) p.rect(x+i, y+j, 1, 2, i === -2 ? '#fff496' : '#ffc832');
+  for (const a of [-2.3,-0.8]) leaf(p, x, y+6, a, 6, 1.6, RAMP.leaf);
+}
+
 export function crop(id, stage) {
   const p = new Pix(24, 28);
   if (stage === 'sprout') {
@@ -1381,6 +1396,24 @@ export function crop(id, stage) {
     return p.outline(0.42);
   }
   switch (id) {
+    case 'wheat':
+      for (const x of [4,8,12,16,20]) {
+        const y = (big ? 2 : 11) + Math.abs(x-12)/2;
+        p.line(12, 26, x, y, big ? '#dca637' : '#85af39');
+        if (big) spike(p, x, y);
+        else leaf(p, 12, 26, -1.57+(x-12)/10, 14, 1.4, RAMP.leaf);
+      }
+      break;
+    case 'corn':
+      p.rect(11, big ? 4 : 13, 2, big ? 22 : 13, '#60892b');
+      for (const y of big ? [10,17,24] : [17,24])
+        for (const a of [-2.65,-0.49]) leaf(p, 12, y, a, 11, 2, RAMP.leaf);
+      if (big) {
+        for (const x of [9,12,15]) p.line(12,6,x,1,'#f9c950');
+        cob(p, 8, 13);
+        cob(p, 16, 18);
+      }
+      break;
     case 'radish': {
       const angles = [-2.75, -2.2, -1.6, -1.0, -0.42];
       angles.forEach((a, k) => leaf(p, 12, big ? 20 : 22, a, (big ? 11 : 8) - Math.abs(k - 2), 2.7, RAMP.leaf, k === 2 ? 0.08 : 0));
@@ -1507,6 +1540,15 @@ export function icon(name) {
     return p;
   }
   switch (name) {
+    case 'corn': cob(p, 8, 7); break;
+    case 'wheat': spike(p, 5, 5); spike(p, 10, 2); break;
+    case 'seed:corn':
+    case 'seed:wheat':
+      p.rect(2,2,12,13,'#b37940');
+      p.rect(3,4,10,9,'#f0d39b');
+      if (name === 'seed:corn') cob(p,8,7);
+      else spike(p,8,4);
+      break;
     case 'radish':
       for (const a of [-2.3, -1.57, -0.85]) leaf(p, 8, 7, a, 6, 1.8, RAMP.leaf);
       ball(p, 8, 10, 4.6, 4.3, RAMP.radish, 0.08);

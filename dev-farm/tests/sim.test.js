@@ -2662,3 +2662,34 @@ test('v17 starts a partial day without treating lifetime income as today’s sal
   assert.ok(d.change < 0);
   assert.equal(t.daily.partial, false);
 });
+
+for (const [id, days, kg] of [['wheat', 3, 50], ['corn', 4, 72]]) {
+  test(id + ' unlocks, grows in rain and yields the advertised grain', () => {
+    const s = createState();
+    const c = CROPS.find(c => c.id === id);
+    assert.equal(orderSeeds(s, id).reason, 'notincatalog');
+    s.totalEarned = zl(c.unlock);
+    assert.ok(orderSeeds(s, id).ok);
+    nextDay(s);
+    assert.equal(s.seeds[id], 5);
+    s.weather = 'rain';
+    s.seed = id;
+    s.tool = 'seed';
+    walkTo(s, AX, AY);
+    for (let i = 0; i < days; i++) {
+      assert.ok(plotOf(s).progress < 1);
+      s.tomorrow = 'rain';
+      s.clock = 1200;
+      assert.ok(sleep(s).ok);
+    }
+    assert.equal(plotOf(s).progress, 1);
+    s.tool = 'hand';
+    const harvest = walkTo(s, AX, AY).events.find(e => e.type === 'harvest');
+    assert.equal(harvest.kg, kg);
+    assert.equal(harvest.crop, id);
+    const net = (kg * salePrice(id, 2) - packPrice(id) / 5) / days;
+    assert.ok(net >= zl(3) && net <= zl(4));
+    assert.ok(extractSeeds(s, 0).ok);
+    assert.ok(makeCompost(s, 0).ok);
+  });
+}

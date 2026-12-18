@@ -268,7 +268,9 @@ export const CROPS = [
   { id: 'potato', name: 'Krumpir', gen: 'krumpira', days: 2, yield: 6, price: 1.0, pack: 0.7, unlock: 15 },
   { id: 'cabbage', name: 'Kupus', gen: 'kupusa', days: 2, yield: 5, price: 1.25, pack: 0.8, unlock: 30 },
   { id: 'chard', name: 'Blitva', gen: 'blitve', days: 3, yield: 3, price: 3.9, pack: 1.8, unlock: 50 },
+  { id: 'wheat', name: 'Pšenica', gen: 'pšenice', days: 3, yield: 50, price: 0.20, pack: 0.15, unlock: 70 },
   { id: 'tomato', name: 'Rajčica', gen: 'rajčice', days: 3, yield: 4, price: 3.0, pack: 2.0, unlock: 90 },
+  { id: 'corn', name: 'Kukuruz', gen: 'kukuruza', days: 4, yield: 72, price: 0.18, pack: 0.15, unlock: 120 },
   { id: 'sweetpotato', name: 'Batat', gen: 'batata', days: 4, yield: 4, price: 3.3, pack: 2.4, unlock: 150 },
   { id: 'pumpkin', name: 'Bundeva', gen: 'bundeve', days: 4, yield: 9, price: 1.6, pack: 1.0, unlock: 220 },
 ];

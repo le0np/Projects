@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v69 igriva)
+**Status:** 🚧 u izradi (v70 igriva)
 
 [Drveni okvir AD1](docs/frame/) ostavlja mapu preko cijelog prozora. Kalendar i sat su gore lijevo, novac i energija gore desno. Postavke otvori zupčanikom ispod mobitela. Klikni sanduk sa sjemenom ili gnojivom za izbor vrste, a strelicu ▾ za skupni posao. Papirić desno prikazuje zadnje dvije poruke. Cijeli tekst je u obavijestima na mobitelu.
 
@@ -85,9 +85,13 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
   | Krumpir | 2 dana | 6 kg | 1 zl | 70 sr |
   | Kupus | 2 dana | 5 kg | 1 zl 25 sr | 80 sr |
   | Blitva | 3 dana | 3 kg | 3 zl 90 sr | 1 zl 80 sr |
+  | Pšenica | 3 dana | 50 kg | 20 sr | 15 sr |
   | Rajčica | 3 dana | 4 kg | 3 zl | 2 zl |
+  | Kukuruz | 4 dana | 72 kg | 18 sr | 15 sr |
   | Batat | 4 dana | 4 kg | 3 zl 30 sr | 2 zl 40 sr |
   | Bundeva | 4 dana | 9 kg | 1 zl 60 sr | 1 zl |
+
+  Pšenica se otključava na 70 zl ukupne zarade, kukuruz na 120 zl. Prodaju se izravno bez prerade. Cijene su procjene za igru. Online kupci dvostruko češće biraju pojedini usjev koji raste na farmi nego onaj koji je samo otključan.
 
   **Sjeme nikad nije skuplje od ploda:** paket od 5 sjemenki uvijek košta manje od 1 kg tog ploda, a jedna sjemenka najviše desetinu onoga što njezina parcela donese. Zato svaka parcela zaradi otprilike 3–4 zl na dan (★★, sjeme plaćeno), bez obzira na usjev. U Dostavi uz svako sjeme piše po čemu se plod prodaje i koliko kg daje parcela. Što parcela više vrijedi, to dulje raste. Rotkvica i mrkva posađene danas zrele su sutra ujutro, pa se od drugog dana svaki dan ima što prodati, a skuplji usjevi traže više strpljenja. Bez zalijevanja sve raste upola sporije (i rotkvici tada trebaju dva dana).
 

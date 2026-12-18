@@ -563,7 +563,14 @@ v68 (#64) dodaje karticu 📊 Obračuni. Najnoviji dan je otvoren, ostale igrač
 
 v69 (#69) prenosi podatke s gornje trake na papiriće, postavke uz desni rub, a alate u sanduke. Izbor sjemena i gnojiva otvara se klikom na sanduk, skupni posao strelicom. Zadnje dvije poruke ostaju na papiru, a pogreške se i dalje prikazuju preko mape. [Snimke prije i poslije](docs/frame/). Lokalni Pixelify Sans ima priloženu licencu OFL.
 
+## Kukuruz i pšenica 18. prosinca 2026.
+
+v70 (#71) dodaje dvije žitarice bez prerade. [Snimke faza rasta](docs/grain/). S većim katalogom bot je jednom slao osmi paket tek 37. dana. Online kupci sada daju dvostruku težinu usjevima na polju. Ostala roba ostaje u ponudi.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 188 testova. Chromium je prikazao oba usjeva na dva zuma i oba sjemena bez JS grešaka. [Simulacije](docs/balance/2026-12-18-obnova-srednje.md) završavaju treći sprint 31., 28. i 27. dana.
+
 
 Prošlo je 186 testova. Chromium bez JS grešaka provjerio je prvi dan, položaj farmera na rubovima, svih sedam sanduka, izbor sjemena, skupni izbornik, prečac, zum, postavke, torbu, mobitel i poruke. Snimljeni su dan i noć na 1400 × 860, dan na 1024 × 700 i zlatni sat na 1920 × 1080.
 
@@ -716,6 +723,9 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+Nastaviti s #72 pa #73. #70 ostaje za kraj.
+
+
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
 
 Provjeriti prikaz na slabijem laptopu i nastaviti po prioritetu otvorenih zadataka.
@@ -738,6 +748,9 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#71 koristi postojeći katalog i spremanje v20. Cijene su procjene za igru.
+
 
 Za #69 stilovi okvira su u frame.css. Kamera koristi veličinu roditelja platna i čuva ručno odabrani zum nakon promjene veličine prozora. Spremanje ostaje v20.
 
