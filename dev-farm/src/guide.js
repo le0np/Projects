@@ -44,6 +44,10 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
   const energy = value => adjusted(s, 'energy', value);
   const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
   return [
+    { id: 'pause', icon: '⏸', title: 'Pauza', body: [
+      'Na karti klikni ⏸ uz sat ili pritisni Pause. Nastavi gumbom ili istom tipkom. Prečac promijeni u Postavke → Alatna traka i tipke.',
+      'Dok sat stoji, pregledaj torbu, mobitel ili nacrte na radnom stolu. Esc zatvara prozore. Prelazak na drugu karticu ne prekida ručnu pauzu. Nakon učitavanja igra teče.',
+    ] },
     { id: 'first-day', icon: '🌱', title: 'Prvi dan', body: [
       'U kući pronađi sjeme rotkvice. Odaberi Sjeme i klikni praznu parcelu, zatim uzmi Kantu i klikni isti usjev. Kad pada kiša, zalijevanje je već obavljeno.',
       'Na novoj farmi gumb na kartici šalje farmera na sljedeći korak. Naslov sklapa karticu, a Preskoči je trajno uklanja.',

@@ -2,7 +2,9 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v71 igriva)
+**Status:** 🚧 u izradi (v72 igriva)
+
+**[Pauza](docs/pause/pause.png).** Na karti klikni ⏸ uz sat ili pritisni `Pause`. Tipku možeš promijeniti u Postavke → Alatna traka i tipke. Za vrijeme pauze pregledaj torbu, mobitel i nacrte na radnom stolu. Esc zatvara prozor, a Nastavi ili ista tipka vraća te u igru. Sat i brojač vremena igranja stoje čak i uz uključen rad u pozadini. Nakon učitavanja igra teče.
 
 [Drveni okvir AD1](docs/frame/) ostavlja mapu preko cijelog prozora. Kalendar i sat su gore lijevo, novac i energija gore desno. Postavke otvori zupčanikom ispod mobitela. Klikni sanduk sa sjemenom ili gnojivom za izbor vrste, a strelicu ▾ za skupni posao. Papirić desno prikazuje zadnje dvije poruke. Cijeli tekst je u obavijestima na mobitelu.
 

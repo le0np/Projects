@@ -2536,8 +2536,22 @@ function runTrips(s, dt, events) {
 
 // ---------------------------------------------------------------- time
 
+// Session only. Loading a farm always creates a running simulation.
+const pausedFarms = new WeakSet();
+export const isPaused = s => pausedFarms.has(s);
+export function setPaused(s, paused) {
+  if (paused) pausedFarms.add(s);
+  else pausedFarms.delete(s);
+}
+
+export function liveFrame(s, dt, elapsed) {
+  if (isPaused(s) || s.roadmap.pending) return [];
+  s.roadmap.seconds += elapsed < 1.5 ? elapsed : dt;
+  return tick(s, dt);
+}
+
 export function tick(s, dt, events = []) {
-  if (s.roadmap.pending) return events;
+  if (isPaused(s) || s.roadmap.pending) return events;
   const before = events.length;
   const prev = s.clock;
   s.clock += dt * GAME_MIN_PER_SEC;
@@ -2603,6 +2617,7 @@ function build(s, dt, events) {
 
 // Advance in small steps (used by tests and to catch up after a slow frame).
 export function advance(s, seconds, events = []) {
+  if (isPaused(s)) return events;
   let left = seconds;
   while (left > EPS && !s.roadmap.pending) {
     const dt = Math.min(0.25, left);

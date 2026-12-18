@@ -103,3 +103,32 @@ body { overflow:hidden; }
   .map-buttons .map-btn img { width:28px; height:28px; }
 }
 #hud-clock, #hud-money { pointer-events:auto; }
+
+/* Keep the map controls and inventory above the shade. */
+#pause-btn {
+  pointer-events:auto; cursor:pointer; font:700 17px/1 Pixelify,monospace;
+  background:#734327; color:#ffedbe; border:2px solid var(--ink);
+  padding:3px 6px; vertical-align:2px; box-shadow:inset 0 -3px #502d1a;
+}
+#pause-btn:hover,#pause-btn[aria-pressed=true] { background:#39714d }
+#pause-screen:not([hidden]) {
+  position:absolute; inset:0; z-index:1; display:grid; place-items:center;
+  background:rgba(14,19,32,.49);
+}
+#pause-screen .paper {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:22px;
+  width:min(430px,80%); text-align:center; border:5px solid var(--ink);
+  box-shadow:0 0 0 5px #b77443,0 0 0 8px var(--ink),0 14px 0 #150d0d66,inset 0 -6px #d3ae75;
+}
+#pause-screen h2,#pause-screen small,#resume { grid-column:1/-1 }
+#pause-screen h2 { font:700 46px/1 Pixelify,monospace; margin:0 0 6px; text-shadow:2px 3px #d8ad74 }
+#pause-screen button {
+  font:600 17px Pixelify,monospace; cursor:pointer; color:#fff0c6;
+  background:#7e482b; border:2px solid var(--ink); box-shadow:inset 0 -4px #0003; padding:9px 2px;
+}
+#pause-screen #resume { background:#396d49; font-size:23px }
+#pause-screen button:is(:hover,:focus-visible) { outline:2px solid #aa5e21; outline-offset:1px; filter:brightness(1.15) }
+#pause-screen small { margin-top:4px; font-size:14px }
+.paused :is(#bubble,#first-day,.job-menu,#seeds) { display:none }
+.paused .toolbar { opacity:.55 }
+.paused :is(#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#tracked-plan button) { opacity:.5; cursor:not-allowed }

@@ -21,6 +21,7 @@ export const ACTIONS = [
   { id: 'zoomIn', name: 'Približi', key: '+' },
   { id: 'zoomOut', name: 'Udalji', key: '-' },
   { id: 'mute', name: 'Uključi ili isključi zvuk', key: 'n' },
+  { id: 'pause', name: 'Pauza / nastavi', key: 'Pause' },
 ];
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map((a) => [a.id, a.key]));
 
