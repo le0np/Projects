@@ -45,7 +45,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
   const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
   return [
     { id: 'pause', icon: '⏸', title: 'Pauza', body: [
-      'Na karti klikni ⏸ uz sat ili pritisni Pause. Nastavi gumbom ili istom tipkom. Prečac promijeni u Postavke → Alatna traka i tipke.',
+      'Na karti klikni ⏸ uz sat ili pritisni razmaknicu. Radi i tipka Pause ako je nisi dodijelio drugoj radnji. Nastavi gumbom ili istom tipkom. Prečac promijeni u Postavke → Alatna traka i tipke.',
       'Dok sat stoji, pregledaj torbu, mobitel ili nacrte na radnom stolu. Esc zatvara prozore. Prelazak na drugu karticu ne prekida ručnu pauzu. Nakon učitavanja igra teče.',
     ] },
     { id: 'first-day', icon: '🌱', title: 'Prvi dan', body: [
@@ -68,7 +68,8 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     ] },
     { id: 'farmer', icon: '👒', title: 'Izgled farmera', body: [
       'Prije prvog dana odaberi ime (1–16 znakova), frizuru, boju kose, odjeću i šešir. Za pregled frizure odaberi Bez šešira. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“.',
-      'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani vraća prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
+      'Ako dvostruki Esc zatvori prozor nove farme, igra prihvaća prikazano ime, izgled i težinu. Prazno ime moraš dopuniti.',
+      'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani ili Esc vraćaju prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
     ] },
     { id: 'renovation', icon: '🏡', title: 'Kuća i obnova', body: [
       'Odaberi predmet u sobi ili karticu ispod nje. Moka kuha kavu, a krevet od 18 h nudi spavanje i spremanje. Pomazi ljubimca za energiju jednom dnevno. Klik ili Esc preskače prizor.',

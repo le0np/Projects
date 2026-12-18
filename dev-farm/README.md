@@ -2,9 +2,9 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v72 igriva)
+**Status:** 🚧 u izradi (v73 igriva)
 
-**[Pauza](docs/pause/pause.png).** Na karti klikni ⏸ uz sat ili pritisni `Pause`. Tipku možeš promijeniti u Postavke → Alatna traka i tipke. Za vrijeme pauze pregledaj torbu, mobitel i nacrte na radnom stolu. Esc zatvara prozor, a Nastavi ili ista tipka vraća te u igru. Sat i brojač vremena igranja stoje čak i uz uključen rad u pozadini. Nakon učitavanja igra teče.
+**[Pauza](docs/pause/pause.png).** Na karti klikni ⏸ uz sat ili pritisni razmaknicu. Radi i `Pause` ako ta tipka nema drugu dodjelu. Tipku možeš promijeniti u Postavke → Alatna traka i tipke. Za vrijeme pauze pregledaj torbu, mobitel i nacrte na radnom stolu. Esc zatvara prozor, a Nastavi ili ista tipka vraća te u igru. Sat i brojač vremena igranja stoje čak i uz uključen rad u pozadini. Nakon učitavanja igra teče.
 
 [Drveni okvir AD1](docs/frame/) ostavlja mapu preko cijelog prozora. Kalendar i sat su gore lijevo, novac i energija gore desno. Postavke otvori zupčanikom ispod mobitela. Klikni sanduk sa sjemenom ili gnojivom za izbor vrste, a strelicu ▾ za skupni posao. Papirić desno prikazuje zadnje dvije poruke. Cijeli tekst je u obavijestima na mobitelu.
 
@@ -38,7 +38,7 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 **Zvuk.** Nakon prvog klika ili pritiska tipke Web Audio stvara glazbu, efekte i ambijent bez dodatnih datoteka. U ⚙ → Zvuk promijeni glasnoće ili isključi sve tipkom N. Prečac je promjenjiv u rasporedu tipki. Odabir se pamti u pregledniku. Skrivena kartica je tiha. Isključivanje animacija okoliša utišava vjetar. Glazba se ponavlja bez stanke. Kratki predah čuje se pri promjeni melodije navečer i na sajmu. Noćni tempo je sporiji.
 
-**Novi farmer.** Upiši ime od 1 do 16 znakova i strelicama odaberi frizuru, boju kose, odjeću i šešir. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“. „Kreni na farmu“ pokreće prvi dan. Stare farme zadržavaju izvorni izgled i dobivaju ime Dev. Promjene su dostupne u ⚙ → Izgled farmera.
+**Novi farmer.** Upiši ime od 1 do 16 znakova i strelicama odaberi frizuru, boju kose, odjeću i šešir. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“. „Kreni na farmu“ pokreće prvi dan. Ako preglednik zatvori prozor nakon dvostrukog Esc, igra prihvaća prikazane izbore. Prazno ime moraš dopuniti. Stare farme zadržavaju izvorni izgled i dobivaju ime Dev. Promjene su dostupne u ⚙ → Izgled farmera.
 
 **Kuća.** Klikni krevet, moku na štednjaku, laptop ili plan na zidu. Donje kartice otvaraju iste prizore. Na laptopu nastavljaš honorarac i gradiš četiri kanala online prodaje. Klik izvan laptopa ili Esc vraća te u sobu. Pomazi udomljenog ljubimca za malo energije jednom dnevno. Klik ili Esc preskače kavu i noćni sažetak. [Snimke sobe](docs/house-room/).
 

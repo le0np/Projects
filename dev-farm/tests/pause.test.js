@@ -35,7 +35,12 @@ test('pause is local to a session and never written to a farm', () => {
 test('pause key can be moved without taking over Escape', () => {
   const keys = keymap(null);
   assert.equal(actionFor(keys,'Pause'),'pause');
-  const changed = bindKey(keys,'pause',' ');
-  assert.equal(actionFor(changed,' '),'pause');
+  assert.equal(actionFor(keys,' '),'pause');
+  const changed = bindKey(keys,'pause','x');
+  assert.equal(actionFor(changed,'x'),'pause');
+  assert.equal(actionFor(changed,' '),null);
+  assert.equal(actionFor(changed,'Pause'),'pause');
+  assert.equal(actionFor(keymap({bag:' '}),' '),'bag');
+  assert.equal(actionFor(keymap({bag:'Pause'}),'Pause'),'bag');
   assert.equal(actionFor(changed,'Escape'),null);
 });

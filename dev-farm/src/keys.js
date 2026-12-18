@@ -21,7 +21,7 @@ export const ACTIONS = [
   { id: 'zoomIn', name: 'Približi', key: '+' },
   { id: 'zoomOut', name: 'Udalji', key: '-' },
   { id: 'mute', name: 'Uključi ili isključi zvuk', key: 'n' },
-  { id: 'pause', name: 'Pauza / nastavi', key: 'Pause' },
+  { id: 'pause', name: 'Pauza / nastavi', key: ' ' },
 ];
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map((a) => [a.id, a.key]));
 
@@ -68,6 +68,7 @@ export function actionFor(map, key) {
   const k = normKey(key);
   const hit = Object.keys(map).find((id) => map[id] && map[id] === k);
   if (hit) return hit;
+  if (k === 'Pause') return 'pause';
   if (k === '=' && map.zoomIn === '+') return 'zoomIn';
   return null;
 }
