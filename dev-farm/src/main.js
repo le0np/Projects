@@ -14,7 +14,7 @@ import {
   createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
   countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, fillTank, orderItem, feedHens, acceptGig, sprinklerAt,
   goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
-  placeItem, removeItem, fulfillRequest, sellBack, adoptPet, patPet, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
+  placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
   buildOnline, packOrder, goToPost, channelById, TOOL_JOB, tilesBetween, dragTargets, startJobOn, sortSlots, dropItem, setFertTier, renamePet, hirePacker, buyPlot, costNeeds,
 } from './sim.js';
 import { ONLINE } from './data.js';
@@ -62,6 +62,7 @@ const ui = createUI({
     save();
   },
   onNotice: () => sound.play('notice'),
+  onTrainDog: () => act(ev => trainDog(state, ev)),
   onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
@@ -1297,7 +1298,7 @@ function frame(now) {
       renderer.notify(events, state, now);
     }
   }
-  renderer.draw(state, now, { environment: settings.environment, placing: ui.state.placing, idlePose: phonePose(now, elapsed) });
+  renderer.draw(state, now, { environment: settings.environment, placing: ui.state.placing, sleeping: Boolean(ui.state.night), idlePose: phonePose(now, elapsed) });
   const head = renderer.worldToCanvas(state.farmer.x * 32 + 16, state.farmer.y * 32 - 4);
   ui.placeBubble(head.x, head.y, now);
   if (now - lastUi > 120) {

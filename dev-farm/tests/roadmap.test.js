@@ -69,7 +69,7 @@ test('v9 keeps the farm and recognizes known achievements without rewards', () =
   old.stats.harvested = 12;
   old.upgrades.well = true;
   const { state: s } = deserialize(serialize(old));
-  assert.equal(s.version, 20);
+  assert.equal(s.version, 21);
   assert.equal(s.money, old.money);
   assert.equal(s.roadmap.fairDay, 95);
   assert.equal(s.roadmap.tasks.well.day, 75);

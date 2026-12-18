@@ -1,7 +1,7 @@
 import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { isPaused, ledgerTotals } from './sim.js';
+import { dogLevel, dogTreat, isPaused, ledgerTotals } from './sim.js';
 import { STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
@@ -10,7 +10,7 @@ import { renderRoad } from "./road-ui.js";
 import {
   CROPS, RECIPES, MAX_ENERGY, EAT_ENERGY, TIER_NAMES, SHOP_OPEN, SHOP_CLOSE, ROT_DAY,
   SEEDS_FROM_FRUIT, SEED_PACK, WELL_BUILD, zl, COOP, SHOP_ITEMS, HOSE_PER_SPRINKLER, BUILDINGS, MARKET,
-  COMPOST_KG, FERT_DOSES, DECOR, PETS, REQUESTS, HIVES, UPGRADES, TANK_SIZE, MATERIALS, ONLINE, GIG_ENERGY_PER_HOUR, REPUTATION, HAND_TOOLS, CHOP, QUARRY,
+  COMPOST_KG, FERT_DOSES, DECOR, PETS, DOG, REQUESTS, HIVES, UPGRADES, TANK_SIZE, MATERIALS, ONLINE, GIG_ENERGY_PER_HOUR, REPUTATION, HAND_TOOLS, CHOP, QUARRY,
 } from './data.js';
 import {
   adjusted, parseItem, isUnlocked, canSize, countWhere, canCraft, salePrice, isSellable, cropById,
@@ -1379,7 +1379,7 @@ export function createUI(cb) {
     els.badge.hidden = !ui.unread;
     if (ui.phoneTab !== 'shop') return;
     const pump = pumpStatus(s);
-    const sig = JSON.stringify(['shop', s.upgrades, s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer]);
+    const sig = JSON.stringify(['shop', s.upgrades, s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, s.day, dogTreat(s), ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer]);
     renderIfChanged(els.shopTab, sig, () => {
       const out = [];
       // Like a web shop: every row has its price and a "− count +" stepper. The count is how many
@@ -1462,6 +1462,23 @@ export function createUI(cb) {
       out.push(el('p', 'small catalog-head', 'Ljubimac'));
       if (s.pet) {
         out.push(el('p', 'small', `${s.pet.kind === 'dog' ? '🐕' : '🐈'} ${s.pet.name} te prati po farmi. Klik na ${s.pet.kind === 'dog' ? 'njega' : 'nju'}: maženje (jednom na dan +${PETS.pat} ⚡).`));
+        if (s.pet.kind === 'dog') {
+          const level = dogLevel(s);
+          const done = level === DOG.limits.length;
+          const today = s.pet.trainedDay === s.day;
+          const treat = dogTreat(s);
+          const snack = !treat ? 'poslasticu' : parseItem(treat).crop === 'egg' ? 'jaje' :
+            '1 kg ' + cropById[parseItem(treat).crop].gen + ' ★';
+          const progress = done ? 'završena' : (s.pet.lessons % DOG.days) + '/' + DOG.days;
+          out.push(el('strong', 'small', 'Dresura ' + progress + ' · razina ' + level + '/' + DOG.limits.length));
+          if (level) out.push(el('p', 'small', 'Ujutro donosi do ' + DOG.limits[level-1] + ' komada u škrinju.'));
+          if (!done) {
+            out.push(el('p', 'small', today ? 'Danas ste već vježbali. Nastavite sutra.' :
+              'Jednom dnevno pomazi psa i daj mu jaje ili 1 kg usjeva ★ iz torbe.'));
+            out.push(button('Dresura · pomazi i daj ' + snack,
+              cb.onTrainDog, { disabled: today || !treat }));
+          }
+        }
         out.push(button('✏️ Promijeni ime', () => {
           const name = window.prompt(`Kako se zove ${s.pet.kind === 'dog' ? 'tvoj pas' : 'tvoja mačka'}?`, s.pet.name);
           if (name !== null) cb.onRenamePet(name);

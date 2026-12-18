@@ -394,6 +394,11 @@ export function createRenderer(canvas) {
   function notify(events, s, now) {
     const float = (x, y, text, color) => fx.floats.push({ x: x * TS + 16, y: y * TS, text, color, t0: now });
     for (const e of events) {
+      if (e.type === 'fetched') {
+        // Replay the trip only. The morning transaction is already saved.
+        Object.assign(petState, { x:HOUSE_DOOR[0], y:HOUSE_DOOR[1], idle:0 });
+        delivery = { ...e, route:[...e.out,...e.back], day:s.day };
+      }
       if (e.type === 'harvest') float(e.x, e.y, `${'★'.repeat(e.tier)} ${e.kg} kg`, TIER_COLORS[e.tier]);
       else if (e.type === 'sale') fx.floats.push({ x: (STAND.x + 1) * TS + 16, y: STAND.y * TS, money: e.money, t0: now });
       else if (e.type === 'water') fx.splashes.push({ x: e.x, y: e.y, t0: now });
@@ -520,6 +525,11 @@ export function createRenderer(canvas) {
     }
 
     // things to pick in the woods
+    if (delivery && delivery.day !== s.day) delivery = null;
+    if (delivery && delivery.route.length > delivery.back.length) {
+      const f = delivery;
+      img(art('forage:' + f.what, () => A.forageSprite(f.what)), f.x * TS + 4, f.y * TS + 6);
+    }
     for (const f of s.forage) {
       img(shadowSprite(16), f.x * TS + 8, f.y * TS + 26);
       img(art(`forage:${f.type}`, () => A.forageSprite(f.type)), f.x * TS + 4, f.y * TS + 6);
@@ -556,7 +566,7 @@ export function createRenderer(canvas) {
     for (const person of people) items.push({ base: person.e.y * TS + 29, person });
     for (const h of hens(s, now)) items.push({ base: h.y + 11, hen: h });
     for (const p of placedProps(s)) items.push({ base: p.base, p });
-    const petPose = updatePet(s, dt, inside);
+    const petPose = updatePet(s, opts.sleeping ? 0 : dt, inside);
     if (petPose) items.push({ base: petPose.y * TS + 29, pet: petPose });
     const van = vanPose(s);
     if (van) items.push({ base: van.base, p: van });
@@ -817,19 +827,30 @@ export function createRenderer(canvas) {
   }
 
   // The pet follows the farmer a step behind, sits when he stops, waits by the door when he is away.
+  let delivery = null;
   const petState = { x: null, y: null, left: false, idle: 0 };
   function updatePet(s, dt, farmerAway) {
     if (!s.pet) return null;
     const f = s.farmer;
     const back = { up: [0, 0.9], down: [0, -0.9], left: [0.9, 0], right: [-0.9, 0] }[f.dir] ?? [0, 0];
-    const [tx, ty] = farmerAway ? [HOUSE_DOOR[0] + 1, HOUSE_DOOR[1]] : [f.x + back[0], f.y + back[1]];
+    if (delivery) {
+      const [x,y] = delivery.route[0];
+      if (Math.hypot(petState.x-x, petState.y-y) < 0.25) delivery.route.shift();
+      if (!delivery.route.length) {
+        const {name,n,item} = delivery;
+        const label = item === 'wood' ? 'drva' : item === 'stone' ? 'kamena' : 'kg gljiva';
+        fx.notes.push({at:'chest', text:'🐕 ' + name + ' je donio ' + n + ' ' + label, tone:'ok', t0:performance.now()});
+        delivery = null;
+      }
+    }
+    const [tx, ty] = delivery ? delivery.route[0] : farmerAway ? [HOUSE_DOOR[0] + 1, HOUSE_DOOR[1]] : [f.x + back[0], f.y + back[1]];
     if (petState.x === null) { petState.x = tx; petState.y = ty; }
     const dx = tx - petState.x;
     const dy = ty - petState.y;
     const d = Math.hypot(dx, dy);
     let moving = false;
     if (d > 0.25) {
-      const speed = d > 3 ? 9 : 5.5;
+      const speed = delivery || d > 3 ? 9 : 5.5;
       const step = Math.min(d, speed * dt);
       petState.x += (dx / d) * step;
       petState.y += (dy / d) * step;
@@ -853,6 +874,10 @@ export function createRenderer(canvas) {
       ctx.drawImage(pic, 0, 0);
       ctx.restore();
     } else img(pic, px, py);
+    if (delivery && delivery.route.length <= delivery.back.length) {
+      const cargo = art('dog:' + delivery.item, () => A.dogCargo(delivery.item));
+      img(cargo, px + (pose.left ? -7 : 13), py + 4 + frame);
+    }
   }
 
   // The van parks on the lot facing the road. Leaving for town it pulls out onto the

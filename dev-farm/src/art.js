@@ -2051,6 +2051,26 @@ export function lamp() {
 
 // The pet: a dog or a cat seen from the side, facing right (mirrored for left). frame 0–1
 // walks, frame 2 sits. 22 × 18.
+export function dogCargo(item) {
+  const p = new Pix(16, 12);
+  if (item === 'wood') {
+    for (let i = 0; i < 3; i++) p.line(1, 8+i, 14, 2+i, ['#ffce80','#ac622d','#622f19'][i]);
+    p.line(9, 5, 10, 1, '#a76225');
+    p.rect(10, 1, 4, 2, '#a5c839');
+    p.rect(11, 3, 2, 1, '#63842c');
+    p.rect(1, 8, 2, 3, '#ffdf96');
+  } else if (item === 'stone') {
+    p.ellipse(8, 6, 5, 4, '#636278');
+    p.ellipse(7, 5, 4, 3, '#a5afc2');
+    p.rect(5, 3, 4, 1, '#e3f2ff');
+  } else {
+    p.rect(7, 5, 3, 5, '#ffebbc');
+    p.ellipse(8, 4, 5, 3, '#d55335');
+    p.rect(6, 2, 2, 2, '#fffce4');
+  }
+  return p.outline(0.65);
+}
+
 export function pet(kind, frame = 0) {
   const p = new Pix(22, 18);
   const dog = kind === 'dog';
