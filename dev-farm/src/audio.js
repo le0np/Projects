@@ -1,7 +1,7 @@
 import { SOUND } from './data.js';
 
 const effects = {
-  plant: [330, 494], water: [880, 1320, 1047], harvest: [523, 784],
+  coffee: [196,311,220,370,247,440], plant: [330, 494], water: [880, 1320, 1047], harvest: [523, 784],
   coin: [988, 1319], bonus: [988, 1319, 1568, 1976],
   chopped: [145, 98], quarried: [330, 196], dig: [110],
   chicken: [510, 650, 455], egg: [698, 880], bees: [172, 184, 176, 188],
@@ -12,7 +12,7 @@ const effects = {
 };
 const eventNames = new Map(Object.keys(effects).map(k => [k, k]));
 for (const [event, name] of Object.entries({
-  replanted:'plant', sprinkle:'water', clear:'dig', fertilize:'dig', plotbought:'dig',
+  coffee:'coffee', replanted:'plant', sprinkle:'water', clear:'dig', fertilize:'dig', plotbought:'dig',
   laid:'chicken', hatched:'chicken', eggs:'egg', honey:'bees', slept:'sleep', passout:'sleep',
 })) eventNames.set(event, name);
 

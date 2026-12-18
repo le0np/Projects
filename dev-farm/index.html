@@ -7,6 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="frame.css">
+  <link rel="stylesheet" href="house.css">
 </head>
 <body>
   <main class="layout">
@@ -127,6 +128,11 @@
 
 
   <script type="module" src="src/main.js"></script>
+  <dialog id="home" aria-label="Kuća">
+    <header><strong>KUĆA</strong><span id="home-level"></span><button id="home-toggle">Torba</button><button id="home-guide">Priručnik</button><button id="home-close">✕ Esc</button></header>
+    <div id="room"></div><nav id="furniture"></nav><div id="scene" hidden></div>
+    <div id="home-bag" hidden><button id="home-hide">Sakrij torbu</button></div>
+  </dialog>
   <dialog id="desk" aria-labelledby="desk-title">
     <header>
       <strong id="desk-title">RADNI STOL</strong>

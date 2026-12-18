@@ -66,7 +66,9 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Prije prvog dana odaberi ime (1–16 znakova), frizuru, boju kose, odjeću i šešir. Za pregled frizure odaberi Bez šešira. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“.',
       'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani vraća prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
     ] },
-    { id: 'renovation', icon: '🏡', title: 'Obnova kuće', body: [
+    { id: 'renovation', icon: '🏡', title: 'Kuća i obnova', body: [
+      'Odaberi predmet u sobi ili karticu ispod nje. Moka kuha kavu, a krevet od 18 h nudi spavanje i spremanje. Pomazi ljubimca za energiju jednom dnevno. Klik ili Esc preskače prizor.',
+      'Na laptopu nastavi posao ili izradi web shop i ostale kanale prodaje. Esc ili klik izvan laptopa vraća te u sobu. Za obnovu otvori plavi plan na zidu.',
       'Na radnom stolu skiciraj sljedeću razinu. S čekićem, kamenom i čavlima u torbi otvori kuću i odaberi Obnovi kuću. Plaćaš kad posao završi. Obnova ostaje dostupna i nakon sajma.',
       'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
     ] },

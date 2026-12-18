@@ -62,7 +62,7 @@ const ui = createUI({
     save();
   },
   onNotice: () => sound.play('notice'),
-  onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
+  onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
   onPlaceItem, onRemoveMode, onFulfill, onSellBack, onAdopt, onNotifySetting, onBuildOnline, onPack, onGoPost,
@@ -572,16 +572,19 @@ function report(events) {
         break;
       case 'slept':
       case 'passout':
-        nightReport(e);
+        nightReport(e, events.some(item => item.type === 'delivered'));
         break;
       default:
     }
   }
 }
 
-function nightReport(e) {
-  closePanel();
+function nightReport(e, delivered) {
   const saved = save();
+  if (ui.state.panel === 'house' && e.type === 'slept') {
+    ui.state.night = { saved, delivered, ripened: e.summary.ripened };
+  }
+  closePanel();
   if (e.type === 'passout') ui.say('Zzz… Ovo je bio predug dan.', 'sad');
   else ui.say('Dobro jutro! Novi dan na farmi.', 'happy');
   const parts = [`🌙 Dan ${e.day}.`, saved ? 'Igra je spremljena.' : 'Spremanje nije uspjelo (browser ne dopušta).'];
@@ -751,7 +754,7 @@ function onGoMarket() {
 
 // ---- selling online
 function onBuildOnline(id) {
-  ui.state.panel = null;
+  if (ui.state.panel !== 'house') ui.state.panel = null;
   act((ev) => buildOnline(state, id, ev));
 }
 function onPack(id) { act((ev) => packOrder(state, id, ev)); }
@@ -820,7 +823,7 @@ function onAcceptGig(id) {
 }
 
 function onGoWork() {
-  ui.state.panel = null;
+  if (ui.state.panel !== 'house') ui.state.panel = null;
   act((ev) => goWork(state, ev));
 }
 

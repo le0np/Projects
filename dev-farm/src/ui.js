@@ -1,14 +1,15 @@
+import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { ledgerTotals, houseLevel, coffeeEnergy } from './sim.js';
-import { STORY, STORY_JOB, CONTACTS, RENOVATIONS, HOUSE_EXTRAS } from './data.js';
+import { ledgerTotals } from './sim.js';
+import { STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
 // the farmer's speech bubble, the inspector line and the tab title.
 
 import {
-  CROPS, RECIPES, MAX_ENERGY, COFFEE, EAT_ENERGY, TIER_NAMES, SHOP_OPEN, SHOP_CLOSE, ROT_DAY,
-  SEEDS_FROM_FRUIT, SEED_PACK, WELL_BUILD, zl, SLEEP_FROM, COOP, SHOP_ITEMS, HOSE_PER_SPRINKLER, BUILDINGS, MARKET,
+  CROPS, RECIPES, MAX_ENERGY, EAT_ENERGY, TIER_NAMES, SHOP_OPEN, SHOP_CLOSE, ROT_DAY,
+  SEEDS_FROM_FRUIT, SEED_PACK, WELL_BUILD, zl, COOP, SHOP_ITEMS, HOSE_PER_SPRINKLER, BUILDINGS, MARKET,
   COMPOST_KG, FERT_DOSES, DECOR, PETS, REQUESTS, HIVES, UPGRADES, TANK_SIZE, MATERIALS, ONLINE, GIG_ENERGY_PER_HOUR, REPUTATION, HAND_TOOLS, CHOP, QUARRY,
 } from './data.js';
 import {
@@ -147,7 +148,7 @@ function sourceHints(needs) {
   return [box];
 }
 
-function needChips(s, cost, label = '') {
+function needChips(s, cost, label = '', quantities = false) {
   const needs = costNeeds(s, cost);
   if (!needs.length) return [];
   const row = el('div', 'needs');
@@ -155,16 +156,16 @@ function needChips(s, cost, label = '') {
   for (const n of needs) {
     const chip = el('span', `need ${n.ok ? 'ok' : 'miss'}`);
     if (n.what === 'money') {
-      chip.append(n.ok ? `✔ ${formatMoney(n.need)}` : `${formatMoney(n.need)} · fali ${formatMoney(Math.ceil((n.need - n.have) / 100) * 100)}`);
+      chip.append(quantities ? formatMoney(n.have) + '/' + formatMoney(n.need) : n.ok ? `✔ ${formatMoney(n.need)}` : `${formatMoney(n.need)} · fali ${formatMoney(Math.ceil((n.need - n.have) / 100) * 100)}`);
       chip.title = `imaš ${formatMoney(n.have)}`;
     } else if (n.what === 'tool') {
       chip.append(icon(n.id, 'need-icon'), n.ok ? `✔ ${HAND_TOOLS[n.id].name.toLowerCase()}` : `treba ${HAND_TOOLS[n.id].name.toLowerCase()}`);
       chip.title = n.ok ? 'imaš ga' : n.where;
     } else if (n.what === 'energy') {
-      chip.append(n.ok ? `✔ ${n.need} ⚡` : `${n.have}/${n.need} ⚡`);
+      chip.append(!quantities && n.ok ? `✔ ${n.need} ⚡` : `${n.have}/${n.need} ⚡`);
       chip.title = 'snaga; kava u kući ili san je vraćaju';
     } else {
-      chip.append(icon(n.what, 'need-icon'), n.ok ? `✔ ${n.need} ${NEED_LABEL[n.what]}` : `${n.have}/${n.need} ${NEED_LABEL[n.what]}`);
+      chip.append(icon(n.what, 'need-icon'), !quantities && n.ok ? `✔ ${n.need} ${NEED_LABEL[n.what]}` : `${n.have}/${n.need} ${NEED_LABEL[n.what]}`);
       chip.title = `u torbi: ${n.have}; ${n.where}`;
     }
     row.append(chip);
@@ -361,7 +362,7 @@ export function createUI(cb) {
     bagOpen: false, phoneOpen: false, // the bag and the phone float over the map when open
   };
   // buildings where the bag is needed next to the panel (moving things, seeds from fruit)
-  const BAG_PANELS = new Set(['chest', 'stand', 'coop', 'market', 'workbench']);
+  const BAG_PANELS = new Set(['chest', 'stand', 'coop', 'market', 'workbench', 'house']);
   const bagShown = () => ui.bagOpen || BAG_PANELS.has(ui.panel);
   function toggle(which, open) {
     const key = which === 'bag' ? 'bagOpen' : 'phoneOpen';
@@ -856,7 +857,8 @@ export function createUI(cb) {
       $('desk-bag').hidden = true;
       desk.close();
     }
-    els.panel.hidden = !ui.panel || ui.panel === 'workbench'; // only shown when a building is open
+    home.update(s);
+    els.panel.hidden = ui.panel === 'house' || !ui.panel || ui.panel === 'workbench'; // only shown when a building is open
     if (!ui.panel) return;
     const head = () => {
       const h = el('div', 'panel-head');
@@ -864,29 +866,7 @@ export function createUI(cb) {
       return h;
     };
 
-    if (ui.panel === 'house') {
-      const canSleep = s.clock >= SLEEP_FROM;
-      const gig = s.gigs.active;
-      const next = BUILDINGS[RENOVATIONS[houseLevel(s)]];
-      const sig = JSON.stringify(['house', s.upgrades, s.money, s.energy, s.bag, canSleep, gig?.title, Boolean(s.farmer.busy),
-        s.online.channels, s.online.orders.length, s.market.trips.farmer ? 1 : 0]);
-      renderIfChanged(els.panel, sig, () => [
-        head(),
-        ...(gig && !s.farmer.busy ? [button(`💻 Nastavi posao: ${gig.title}`, cb.onGoWork, { cls: 'btn' })] : []),
-        ...(next ? [
-          el('p', 'small', '🏡 ' + next.name + ' · obnova ' + (houseLevel(s) + 1) + '/3'),
-          ...(s.upgrades[next.plan] ? [...needChips(s, next, 'obnova:'),
-            button('Obnovi kuću', cb.onRenovate, { disabled: Boolean(s.farmer.busy) })]
-            : [el('p', 'muted', 'Skiciraj plan na radnom stolu.')]),
-        ] : [el('p', 'small', '🏡 Kuća je potpuno obnovljena.')]),
-        ...laptop(s),
-        el('p', 'muted', 'Spavanjem završavaš dan i spremaš igru. Usjevi rastu preko noći, a zreli te strpljivo čekaju. Ujutro stiže naručena dostava.'),
-        button(canSleep ? 'Spavaj do 06:00 i spremi' : `Spava se od ${formatClock(SLEEP_FROM)}`, cb.onSleep, { cls: 'btn primary', disabled: !canSleep }),
-        button(`Skuhaj kavu · ${formatMoney(zl(COFFEE.price))} · +${coffeeEnergy(s)} ⚡`, cb.onCoffee, {
-          disabled: s.money < zl(COFFEE.price) || s.energy >= MAX_ENERGY,
-        }),
-      ]);
-    } else if (ui.panel === 'coop') {
+    if (ui.panel === 'coop') {
       const c = s.coop;
       renderIfChanged(els.panel, JSON.stringify(['coop', c, s.levels]), () => [
         head(),
@@ -941,6 +921,7 @@ export function createUI(cb) {
     }
   }
 
+  const home = createHouse({ ui, cb, $, button, el, formatMoney, formatClock, laptop, needChips, openGuide });
   const desk = $('desk');
   const bagParent = $('bag-card').parentNode;
   const query = $('desk-query'), sort = $('desk-sort'), available = $('desk-ready');
@@ -1072,7 +1053,7 @@ export function createUI(cb) {
 
   // The laptop at home: the farmer builds the web shop and the channels that bring online orders.
   function laptop(s) {
-    const out = [el('p', 'small catalog-head', '💻 Laptop: prodaja preko interneta')];
+    const out = [el('strong', '', 'prodaja-online')];
     out.push(el('p', 'small muted', hasWebshop(s)
       ? `Online narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda. Pakiraju se u kutiju za pakete na parkiralištu, a farmer ih nosi na poštu u grad.`
       : `Farmer sam napravi web shop farme (radi za laptopom, bez plaće). Zatim stižu online narudžbe koje plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda.`));
@@ -1089,9 +1070,9 @@ export function createUI(cb) {
       }
       out.push(row);
     }
-    if (hasWebshop(s)) {
+    {
       const n = s.online.orders.length;
-      out.push(el('p', 'small', n ? `🌐 Otvorenih narudžbi: ${n}, spakirano ${parcelsReady(s)}. Popis je na mobitelu (Poslovi) i kod kutije za pakete.` : '🌐 Trenutno nema online narudžbi.'));
+      out.push(el('p', 'small', n ? `🌐 Otvorenih narudžbi: ${n}, spakirano ${parcelsReady(s)}. Popis je na mobitelu (Poslovi) i kod kutije za pakete.` : 'Otvorenih narudžbi: 0, spakirano 0.'));
     }
     return out;
   }

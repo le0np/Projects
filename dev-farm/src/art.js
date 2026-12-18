@@ -2192,3 +2192,118 @@ export function quarry() {
   }
   return p.outline(0.4);
 }
+
+// Interior in room coordinates. Interactive objects use the same grid in house.js.
+export function houseRoom(level, night, rain, asleep = false) {
+  const p = new Pix(240, 136);
+  const rect = (...a) => p.rect(...a);
+  const dark = '#341d1a', wood = '#93562e', light = '#cb8849', gold = '#ffce61';
+  function box(x,y,w,h,c) {
+    rect(x,y,w,h,dark);
+    rect(x+1,y+1,w-2,h-2,c);
+    rect(x+1,y+1,w-2,1,light);
+  }
+  for (let y=0; y<80; y+=10) {
+    rect(0,y,240,10,'#512d22');
+    rect(0,y+1,240,8,y%20 ? '#78432a' : '#704029');
+    rect(0,y+1,240,1,'#925534');
+    for (let x=y%20 ? 15 : 45; x<240; x+=65) {
+      rect(x,y,1,10,'#562f20');
+      rect(x+2,y+4,1,1,dark);
+    }
+  }
+  rect(0,76,240,60,'#653b24');
+  for (let x=0; x<240; x+=20) {
+    rect(x+1,80,19,56,x%40 ? '#ab7043' : '#a16739');
+    for(let i=0;i<5;i++) rect(x+2+(i*7)%16,82+(x+i*13)%44,1,6,'#965c34');
+  }
+  // Window, shutters and the changing view.
+  const w = level === 3 ? 70 : 50, x = 98-w/2;
+  box(x-3,7,w+6,44,'#442529');
+  rect(x,10,w,37,night ? '#20284b' : rain ? '#628299' : '#86d4ee');
+  rect(x+8,14,6,6,night ? '#fff0ca' : '#ffe586');
+  if (night) for(let i=0;i<10;i++) rect(x+(i*13)%w,12+i*2,1,1,'#ffffff');
+  for(let i=0;i<w;i++) rect(x+i,39-Math.round(4*Math.sin(i/6)),1,8,night ? '#224340' : '#528652');
+  if (rain) for(let i=0;i<30;i++) p.line(x+1+i*11%(w-2),11+i*7%32,x+i*11%(w-2),14+i*7%32,'#c4e8fc');
+  if (level >= 2) for(let i=5;i<w;i+=10) {
+    rect(x+i,10,1,4,dark);
+    rect(x+i-1,14,3,4,gold);
+  }
+  rect(97,10,2,37,dark);
+  rect(x,27,w,2,dark);
+  rect(x-6,49,w+12,3,light);
+  if(level) for(const a of [x-4,x+w-3]) {
+    rect(a,8,7,41,'#618a41');
+    rect(a+2,8,2,41,'#91b853');
+    rect(a,29,7,2,gold);
+  }
+  function plant(a,b) {
+    rect(a-5,b-6,10,6,'#aa422b');
+    rect(a-6,b-7,12,2,'#e07640');
+    for(const angle of [-2.7,-1.9,-1.3,-0.5]) leaf(p,a,b-7,angle,10,2.6,RAMP.leaf);
+  }
+  if(level===3) { plant(76,49); plant(120,49); plant(226,121); }
+  // Clock and pinned blueprint.
+  box(26,14,17,17,'#fff0cb');
+  rect(34,17,1,6,dark);
+  rect(34,22,5,1,dark);
+  box(144,15,35,28,'#2264a1');
+  rect(159,13,4,4,'#ed6244');
+  for(const a of [151,171]) p.line(a,30,161,22,'#ffffff');
+  rect(153,30,17,9,'#ebf6ff');
+  rect(154,31,15,7,'#2264a1');
+  rect(159,34,4,5,'#ebf6ff');
+  // Rug, bed and lamp.
+  rect(72,100,79,28,'#8e342d');
+  rect(75,102,73,24,'#c54a35');
+  for(const y of [105,122]) rect(78,y,67,1,gold);
+  for(const a of [9,64]) box(a,55,5,42,wood);
+  box(12,67,55,24,wood);
+  rect(14,68,50,13,'#fff2d1');
+  rect(16,71,13,7,'#eed8af');
+  rect(30,67,34,15,'#c34d39');
+  for(let a=32;a<64;a+=9) rect(a,67,3,15,'#96312b');
+  rect(30,74,34,3,'#e77549');
+  box(69,71,18,20,wood);
+  rect(71,76,14,2,dark);
+  rect(76,62,3,9,light);
+  rect(72,56,11,8,asleep ? '#78634b' : '#ffdc72');
+  rect(74,57,6,6,asleep ? '#73533c' : '#fff7af');
+  // Desk and laptop.
+  for(const a of [126,170]) box(a,72,5,21,wood);
+  box(124,69,54,6,light);
+  box(155,75,16,14,wood);
+  rect(161,79,4,2,gold);
+  box(134,51,29,18,'#389ac9');
+  for(const y of [55,58,61]) rect(138,y,67-y+4,1,'#bceffa');
+  rect(131,68,35,2,'#a9bac2');
+  // Kitchen, stove and shelf.
+  box(191,30,45,4,wood);
+  for(const [a,c] of [[195,gold],[205,'#779b47'],[216,'#ffefcb'],[226,'#cb563e']]) {
+    rect(a,23,7,7,c);
+    rect(a,22,7,1,dark);
+  }
+  box(190,69,46,24,wood);
+  rect(190,68,46,4,'#ffe2b4');
+  for(const a of [192,214]) { box(a,73,20,18,'#76442a'); rect(a+8,79,4,1,gold); }
+  rect(208,64,21,4,'#434554');
+  rect(212,65,13,1,'#ff9040');
+  rect(212,52,12,12,'#b5bfcc');
+  rect(211,57,14,2,'#536374');
+  rect(216,49,4,3,dark);
+  rect(224,53,3,6,dark);
+  rect(198,62,7,6,'#fff1ce');
+  if(level<2) rect(199,62,2,1,'#76442a');
+  else rect(200,64,3,2,level===2 ? '#ee5464' : '#407dd6');
+  plant(185,117);
+  box(15,108,30,16,wood);
+  for(const a of [18,27,36]) rect(a,102,6,7,a===27 ? '#cc5632' : gold);
+  return p;
+}
+
+export function roomPet(kind, sleeping) {
+  if (kind !== 'cat' && kind !== 'dog') return null;
+  const lying = sleeping && kind === 'dog';
+  return { sprite: pet(kind, lying ? 0 : 2), x: sleeping && !lying ? 32 : 54,
+    y: sleeping && !lying ? 57 : 91, height: lying ? 11 : 18 };
+}
