@@ -11,7 +11,7 @@ import { exhibit, checkRoadmap } from "./sim.js";
 // everything else (customers, drone, deliveries, the stand) arrives on the phone.
 
 import {
-  createState, tick, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
+  createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
   countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, fillTank, orderItem, feedHens, acceptGig, sprinklerAt,
   goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
   placeItem, removeItem, fulfillRequest, sellBack, adoptPet, patPet, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
@@ -24,7 +24,7 @@ import { jobTargets } from './sim.js';
 import { HOUSE_SEEDS } from './data.js';
 import { HOUSE_DOOR, isPlotTile } from './world.js';
 import { createRenderer } from './render.js';
-import { keymap, actionFor, toolOrder } from './keys.js';
+import { keymap, actionFor, keyLabel, toolOrder } from './keys.js';
 import { dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
 
 const ZOOM_KEY = 'dev-farm/zoom';
@@ -723,6 +723,7 @@ function onSort(which) {
 
 // an item dragged with the mouse onto another slot
 function onDrop(from, slot, to, target) {
+  if (isPaused(state)) return;
   keepSelection(() => act((ev) => dropItem(state, from, slot, to, target, ev)));
 }
 
@@ -789,6 +790,7 @@ for (const channel of ['music', 'effects', 'ambient']) {
 }
 function onLayout(layout) {
   keys = layout.keys;
+  pauseLabel();
   muteLabel();
   onSetting('keys', layout.keys);
   onSetting('toolOrder', layout.order);
@@ -801,7 +803,7 @@ function onSetting(key, value) {
 
 let lastReal = Date.now();
 function catchUp() {
-  if (editing()) { lastReal = Date.now(); return; }
+  if (isPaused(state) || editing()) { lastReal = Date.now(); return; }
   const now = Date.now();
   const gap = (now - lastReal) / 1000;
   lastReal = now;
@@ -1022,6 +1024,7 @@ window.addEventListener('mouseup', (e) => {
 });
 
 canvas.addEventListener('click', (e) => {
+  if (isPaused(state)) return;
   if (swallowClick) {
     swallowClick = false;
     return;
@@ -1086,6 +1089,57 @@ canvas.addEventListener('wheel', (e) => {
   onZoom(e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
 
+const pauseButton = document.getElementById('pause-btn');
+const pauseScreen = document.getElementById('pause-screen');
+const resume = document.getElementById('resume');
+function pauseLabel() {
+  const paused = isPaused(state);
+  const label = paused ? 'Nastavi' : 'Pauza';
+  pauseButton.textContent = paused ? '▶' : '⏸';
+  pauseButton.title = label + (keys.pause ? ' (' + keyLabel(keys.pause) + ')' : '');
+  pauseButton.setAttribute('aria-label', label);
+  pauseButton.setAttribute('aria-pressed', String(paused));
+}
+function togglePause() {
+  if (editing() || creating || state.roadmap.pending) return;
+  const paused = !isPaused(state);
+  setPaused(state, paused);
+  lastReal = Date.now();
+  lastFrame = performance.now();
+  sound.hide(document.hidden || paused);
+  endDrag(true);
+  ui.closeAll();
+  document.getElementById('settings').hidden = true;
+  document.body.classList.toggle('paused', paused);
+  pauseScreen.hidden = !paused;
+  for (const node of document.querySelectorAll('#world,.toolbar,#first-day,#hud-trip,#zoom-in,#zoom-out,.job-menu'))
+    node.inert = paused;
+  pauseLabel();
+  refresh();
+  (paused ? resume : pauseButton).focus();
+}
+pauseLabel();
+pauseButton.onclick = resume.onclick = togglePause;
+document.getElementById('pause-settings').onclick = e => {
+  e.stopPropagation();
+  document.getElementById('settings-btn').click();
+};
+document.getElementById('pause-guide').onclick = () => ui.openGuide('pause');
+document.getElementById('pause-desk').onclick = () => {
+  ui.state.panel = 'workbench';
+  refresh();
+};
+
+// The remote bench and the inventory are for inspection only. Keep tabs,
+// filters and item selection usable without issuing commands to the farmer.
+const pauseActions = '#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#tracked-plan button';
+document.addEventListener('click', e => {
+  if (isPaused(state) && e.target.closest(pauseActions)) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
+
 window.addEventListener('keydown', (e) => {
   if (actionFor(keys, e.key) === 'mute' && !e.ctrlKey && !e.metaKey && !e.altKey &&
       (!e.target.matches?.('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable]'))) {
@@ -1093,10 +1147,26 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     return;
   }
+  if (isPaused(state) && e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+    document.getElementById('settings').hidden = true;
+    ui.closeAll();
+    refresh();
+    return;
+  }
   if (document.querySelector("dialog[open]")) return;
   if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
   // the player's own keys (settings → Alatna traka i tipke)
   const action = actionFor(keys, e.key);
+  if (action === 'pause') {
+    e.preventDefault();
+    if (!e.repeat) togglePause();
+    return;
+  }
+  if (isPaused(state)) {
+    if (action === 'bag') ui.toggle('bag');
+    else if (action === 'phone') ui.toggle('phone');
+    return;
+  }
   if (action?.startsWith('tool:')) onTool(action.slice(5));
   else if (action?.startsWith('job:')) onJob(action.slice(4));
   else if (action === 'bag') ui.toggle('bag');
@@ -1113,7 +1183,11 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('resize', () => renderer.resize());
+window.addEventListener('resize', () => {
+  renderer.resize();
+  // Resizing clears the canvas. A paused game has no drawing loop to refill it.
+  if (isPaused(state)) renderer.draw(state, lastFrame, { environment: settings.environment });
+});
 
 // ------------------------------------------------------------------ loop
 
@@ -1207,7 +1281,7 @@ function frame(now) {
   lastFrame = now;
   if (!document.hidden && Date.now() - lastReal > 1500) catchUp();
   lastReal = Date.now();
-  if (editing()) { requestAnimationFrame(frame); return; }
+  if (isPaused(state) || editing()) { requestAnimationFrame(frame); return; }
   sound.update(state, Boolean(journey?.scene));
   if (state.roadmap.pending) {
     if (!document.hidden) fairFrame(now, dt);
@@ -1215,8 +1289,7 @@ function frame(now) {
     return;
   }
   if (!document.hidden && dt > 0) {
-    state.roadmap.seconds += elapsed < 1.5 ? elapsed : dt;
-    const events = tick(state, dt, []);
+    const events = liveFrame(state, dt, elapsed);
     if (events.length) {
       report(events);
       renderer.notify(events, state, now);
@@ -1235,7 +1308,7 @@ function frame(now) {
 // quiet autosave so closing the tab never loses much; sleeping is the "real" save
 setInterval(save, 30_000);
 document.addEventListener('visibilitychange', () => {
-  sound.hide(document.hidden);
+  sound.hide(document.hidden || isPaused(state));
   if (document.hidden) save();
   else catchUp();
   lastFrame = performance.now();
@@ -1266,7 +1339,7 @@ window.devFarm = {
     interruptScroll();
     // Explicit console fast-forward also starts a fresh farm using the displayed choices.
     if (creating) document.getElementById('farmer-form').requestSubmit();
-    if (!editing()) act((ev) => advance(state, seconds, ev));
+    if (!editing() && !isPaused(state)) act((ev) => advance(state, seconds, ev));
   },
   redraw() { refresh(); renderer.draw(state, performance.now(), { environment: settings.environment }); },
 };

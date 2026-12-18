@@ -1,7 +1,7 @@
 import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { ledgerTotals } from './sim.js';
+import { isPaused, ledgerTotals } from './sim.js';
 import { STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
@@ -1349,7 +1349,7 @@ export function createUI(cb) {
       els.feed.scrollTop = els.feed.scrollHeight;
     }
     const reading = ui.phoneOpen && ui.phoneTab === 'story';
-    if (reading) s.story.seen = s.story.inbox.length;
+    if (reading && !isPaused(s)) s.story.seen = s.story.inbox.length;
     const unread = s.story.inbox.length - s.story.seen;
     setText($('story-badge'), badgeText(unread));
     $('story-badge').hidden = !unread;

@@ -571,7 +571,13 @@ v70 (#71) dodaje dvije žitarice bez prerade. [Snimke faza rasta](docs/grain/). 
 
 v71 (#72) zamjenjuje bočnu karticu dijalogom preko karte. Predmeti i kartice pozivaju iste radnje. FarmOS prati postojeći posao. Noćni sažetak prikazuje rezultat stvarnog spremanja. Soba, vrijeme, faze obnove i ljubimci crtaju se lokalno. [Snimke](docs/house-room/).
 
+## Ručna pauza 18. prosinca 2026.
+
+v72 (#73) uvodi gumb uz sat i promjenjivu tipku Pause. [Pauza na 1400 × 860](docs/pause/pause.png) i [1024 × 700](docs/pause/compact.png). Farmer zadržava red poslova. Sat i mjerenje igranja stoje. Zvuk je privremeno utišan. Poseban gumb za pregled nacrta otvara radni stol bez hodanja i izrade.
+
 ## Zadnja automatizirana provjera
+
+Prošla su 194 testa. Chromium bez JS grešaka provjerio je tipku Pause, promjenu prečaca, gumbe, torbu, mobitel, priručnik, stol, Esc, promjenu veličine prozora, preskakanje vremena i ponovno učitavanje. Simuliran je gubitak i povratak vidljivosti kartice uz uključen rad u pozadini.
 
 Prošao je 191 test. Chromium na 1024 × 700, 1400 × 860 i 1920 × 1080 provjerava torbu, prerano spavanje, obnovu, kavu, nastavak posla i tri inačice noćnog sažetka. Uz smanjene animacije provjerena su četiri kanala i priručnik. Provjereni su i peta kava te neuspješno spremanje.
 
@@ -652,6 +658,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Pauzu pokrećeš na karti. Ako je otvoren modalni dijalog, prvo ga zatvori. Nakon učitavanja igra nastavlja teći.
+
 Brojač šaljivih opisa svake pete kave i posljednji posjet laptopu vrijede unutar otvorene igre. Ponovno učitavanje ih briše. Ne utječu na energiju, naplatu ni napredak.
 
 - Okvir je namijenjen računalu od 1024 × 700. Duge poruke skraćene su na papiriću. Cijeli tekst dostupan je u mobitelu.
@@ -731,7 +739,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Slijedi #73 (pauza). #70 ostaje za kraj.
+Slijedi #74 (dresura psa). #70 ostaje za kraj.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -757,7 +765,9 @@ Ideje koje su predložene, a još nisu napravljene:
 
 ## Handoff za novi chat
 
-#72 dodaje src/house.js i house.css. Rad na laptopu mora nastaviti teći dok je dijalog otvoren. Za #73 nemoj pauzirati svaki dijalog automatski. Spremanje ostaje v20.
+#73 čuva pauzu izvan spremljenih podataka u WeakSetu. liveFrame broji sekunde igranja. Pri dodavanju novih radnji u prozore za pregled provjeri pauseActions u main.js.
+
+#72 dodaje src/house.js i house.css. Rad na laptopu mora nastaviti teći dok je dijalog otvoren. Spremanje ostaje v20.
 
 #71 koristi postojeći katalog i spremanje v20. Cijene su procjene za igru.
 

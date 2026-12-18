@@ -14,7 +14,7 @@
     <div class="world-wrap">
       <div class="hud">
         <div class="paper calendar"><span id="weekday"></span><strong id="hud-day"></strong><small id="fair-day"></small></div>
-        <div class="paper clock"><strong id="hud-clock"></strong> <span id="hud-shop"></span>
+        <div class="paper clock"><strong id="hud-clock"></strong><button id="pause-btn" aria-label="Pauza" aria-pressed="false">⏸</button> <span id="hud-shop"></span>
           <button id="hud-trip" type="button" class="hud-item trip" hidden></button>
         </div>
         <div class="wallet">
@@ -25,6 +25,16 @@
         </div>
       </div>
       <canvas id="world" aria-label="Farma. Klikni gdje farmer treba otići."></canvas>
+      <section id="pause-screen" hidden aria-labelledby="pause-title">
+        <div class="paper">
+          <h2 id="pause-title">Pauza</h2>
+          <button id="resume">Nastavi</button>
+          <button id="pause-settings">Postavke</button>
+          <button id="pause-guide">Priručnik</button>
+          <button id="pause-desk">Radni stol</button>
+          <small>Torba, mobitel i radni stol dostupni su za pregled.</small>
+        </div>
+      </section>
       <details id="first-day" class="card" hidden open>
         <summary></summary>
         <ol>
