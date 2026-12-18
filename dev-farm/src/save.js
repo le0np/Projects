@@ -10,7 +10,7 @@ import {
 } from './sim.js';
 import {
   SHOP_ITEMS, CROPS, SAVE_VERSION, LEDGER_DAYS, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
-  REQUESTS, HIVES, DECOR, PETS, ONLINE, REPUTATION,
+  REQUESTS, HIVES, DECOR, PETS, DOG, ONLINE, REPUTATION,
 } from './data.js';
 import { W, H, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER } from './world.js';
 
@@ -62,7 +62,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -302,8 +302,14 @@ export function deserialize(raw) {
       s.decor.push({ x, y, kind: o.kind });
     }
   }
-  if (d.pet && PETS[d.pet.kind]) {
+  if (d.pet && ['dog', 'cat'].includes(d.pet.kind)) {
     s.pet = { kind: d.pet.kind, name: typeof d.pet.name === 'string' && d.pet.name.trim() ? d.pet.name.trim().slice(0, 20) : PETS[d.pet.kind].name, patted: int(d.pet.patted, 0, 1e6, 0) };
+    if (s.pet.kind === 'dog') {
+      const old = d.version < 21;
+      s.pet.lessons = old ? 0 : int(d.pet.lessons, 0, DOG.days * DOG.limits.length, 0);
+      s.pet.trainedDay = old ? 0 : int(d.pet.trainedDay, 0, s.day, 0);
+      s.pet.fetchedDay = old ? 0 : int(d.pet.fetchedDay, 0, s.day, 0);
+    }
   }
 
   if (Array.isArray(d.sprinklers)) {

@@ -15,7 +15,7 @@ const strategies = ['oprezni', 'tržnica', 'roadmap'];
 const empty = () => Object.fromEntries([...income,...costs].map(k => [k,0]));
 const sum = (row, keys) => keys.reduce((n,k) => n + row[k], 0);
 
-export function play(strategy, seed, days = 60, difficulty = 'srednje', optional = true, storyChoice = null) {
+export function play(strategy, seed, days = 60, difficulty = 'srednje', optional = true, storyChoice = null, dog = null) {
   if (!Object.hasOwn(DIFFICULTY, difficulty)) throw Error('Odaberi --difficulty lagano, srednje ili teško.');
   if (!strategies.includes(strategy) || !Number.isInteger(seed) || seed < 1 || seed >= 2147483647 ||
       !Number.isInteger(days) || days < 1 || days > 60) throw Error('Neispravna strategija, seed ili broj dana.');
@@ -26,6 +26,8 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
   const s = sim.createState(seed,difficulty), f = s.farmer;
   const startMoney = s.money;
   const rows = [], ledger = phases.map(empty);
+  let fetched = 0, postedDay = null;
+  const parcels = ROADMAP.flatMap(stage => stage.tasks).find(([id]) => id === 'posted')[2];
   const count = id => sim.countWhere(s.bag, k => k === id);
   const stock = id => count(id) + sim.countWhere(s.chest, k => k === id);
   const sellable = () => s.bag.some(i => i && sim.isSellable(i.id));
@@ -34,6 +36,8 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     const active = () => s.day === day && !s.roadmap.pending;
     function record(events) {
       for (const e of events) {
+        if (e.type === 'fetched') fetched += e.n;
+        if (e.type === 'posted' && s.roadmap.posted >= parcels) postedDay ??= day;
         if (e.type === 'sale' || e.type === 'marketsale')
           row[products.get(e.crop) ?? (e.type === 'sale' ? 'štand' : 'tržnica')] += e.money;
         if (e.type === 'tripstart' && e.who === 'van') row.dnevnice += e.wage;
@@ -74,6 +78,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       for (const item of [...s.finds]) visit(item.x,item.y);
       if (visit(3,8)) for (const id of ['coopPlan','wellPlan']) action(null,sim.craft,id);
     }
+    if (dog && !s.pet) action('izgled',sim.adoptPet,'dog');
     if (storyChoice !== null && !s.story.choice && s.story.inbox.some(m => m.id === 'offer')) {
       action(null, sim.answerStory, storyChoice);
       wait();
@@ -97,6 +102,10 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     if (s.coop.built && visit(COOP_AREA.x, COOP_AREA.y) && s.coop.feed < 3) {
       const i = s.bag.findIndex(it => it && sim.isSellable(it.id) && sim.parseItem(it.id).crop !== 'egg');
       if (i >= 0 && active()) sim.feedHens(s,i,[],3);
+    }
+    if (dog && active()) {
+      action(null,sim.patPet);
+      if (dog === 'trained') action(null,sim.trainDog);
     }
     if (diversified && active()) {
       for (const it of s.bag) {
@@ -262,7 +271,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       [s.coop.built && 'kokošinjac',s.market.stall && 'klupa',u.bigCan && 'kanta',u.well && 'bunar',
         u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
   }
-  return { choice: s.story.choice, before: control?.money, money: s.money, house: sim.houseLevel(s), extras: HOUSE_EXTRAS.filter(it => s.upgrades[it.id]).length, strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
+  return { fetched, postedDay, lessons:s.pet?.lessons, choice: s.story.choice, before: control?.money, money: s.money, house: sim.houseLevel(s), extras: HOUSE_EXTRAS.filter(it => s.upgrades[it.id]).length, strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
 }
 
 const money = sr => (sr / zl(1)).toFixed(2);

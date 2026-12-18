@@ -579,7 +579,13 @@ v72 (#73) uvodi gumb uz sat i promjenjivu tipku Pause. [Pauza na 1400 × 860](do
 
 v73 (#81) pri prisilnom zatvaranju kreatora nove farme jednom predaje obrazac. Neispravno ime ponovno otvara dijalog. Pri kasnijem uređivanju Esc i Odustani odbacuju izmjene. Zadana pauza je razmaknica. Tipka Pause služi kao dodatni prečac ako već nije dodijeljena drugoj radnji.
 
+## Dresura psa 18. prosinca 2026.
+
+v74 (#74) dodaje dvije razine po tri dana. Jedna dnevna vježba spaja maženje i prvu prikladnu poslasticu u torbi bez dvostrukog bonusa energije. Pas uzima jednu stvarnu hrpu, najprije jutrošnju, a ako je rub šume već pun može uzeti raniji nalaz. Na drugoj razini svakog sedmog dana traži gljivu. Puna škrinja ostavlja nalaz na karti. Dnevni obračun prenosi predmet prije spremanja, a animacija prikazuje put do nalaza i škrinje. Obnova šumskih nalaza nakon dresure koristi kopiju stanja generatora kako broj novih mjesta ne bi mijenjao ostale slučajne događaje. [Snimke](docs/dog/).
+
 ## Zadnja automatizirana provjera
+
+Prošla su 203 testa, uključujući uvoz v20, nastavak v21, dnevni limit i odlazak na tržnicu. Chromium bez JS grešaka provjerio je udomljavanje, tri dana dresure i povratak s granom. [45 simulacija](docs/dog/balance.md) za 15 početnih vrijednosti daje iste dane prvih dvaju sprintova sa psom prije i poslije dresure. U usporedbi s osnovnom igrom na standardnim vrijednostima 7, 42 i 101 svi su sprintovi unutar jednog dana.
 
 Prošlo je 198 testova. U svježem Chromiumu prije popravka drugi Esc ostavljao je zadano ime i težinu bez spremanja. Nakon popravka odabrani ime, frizura i težina preživjeli su ponovno učitavanje. Provjereni su i prazno ime, normalno pokretanje, odustajanje u postavkama i pauza gumbom i objema tipkama bez JS grešaka.
 
@@ -664,6 +670,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Treći sprint u proširenoj provjeri odstupa više od dana u nekim igrama. U usporedbi s nedresiranim psom medijan apsolutne razlike je dan, prosjek 2,13 dana. Za 206 osmi paket i treći sprint padaju na dan 38 bez dresure i 28 s dresurom. Za 202 sprint traje šest dana dulje s dresurom. Pravila online trgovine ostala su ista.
+
 Preglednik odlučuje hoće li drugi Esc zatvoriti dijalog. Ako ostane otvoren, odaberi Kreni na farmu.
 
 Pauzu pokrećeš na karti. Ako je otvoren modalni dijalog, prvo ga zatvori. Nakon učitavanja igra nastavlja teći.
@@ -747,7 +755,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Nakon prioritetnog popravka #81 slijedi #74 (dresura psa). #70 ostaje za kraj.
+Provjeriti odgovor PM-a o dopuštenom odstupanju trećeg sprinta za #74. Slijede #75 i #77. #70 ostaje za kraj.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -772,6 +780,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#74 podiže spremanje na v21. Razina se izvodi iz lessons. trainedDay i fetchedDay sprečavaju ponavljanje. Za usporedbu pokreni node tools/dog-balance.js.
 
 #81 koristi bindCreator u src/creator.js. Zadržati redovitu predaju obrasca zbog validacije i pokretanja putem devFarm.skip. Spremanje ostaje v20.
 

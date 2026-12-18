@@ -14,7 +14,7 @@ import {
   PUMP_INSTALL_SECONDS, SHOP_ITEMS, BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, COFFEE_BONUS,
   GOODS, FORAGE, FORAGE_START, FORAGE_DAILY, FORAGE_MAX, COOP, GIGS, GIG_OFFERS, GIG_ENERGY_PER_HOUR, MARKET, FISH, FISHING,
   FERT_BONUS, TIER_AT, MAX_TIER, FERT_DOSES, COMPOST_KG, fertId,
-  MATERIALS, MATERIAL_SOURCE, ONLINE, RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, PETS, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, HAND_TOOLS, CHOP, QUARRY, BUYBACK, DAY_NAMES, DAY_NAMES_GEN,
+  MATERIALS, MATERIAL_SOURCE, ONLINE, RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, PETS, DOG, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, HAND_TOOLS, CHOP, QUARRY, BUYBACK, DAY_NAMES, DAY_NAMES_GEN,
 } from './data.js';
 import {
   idx, xy, charAt, isWalkable, isPlotTile, objectAt, OBJECTS, PLOTS_A, PLOTS_B, inFieldA, PLOT_ORDER, PLOT_RANK, fieldOf,
@@ -97,7 +97,7 @@ function baseState(seed, difficulty) {
     online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false },
     hives: [], // { x, y, honey, days }
     decor: [], // { x, y, kind }
-    pet: null, // { kind: 'dog' | 'cat', name, patted: day }
+    pet: null, // dogs also track lessons and the last training and fetch days
     crows: null, // { day, at: [plot] }: where the crows sat this morning (only drawn, not saved)
     pond: { fish: 0, caught: 0 }, // fish still to be caught today (the day's luck, not shown), caught today
     // upgrade levels (see UPGRADES): 1 = as first made
@@ -1401,8 +1401,12 @@ function morning(s, events) {
     if (h.days % levelValue(s, 'hiveRate') === 0) h.honey = Math.min(hiveCap(s), (h.honey ?? 0) + 1);
   }
   const [lo, hi] = FORAGE_DAILY;
-  const grown = spawnForage(s, lo + Math.floor(rand(s) * (hi - lo + 1)));
+  const amount = lo + Math.floor(rand(s) * (hi - lo + 1));
+  // Restocking after a fetch should not reroll weather and customer orders.
+  const forestRng = dogLevel(s) ? { rng: s.rng } : s;
+  const grown = spawnForage(s, amount, forestRng);
   if (grown) events.push({ type: 'forage', n: grown });
+  fetchForage(s, events, grown);
   if (s.coop.built) {
     const laid = Math.min(s.coop.hens, Math.floor(s.coop.feed / COOP.feedPerHen + EPS));
     s.coop.feed = Math.max(0, Math.round((s.coop.feed - laid * COOP.feedPerHen) * 10) / 10); // kg, to 100 g
@@ -1745,13 +1749,13 @@ function runCustomers(s, dt, events) {
 export const forageAt = (s, x, y) => s.forage.findIndex((f) => f.x === x && f.y === y);
 
 // Grow up to n new things along the forest edge; returns how many appeared.
-function spawnForage(s, n) {
+function spawnForage(s, n, random = s) {
   let grown = 0;
   const total = FORAGE.reduce((a, f) => a + f.weight, 0);
   for (let tries = 0; grown < n && s.forage.length < FORAGE_MAX && tries < n * 20; tries++) {
-    const [x, y] = FOREST_EDGE[Math.floor(rand(s) * FOREST_EDGE.length)];
+    const [x, y] = FOREST_EDGE[Math.floor(rand(random) * FOREST_EDGE.length)];
     if (forageAt(s, x, y) >= 0 || findAt(s, x, y) >= 0 || hiveAt(s, x, y) >= 0 || decorAt(s, x, y) >= 0) continue;
-    let r = rand(s) * total;
+    let r = rand(random) * total;
     const f = FORAGE.find((k) => (r -= k.weight) < 0) ?? FORAGE[0];
     s.forage.push({ x, y, type: f.id });
     grown++;
@@ -2172,12 +2176,61 @@ function collectHoney(s, x, y, events) {
 
 export function adoptPet(s, kind, events = []) {
   if (s.pet) return fail(events, 'haspet');
-  if (!PETS[kind]) return fail(events, 'nopet');
+  if (!['dog', 'cat'].includes(kind)) return fail(events, 'nopet');
   if (s.money < zl(PETS.adopt)) return fail(events, 'coins', { need: zl(PETS.adopt) });
   pay(s, zl(PETS.adopt));
   s.pet = { kind, name: PETS[kind].name, patted: 0 };
+  if (kind === 'dog') Object.assign(s.pet, { lessons: 0, trainedDay: 0, fetchedDay: 0 });
   events.push({ type: 'adopted', kind, name: s.pet.name });
   return { ok: true };
+}
+
+export const dogLevel = s => s.pet?.kind === 'dog' ? Math.floor((s.pet.lessons ?? 0) / DOG.days) : 0;
+
+export function dogTreat(s) {
+  return s.bag.find(it => {
+    const item = it && parseItem(it.id);
+    return item?.kind === 'crop' && (item.crop === 'egg' ||
+      (cropById[item.crop] && item.tier === DOG.treatTier));
+  })?.id;
+}
+
+export function trainDog(s, events = []) {
+  const dog = s.pet;
+  if (dog?.kind !== 'dog' || dog.trainedDay === s.day || dogLevel(s) >= DOG.limits.length) return { ok: false };
+  const treat = dogTreat(s);
+  if (!treat) return { ok: false };
+  takeWhere(s.bag, id => id === treat, 1);
+  if (dog.patted !== s.day) patPet(s, events);
+  dog.trainedDay = s.day;
+  dog.lessons = (dog.lessons ?? 0) + 1;
+  events.push({ type: 'trained', name: dog.name, lessons: dog.lessons });
+  return { ok: true };
+}
+
+// One whole pickup, credited atomically before the morning autosave.
+// Prefer fresh growth; on a full forest edge use a remaining real pile.
+export function fetchForage(s, events = [], grown = 0) {
+  const level = dogLevel(s);
+  if (!level || s.pet.fetchedDay === s.day) return;
+  s.pet.fetchedDay = s.day;
+  const mushroom = level === DOG.limits.length && s.day % DOG.mushroomEvery === 0;
+  const available = s.forage.filter(f => ['branches','rocks'].includes(f.type));
+  const fresh = s.forage.slice(s.forage.length - grown);
+  const pick = (mushroom && s.forage.find(f => f.type === 'mushroom')) ||
+    available.find(f => fresh.includes(f)) || available[0];
+  if (!pick) return;
+  const {item, n: [lo,hi]} = forageById[pick.type];
+  const n = Math.min(DOG.limits[level-1], hi);
+  if (n < lo || spaceFor(s.chest,item) < n) return;
+  const target = [pick.x, pick.y];
+  const walk = walkFn(s);
+  const out = findPath(HOUSE_DOOR, [target], walk);
+  const back = findPath(target, OBJECTS.chest.access, walk);
+  if (!out || !back) return;
+  addItem(s.chest,item,n);
+  s.forage.splice(s.forage.indexOf(pick),1);
+  events.push({type:'fetched', out, back, what:pick.type, name:s.pet.name, x:pick.x, y:pick.y, item, n});
 }
 
 // The player names the pet (trimmed, at most PET_NAME_MAX letters).

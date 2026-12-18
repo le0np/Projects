@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 export const LEDGER_DAYS = 7;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
@@ -243,6 +243,7 @@ export const PESTS = {
 };
 
 // A dog or a cat from the shelter follows the farmer around. A pat once a day gives energy.
+export const DOG = { days: 3, limits: [2, 3], mushroomEvery: 7, treatTier: 1 };
 export const PETS = { dog: { name: 'Šarko', species: 'pas' }, cat: { name: 'Maca', species: 'mačka' }, adopt: 5, pat: 5 };
 export const PET_NAME_MAX = 16; // letters in a pet's name, chosen by the player
 
