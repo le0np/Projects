@@ -575,7 +575,13 @@ v71 (#72) zamjenjuje bočnu karticu dijalogom preko karte. Predmeti i kartice po
 
 v72 (#73) uvodi gumb uz sat i promjenjivu tipku Pause. [Pauza na 1400 × 860](docs/pause/pause.png) i [1024 × 700](docs/pause/compact.png). Farmer zadržava red poslova. Sat i mjerenje igranja stoje. Zvuk je privremeno utišan. Poseban gumb za pregled nacrta otvara radni stol bez hodanja i izrade.
 
+## Pokretanje farme nakon dvostrukog Esc 18. prosinca 2026.
+
+v73 (#81) pri prisilnom zatvaranju kreatora nove farme jednom predaje obrazac. Neispravno ime ponovno otvara dijalog. Pri kasnijem uređivanju Esc i Odustani odbacuju izmjene. Zadana pauza je razmaknica. Tipka Pause služi kao dodatni prečac ako već nije dodijeljena drugoj radnji.
+
 ## Zadnja automatizirana provjera
+
+Prošlo je 198 testova. U svježem Chromiumu prije popravka drugi Esc ostavljao je zadano ime i težinu bez spremanja. Nakon popravka odabrani ime, frizura i težina preživjeli su ponovno učitavanje. Provjereni su i prazno ime, normalno pokretanje, odustajanje u postavkama i pauza gumbom i objema tipkama bez JS grešaka.
 
 Prošla su 194 testa. Chromium bez JS grešaka provjerio je tipku Pause, promjenu prečaca, gumbe, torbu, mobitel, priručnik, stol, Esc, promjenu veličine prozora, preskakanje vremena i ponovno učitavanje. Simuliran je gubitak i povratak vidljivosti kartice uz uključen rad u pozadini.
 
@@ -658,6 +664,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Preglednik odlučuje hoće li drugi Esc zatvoriti dijalog. Ako ostane otvoren, odaberi Kreni na farmu.
+
 Pauzu pokrećeš na karti. Ako je otvoren modalni dijalog, prvo ga zatvori. Nakon učitavanja igra nastavlja teći.
 
 Brojač šaljivih opisa svake pete kave i posljednji posjet laptopu vrijede unutar otvorene igre. Ponovno učitavanje ih briše. Ne utječu na energiju, naplatu ni napredak.
@@ -739,7 +747,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Slijedi #74 (dresura psa). #70 ostaje za kraj.
+Nakon prioritetnog popravka #81 slijedi #74 (dresura psa). #70 ostaje za kraj.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -764,6 +772,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#81 koristi bindCreator u src/creator.js. Zadržati redovitu predaju obrasca zbog validacije i pokretanja putem devFarm.skip. Spremanje ostaje v20.
 
 #73 čuva pauzu izvan spremljenih podataka u WeakSetu. liveFrame broji sekunde igranja. Pri dodavanju novih radnji u prozore za pregled provjeri pauseActions u main.js.
 

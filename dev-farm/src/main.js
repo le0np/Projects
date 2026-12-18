@@ -1096,7 +1096,9 @@ function pauseLabel() {
   const paused = isPaused(state);
   const label = paused ? 'Nastavi' : 'Pauza';
   pauseButton.textContent = paused ? '▶' : '⏸';
-  pauseButton.title = label + (keys.pause ? ' (' + keyLabel(keys.pause) + ')' : '');
+  const shortcuts = keys.pause ? [keyLabel(keys.pause)] : [];
+  if (keys.pause !== 'Pause' && actionFor(keys, 'Pause') === 'pause') shortcuts.push('Pause');
+  pauseButton.title = label + (shortcuts.length ? ' (' + shortcuts.join(' / ') + ')' : '');
   pauseButton.setAttribute('aria-label', label);
   pauseButton.setAttribute('aria-pressed', String(paused));
 }

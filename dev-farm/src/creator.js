@@ -2,11 +2,37 @@ import { DIFFICULTY, FARMER_NAMES, FARMER_OPTIONS, NAME_LIMIT } from './data.js'
 import { farmerImage } from './render.js';
 
 const labels = { hair: 'Frizura', hairColor: 'Boja kose', outfit: 'Odjeća', hat: 'Šešir' };
-const dialog = document.getElementById('creator');
-export const editing = () => dialog.open;
+export const editing = () => document.getElementById('creator').open;
+
+// A browser may force a close after a second Escape, bypassing cancel.
+export function bindCreator(dialog, form, fresh, commit, cleanup) {
+  let submitted = false;
+  dialog.oncancel = event => { if (fresh) event.preventDefault(); };
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (submitted) return;
+    submitted = true;
+    if (dialog.open) dialog.close();
+    commit();
+  };
+  function closed() {
+    if (fresh && !submitted) {
+      if (!form.checkValidity()) {
+        dialog.showModal();
+        form.reportValidity();
+        return;
+      }
+      form.requestSubmit();
+    }
+    dialog.removeEventListener('close', closed);
+    cleanup();
+  }
+  dialog.addEventListener('close', closed);
+}
 
 export function editFarmer(farmer, fresh, apply) {
   const get = id => document.getElementById(id);
+  const dialog = get('creator');
   const draft = {};
   const options = get('level-options');
   get('levels').hidden = !fresh;
@@ -39,7 +65,6 @@ export function editFarmer(farmer, fresh, apply) {
   get('start-farm').textContent = fresh ? 'Kreni na farmu' : 'Spremi';
   get('cancel-look').hidden = fresh;
   get('cancel-look').onclick = () => dialog.close();
-  dialog.oncancel = event => { if (fresh) event.preventDefault(); };
   const choices = get('choices');
   choices.replaceChildren();
   const randomize = [];
@@ -72,11 +97,6 @@ export function editFarmer(farmer, fresh, apply) {
       input.setCustomValidity('');
     }
   };
-  get('farmer-form').onsubmit = event => {
-    event.preventDefault();
-    dialog.close();
-    apply({ ...draft, name: input.value.trim() }, options.querySelector(':checked').value);
-  };
   const ctx = dialog.querySelector('canvas').getContext('2d');
   let step = 0;
   function preview() {
@@ -92,6 +112,8 @@ export function editFarmer(farmer, fresh, apply) {
   }
   preview();
   const timer = setInterval(preview, 150);
-  dialog.addEventListener('close', () => clearInterval(timer), { once: true });
+  bindCreator(dialog, get('farmer-form'), fresh, () => {
+    apply({ ...draft, name: input.value.trim() }, options.querySelector(':checked').value);
+  }, () => clearInterval(timer));
   dialog.showModal();
 }
