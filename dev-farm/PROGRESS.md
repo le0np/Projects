@@ -567,7 +567,13 @@ v69 (#69) prenosi podatke s gornje trake na papiriće, postavke uz desni rub, a 
 
 v70 (#71) dodaje dvije žitarice bez prerade. [Snimke faza rasta](docs/grain/). S većim katalogom bot je jednom slao osmi paket tek 37. dana. Online kupci sada daju dvostruku težinu usjevima na polju. Ostala roba ostaje u ponudi.
 
+## Kuća kao soba 18. prosinca 2026.
+
+v71 (#72) zamjenjuje bočnu karticu dijalogom preko karte. Predmeti i kartice pozivaju iste radnje. FarmOS prati postojeći posao. Noćni sažetak prikazuje rezultat stvarnog spremanja. Soba, vrijeme, faze obnove i ljubimci crtaju se lokalno. [Snimke](docs/house-room/).
+
 ## Zadnja automatizirana provjera
+
+Prošao je 191 test. Chromium na 1024 × 700, 1400 × 860 i 1920 × 1080 provjerava torbu, prerano spavanje, obnovu, kavu, nastavak posla i tri inačice noćnog sažetka. Uz smanjene animacije provjerena su četiri kanala i priručnik. Provjereni su i peta kava te neuspješno spremanje.
 
 Prošlo je 188 testova. Chromium je prikazao oba usjeva na dva zuma i oba sjemena bez JS grešaka. [Simulacije](docs/balance/2026-12-18-obnova-srednje.md) završavaju treći sprint 31., 28. i 27. dana.
 
@@ -646,6 +652,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Brojač šaljivih opisa svake pete kave i posljednji posjet laptopu vrijede unutar otvorene igre. Ponovno učitavanje ih briše. Ne utječu na energiju, naplatu ni napredak.
+
 - Okvir je namijenjen računalu od 1024 × 700. Duge poruke skraćene su na papiriću. Cijeli tekst dostupan je u mobitelu.
 
 - Tekući dan ulazi u povijest nakon spavanja. Za ranije verzije nema podataka o zaključenim danima.
@@ -723,7 +731,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Nastaviti s #72 pa #73. #70 ostaje za kraj.
+Slijedi #73 (pauza). #70 ostaje za kraj.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -748,6 +756,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#72 dodaje src/house.js i house.css. Rad na laptopu mora nastaviti teći dok je dijalog otvoren. Za #73 nemoj pauzirati svaki dijalog automatski. Spremanje ostaje v20.
 
 #71 koristi postojeći katalog i spremanje v20. Cijene su procjene za igru.
 

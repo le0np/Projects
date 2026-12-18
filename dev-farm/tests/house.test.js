@@ -1,7 +1,8 @@
+import { roomPet } from '../src/art.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, craft, renovate, advance, coffeeEnergy, orderItem, checkRoadmap, houseLevel } from '../src/sim.js';
-import { BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, FAIR, zl } from '../src/data.js';
+import { createState, coffee, sleep, patPet, craft, renovate, advance, coffeeEnergy, orderItem, checkRoadmap, houseLevel } from '../src/sim.js';
+import { COFFEE, SLEEP_FROM, BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, FAIR, zl } from '../src/data.js';
 import { serialize, deserialize } from '../src/save.js';
 
 test('ordered renovations charge once at the door after work and survive reload', () => {
@@ -60,5 +61,44 @@ test('house and placed decor share the appearance cap and fair totals 100', () =
     s.day = FAIR.day;
     checkRoadmap(s);
     assert.equal(s.roadmap.score,expected);
+  }
+});
+
+test('room coffee still costs one cup and adds 35 plus two per renovation', () => {
+  const s = createState();
+  for (let level = 0; level <= 3; level++) {
+    if (level) s.upgrades[RENOVATIONS[level-1]] = true;
+    const before = s.money;
+    s.energy = 20;
+    assert.ok(coffee(s).ok);
+    assert.equal(s.energy, 55 + 2*level);
+    assert.equal(s.money, before - zl(COFFEE.price));
+  }
+});
+
+test('the bed cannot end the day before evening', () => {
+  const s = createState();
+  s.clock = SLEEP_FROM - 1;
+  assert.equal(sleep(s).reason, 'tooearly');
+  assert.equal(s.day, 1);
+  s.clock++;
+  assert.ok(sleep(s).ok);
+  assert.equal(s.day, 2);
+});
+
+test('only adopted pets join bedtime and only first pat gives energy', () => {
+  const s = createState();
+  for (const resting of [false,true]) assert.equal(roomPet(s.pet?.kind,resting),null);
+  for (const kind of ['cat','dog']) {
+    s.pet = {kind, name:'Piksel', patted:0};
+    const awake = roomPet(s.pet.kind,false), asleep = roomPet(s.pet.kind,true);
+    if (kind === 'cat') assert.ok(asleep.y < awake.y);
+    else assert.ok(asleep.y === awake.y && asleep.height < awake.height);
+    s.energy = 20;
+    patPet(s);
+    const energy = s.energy;
+    assert.ok(energy > 20);
+    patPet(s);
+    assert.equal(s.energy,energy);
   }
 });
