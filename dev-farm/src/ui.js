@@ -1744,6 +1744,13 @@ export function createUI(cb) {
     placeBubble,
     toggle,
     openGuide,
+    selectPlan(id) {
+      group = 'all';
+      available.checked = false;
+      query.value = '';
+      selected = id;
+      desk.dataset.sig = '';
+    },
     // Esc: close whatever floats over the map
     closeAll() { ui.panel = null; ui.bagOpen = false; ui.phoneOpen = false; },
     clear() { els.feed.textContent = ''; $('recent').replaceChildren(); },

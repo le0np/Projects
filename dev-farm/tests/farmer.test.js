@@ -13,7 +13,7 @@ test('v10 retains position, progress and the original farmer', () => {
   const {state, restored} = deserialize(serialize(farm));
   assert.ok(restored);
   assert.equal(state.day, 27);
-  assert.equal(state.version, 22);
+  assert.equal(state.version, 23);
   assert.equal(state.farmer.x, farm.farmer.x);
   for (const [key,value] of Object.entries(DEFAULT_FARMER)) assert.equal(state.farmer[key], value);
   assert.deepEqual(person(farmerLook(state.farmer)).d, person({farmer:true}).d);

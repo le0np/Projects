@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 export const LEDGER_DAYS = 7;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;

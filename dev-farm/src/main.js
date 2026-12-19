@@ -22,7 +22,8 @@ import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES,
 import { SAVE_KEY, OLDER_KEYS, PREVIOUS_KEY, readBackup, replaceFarm, serialize, deserialize } from './save.js';
 import { jobTargets } from './sim.js';
 import { HOUSE_SEEDS } from './data.js';
-import { HOUSE_DOOR, isPlotTile } from './world.js';
+import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
+import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
 import { createRenderer } from './render.js';
 import { keymap, actionFor, keyLabel, toolOrder } from './keys.js';
 import { dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
@@ -1200,9 +1201,59 @@ let lastFrame = performance.now();
 let lastUi = 0;
 
 let phoneWasOpen = false;
+const hintCard = document.getElementById('sprint-hint');
+const hintGo = document.getElementById('hint-go');
+let shownHint;
+function dismissHint() {
+  shownHint = null;
+  hintCard.hidden = true;
+}
+document.getElementById('hint-close').onclick = dismissHint;
+hintGo.onclick = () => {
+  if (!shownHint || isPaused(state) || nextHintKey(state) !== shownHint.key) return;
+  const step = hintStep(state,shownHint.key);
+  dismissHint();
+  if (step.topic) return ui.openGuide(step.topic);
+  if (step.tab) {
+    ui.state.phoneOpen = true;
+    ui.state.phoneTab = step.tab;
+    return refresh();
+  }
+  if (step.plan) ui.selectPlan(step.plan);
+  const target = step.plan ? {x:3,y:8} : {
+    market:LOT, stand:STAND, coop:COOP_AREA, house:{x:HOUSE_DOOR[0],y:HOUSE_DOOR[1]-1}
+  }[step.target];
+  act(ev => command(state,target.x,target.y,'auto',ev));
+};
+
+function updateHint() {
+  if (shownHint && (shownHint.farm !== state || shownHint.day !== state.day || state.roadmap.tasks[shownHint.key])) dismissHint();
+  if (creating || editing() || isPaused(state) || document.hidden || state.roadmap.pending ||
+      ui.state.night || ui.state.panel || ui.state.phoneOpen || ui.state.bagOpen || document.querySelector('dialog[open]')) {
+    hintCard.hidden = true;
+    return;
+  }
+  if (!shownHint) {
+    const f = state.farmer;
+    if (f.busy || f.task || f.job || f.path.length || state.market.trips.farmer) return;
+    const key = takeHint(state);
+    if (!key) return;
+    shownHint = {farm:state,day:state.day,key};
+    ui.notify('💡 ' + hintMessage(state,hintStep(state,key),formatMoney), 'info');
+    save();
+  }
+  const step = hintStep(state,shownHint.key);
+  const text = hintMessage(state,step,formatMoney);
+  const body = hintCard.querySelector('p');
+  if (body.textContent !== text) body.textContent = text;
+  if (hintGo.textContent !== step.button) hintGo.textContent = step.button;
+  hintCard.hidden = false;
+}
+
 function refresh() {
   if (ui.state.phoneOpen && !phoneWasOpen) sound.play('phone');
   phoneWasOpen = ui.state.phoneOpen;
+  updateHint();
   ui.update(state, hoverTile, { canIn: renderer.canZoom(1), canOut: renderer.canZoom(-1) }, hoverCorner);
 }
 
