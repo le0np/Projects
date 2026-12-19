@@ -149,7 +149,7 @@ const TIER_COLORS = ['', '#c9c2b6', '#f1ece0', '#a8ec7e', '#ffd84a', '#d9a8ff'];
 
 const NOTE_MS = 5000;
 const NOTE_MAX = 3;
-const NOTE_TONES = { ok: '#a8ec7e', info: '#8cc6f0', err: '#ff8f7f' };
+const NOTE_TONES = { ok: '#345523', info: '#3a2414', err: '#842e1b' };
 // world pixel just above each place that gets notes (the drone's moves with it)
 function noteAnchor(s, at) {
   if (at === 'drone') return [s.drone.x * TS + 16, s.drone.y * TS - 22];
@@ -203,6 +203,7 @@ export function createRenderer(canvas) {
   const lctx = light.getContext('2d');
   let dpr = 1;
   let cssW = 0;
+  let noteRight = 0;
   let cssH = 0;
   let zoom = 2; // target zoom: always a level that keeps pixels sharp
   let view = 2; // zoom actually drawn: glides towards the target
@@ -234,6 +235,9 @@ export function createRenderer(canvas) {
     canvas.height = Math.round(cssH * dpr);
     light.width = canvas.width;
     light.height = canvas.height;
+    // Reserve the controls column for the whole stack, even while notes rise.
+    const controls = canvas.parentElement.querySelector('.map-buttons');
+    noteRight = controls ? Math.floor(controls.getBoundingClientRect().left - box.left) - 10 : cssW - 6;
     cam.ready = false;
   }
   resize();
@@ -1039,7 +1043,7 @@ export function createRenderer(canvas) {
     fx.notes = fx.notes.filter((n) => now - n.t0 < NOTE_MS);
     if (!fx.notes.length) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.font = 'bold 11px ui-monospace, Menlo, Consolas, monospace';
+    ctx.font = '600 14px Pixelify, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const stack = {};
@@ -1053,14 +1057,19 @@ export function createRenderer(canvas) {
       const age = now - n.t0;
       const rise = Math.min(1, age / 250);
       ctx.globalAlpha = Math.min(rise, Math.max(0, (NOTE_MS - age) / 700));
-      const w = Math.ceil(ctx.measureText(n.text).width) + 12;
-      const bx = Math.round(Math.max(4, Math.min(cssW - 4 - w, x - w / 2)));
-      const by = Math.max(2 + row * 19, Math.round(y - 16 - row * 19 - rise * 4));
-      ctx.fillStyle = 'rgba(22,20,17,.88)';
-      ctx.fillRect(bx, by, w, 17);
+      const w = Math.min(noteRight - 4, Math.ceil(ctx.measureText(n.text).width) + 18);
+      const bx = Math.round(Math.max(4, Math.min(noteRight - w, x - w / 2)));
+      const by = Math.max(2, Math.round(y - 22 - (NOTE_MAX - 1) * 28 - rise * 4)) + (NOTE_MAX - 1 - row) * 28;
+      ctx.fillStyle = '#26140666';
+      ctx.fillRect(bx + 3, by + 3, w, 23);
+      ctx.fillStyle = '#3a2414';
+      ctx.fillRect(bx, by, w, 23);
+      ctx.fillStyle = '#f3e6c4';
+      ctx.fillRect(bx + 2, by + 2, w - 4, 19);
+      ctx.fillStyle = '#d9c393';
+      ctx.fillRect(bx + 2, by + 19, w - 4, 2);
       ctx.fillStyle = NOTE_TONES[n.tone] ?? NOTE_TONES.info;
-      ctx.fillRect(bx, by + 16, w, 1);
-      ctx.fillText(n.text, bx + w / 2, by + 9);
+      ctx.fillText(n.text, bx + w / 2, by + 11, w - 12);
     }
     ctx.globalAlpha = 1;
     ctx.textBaseline = 'alphabetic';
