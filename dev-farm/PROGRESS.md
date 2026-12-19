@@ -595,7 +595,13 @@ v76 (#77) Kalendar odbrojava dane do sajma. Ruke imaju zelenu značku samo kad i
 
 #86 Pri promjeni veličine prozora mjerimo lijevi rub stupca gumba. Sve kratke oznake na karti koriste papir AD1 i završavaju najmanje 10 px prije gumba kako bi ostalo mjesta za sjenu. Zajednička granica čuva poravnanje tijekom animacije bez mjerenja DOM-a u svakom kadru.
 
+## Profili igrača 19. prosinca 2026.
+
+#70 [Četrdeset igara do sajma](docs/playtests/2026-12-17.md) uspoređuje deset načina igre na seedovima 7 i 206, sa psom i bez njega. Odabran je 206 zbog ranije varijacije iz #74. Bot mjeri napredak samo u aktivnom sprintu da zarada izvan cilja ne prikrije zastoj. Treći sprint varira do 15 dana. I dron i otprema paketa mogu biti posljednji uvjet. Promjene su ograničene na alate, test i dokumentaciju.
+
 ## Zadnja automatizirana provjera
+
+#70 · 207 testova prošlo, uključujući deset dana svakog profila. Chromium bez JS grešaka do jutra drugog dana. Svih 40 simulacija evidentiralo je po jedan sajam 60. dana i usklađene dnevne salde.
 
 #86 · 206 testova prošlo. Chromium bez JS grešaka. [Snimke prije i poslije](docs/frame86/) na 1400 × 860 i 1024 × 768 nakon premotavanja do jutra. Na užem prikazu kamera je pomaknuta prema štandu.
 
@@ -688,6 +694,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#70 Dva seeda otkrivaju odstupanja, ali ne daju pouzdanu učestalost. Odbijeni pokušaji bota nisu broj poruka koje igrač vidi.
+
 Kod brzog premotavanja mogu se istodobno vidjeti obavijesti o otvaranju i zatvaranju štanda. #86 mijenja samo prikaz.
 
 Na dodirnom zaslonu dulje poruke mogu se pročitati na mobitelu u igri.
@@ -779,7 +787,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Nakon #86 slijedi #70 s provjerom raspršenja trećeg sprinta po profilu i seedu.
+PM bira među pet prijedloga iz #70. Pričekati konkretnu dodjelu prije promjene balansa.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -804,6 +812,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#70 Pokreni node tools/playtests.js za tablice i usporedi ih s izvještajem. Ne ponavljaj prijedlog dok PM ne odabere zadatke.
 
 #86 u render.js koristi noteRight za sve lokacije. Za ponavljanje provjere pokreni devFarm.skip(601) na novoj farmi s vidljivim štandom.
 

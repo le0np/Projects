@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { phaseStats, play, report } from '../tools/balance.js';
+import { phaseStats, play, report, profiles, playProfile } from '../tools/balance.js';
 
 test('ten days use repeatable inputs and real sales, spending and milestones', () => {
   const stand = play('oprezni', 42, 10);
@@ -48,5 +48,15 @@ test('optional purchases reduce both smaller farms’ cash without exhausting it
     const run = play(strategy, 42);
     assert.ok(run.money > 0 && run.money < run.before);
     assert.ok(run.house > 0 && run.extras > 0);
+  }
+});
+
+test('all ten playtest profiles complete ten days and reconcile their cash', () => {
+  assert.ok(new Set(profiles).size >= 10);
+  for (const profile of profiles) {
+    const run = playProfile(profile, 7, 10);
+    assert.equal(run.rows.length, 10, profile);
+    assert.equal(run.audit.day, 11, profile);
+    assert.ok(run.rows.every(row => row[1] >= 0), profile);
   }
 });
