@@ -1,0 +1,671 @@
+// Smoke test: boots the dev server, plays through main menu -> character creator -> intro -> gameplay ->
+// pause/save -> main menu -> continue, then checks movement in all four regions.
+// Screenshots go to tools/e2e/out/. Fails on console errors or broken flows.
+import { createServer } from 'vite';
+import { chromium } from 'playwright';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+const out = new URL('./out/', import.meta.url).pathname;
+mkdirSync(out, { recursive: true });
+
+function findChromium() {
+  const def = chromium.executablePath();
+  if (existsSync(def)) return undefined;
+  // Fall back to any Chromium already downloaded by another Playwright version.
+  for (const cache of [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), '.cache', 'ms-playwright')]) {
+    if (!cache || !existsSync(cache)) continue;
+    for (const dir of readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse()) {
+      for (const sub of ['chrome-linux64/chrome', 'chrome-linux/chrome']) {
+        const p = join(cache, dir, sub);
+        if (existsSync(p)) return p;
+      }
+    }
+  }
+  return undefined;
+}
+
+const server = await createServer({ server: { port: 5199, strictPort: true }, logLevel: 'error' });
+await server.listen();
+const base = 'http://localhost:5199/';
+const browser = await chromium.launch({
+  executablePath: findChromium(),
+  args: [process.env.E2E_ANGLE === 'gl-egl' ? '--use-angle=gl-egl' : '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('pageerror', (e) => errors.push(String(e)));
+
+const state = () => page.evaluate(() => window.__fourfold.debugState());
+const shot = (name) => page.screenshot({ path: `${out}${name}.png` });
+const waitMode = (mode, timeout = 60000) => page.waitForFunction((m) => window.__fourfold?.debugState().mode === m, mode, { timeout });
+let failed = false;
+const check = (cond, msg) => {
+  console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
+  if (!cond) failed = true;
+};
+// Headless software rendering runs far below 60 fps, so poll instead of assuming real time.
+async function poll(fn, tries = 40, ms = 200) {
+  for (let i = 0; i < tries; i++) {
+    if (await fn()) return true;
+    // Give the game at least one frame before spending another attempt on slow renderers.
+    await Promise.all([
+      page.waitForTimeout(ms),
+      page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve))),
+    ]);
+  }
+  return false;
+}
+
+async function checkEcho() {
+  const help = await page.locator('.help:not(.hidden)').count();
+  if (help) await page.keyboard.press('KeyH');
+  await page.evaluate(() => {
+    const { rig, player } = window.__fourfold;
+    rig.snapBehind(player.facing + 1.52);
+    rig.pitch = 0.25;
+    rig.zoom(-2);
+  });
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') &&
+    document.querySelector('.help.hidden') && window.__fourfold.rig.distance < 3.9);
+  await page.keyboard.press('KeyT');
+  await page.waitForSelector('.echo-ward.active');
+  check(await page.evaluate(() => window.__fourfold.director.echoShield.group.visible), 'Echo: T shows Spirit Ward and the shield');
+  await page.screenshot({ path: out + '10a-spirit-ward.jpg', quality: 90 });
+  const before = await state();
+  await page.evaluate(() => {
+    const { director, player: { motor: m } } = window.__fourfold;
+    director.projectiles.spawn({ instance: 930001, owner: 'archer', team: 'enemy',
+      x: m.x, y: m.y + 1, z: m.z + 2, vx: 0, vy: 0, vz: -15, gravity: 0,
+      damage: 500, poise: 30, knockback: 4, life: 2 });
+  });
+  check(await poll(() => page.evaluate(() => {
+    const { director, player } = window.__fourfold;
+    return !director.projectiles.list.length && player.echoProtection.charges === 1;
+  })) && (await state()).hp === before.hp, 'Echo: the ward disperses an arrow without damage');
+  const rescue = await page.evaluate(() => {
+    const { director, player: p, time } = window.__fourfold;
+    const strike = instance => director.damagePlayer(p, { instance, kind: 'melee', damage: 999, knockback: 4, poise: 80 },
+      { x: p.motor.x + 1, z: p.motor.z }, time.elapsed, null);
+    const absorbed = strike(930002);
+    strike(930003);
+    return { absorbed, alive: p.combatant.alive, hp: p.combatant.health, invulnerable: p.combatant.invulnerable };
+  });
+  check(rescue.absorbed === 'warded' && rescue.alive && rescue.hp > 0 && rescue.hp < before.hp && rescue.invulnerable > 0,
+    'Echo: last charge absorbs one hit, Guardian’s Embrace saves the next');
+  await page.waitForSelector('.echo-line:not([hidden])');
+  check((await page.textContent('.echo-line')).includes('Dara') && (await page.textContent('.echo-line')).includes('rematch'),
+    'Echo: Dara speaks her playful rescue line');
+  check(await poll(() => page.evaluate(() => window.__fourfold.time.timeScale < 1)), 'Echo: rescue slows time');
+  await page.waitForFunction(() => window.__fourfold.player.echoProtection.embracing < 1.55);
+  await page.screenshot({ path: out + '10b-embrace.jpg', quality: 90 });
+  if (help) await page.keyboard.press('KeyH');
+  await page.waitForFunction(() => window.__fourfold.player.echoProtection.embracing === 0, null, { timeout: 60000 });
+}
+
+async function checkEchoReload() {
+  const restored = await page.evaluate(() => window.__fourfold.player.echoProtection.toSave());
+  check(restored.guardianEmbrace > 0 && restored.guardianEmbrace < 600 && restored.spiritWard > 0 && restored.spiritWard < 25,
+    'Echo: both cooldowns resume on Continue');
+  check(await page.evaluate(() => {
+    const { director, player: p, time } = window.__fourfold;
+    director.damagePlayer(p, { instance: 930004, kind: 'melee', damage: 999, knockback: 0, poise: 80 },
+      { x: p.motor.x + 1, z: p.motor.z }, time.elapsed, null);
+    return !p.combatant.alive;
+  }), 'Echo: a second lethal hit kills while Embrace is recharging');
+}
+
+async function checkChief() {
+  const bossBar = page.locator('.boss-bar');
+  check(await bossBar.isHidden(), 'chief: no boss bar before aggro');
+  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') && document.querySelector('.help.hidden'));
+  const leader = await page.evaluate(() => {
+    const { director, player, region, rig } = window.__fourfold;
+    const chief = director.enemies.find(e => e.def.id === 'bandit_leader');
+    if (!chief) throw new Error('Chief missing from Emberreach');
+    const x = chief.motor.x - 1.15, z = chief.motor.z + 2.45;
+    player.motor.teleport(x, region.terrain.heightAt(x, z), z);
+    player.facing = Math.atan2(chief.motor.x - x, chief.motor.z - z);
+    player.syncRender();
+    rig.snapBehind(Math.PI);
+    rig.zoom(-4);
+    rig.pitch = 0.13;
+    return { id: chief.id, guards: director.enemies.filter(e => e.def.id === 'bandit').length };
+  });
+  await bossBar.waitFor({ state: 'visible' });
+  check(leader.guards === 3 && await bossBar.locator('.boss-name').textContent() === 'Bandit Chief', 'chief: three guards and a named boss bar');
+  check(await page.locator('.eb-name', { hasText: 'Bandit Chief' }).count() === 0, 'chief: no duplicate overhead health bar');
+  await page.waitForFunction(() => window.__fourfold.rig.distance < 2.6);
+  await page.screenshot({ path: out + '22-chief.jpg', quality: 90 });
+
+  // Starting just above half health, land a real hit to trigger the call.
+  await page.evaluate(id => {
+    const { director, player, region } = window.__fourfold;
+    const chief = director.enemies.find(e => e.id === id);
+    director.lockTarget = chief;
+    chief.combatant.health = chief.def.maxHealth / 2 + 1;
+    const x = chief.motor.x, z = chief.motor.z + 1.75;
+    player.motor.teleport(x, region.terrain.heightAt(x, z), z);
+    player.facing = Math.PI;
+    player.syncRender();
+    player.combatant.invulnerable = 10;
+  }, leader.id);
+  await page.keyboard.press('KeyJ');
+  check(await poll(async () => (await state()).enemyTypes.filter(id => id === 'bandit').length === leader.guards + 2, 100, 100),
+    'chief: two reinforcements join below half health');
+  check(await bossBar.locator('.boss-phase').textContent() === 'Phase II', 'chief: phase II is visible');
+  await page.screenshot({ path: out + '23-chief-phase-two.jpg', quality: 90 });
+
+  // Isolate the last point of poise. J must break it and F must defeat the same chief.
+  await page.waitForFunction(() => !window.__fourfold.player.busy);
+  await page.evaluate(id => {
+    const { director, player, region } = window.__fourfold;
+    const chief = director.enemies.find(e => e.id === id);
+    for (const e of director.enemies) if (e !== chief) e.reset();
+    director.lockTarget = chief;
+    chief.combatant.poise = 1;
+    const x = chief.motor.x, z = chief.motor.z + 1.65;
+    player.motor.teleport(x, region.terrain.heightAt(x, z), z);
+    player.facing = Math.PI;
+    player.syncRender();
+  }, leader.id);
+  await page.keyboard.press('KeyJ');
+  await page.waitForFunction(id => {
+    const { director, player } = window.__fourfold;
+    return director.finisherCandidate(player)?.id === id;
+  }, leader.id);
+  await page.keyboard.press('KeyF');
+  check(await poll(async () => (await state()).enemies.some(e => e.id === leader.id && e.state === 'dead'), 90, 100), 'chief: finisher wins the fight');
+  check(await bossBar.isHidden(), 'chief: bar disappears on victory');
+  await page.waitForFunction(() => !window.__fourfold.player.scripted);
+  check(await page.evaluate(async () => {
+    const { director, region } = window.__fourfold;
+    director.resetAll();
+    if (director.enemies.length) return false;
+    await director.spawnCamp(region);
+    return director.enemies.length === 0;
+  }), 'chief: defeat survives player respawn and rebuilding the region');
+}
+
+try {
+  // ---- Main menu
+  await page.goto(base);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForSelector('.main-menu .menu-item');
+  await page.waitForTimeout(2000);
+  await shot('01-menu');
+  check(await page.locator('[data-menu=continue]').isDisabled(), 'menu: Continue is disabled without a save');
+  await page.click('[data-menu=settings]');
+  await page.waitForSelector('.modal:not([hidden]) h2');
+  const frequency = page.getByLabel('Echo dialogue');
+  check(await frequency.inputValue() === 'normal', 'Echo: dialogue defaults to Normal');
+  await frequency.selectOption('frequent');
+  await shot('02-settings');
+  await page.click('.modal:not([hidden]) .btn.primary');
+  await page.click('[data-menu=credits]');
+  check(await page.locator('.modal:not([hidden]) .credit').count() >= 3, 'menu: credits open');
+  await page.click('.modal:not([hidden]) .btn.primary');
+
+  // ---- Character creator
+  await page.click('[data-menu=new]');
+  await waitMode('creator');
+  await poll(async () => (await state()).view !== null);
+  await page.waitForTimeout(1500);
+  await shot('03-creator-appearance');
+  await page.click('.swatch[aria-label=Rose]');
+  await page.locator('input[aria-label=Build]').fill('0.8');
+  await page.waitForTimeout(1200);
+  await shot('04-creator-hair-build');
+  await page.click('.chip[data-value=masculine]');
+  await page.waitForTimeout(1200);
+  await shot('05-creator-masculine');
+  await page.click('.chip[data-value=feminine]');
+  await page.click('.swatch[aria-label=Honey]');
+  await page.click('[data-next]');
+  await page.click('[data-next]');
+  check((await page.textContent('.form-error'))?.includes('at least 2'), 'creator: empty name is rejected');
+  await page.fill('.creator-body input[type=text]', 'Aria');
+  await page.click('[data-next]');
+  check((await page.textContent('[data-passive=air]'))?.includes('Windborn'), 'creator: element cards show the class passive');
+  await page.click('[data-element=water]');
+  await page.waitForTimeout(1500);
+  check((await state()).region === 'glacemere', 'creator: choosing Water previews Glacemere');
+  await page.click('[data-next]');
+  await page.fill('.creator-body input[type=text]', 'Dara');
+  await page.click('.chip[data-value=Sister]');
+  await page.click('.chip[data-value=playful]');
+  await page.click('.chip[data-value=wolf]');
+  await page.fill('.creator-body textarea', 'Laugh at the storm, then outrun it.');
+  await page.waitForTimeout(1500);
+  await shot('06-creator-echo');
+  await page.click('[data-next]');
+  await page.click('[data-next]');
+  await page.waitForTimeout(800);
+  await shot('07-creator-summary');
+  check((await page.textContent('.creator-body'))?.includes('Dara'), 'creator: summary shows the Echo');
+  await page.click('[data-next]');
+
+  // ---- Intro
+  await waitMode('intro');
+  await page.waitForTimeout(6000);
+  await shot('08-intro');
+  check((await page.textContent('.intro-text'))?.length > 3, 'intro: subtitles show');
+  await page.keyboard.press('Space');
+  await waitMode('playing');
+  await page.waitForTimeout(2000);
+  const s0 = await state();
+  check(await page.evaluate(() => window.__fourfold.save.flags['echo:visited:glacemere'] &&
+    document.querySelector('.echo-line').textContent.includes('Glacemere Shores')), 'Echo: Dara welcomes Aria to a new region');
+  check(s0.hasEcho && s0.saveName === 'Aria' && s0.region === 'glacemere', 'play: Aria starts in Glacemere with her Echo');
+  await shot('09-play');
+
+  // ---- Movement
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('ShiftLeft');
+  await page.waitForTimeout(3000);
+  // Slow software rendering (about 10 fps here) runs game time behind real time: keep running a bit longer if needed.
+  await poll(async () => { const s = await state(); return Math.hypot(s.position.x - s0.position.x, s.position.z - s0.position.z) > 4; }, 25, 200);
+  await page.keyboard.up('ShiftLeft');
+  await page.keyboard.up('KeyW');
+  await page.waitForTimeout(600);
+  await shot('10-play-moved');
+  const s1 = await state();
+  const moved = Math.hypot(s1.position.x - s0.position.x, s1.position.z - s0.position.z);
+  check(moved > 3, `play: player moved ${moved.toFixed(1)} m`);
+
+  await checkEcho();
+
+  // ---- Pause, save, quit, continue
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause:not([hidden])');
+  await shot('11-pause');
+  await page.click('[data-action=save]');
+  check(await poll(async () => (await page.locator('.toast').count()) > 0, 10, 100), 'pause: "Game saved" toast');
+  const saved = await state();
+  await page.click('[data-action=menu]');
+  await waitMode('menu');
+  check(!(await page.locator('[data-menu=continue]').isDisabled()), 'menu: Continue is enabled after saving');
+  check((await page.textContent('[data-menu=continue] .menu-sub'))?.includes('Aria'), 'menu: Continue shows the character');
+  await page.reload();
+  await page.waitForSelector('.main-menu .menu-item');
+  await page.click('[data-menu=continue]');
+  await waitMode('playing');
+  await page.waitForTimeout(1500);
+  const s2 = await state();
+  const drift = Math.hypot(s2.position.x - saved.position.x, s2.position.z - saved.position.z);
+  check(drift < 0.5 && s2.region === 'glacemere', `continue: restored position after reload (drift ${drift.toFixed(2)} m)`);
+  check(await page.evaluate(() => window.__fourfold.settings.echoFrequency === 'frequent' &&
+    /back on duty|There you are/.test(document.querySelector('.echo-line').textContent)), 'Echo: Continue greets the player and restores dialogue settings');
+  await shot('12-continued');
+  await checkEchoReload();
+
+  // ---- Combat: walk into the raider camp, fight, then finish a broken enemy
+  await page.goto(`${base}?element=earth&play`);
+  await waitMode('playing');
+  await page.waitForFunction(() => window.__fourfold.save.playTime > 6.2, null, { timeout: 90000 });
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    const c = g.region.camp.center;
+    const p = g.player;
+    const x = c.x + 6, z = c.z + 1;
+    p.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    p.facing = Math.atan2(c.x - x, c.z - z);
+    p.syncRender();
+    g.rig.snapBehind(p.facing);
+  });
+  check(await poll(async () => (await state()).enemies.some((e) => e.brain !== 'idle'), 60, 250), 'combat: raiders notice the player');
+  check(await poll(() => page.evaluate(() => {
+    const line = document.querySelector('.echo-line:not([hidden])');
+    return line && line.textContent.includes('Mira') && /seen us|Watch the camp/.test(line.textContent);
+  })), 'Echo: entering combat at camp shows the warm warning');
+  await page.screenshot({ path: out + '12a-echo-camp.jpg', quality: 90 });
+  await page.keyboard.press('Tab');
+  check(await poll(async () => (await state()).lock !== null, 20, 150), 'combat: Tab locks on to a raider');
+  const hpBefore = (await state()).enemies.reduce((s, e) => s + e.hp, 0);
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press(i % 3 === 2 ? 'KeyK' : 'KeyJ');
+    await page.waitForTimeout(350);
+  }
+  await shot('13-combat');
+  check(await poll(async () => (await state()).enemies.reduce((s, e) => s + e.hp, 0) < hpBefore, 40, 250), 'combat: attacks damage raiders');
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    const e = g.director.enemies.find((x) => x.alive);
+    const p = g.player;
+    const x = p.motor.x + Math.sin(p.facing) * 2, z = p.motor.z + Math.cos(p.facing) * 2;
+    e.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    e.syncRender();
+    e.combatant.poise = 0;
+    e.combatant.setState('vulnerable', 30);
+    e.react('vulnerable');
+  });
+  check(await poll(async () => page.locator('.prompt:not([hidden])').count().then((n) => n > 0), 20, 200), 'combat: finisher prompt appears for a broken enemy');
+  // Other enemies (archer arrows, the brute) can stagger the player; keep pressing F while the prompt shows.
+  let finished = false;
+  for (let i = 0; i < 8 && !finished; i++) {
+    await page.keyboard.press('KeyF');
+    finished = await poll(async () => (await state()).enemies.some((e) => e.state === 'dead'), 12, 250);
+  }
+  await shot('14-finisher');
+  check(finished, 'combat: finisher kills the enemy');
+
+  // ---- Combat expansion: weapons on 1/2/3, randomised combos, spear throw, timed parry, imbue, wind mobility
+  await poll(() => page.evaluate(() => !window.__fourfold.player.busy && !window.__fourfold.player.scripted), 60, 200);
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    for (const e of g.director.enemies) { e.combatant.setState('dead'); e.deadTime = 10; }
+    g.player.combatant.revive();
+  });
+  await page.keyboard.press('Digit1');
+  check(await poll(async () => (await state()).weapon === 'fists', 20, 150), 'weapons: 1 is unarmed');
+  const seen = new Set();
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('KeyJ');
+    await poll(async () => { const a = (await state()).attack; if (a) seen.add(a); return !!a; }, 10, 60);
+    await poll(async () => (await state()).attack === null, 30, 100);
+  }
+  check([...seen].some((a) => /fi_(jab|cross|hook|upper)/.test(a)), `weapons: LMB unarmed throws punches (${[...seen].join(', ')})`);
+  await page.keyboard.press('KeyK');
+  let kick = null;
+  await poll(async () => { kick = (await state()).attack; return !!kick; }, 20, 60);
+  check(!!kick && /fi_(push|knee|round|spin|flip)/.test(kick), `weapons: RMB unarmed kicks (${kick})`);
+  await shot('15a-kick');
+  await poll(async () => (await state()).attack === null, 40, 100);
+  await page.keyboard.press('Digit2');
+  check(await poll(async () => (await state()).weapon === 'sword', 20, 150), 'weapons: 2 is the sword');
+  await page.keyboard.press('Digit3');
+  check(await poll(async () => (await state()).weapon === 'spear', 20, 150), 'weapons: 3 is the spear');
+
+  // Spear throw (G), lands, is picked up by walking to it.
+  await page.keyboard.press('KeyG');
+  check(await poll(async () => (await state()).spear.away, 40, 100), 'spear: G throws it (weapon leaves the hand)');
+  check((await state()).weapon === 'fists', 'spear: fighting unarmed while it is away');
+  check(await poll(async () => (await state()).spear.state === 'grounded', 60, 100), 'spear: sticks in the ground');
+  await shot('15b-spear-thrown');
+  await page.evaluate(() => {
+    const g = window.__fourfold; const sp = g.director.spear; const p = g.player;
+    p.motor.teleport(sp.x + 0.5, g.region.terrain.heightAt(sp.x + 0.5, sp.z), sp.z);
+    p.syncRender();
+  });
+  check(await poll(async () => { const s = await state(); return !s.spear.away && s.weapon === 'spear'; }, 40, 100), 'spear: walking over it picks it up and re-equips it');
+
+  // Timed parry: Q just before a raider's hit parries and the player counters on their own.
+  const parry = await page.evaluate(() => {
+    const g = window.__fourfold;
+    const p = g.player;
+    const e = g.director.enemies.find((x) => x.def.id === 'raider');
+    e.reset();
+    const x = p.motor.x + Math.sin(p.facing) * 1.6, z = p.motor.z + Math.cos(p.facing) * 1.6;
+    e.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    e.facing = p.facing + Math.PI;
+    e.syncRender();
+    const now = g.time.elapsed;
+    p.combatant.blockPressedAt = now - 0.05;
+    const res = g.director.damagePlayer(p, { instance: 990001, damage: 20, poise: 20, knockback: 3, kind: 'melee' }, e.motor, now, e);
+    return { res, attack: p.runner.current?.def.id ?? null, enemy: e.id, max: e.def.maxHealth };
+  });
+  check(parry.res === 'parried' && parry.attack === 'sp_counter', `parry: tapped Q just before the hit parries and counters (${parry.res}, ${parry.attack})`);
+  check(await poll(async () => (await state()).enemies.some((e) => e.id === parry.enemy && e.hp < parry.max), 60, 100), 'parry: the counter strikes the attacker');
+  const late = await page.evaluate(() => {
+    const g = window.__fourfold;
+    const p = g.player;
+    const e = g.director.enemies.find((x) => x.def.id === 'raider' && x.alive);
+    p.runner.cancel();
+    const now = g.time.elapsed;
+    p.combatant.blockPressedAt = now - 1;
+    return g.director.damagePlayer(p, { instance: 990002, damage: 5, poise: 1, knockback: 0, kind: 'melee' }, e.motor, now, e);
+  });
+  check(late === 'hit', `parry: pressing Q too early does not parry (${late})`);
+  await page.evaluate(() => { const g = window.__fourfold; for (const e of g.director.enemies) { e.combatant.setState('dead'); e.deadTime = 10; } g.player.combatant.revive(); });
+
+  // Weapon imbue (Z) with the starting element.
+  await poll(() => page.evaluate(() => !window.__fourfold.player.busy), 40, 100);
+  await page.keyboard.press('KeyZ');
+  check(await poll(async () => (await state()).imbue === 'earth', 20, 150), 'imbue: Z coats the weapon in earth');
+  await shot('15c-imbue');
+
+  // Class passive is listed under the controls.
+  check((await page.textContent('.help-passive'))?.includes('Stoneskin'), 'HUD: help shows the class passive (Stoneskin)');
+  // Wind mobility: an earth character who learns wind jumps again in the air from wind level 4
+  // (the wind class has it from the start through its Windborn passive).
+  await page.evaluate(() => { const a = window.__fourfold.player.abilities; a.unlock('air'); for (let i = 0; i < 3; i++) a.upgrade('air', 99); });
+  // The coat is visible before its gesture finishes. Jump input is locked until then.
+  await page.waitForFunction(() => !window.__fourfold.player.busy && window.__fourfold.player.motor.grounded);
+  await page.keyboard.press('Space');
+  await poll(async () => { const s = await state(); return !s.grounded && s.vy < 4; }, 60, 30);
+  await page.keyboard.press('Space');
+  check(await poll(async () => (await state()).jumpBurst === 'air', 30, 60), 'mobility: double jump in the air');
+  await poll(async () => (await state()).grounded, 60, 100);
+
+  // Elemental skills: the coat shows on the HUD, C is the element's dodge, R with wind is Gale Rush.
+  check(/Stone Weapon \d+s/.test(await page.locator('.imbue-text').textContent()), 'imbue: HUD shows the coat and its time');
+  await poll(() => page.evaluate(() => !window.__fourfold.player.busy && window.__fourfold.player.motor.grounded), 40, 100);
+  const y0 = (await state()).position.y;
+  await page.keyboard.press('KeyC');
+  check(await poll(async () => (await state()).edodge === 'earth', 20, 40), 'element dodge: C with earth raises a Rock Pillar');
+  check(await poll(async () => (await state()).position.y > y0 + 1.5, 30, 60), 'element dodge: the pillar launches the player');
+  await poll(async () => (await state()).grounded, 80, 100);
+  await page.evaluate(() => { window.__fourfold.player.abilities.selected = 'air'; });
+  await poll(() => page.evaluate(() => !window.__fourfold.player.busy), 40, 100);
+  const r0 = (await state()).position;
+  await page.keyboard.press('KeyR');
+  check(await poll(async () => { const s = await state(); return Math.hypot(s.position.x - r0.x, s.position.z - r0.z) > 4; }, 40, 60), 'Gale Rush: R with wind dashes forward');
+  await poll(() => page.evaluate(() => !window.__fourfold.player.busy), 40, 100);
+  await page.evaluate(() => { window.__fourfold.player.abilities.selected = 'earth'; });
+
+  // ---- Phase 4: camp roster, elemental ability, archer arrows, brute slam
+  const roster = (await state()).enemyTypes;
+  check(['raider', 'bandit', 'archer', 'brute'].every((t) => roster.includes(t)), `camp: raider, bandit, archer and brute (${roster.join(', ')})`);
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    g.player.combatant.revive();
+    for (const e of g.director.enemies) e.reset();
+  });
+  // Let the finisher cinematic end before casting.
+  await poll(() => page.evaluate(() => !window.__fourfold.player.busy && !window.__fourfold.player.scripted && window.__fourfold.player.motor.grounded), 60, 200);
+  await page.keyboard.press('KeyR');
+  check(await poll(async () => (await state()).ability.aegis > 0, 40, 150), 'ability: R raises Stone Aegis (earth)');
+  check((await state()).ability.cooldowns['ability.earth'] > 0, 'ability: cooldown starts');
+  await shot('15-stone-aegis');
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    const ar = g.director.enemies.find((e) => e.def.id === 'archer');
+    for (const e of g.director.enemies) if (e !== ar) { e.combatant.setState('dead'); e.deadTime = 10; }
+    const p = g.player;
+    const x = ar.motor.x + 9, z = ar.motor.z + 7;
+    p.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    p.facing = Math.atan2(ar.motor.x - x, ar.motor.z - z);
+    p.syncRender();
+    g.rig.snapBehind(p.facing);
+  });
+  check(await poll(async () => (await state()).projectiles > 0, 80, 150), 'archer: looses an arrow at the player');
+  await shot('16-archer-arrow');
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    for (const e of g.director.enemies) e.reset();
+    const br = g.director.enemies.find((e) => e.def.id === 'brute');
+    for (const e of g.director.enemies) if (e !== br) { e.combatant.setState('dead'); e.deadTime = 10; }
+    const p = g.player;
+    p.combatant.revive();
+    const x = br.motor.x + 3.5, z = br.motor.z + 1.5;
+    p.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    p.syncRender();
+  });
+  check(
+    await poll(() => page.evaluate(() => window.__fourfold.director.enemies.some((e) => e.def.id === 'brute' && e.attack)), 100, 150),
+    'brute: attacks when the player is close',
+  );
+  await shot('17-brute');
+
+  // ---- Phase 4: shrine attunement, waystone discovery, travel to another region
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    for (const e of g.director.enemies) e.reset();
+    const p = g.player;
+    p.combatant.revive();
+    const r = g.region;
+    const x = r.landmark.x + 3.5, z = r.landmark.z + 3;
+    p.motor.teleport(x, r.terrain.heightAt(x, z) + 0.7, z);
+    p.syncRender();
+  });
+  check(await poll(async () => (await page.locator('.interact:not([hidden])').count()) > 0, 30, 150), 'shrine: interaction prompt near the shrine');
+  await page.keyboard.press('KeyE');
+  check(await poll(async () => (await state()).shrineOpen, 20, 150), 'shrine: E opens the shrine');
+  await shot('18-shrine');
+  await page.click('[data-shrine=attune]');
+  check(await poll(async () => (await state()).discoveries.includes('shrine:thornwall'), 20, 150), 'shrine: attuning records the discovery');
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    const w = g.region.waystones[0];
+    const p = g.player;
+    const x = w.pos.x + 1.5, z = w.pos.z + 1.5;
+    p.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    p.syncRender();
+  });
+  check(await poll(async () => (await state()).discoveries.some((d) => d.startsWith('waystone:thornwall')), 30, 150), 'waystone: walking up to it lights it');
+  await shot('19-waystone');
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    const r = g.region;
+    const p = g.player;
+    const x = r.landmark.x + 3.5, z = r.landmark.z + 3;
+    p.motor.teleport(x, r.terrain.heightAt(x, z) + 0.7, z);
+    p.syncRender();
+  });
+  await poll(async () => (await page.locator('.interact:not([hidden])').count()) > 0, 30, 150);
+  await page.keyboard.press('KeyE');
+  await poll(async () => (await state()).shrineOpen, 20, 150);
+  await page.click('[data-travel=emberreach]');
+  await page.waitForFunction(() => window.__fourfold.debugState().region === 'emberreach' && window.__fourfold.debugState().mode === 'playing', null, { timeout: 60000 });
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    const r = g.region;
+    const p = g.player;
+    const x = r.landmark.x + 3.5, z = r.landmark.z + 3;
+    p.motor.teleport(x, r.terrain.heightAt(x, z) + 0.7, z);
+    p.syncRender();
+  });
+  await poll(async () => (await page.locator('.interact:not([hidden])').count()) > 0, 30, 150);
+  await page.keyboard.press('KeyE');
+  await poll(async () => (await state()).shrineOpen, 20, 150);
+  await page.click('[data-shrine=attune]');
+  const af = await state();
+  check(af.ability.unlocked.includes('fire') && af.ability.selected === 'fire', 'travel: Emberreach shrine teaches Ember Burst');
+  await page.keyboard.press('KeyV');
+  check(await poll(async () => (await state()).ability.selected === 'earth', 20, 150), 'ability: V switches element');
+  check(af.discoveries.includes('shrine:thornwall') && af.discoveries.some((d) => d.startsWith('waystone:')), 'travel: discoveries survive the journey');
+
+  // ---- All four regions (dev shortcut)
+  for (const element of ['earth', 'fire', 'water', 'air']) {
+    await page.goto(`${base}?element=${element}&play`);
+    await waitMode('playing');
+    await page.waitForTimeout(2000);
+    const a = await state();
+    check(a.grounded === true, `${element}: spawns grounded in ${a.region}`);
+    await shot(`20-${element}`);
+    await page.keyboard.press('Space');
+    check(await poll(async () => (await state()).grounded === false, 40, 30), `${element}: jump leaves the ground`);
+    if (element === 'air') {
+      await poll(async () => { const s = await state(); return !s.grounded && s.vy < 4; }, 60, 30);
+      await page.keyboard.press('Space');
+      check(await poll(async () => (await state()).jumpBurst === 'air', 30, 60), 'air: Windborn double jump from the start');
+    }
+    check(await poll(async () => (await state()).grounded === true), `${element}: lands again`);
+    await page.keyboard.down('KeyW');
+    const moved = await poll(async () => {
+      const b = await state();
+      return Math.hypot(b.position.x - a.position.x, b.position.z - a.position.z) > 2;
+    }, 40, 250);
+    await page.keyboard.up('KeyW');
+    check(moved, `${element}: moves`);
+    if (element === 'fire') await checkChief();
+    else check(!a.enemyTypes.includes('bandit_leader'), `${element}: ordinary camp`);
+  }
+  // Clear the help panel and frame the bandit over the player's shoulder.
+  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  await page.evaluate(() => {
+    const rig = window.__fourfold.rig;
+    rig.zoom(-5);
+    rig.pitch = 0.15;
+    rig.snapBehind(0);
+  });
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') &&
+    document.querySelector('.help.hidden') && window.__fourfold.rig.distance < 2.3);
+
+  // Isolate the camp's bandit. Both hits use real input.
+  const bandit = await page.evaluate(() => {
+    const g = window.__fourfold;
+    const p = g.player;
+    const e = g.director.enemies.find((enemy) => enemy.def.id === 'bandit');
+    if (!e) throw new Error('No bandit in the air camp');
+    const x = p.motor.x - 1.15, z = p.motor.z + 1.3;
+    p.facing = Math.atan2(x - p.motor.x, z - p.motor.z);
+    // Place the home point nearby too so the normal AI can approach without leashing.
+    Object.assign(e.home, { x, y: g.region.terrain.heightAt(x, z), z });
+    e.reset();
+    p.combatant.invulnerable = 10;
+    e.facing = p.facing + Math.PI;
+    e.syncRender();
+    const view = e.view;
+    return {
+      id: e.id, weapon: view.weaponSocket.getObjectByName('weapon:scimitar')?.name,
+      model: view.source === 'gltf' && e.def.assetId === 'enemy_bandit' &&
+        ['idle', 'walk', 'run', 'slash', 'impact', 'roll', 'death'].every(name => view.hasClip(name)),
+      hand: view.weaponSocket.parent?.name,
+    };
+  });
+  const banditState = async () => (await state()).enemies.find(e => e.id === bandit.id)?.state;
+  check(bandit.model && bandit.hand === 'mixamorigRightHand', 'bandit: owner model, seven clips and right hand socket');
+  check(bandit.weapon === 'weapon:scimitar', 'bandit: carries a scimitar');
+  await page.waitForFunction(() => window.__fourfold.director.enemies.some(e => e.def.id === 'bandit' && e.brain === 'alert'));
+  await shot('21-bandit');
+  const clipPlaying = (clip, swing) => page.evaluate(({ id, clip, swing }) => {
+    const e = window.__fourfold.director.enemies.find(enemy => enemy.id === id);
+    return e.view.action?.getClip().name === clip && (!swing || e.attack?.def.id === swing);
+  }, { id: bandit.id, clip, swing });
+  check(await poll(() => clipPlaying('slash', 'bn_cut')), 'bandit: AI starts the first slash');
+  check(await poll(() => clipPlaying('slash', 'bn_return')), 'bandit: the return uses the second segment');
+  const impact = await page.evaluate(id => {
+    const { director, player, time } = window.__fourfold;
+    const e = director.enemies.find(enemy => enemy.id === id);
+    director.hitEnemy(e, { instance: 950019, kind: 'melee', damage: 1, poise: 10, knockback: 0 }, player.motor, time.elapsed);
+    return e.view.action?.getClip().name;
+  }, bandit.id);
+  check(impact === 'impact', 'bandit: a stagger plays impact');
+  check(await poll(() => clipPlaying('roll')), 'bandit: recovers and rolls away');
+  await page.waitForFunction(id => window.__fourfold.director.enemies.find(e => e.id === id).brain !== 'retreat', bandit.id);
+  await page.evaluate(id => {
+    const { director, player } = window.__fourfold;
+    const e = director.enemies.find(enemy => enemy.id === id);
+    e.reset();
+    e.facing = player.facing + Math.PI;
+  }, bandit.id);
+  // Set up the last point of poise after the screenshot so capture time cannot regenerate it.
+  await page.evaluate(id => {
+    window.__fourfold.director.enemies.find(e => e.id === id).combatant.poise = 1;
+  }, bandit.id);
+  await page.keyboard.press('KeyJ');
+  check(await poll(async () => (await banditState()) === 'vulnerable', 40, 60), 'bandit: a light attack breaks remaining poise');
+  await page.waitForFunction(() => {
+    const g = window.__fourfold;
+    return g.director.finisherCandidate(g.player)?.def.id === 'bandit';
+  });
+  await page.keyboard.press('KeyF');
+  check(await poll(async () => (await banditState()) === 'dead', 80, 100), 'bandit: finisher defeats the same enemy');
+
+  check(await clipPlaying('death'), 'bandit: finisher plays the death clip');
+
+  check(errors.length === 0, `no console errors${errors.length ? ':\n  ' + errors.join('\n  ') : ''}`);
+} catch (e) {
+  console.error(e);
+  failed = true;
+} finally {
+  await browser.close();
+  await server.close();
+}
+console.log(`Screenshots in ${out}`);
+process.exit(failed ? 1 : 0);

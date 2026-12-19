@@ -1,0 +1,78 @@
+#home {
+  width:89vw; height:89dvh; padding:14px; color:#fff0cb; background:#301f17;
+  border:5px solid #513120; box-shadow:0 0 0 6px #bb7844,0 0 0 9px #88502c,0 0 0 12px #38241e;
+  font:clamp(12px,1vw,16px)/1.4 var(--mono); overflow:hidden;
+}
+#home[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:12px }
+#home::backdrop { background:#0e0b12c9 }
+#home header { display:flex; align-items:center; gap:8px; padding-bottom:9px; border-bottom:2px solid }
+#home header strong { font-size:1.5em; letter-spacing:3px; margin-right:auto }
+#home-level { color:#ffd45a }
+#home button { cursor:pointer; font:inherit }
+#home button:disabled { cursor:default; opacity:.65 }
+#home header button,#home-hide,#furniture button { background:#51321f; color:#fff0cb; border:1px solid #bd824a; padding:6px }
+#home button:focus-visible,#home button:enabled:hover { outline:2px solid #ffd45a; outline-offset:1px }
+#room { position:relative; border:3px solid #180f0c; overflow:hidden }
+#room canvas { width:100%; height:100%; image-rendering:pixelated; display:block }
+#room button,#room .sleeper { position:absolute; background:transparent; padding:0; border:0 }
+#room .room-hot { border:2px dashed #ffd45a90 }
+#room button span { position:absolute; top:-1.8em; left:0; background:#201411; color:#ffd45a; padding:1px 6px; white-space:nowrap }
+#room button:is(:hover,:focus-visible) span { color:#26180f; background:#ffd45a }
+#furniture { display:grid; grid-template-columns:repeat(4,1fr) 1.35fr 1.35fr; gap:8px; min-width:0 }
+#furniture .room-card { min-width:0; text-align:left; padding-left:1em }
+#furniture small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#ffdb93 }
+#furniture .room-rest { background:#3563a9 }
+#furniture .room-brew { background:#f1ddb0; color:#382114 }
+#home-bag { position:absolute; right:12px; top:12%; width:min(340px,90%); max-height:85%; overflow:auto; padding:8px; background:#513120 }
+#home-bag #bag-close { display:none }
+#scene:not([hidden]) { display:grid; position:absolute; inset:0; place-items:center; background:#100b14ab; outline:0 }
+#scene section { max-height:93%; overflow:auto; padding:1.5em; box-shadow:0 8px 0 #140b0a }
+#scene .btn { margin:5px; color:#36240f; background:#ffda78; border:2px solid #5e4024 }
+.home-paper,.brew { color:#392413; background:#ffedc7; border:5px solid #79452c }
+.home-plan { width:65%; background-color:#195695; background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px); background-size:16px 16px; animation:unroll .32s; --muted:#e6f6ff }
+.home-plan button:first-child { float:right }
+.home-plan article { border:2px solid #b3dafa; padding:1em; margin-top:1em }
+#scene .farm-os { width:76%; border:1em solid #23262b; border-radius:10px; background:linear-gradient(#98d5ee 38%,#488834 38%); color:#1c2331; padding:1em; --muted:#4b5159; animation:unroll .25s }
+.farm-os header { color:#afffc0; background:#172434; justify-content:space-between; padding:5px }
+.farm-os article { background:#faf2dd; margin-top:10px; border:2px solid #172434; box-shadow:4px 4px #0005; padding:8px }
+.farm-os article strong { display:block; padding:4px; color:white; background:#2267b4 }
+.farm-os p { margin:.4em 0 }
+.farm-os progress { width:42%; accent-color:#468532 }
+#scene .pipeline .btn { margin:1px; padding:3px 6px }
+.pipeline .fruit-row { border-bottom:1px dotted #957e5a; padding:3px }
+.boot,.dream { text-align:center; color:#fff1c8; font-size:1.35em }
+#home[data-mode=sleep] #scene { background:#040817ad; animation:dusk 1.9s }
+#home:not([data-mode=""])[data-mode]:not([data-mode=sleep]) #room button { visibility:hidden }
+#home[data-mode=sleep] #room button span,#home[data-mode=sleep] .room-hot { display:none }
+#room .sleeper { transform:rotate(-90deg) }
+#home[data-mode=sleep] .cat { animation:jump .5s ease-out }
+#home[data-mode=sleep] .dog { animation:lie .45s }
+#scene .dream { box-shadow:none; margin-left:34%; background:#11132bc9 }
+.brew { position:relative; width:24em; text-align:center }
+.brew progress { display:block; width:100%; accent-color:#54933c }
+.brew progress::-webkit-progress-value { transition:width 1.1s }
+.moka { width:4em; height:5em; background:linear-gradient(90deg,#778797 30%,#c5d5de 30% 65%,#697785 65%); margin:3em auto 0 4em; position:relative; border:4px solid #322629; animation:pour 1.8s forwards }
+.moka { box-shadow:-.85em .1em 0 -.35em #392413, .65em -1.1em 0 -.38em #64636a }
+.moka:before { content:"♨"; position:absolute; top:-1.5em; color:#98613d; font-size:2em; animation:steam .65s infinite }
+.moka:after { content:""; position:absolute; top:0; left:100%; height:.4em; width:6.8em; background:#602e14; transform:rotate(16deg); transform-origin:left; animation:stream 1.8s forwards }
+.mug { margin:-1.3em 0 1em 12em; width:4em; height:3em; line-height:3em; background:white; color:#c54445; border:3px solid #6d3422; border-radius:0 0 1em 1em; box-shadow:1em 0 0 -.5em #a76537 }
+.mug:empty { clip-path:polygon(0 0,20% 0,32% 23%,44% 0,100% 0,100% 100%,0 100%) }
+#home[data-mode=coffee] #room > canvas { transform-origin:90% 45% }
+#home[data-mode=plan] #room > canvas { transform-origin:67% 20% }
+#home:is([data-mode=boot],[data-mode=laptop]) #room > canvas { transform-origin:62% 48% }
+#home:is([data-mode=coffee],[data-mode=plan],[data-mode=boot],[data-mode=laptop]) #room > canvas { transform:scale(1.65); transition:transform .32s }
+@keyframes dusk { 0%,100% { background:transparent } 22%,85% { background:#040817ba } }
+@keyframes jump { from { transform:translate(50%,200%) } 65% { transform:translateY(-55%) } }
+@keyframes lie { from { transform:scaleY(1.6); transform-origin:bottom } }
+@keyframes unroll { from { transform:scaleY(.1) } }
+@keyframes steam { to { transform:translateY(-1em); opacity:0 } }
+@keyframes pour { 15%,25% { transform:translateY(-3px) } 20% { transform:translateY(3px) } 40%,82% { transform:rotate(30deg) } }
+@keyframes stream { 0%,39%,84%,100% { opacity:0 } 40%,82% { opacity:1 } }
+@media(prefers-reduced-motion:reduce) {
+  #home *,#home *::before,#home *::after { animation:none!important; transition:none!important; transform:none!important }
+  #room .sleeper { transform:rotate(-90deg)!important }
+  .moka:after { display:none }
+}
+#scene .farm-os { border-bottom-width:1.6em; box-shadow:0 5px 0 #080e15,0 12px 0 4px #b7bcc0,0 16px 0 4px #252633 }
+.farm-os .pipeline .fruit-row:not(:last-of-type)::before { content:'↓'; color:#397038 }
+#room .room-pet span { top:-1.25em }

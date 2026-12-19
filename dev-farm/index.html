@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dev-farm</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="frame.css">
+  <link rel="stylesheet" href="house.css">
+</head>
+<body>
+  <main class="layout">
+    <div class="world-wrap">
+      <div class="hud">
+        <div class="paper calendar"><span id="weekday"></span><strong id="hud-day"></strong><small id="fair-day"></small></div>
+        <div class="paper clock"><strong id="hud-clock"></strong><button id="pause-btn" aria-label="Pauza" aria-pressed="false">⏸</button> <span id="hud-shop"></span>
+          <button id="hud-trip" type="button" class="hud-item trip" hidden></button>
+        </div>
+        <div class="wallet">
+          <span class="paper hud-item coins" id="hud-money"><img id="hud-gold-icon" class="coin" alt="zlatnici"><span id="hud-gold">0</span><img id="hud-silver-icon" class="coin" alt="srebrenjaci"><span id="hud-silver" class="silver">0</span></span>
+          <span class="paper hud-item energy" title="Energija">
+            ⚡ <span class="bar"><span id="hud-energy-bar"></span></span> <span id="hud-energy" class="muted"></span>
+          </span>
+        </div>
+      </div>
+      <canvas id="world" aria-label="Farma. Klikni gdje farmer treba otići."></canvas>
+      <section id="pause-screen" hidden aria-labelledby="pause-title">
+        <div class="paper">
+          <h2 id="pause-title">Pauza</h2>
+          <button id="resume">Nastavi</button>
+          <button id="pause-settings">Postavke</button>
+          <button id="pause-guide">Priručnik</button>
+          <button id="pause-desk">Radni stol</button>
+          <small>Torba, mobitel i radni stol dostupni su za pregled.</small>
+        </div>
+      </section>
+      <details id="first-day" class="card" hidden open>
+        <summary></summary>
+        <ol>
+          <li>Uzmi sjeme u kući</li>
+          <li>Sjeme → prazna parcela</li>
+          <li>Kanta → posađena parcela</li>
+        </ol>
+        <button id="first-action"></button>
+        <button id="first-dismiss">Preskoči</button>
+      </details>
+      <aside class="paper" id="sprint-hint" hidden aria-live="polite">
+        <strong>💡 Sljedeći korak</strong>
+        <p></p>
+        <button id="hint-go"></button>
+        <button id="hint-close">Kasnije</button>
+      </aside>
+      <div id="bubble" class="bubble" role="status" aria-live="polite" hidden></div>
+      <div class="map-buttons">
+        <button id="zoom-in" type="button" title="Približi (+)">+</button>
+        <button id="zoom-out" type="button" title="Udalji (−)">−</button>
+        <button id="bag-btn" type="button" class="map-btn" title="Torba (T)" aria-label="Torba"><img id="bag-btn-icon" alt=""></button>
+        <button id="phone-btn" type="button" class="map-btn" title="Mobitel (M)" aria-label="Mobitel"><img id="phone-btn-icon" alt=""><span id="phone-btn-badge" class="badge" hidden></span></button>
+        <span class="settings-wrap">
+          <button id="settings-btn" type="button" class="settings-btn" title="Postavke" aria-label="Postavke" aria-haspopup="true">⚙</button>
+          <div id="settings" class="settings" hidden>
+            <label>Težina <select id="set-level"></select></label>
+            <small>Na ovoj farmi možeš odabrati samo lakšu razinu.</small>
+            <fieldset class="audio-controls">
+              <legend>Zvuk</legend>
+              <label>Glazba <input id="audio-music" type="range" min="0" max="100"></label>
+              <label>Efekti <input id="audio-effects" type="range" min="0" max="100"></label>
+              <label>Ambijent <input id="audio-ambient" type="range" min="0" max="100"></label>
+              <button id="mute-audio" type="button">Isključi zvuk</button>
+            </fieldset>
+            <label><input id="set-environment" type="checkbox"> Animacije okoliša</label>
+            <label><input id="set-scroll" type="checkbox"> Farmer skrola kad se dosađuje</label>
+            <label><input id="set-bgtime" type="checkbox"> Vrijeme teče i kad igra nije na ekranu</label>
+            <p class="muted small">Isključeno: dok je tab skriven, farma stoji. Uključeno: dan ide dalje, kupci kupuju, usjevi rastu.</p>
+            <label><input id="set-notify" type="checkbox"> Obavijesti u browseru</label>
+            <p class="muted small">Kad igra nije u fokusu: sazrijevanje usjeva, prazan štand, povratak kombija i nova narudžba kupca.</p>
+            <button id="edit-farmer">Izgled farmera</button>
+            <fieldset>
+              <legend>Kopija farme</legend>
+              <button type="button" id="export-farm">Preuzmi JSON</button>
+              <button type="button" id="import-farm">Uvezi JSON</button>
+              <input type="file" accept=".json,application/json" id="farm-file" hidden>
+              <button type="button" id="restore-farm" hidden>Vrati farmu prije uvoza</button>
+            </fieldset>
+            <button id="playlog">Playtest log</button>
+            <details class="key-settings">
+              <summary>Alatna traka i tipke</summary>
+              <div id="set-keys"></div>
+            </details>
+            <button id="reset" type="button" class="reset">rm -rf farma</button>
+          </div>
+        </span>
+      </div>
+
+      <!-- whatever is open floats over the map: a building, the bag, the phone -->
+      <div class="overlays">
+        <section id="panel" class="card panel" hidden></section>
+        <section id="bag-card" class="card bag-card" hidden>
+          <div class="panel-head"><span class="card-title">🎒 torba</span><button id="bag-sort" type="button" class="btn sort-btn" title="Složi po količini, najviše prvo">Sortiraj</button><button id="bag-close" type="button" class="close" title="Zatvori (T)">✕</button></div>
+          <div id="bag" class="slots"></div>
+          <div id="tracked-plan" class="small" hidden></div>
+          <div id="bag-info" class="bag-info"></div>
+        </section>
+        <section id="phone" class="phone" aria-label="Mobitel" hidden>
+          <div class="phone-top">
+            <span id="phone-time">06:00</span>
+            <span class="phone-title">📱 Mobitel</span>
+            <button id="phone-close" type="button" class="phone-close" title="Zatvori (M)">✕</button>
+          </div>
+          <div class="phone-tabs" role="tablist">
+            <button type="button" data-tab="feed" role="tab" aria-label="Obavijesti" title="Obavijesti"><span class="tab-label">🔔</span><span id="phone-badge" class="badge" hidden></span></button>
+            <button type="button" data-tab="story" role="tab" aria-label="Poruke" title="Poruke">💬<span id="story-badge" class="badge" hidden></span></button>
+            <button type="button" data-tab="shop" role="tab" aria-label="Dostava" title="Dostava"><span class="tab-label">📦</span></button>
+            <button type="button" data-tab="road" role="tab" aria-label="Roadmap" title="Roadmap">🗺️</button>
+            <button type="button" data-tab="gigs" role="tab" aria-label="Poslovi" title="Poslovi"><span class="tab-label">💼</span><span id="gig-badge" class="badge" hidden></span></button>
+            <button type="button" data-tab="ledgers" role="tab" aria-label="Obračuni" title="Obračuni">📊</button>
+            <button type="button" data-tab="guide" role="tab" aria-label="Priručnik" title="Priručnik: kako se što radi"><span class="tab-label">📖</span></button>
+          </div>
+          <div id="phone-feed" class="phone-feed" role="log" aria-live="polite"></div>
+          <div id="phone-ledgers" class="phone-shop" hidden></div>
+          <div id="phone-story" class="phone-shop" hidden></div>
+          <div id="phone-shop" class="phone-shop" hidden></div>
+          <div id="phone-road" class="phone-shop" hidden></div>
+          <div id="phone-gigs" class="phone-shop" hidden></div>
+          <div id="phone-guide" class="phone-shop phone-guide" hidden>
+            <input id="guide-search" type="search" placeholder="Traži, npr. gnojivo, bunar, kokoši…" aria-label="Traži u priručniku" autocomplete="off">
+            <div id="guide-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- new phone messages pop up here while the phone is closed -->
+      <div id="toasts" class="toasts" aria-hidden="true"></div>
+    </div>
+    <div class="toolbar">
+      <div class="paper tool-caption" id="tool-caption"></div>
+      <div id="hotbar" class="hotbar" aria-label="Alati"></div>
+      <div hidden id="seeds" class="seeds" aria-label="Vrećica sa sjemenom"></div>
+    </div>
+    <div class="paper advice"><div id="tool-tip"></div><p id="inspect" class="inspect" aria-live="polite"></p></div>
+    <div class="paper recent" id="recent"></div>
+  </main>
+
+
+  <script type="module" src="src/main.js"></script>
+  <dialog id="home" aria-label="Kuća">
+    <header><strong>KUĆA</strong><span id="home-level"></span><button id="home-toggle">Torba</button><button id="home-guide">Priručnik</button><button id="home-close">✕ Esc</button></header>
+    <div id="room"></div><nav id="furniture"></nav><div id="scene" hidden></div>
+    <div id="home-bag" hidden><button id="home-hide">Sakrij torbu</button></div>
+  </dialog>
+  <dialog id="desk" aria-labelledby="desk-title">
+    <header>
+      <strong id="desk-title">RADNI STOL</strong>
+      <select id="desk-sort" aria-label="Sortiranje">
+        <option value="default">Napredak</option><option value="price">Cijena ↑</option><option value="ready">Mogu izraditi</option>
+      </select>
+      <input id="desk-query" type="search" placeholder="Traži nacrt…" aria-label="Traži nacrt">
+      <button id="desk-toggle">Torba</button><button id="desk-guide">Priručnik</button><button id="desk-close">✕ Esc</button>
+    </header>
+    <aside>
+      <nav id="desk-tabs"></nav>
+      <label><input type="checkbox" id="desk-ready"> Samo dostupno</label>
+      <div id="desk-stock"></div>
+    </aside>
+    <div id="desk-grid"></div>
+    <section id="desk-detail"></section>
+    <div id="desk-bag" hidden><button id="desk-hide">Sakrij torbu</button></div>
+  </dialog>
+  <dialog id="creator" aria-labelledby="creator-title">
+    <form id="farmer-form">
+      <h2 id="creator-title">Novi farmer</h2>
+      <div class="portrait"><canvas width="96" height="32" aria-label="Hod farmera iz četiri smjera"></canvas></div>
+      <label>Ime <input id="farmer-name" required autocomplete="off"></label>
+      <div id="choices"></div>
+      <fieldset id="levels"><legend>Težina</legend><div id="level-options"></div><p id="level-note" aria-live="polite"></p></fieldset>
+      <div class="creator-actions"><button type="button" id="cancel-look">Odustani</button><button type="button" id="shuffle">Nasumično</button><button id="start-farm">Kreni na farmu</button></div>
+    </form>
+  </dialog>
+    <dialog id="road-dialog"></dialog>
+</body>
+</html>

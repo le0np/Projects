@@ -1,0 +1,1412 @@
+import { answerStory, storyShift } from './sim.js';
+import { createAudio, soundFor, volume } from './audio.js';
+import { adjusted, lowerDifficulty, idleSession, scrollPhone } from './sim.js';
+import { renovate } from './sim.js';
+import { FAIR, DIFFICULTY, IDLE } from './data.js';
+import { editing, editFarmer } from "./creator.js";
+import { showFair, showLog } from "./road-ui.js";
+import { exhibit, checkRoadmap } from "./sim.js";
+// Wires simulation, rendering, UI, input and saving together.
+// Messages go two ways: what the farmer thinks or can't do appears in a speech bubble,
+// everything else (customers, drone, deliveries, the stand) arrives on the phone.
+
+import {
+  createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
+  countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, fillTank, orderItem, feedHens, acceptGig, sprinklerAt,
+  goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
+  placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
+  buildOnline, packOrder, goToPost, channelById, TOOL_JOB, tilesBetween, dragTargets, startJobOn, sortSlots, dropItem, setFertTier, renamePet, hirePacker, buyPlot, costNeeds,
+} from './sim.js';
+import { ONLINE } from './data.js';
+import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS } from './data.js';
+import { SAVE_KEY, OLDER_KEYS, PREVIOUS_KEY, readBackup, replaceFarm, serialize, deserialize } from './save.js';
+import { jobTargets } from './sim.js';
+import { HOUSE_SEEDS } from './data.js';
+import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
+import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
+import { createRenderer } from './render.js';
+import { keymap, actionFor, keyLabel, toolOrder } from './keys.js';
+import { dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
+
+const ZOOM_KEY = 'dev-farm/zoom';
+const SETTINGS_KEY = 'dev-farm/settings';
+const storage = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  remove(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+};
+
+const loaded = deserialize([SAVE_KEY, ...OLDER_KEYS].map((k) => storage.get(k)).find((v) => v) ?? null);
+let state = loaded.state;
+let hoverTile = null;
+let hoverCorner = null;
+
+const canvas = document.getElementById('world');
+const renderer = createRenderer(canvas);
+const savedZoom = Number(storage.get(ZOOM_KEY));
+if (savedZoom > 0) renderer.setZoom(savedZoom);
+
+const settings = (() => { try { return { bgTime: false, ...JSON.parse(storage.get(SETTINGS_KEY) ?? '{}') }; } catch { return { bgTime: false }; } })();
+const sound = createAudio(settings);
+sound.hide(document.hidden);
+for (const event of ['pointerdown', 'keydown', 'click']) {
+  window.addEventListener(event, e => { if (e.isTrusted) sound.unlock(); }, true);
+}
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (button && !['mute-audio', 'phone-btn'].includes(button.id)) sound.play('click');
+}, true);
+
+const ui = createUI({
+  onStory(action) {
+    act(events => action === 'work' ? storyShift(state, events) : answerStory(state, action === 'accept', events));
+    save();
+  },
+  onNotice: () => sound.play('notice'),
+  onTrainDog: () => act(ev => trainDog(state, ev)),
+  onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
+  onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
+  onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
+  onPlaceItem, onRemoveMode, onFulfill, onSellBack, onAdopt, onNotifySetting, onBuildOnline, onPack, onGoPost,
+  onClosePanel: closePanel,
+  onChange: refresh,
+  onTrack(id) { state.trackedPlan = id; save(); refresh(); },
+});
+
+let creating = false;
+const save = () => !creating && storage.set(SAVE_KEY, serialize(state));
+
+// ------------------------------------------------------------------ what the farmer says
+
+const name = (crop) => cropById[crop].name.toLowerCase();
+
+// What a building needs, next to what the farmer has: "Za bunar trebam 150 zl, … Imam 30 zl, …"
+function buildingNeeds(id) {
+  const b = BUILDINGS[id];
+  const what = { well: 'bunar', coop: 'popravak kokošinjca' }[id] ?? b.name.toLowerCase();
+  const missing = costNeeds(state, b).filter((n) => !n.ok).map((n) => (n.what === 'money' ? `još ${formatMoney(n.need - n.have)}`
+    : n.what === 'energy' ? `snage (${adjusted(state, 'energy', b.energy)} ⚡)` : n.what === 'tool' ? 'čekić' : `${n.need - n.have} ${MATERIALS[n.what].gen}`));
+  const where = [...new Set(costNeeds(state, b).filter((n) => !n.ok && n.where).map((n) => n.where))];
+  return `Za ${what} trebam ${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${matsText(b)} i ${adjusted(state, 'energy', b.energy)} ⚡. Fali mi ${missing.join(', ')}.${where.length ? ` (${where.join('; ')})` : ''}`;
+}
+
+function farmerSays(e) {
+  switch (e.reason) {
+    case 'tired': return e.what && BUILDINGS[e.what] ? buildingNeeds(e.what) : 'Nemam više snage… Kava, nešto za pojesti ili krevet.';
+    case 'coins':
+      if (e.what && BUILDINGS[e.what]) return buildingNeeds(e.what);
+      return e.need ? `Nemam dovoljno novca: treba ${formatMoney(e.need)}, a imam ${formatMoney(state.money)}.` : 'Nemam dovoljno novca za to.';
+    case 'canempty': return state.upgrades.well ? 'Kanta je prazna. Idem po vodu na bunar ili ribnjak.' : 'Kanta je prazna. Moram po vodu na ribnjak.';
+    case 'wet': return 'Ova je još dobro zalivena.';
+    case 'bagfull': return 'Torba je puna. Nešto moram odložiti u škrinju ili na štand.';
+    case 'nofert': return e.tier ? `Nemam više gnojiva ${stars(e.tier)} u torbi. Ispod alata mogu odabrati drugo ili „Najbolje prvo“.` : 'Nemam gnojiva u torbi. Kompost se radi na radnom stolu od 5 kg ploda, a može se i naručiti (📖 Priručnik → Gnojivo).';
+    case 'compostkg': return `Za kompost trebam 5 kg iste vrste ploda u torbi, a imam ${e.have} kg.`;
+    case 'notcompost': return 'Od toga nema komposta. Treba plod s polja.';
+    case 'fertilized': return 'Ova je već pognojena.';
+    case 'needseed': return 'Za sadnju moram uzeti sjeme u ruku (2).';
+    case 'noseeds':
+      if (!state.found.house) return 'Nemam sjemena… Možda u kući nešto ima?';
+      return e.crop ? `Nemam više sjemena za ${name(e.crop)}. Izvadit ću ga iz ploda ili naručiti.` : 'Nemam sjemena.';
+    case 'locked': return e.field === 'a' || (e.field === 'b' && state.upgrades.field2)
+      ? `Ova parcela je zarasla. Parcele se kupuju na radnom stolu (Polje)${e.price ? `, sljedeća košta ${formatMoney(e.price)}` : ''}.`
+      : 'Sve je zaraslo. Za ovo treba plan: git clone polje.';
+    case 'fieldfull': return 'Sve parcele na ovom polju su već kupljene.';
+    case 'nopath': return 'Ne mogu doći do tamo.';
+    case 'placeplot': return 'Prskalica ide na križanje gdje se dodiruju parcele.';
+    case 'nowell': return state.upgrades.wellPlan ? 'Prvo treba sazidati bunar.' : 'Za navodnjavanje trebam bunar. Plan ću skicirati na radnom stolu.';
+    case 'nopump': return 'Treba mi vodena pumpa na bunaru. Naručit ću je na mobitelu (Dostava).';
+    case 'nohose': return `Treba mi ${HOSE_PER_SPRINKLER} m crijeva po prskalici, a imam ${e.hose ?? 0} m.`;
+    case 'nosprinkler': return 'Nemam prskalicu u torbi.';
+    case 'full': return 'Energija mi je puna.';
+    case 'nowell': return 'Ovdje bi bio dobar bunar. Mogu ga sazidati na radnom stolu.';
+    case 'notfruit': return 'Iz toga nema sjemena.';
+    case 'standfull': return 'Štand je pun.';
+    case 'needtool': return 'Raste. Mogu je zaliti kantom (3) ili pognojiti (4).';
+    case 'nofreeplots': return 'Nema slobodnih parcela.';
+    case 'nothingthere': return 'Na tim parcelama nemam što raditi s ovim alatom.';
+    case 'tooearly': return 'Još je rano za spavanje. Ima posla do večeri.';
+    case 'nothingdry': return 'Sve je već zaliveno.';
+    case 'coopbroken': return 'Kokoši mogu doći tek kad popravim kokošinjac.';
+    case 'nomats': {
+      if (e.what && BUILDINGS[e.what]) return buildingNeeds(e.what);
+      const need = matsText(e.mats);
+      if (!need) return 'Nemam dovoljno materijala.';
+      const machine = e.mats.iron || e.mats.plastic;
+      return `Za ovo trebam ${need} u torbi. ${machine ? 'Željezo i plastika se naručuju na mobitelu (Dostava), a ponekad se nađu među odbačenim dijelovima u šumi.' : 'Drva i kamenja ima uz rub šume.'}`;
+    }
+    case 'pumpfull': return `Pumpa pogoni najviše ${UPGRADES.pump.values[state.levels.pump - 1]} prskalica. Jaču pumpu nadograđujem na radnom stolu (Navodnjavanje).`;
+    case 'tankfull': return `Spremnik gnojiva je pun (${TANK_SIZE} doza).`;
+    case 'max': return 'To je već najbolje što može biti.';
+    case 'notfood': return 'To kokoši ne jedu.';
+    case 'feederfull': return 'Hranilica je puna.';
+    case 'nothingtofert': return 'Nema ništa za pognojiti.';
+    case 'noplan': return e.what === 'coop' ? 'Stari kokošinjac. Za popravak trebam plan: skicirat ću ga na radnom stolu.' : 'Ovdje bi bio dobar bunar, ali treba mi plan. Skicirat ću ga na radnom stolu.';
+    case 'coopfull': return `U kokošinjcu ima mjesta za najviše ${e.max} kokoši. Proširuje se na radnom stolu (Kokošinjac).`;
+    case 'nothingripe': return 'Još ništa nije zrelo.';
+    case 'nomulch': return 'Nemam malča u torbi. Radim ga na radnom stolu od 2 drva ili ga naručim.';
+    case 'mulched': return 'Ova je već malčirana.';
+    case 'noname': return 'Ime ne može biti prazno.';
+    case 'nothingtomulch': return 'Nema parcela bez malča.';
+    case 'placegrass': return 'To ide samo na travu.';
+    case 'placetaken': return 'Tu je već nešto.';
+    case 'placeblocks': return 'Tu ne može: zatvorilo bi put do farme.';
+    case 'hivemax': return `Više od ${HIVES.max} košnica ne treba.`;
+    case 'noremove': return null;
+    case 'nohoney': return 'Pčele još rade. Med će biti za dan-dva.';
+    case 'nojars': return `Med je spreman (${e.honey} kg), ali nemam tegle u torbi. Naručit ću ih na mobitelu (Dostava → Tegle za med).`;
+    case 'requestshort': return `Za narudžbu mi fali još ${e.request.kg} kg dovoljno dobrog ploda u torbi.`;
+    case 'fishdark': return 'Prekasno je za pecanje, već je mrak. Sutra ujutro.';
+    case 'noaxe': return 'Nemam sjekiru. Naručit ću je na mobitelu (Dostava → Alati).';
+    case 'notree': return 'Tu nema stabla.';
+    case 'chopped': return 'Za danas je dosta sječe ovog stabla. Sutra opet, ili drugo stablo.';
+    case 'nohammer': return e.what ? 'Za gradnju mi treba čekić (Dostava → Alati).' : 'Za kamen mi treba čekić (Dostava → Alati).';
+    case 'quarrydone': return `Za danas je dosta kamena (${e.daily}). Sutra opet.`;
+    case 'havetool': return 'Taj alat već imam (ili je naručen).';
+    case 'norod': return 'Nemam pecaljku. Napravit ću je na radnom stolu od 2 drva (📖 Priručnik → Pecanje).';
+    case 'nostall': return 'Prvo moram zakupiti klupu na tržnici.';
+    case 'nothingtosell': return 'Nemam ništa za prodaju u torbi.';
+    case 'toolate': return 'Prekasno je za tržnicu, dok stignem bit će zatvorena.';
+    case 'noparcels': return 'Nemam spakiranih paketa. Pakiraju se kod kutije na parkiralištu.';
+    case 'posttoolate': return 'Prekasno je za poštu, dok stignem bit će zatvorena. Sutra ujutro.';
+    case 'nowebshop': return 'Prvo trebam napraviti web shop.';
+    case 'packed': return 'To je već spakirano.';
+    case 'chestfull': return null; // the drone's problem: goes to the phone
+    default: return null;
+  }
+}
+
+// ------------------------------------------------------------------ browser notifications
+
+// Only when the game is not what you are looking at, and only if allowed in the settings.
+function browserNote(title, body) {
+  if (!settings.notify || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  if (!document.hidden && document.hasFocus()) return;
+  try {
+    new Notification(title, { body, tag: title, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌱</text></svg>' });
+  } catch { /* some browsers only allow notifications from a service worker */ }
+}
+
+async function onNotifySetting(on) {
+  if (on && typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+    const answer = await Notification.requestPermission().catch(() => 'denied');
+    if (answer !== 'granted') {
+      ui.notify('🔔 Browser nije dopustio obavijesti. Dopuštenje se mijenja u postavkama stranice (ikona lokota uz adresu).', 'err');
+      on = false;
+    }
+  }
+  onSetting('notify', on);
+  ui.setSettings(settings);
+  if (on) ui.notify('🔔 Obavijesti u browseru su uključene. Stižu kad igra nije u fokusu.', 'ok');
+}
+
+// ------------------------------------------------------------------ routing events
+
+let lastAwayNote = -1e9;
+// Routine news goes on the map, above the place it is about (the stand, the drone, the coop…);
+// the phone only gets what needs the player: a problem, a missed order, something to refill.
+const mapNote = (at, text, tone = 'info') => renderer.note(at, text, tone);
+// warnings that could repeat all day (the drone out of seeds…) go to the phone once a day
+const warned = new Set();
+function warnOnce(key, text) {
+  const k = `${state.day}:${key}`;
+  if (warned.has(k)) return;
+  warned.add(k);
+  ui.notify(text, 'err');
+}
+let jobTally = null; // quality counts while "harvest all" runs
+
+const tallyText = (t) => [5, 4, 3, 2, 1].filter((k) => t[k]).map((k) => `${stars(k)} ${t[k]} kg`).join(', ');
+
+function report(events) {
+  // The fair fanfare follows the walk into town, including on restored games.
+  for (const id of new Set(events.map(soundFor))) if (id && id !== 'fair') sound.play(id);
+  for (const e of events) {
+    switch (e.type) {
+      case 'fail': {
+        if (state.farmer.job || events.some((x) => x.type === 'jobend')) break; // the job summary says it
+        if (['pumpinstalled', 'pumpordered', 'pumphave'].includes(e.reason)) {
+          ui.notify({ pumpinstalled: '📦 Pumpa je već na bunaru, druga ne treba.', pumpordered: '📦 Pumpa je već naručena i stiže sutra.', pumphave: '📦 Pumpu već imaš (torba ili škrinja).' }[e.reason], 'err');
+          break;
+        }
+        if (e.reason === 'intown') {
+          // the farmer is away: say it on the phone, not too often
+          if (performance.now() - lastAwayNote > 6000) ui.notify('🧺 ' + state.farmer.name + ' je u gradu na tržnici. Klik na 🧺 u gornjoj traci omogućuje raniji povratak.', 'info');
+          lastAwayNote = performance.now();
+          break;
+        }
+        if (e.who === 'packer') {
+          ui.notify(`📦 ${ONLINE.packer.name} danas ne pakira: nema novca za dnevnicu (${formatMoney(e.need)}).`, 'err');
+          break;
+        }
+        if (e.who === 'van') {
+          ui.notify(`🚐 ${MARKET.worker} danas ne vozi: ${e.reason === 'coins' ? `nema novca za dnevnicu (${formatMoney(e.need)})` : 'nešto nije u redu'}.`, 'err');
+          break;
+        }
+        const text = farmerSays(e);
+        if (text) ui.say(text, ['needseed', 'needtool', 'wet', 'nowell', 'fertilized', 'full'].includes(e.reason) ? '' : 'sad');
+        else if (e.reason === 'chestfull') ui.notify('🚁 Dron: škrinja je puna, stao sam s berbom.', 'err');
+        else if (e.reason === 'notincatalog') ui.notify('📦 Toga još nema u katalogu.', 'err');
+        else if (e.reason === 'gigbusy') ui.notify('💼 Već radiš jedan posao.', 'err');
+        break;
+      }
+      case 'rain':
+        mapNote('house', e.n === 0 ? '🌧️ Pada kiša.' : `🌧️ Kiša je zalila sve posađeno (${e.n})`);
+        break;
+      case 'chestdecay':
+        ui.notify(`📦 Plodovi u škrinji gube kvalitetu (${e.n} ${e.n === 1 ? 'hrpa' : 'hrpe'} pale za klasu). Hladnjača s radnog stola ih čuva.`, 'err');
+        break;
+      case 'request':
+        ui.notify(`📝 Narudžba: ${e.who} želi ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)} ili bolje do ${dayNameGen(e.due)}. Predaje se na štandu.`, 'info');
+        browserNote('📝 Nova narudžba', `${e.who}: ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)}`);
+        break;
+      case 'requestmissed':
+        ui.notify(`📝 Narudžba je propala: ${e.who} nije dobio ${e.kg} kg ${cropById[e.crop].gen}.`, 'err');
+        break;
+      case 'requestdone':
+        ui.say(`Narudžba predana! ${e.who} plaća +${formatMoney(e.pay)}.`, 'happy');
+        break;
+      case 'placeditem':
+        break;
+      case 'removeditem':
+        ui.say(`${itemName(e.id)} je natrag u torbi.`);
+        break;
+      case 'honey':
+        ui.say(`Med! +${e.n} kg u teglama.${e.left ? ` U košnici je ostalo još ${e.left} kg: fale tegle.` : ''}`, 'happy');
+        break;
+      case 'hatched':
+        mapNote('coop', `🐣 Izlegla se kokoš (sad ${e.hens})`, 'ok');
+        break;
+      case 'adopted':
+        ui.say(`Dobrodošao${e.kind === 'cat' ? 'la' : ''}, ${e.name}!`, 'happy');
+        break;
+      case 'petnamed':
+        ui.say(`${e.name}! ${e.kind === 'dog' ? 'Mahne repom.' : 'Zamijauče.'}`, 'happy');
+        break;
+      case 'patted':
+        ui.say(e.gain ? `${e.kind === 'dog' ? 'Dobar pas' : 'Dobra maca'}, ${e.name}! +${e.gain} ⚡` : `${e.kind === 'dog' ? 'Vau!' : 'Mjau.'} 💛`, 'happy');
+        break;
+      case 'standempty':
+        ui.notify('🏪 Štand je prazan. Kupci nemaju što kupiti.', 'err');
+        browserNote('🏪 Štand je prazan', 'Kupci nemaju što kupiti.');
+        break;
+      case 'cast':
+        ui.say('Pecam. Ovo može potrajati… 🎣 Pozovi me kad me trebaš.');
+        break;
+      case 'caught':
+        ui.say(`Na udici! ${goodById[e.fish].name} ${stars(e.tier)}, ${e.kg} kg.`, 'happy');
+        break;
+      case 'fishstop': {
+        const catchText = e.caught ? `Ulov danas: ${e.caught} ${e.caught === 1 ? 'riba' : e.caught < 5 ? 'ribe' : 'riba'}.` : 'Danas ništa nije zagrizlo.';
+        if (e.reason === 'dark') {
+          ui.say(`Pao je mrak, spremam pecaljku. ${catchText}`);
+        } else if (e.reason === 'tired') ui.say(`Nemam više snage za pecanje. ${catchText}`, 'sad');
+        else if (e.reason !== 'bagfull') ui.say(`Spremam pecaljku. ${catchText}`);
+        break;
+      }
+      case 'stallrented':
+        ui.say('Klupa na tržnici je moja! Sad samo napuniti torbu.', 'happy');
+        break;
+      case 'vanbought':
+        ui.say('Kombi! Malo je star, ali vozi. Sad još vozač i roba u kombiju.', 'happy');
+        break;
+      case 'hired':
+        mapNote('lot', `🚐 ${MARKET.worker} je zaposlen: vozi u 6 h`, 'ok');
+        break;
+      case 'fired':
+        mapNote('lot', `🚐 ${MARKET.worker} više ne vozi`);
+        break;
+      case 'tripstart':
+        if (e.who === 'farmer') {
+          closePanel();
+        } else {
+          const where = e.market && e.parcels ? `na poštu (${e.parcels} ${e.parcels === 1 ? 'paket' : 'paketa'}) i na tržnicu` : e.parcels ? `pakete na poštu (${e.parcels})` : 'na tržnicu';
+          mapNote('lot', `🚐 ${MARKET.worker} vozi ${where} · −${formatMoney(e.wage)}`);
+        }
+        break;
+      case 'tripdone':
+        if (e.who === 'farmer') {
+          ui.say(e.kg || e.pcs ? `Doma sam! Na tržnici prodano ${soldText(e.kg, e.pcs)}, +${formatMoney(e.money)}.` : 'Doma sam.', e.kg || e.pcs ? 'happy' : '');
+        } else {
+          if (!e.kg && !e.pcs && !e.left) mapNote('lot', `🚐 ${MARKET.worker} se vratio`, 'ok');
+          else {
+            mapNote('lot', `🚐 Prodano ${soldText(e.kg, e.pcs)} · +${formatMoney(e.money)}${e.left ? ` · ostalo ${e.left}` : ''}`, 'ok');
+            browserNote('🚐 Kombi se vratio', `Prodano ${soldText(e.kg, e.pcs)} · +${formatMoney(e.money)}`);
+          }
+        }
+        break;
+      case 'vanidle':
+        mapNote('lot', '🚐 Kombi je prazan, danas ne vozi');
+        break;
+      case 'open':
+        ui.state.panel = e.panel;
+        ui.state.selected = -1;
+        break;
+      case 'found':
+        ui.say(e.what === 'ladica u kući'
+          ? `U ladici je vrećica sjemena: ${e.n}× ${name(e.crop)}!`
+          : `${e.what[0].toUpperCase()}${e.what.slice(1)}! ${e.n}× sjeme (${name(e.crop)}).`, 'happy');
+        break;
+      case 'foraged': {
+        const f = forageById[e.what];
+        const what = { wood: `${e.n} drva`, stone: `${e.n} kamena`, iron: `${e.n} željeza`, plastic: `${e.n} plastike`, hose: `${e.n} m crijeva`, sprinkler: 'cijela prskalica' }[e.item] ?? `${e.n} kg`;
+        ui.say(`${f.name[0].toUpperCase()}${f.name.slice(1)}! +${what}.`, 'happy');
+        break;
+      }
+      case 'laid':
+        if (e.n) mapNote('coop', `🥚 +${e.n} ${e.n === 1 ? 'jaje' : 'jaja'}`, 'ok');
+        if (e.hungry) ui.notify(`🐔 Gladnih kokoši: ${e.hungry}. Stavi plodove u hranilicu.`, 'err');
+        break;
+      case 'eggs':
+        ui.say(`Jaja! +${e.n}`, 'happy');
+        break;
+      case 'fed':
+        ui.say(`Hranilica: +${e.n} kg.`);
+        break;
+      case 'gigaccepted':
+        ui.say(e.online ? `Idem doma raditi: ${e.title}.` : 'Prihvaćeno. Idem doma za laptop.');
+        break;
+      case 'onlinebuilt': {
+        const c = channelById[e.channel];
+        ui.say(`${c.name} je gotov! 🌐`, 'happy');
+        ui.notify(e.channel === 'webshop'
+          ? `🌐 Web shop farme je online. Narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više; pakiraju se u kutiju na parkiralištu i nose na poštu u grad.`
+          : `🌐 ${c.name} je gotov: online narudžbi će biti više.`, 'ok');
+        break;
+      }
+      case 'onlineorder':
+        ui.notify(`🌐 Online narudžba: ${e.who} želi ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}${cropById[e.crop] ? ` ${stars(e.tier)} ili bolje` : ''}, poslati do ${dayNameGen(e.due)} · ${formatMoney(e.pay)}. Pakira se kod kutije na parkiralištu.`, 'info');
+        browserNote('🌐 Online narudžba', `${e.who}: ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}`);
+        break;
+      case 'onlinemissed':
+        ui.notify(`🌐 Online narudžba je propala: ${e.who} nije dobio ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}.${e.packed ? ' Paket se vratio u škrinju.' : ''}`, 'err');
+        break;
+      case 'crows':
+        if (e.chased) mapNote([23, 9], `🐕 ${e.name} je otjerao vrane s polja`, 'ok');
+        else ui.notify(`🐦‍⬛ Vrane su jutros kljucale ${e.n} ${plots(e.n)} (−${PESTS.crows.points} bodova kvalitete).${state.pet ? '' : ' Pas bi ih tjerao (Dostava → Ljubimac).'}`, 'err');
+        break;
+      case 'mice':
+        if (e.caught) mapNote('chest', `🐈 ${e.name} je ulovila miša`, 'ok');
+        else ui.notify(`🐭 Miševi su noćas u škrinji pojeli ${e.n} ${goodById[e.crop].unit} ${goodById[e.crop].gen ?? goodById[e.crop].name.toLowerCase()}.${state.pet ? '' : ' Mačka bi ih ulovila (Dostava → Ljubimac).'}`, 'err');
+        break;
+      case 'plotbought':
+        ui.say(`Nova parcela! Raščišćena za ${formatMoney(e.price)}.`, 'happy');
+        renderer.note([e.x, e.y], `🌱 +1 parcela · −${formatMoney(e.price)}`, 'ok');
+        break;
+      case 'packerhired':
+        mapNote('lot', `📦 ${ONLINE.packer.name} pakira svako jutro u 6 h`, 'ok');
+        break;
+      case 'packerfired':
+        mapNote('lot', `📦 ${ONLINE.packer.name} više ne pakira`);
+        break;
+      case 'packerdone':
+        mapNote('lot', `📦 ${ONLINE.packer.name} je spakirala ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} · −${formatMoney(e.wage)}`, 'ok');
+        break;
+      case 'packed':
+        ui.say(`Spakirano za ${e.who}. 📦`, 'happy');
+        break;
+      case 'posted':
+        mapNote('lot', `📮 Pošta: ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} · +${formatMoney(e.money)}`, 'ok');
+        if (e.who === 'van') ui.notify(`📮 ${MARKET.worker} je predao ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} na pošti · +${formatMoney(e.money)}`, 'ok');
+        else ui.say(`Paketi su poslani! +${formatMoney(e.money)}`, 'happy');
+        break;
+      case 'storyBreak':
+        ui.say('Prva smjena gotova. Drugu sutra pokrećeš u Porukama.');
+        save();
+        break;
+      case 'story':
+        sound.play('notice');
+        break;
+      case 'gigstart':
+        ui.say('Kodiram… 💻');
+        break;
+      case 'gigpause':
+        ui.say('Posao čeka, nastavit ću poslije.');
+        break;
+      case 'gigdone':
+        if (e.story) save();
+        ui.say(`Gotovo! +${formatMoney(e.pay)}`, 'happy');
+        mapNote('house', `💼 Plaćeno: +${formatMoney(e.pay)}`, 'ok');
+        break;
+      case 'composted':
+        ui.say(`Kompost je gotov: vreća gnojiva ${stars(e.tier)}, ${e.doses} doza.${e.tier === 3 ? ' S ovim plod može biti za sajam!' : ''}`, 'happy');
+        break;
+      case 'extracted':
+        ui.say(`${e.n} ${e.n < 5 ? 'sjemenke' : 'sjemenki'} (${name(e.crop)}).`, e.n >= 7 ? 'happy' : '');
+        break;
+      case 'jobstart':
+        jobTally = e.kind === 'harvest' || e.kind === 'series' ? {} : null;
+        ui.say({
+          plant: `Idem sijati: ${e.total} ${plots(e.total)}.`,
+          water: `Idem zalijevati: ${e.total} ${plots(e.total)}.`,
+          fertilize: `Idem gnojiti: ${e.total} ${plots(e.total)}.`,
+          mulch: `Idem malčirati: ${e.total} ${plots(e.total)}.`,
+          series: `Idem: berba, sadnja i zalijevanje, ${e.total} ${plots(e.total)}.`,
+        }[e.kind] ?? `Idem u berbu: ${e.total} ${plots(e.total)} (trule čistim).`);
+        break;
+      case 'jobcancel':
+        jobTally = null;
+        ui.say(`Dobro, prekidam ${{ plant: 'sadnju', harvest: 'berbu', water: 'zalijevanje', fertilize: 'gnojenje', mulch: 'malčiranje', series: 'seriju' }[e.kind]}.`);
+        break;
+      case 'jobend': {
+        const cleared = jobTally?.cleared ?? 0;
+        const picked = e.done - cleared;
+        const what = e.kind === 'series' ? `Serija na ${e.done} ${plots(e.done)}`
+          : e.kind === 'harvest' && cleared ? `Ubrano ${picked}, očišćeno trulih ${cleared}`
+            : `${{ plant: 'Posađeno', harvest: 'Ubrano', water: 'Zaliveno', fertilize: 'Pognojeno', mulch: 'Malčirano' }[e.kind]} ${e.done}`;
+        const tally = jobTally ? tallyText(jobTally) : '';
+        const detail = tally ? ` (${tally})` : '';
+        jobTally = null;
+        if (e.reason) ui.say(`${farmerSays(e)} ${what} od ${e.total}${detail}.`, 'sad');
+        else ui.say(`Gotovo! ${what}${detail}.`, 'happy');
+        break;
+      }
+      case 'clear':
+        if (jobTally) jobTally.cleared = (jobTally.cleared ?? 0) + 1;
+        break;
+      case 'harvest':
+        if (e.by === 'drone') break;
+        if (jobTally) jobTally[e.tier] = (jobTally[e.tier] ?? 0) + e.kg;
+        else ui.say(`${cropById[e.crop].name} ${stars(e.tier)}, ${TIER_NAMES[e.tier]}! ${e.kg} kg.`, e.tier >= 3 ? 'happy' : e.tier === 1 ? 'sad' : '');
+        break;
+      case 'sale':
+        mapNote('stand', `🛒 ${e.qty} ${goodById[e.crop].unit} ${goodById[e.crop].name.toLowerCase()}${cropById[e.crop] || fishById[e.crop] ? ` ${stars(e.tier)}` : ''} · +${formatMoney(e.money)}`, 'ok');
+        break;
+      case 'nosale':
+        mapNote('stand', '🛒 Kupac nije našao ništa');
+        break;
+      case 'refill':
+        ui.say(`Kanta je puna (${e.water}).`);
+        break;
+      case 'rot':
+        ui.notify(`⚠️ ${cropById[e.crop].name} je istrunula na polju.`, 'err');
+        break;
+      case 'unlock':
+        ui.notify(`📦 Novo u katalogu dostave: ${cropById[e.crop].name}.`, 'ok');
+        break;
+      case 'chopped':
+        ui.say(`+${e.n} drva.`, 'happy');
+        break;
+      case 'quarried':
+        ui.say(`+${e.n} kamena. Danas još ${e.left}.`, 'happy');
+        break;
+      case 'delivered':
+        if (shopItemById[e.item]?.cosmetic) ui.notify("🏡 Stiglo na kuću · " + shopItemById[e.item].name, "ok");
+        else if (e.tool) ui.notify(`📦 Stigao je alat: ${shopItemById[e.item].name}.${e.item === 'axe' ? ' Sjekira je alat 7: klik na stablo u šumi daje drva.' : ' Čekićem se gradi i razbija kamen u kamenolomu na jugu.'}`, 'ok');
+        else if (e.item === 'hen') mapNote('coop', `🐔 Stiglo kokoši: ${e.n}`, 'ok');
+        else mapNote('chest', e.item ? `📦 ${shopItemById[e.item].name} · ${e.n} ${shopItemById[e.item].unit}` : `📦 Sjeme: ${name(e.crop)} × ${e.n}`, 'ok');
+        break;
+      case 'buildstart':
+        if (BUILDINGS[e.what]?.renovation) { ui.say('Obnavljam kuću…'); break; }
+        ui.say({ pump: 'Montiram pumpu na bunar…', coop: 'Popravljam kokošinjac…' }[e.what] ?? 'Plan je tu. Zidam bunar…');
+        break;
+      case 'buildcancel':
+        ui.say('Gradnju ću dovršiti drugi put.');
+        break;
+      case "sprint":
+        ui.notify(e.name + " dovršen!" + (e.reward ? " +" + e.reward + " zl" : ""), "ok");
+        break;
+      case 'built':
+        if (BUILDINGS[e.what]?.renovation) { ui.notify('🏡 Obnova gotova · ' + BUILDINGS[e.what].name, 'ok'); break; }
+        if (e.what === 'coop') {
+          ui.say('Kokošinjac je popravljen! Sad još trebaju kokoši.', 'happy');
+          ui.notify('🐔 Kokošinjac je popravljen. Kokoši naruči na mobitelu (Dostava), jednu po jednu.', 'ok');
+        } else if (e.what === 'pump') {
+          ui.say('Pumpa je na bunaru! Sad trebam crijevo i prskalice.', 'happy');
+          ui.notify('💧 Pumpa je montirana. Prskalice stavi na križanja parcela (10 m crijeva po prskalici).', 'ok');
+        } else {
+          ui.say('Bunar je sazidan! Voda je sad blizu.', 'happy');
+          ui.notify('🪣 Bunar je sazidan. Za navodnjavanje trebaju pumpa, crijevo i prskalice (Dostava na mobitelu).', 'ok');
+        }
+        break;
+      case 'upgraded': {
+        const u = UPGRADES[e.line];
+        ui.say(`${u.name}, razina ${e.level}: ${u.text(e.value, e.level)}.`, 'happy');
+        break;
+      }
+      case 'tankfilled':
+        ui.say(`U spremniku je još ${e.n} doza gnojiva (ukupno ${e.total}). Prskalice ga svako jutro razvode.`, 'happy');
+        break;
+      case 'fertigated':
+        mapNote('well', `🧪 Pognojeno ${e.n} ${plots(e.n)} · u spremniku ${e.left}`);
+        break;
+      case 'tankempty':
+        warnOnce('tank', '🧪 Spremnik gnojiva kod pumpe je prazan, a ima nepognojenih parcela. Ulij gnojivo na radnom stolu (Navodnjavanje).');
+        break;
+      case 'droneshort':
+        if (e.what === 'fert') warnOnce('dronefert', '🚁 Dron nema gnojiva: replant.py gnoji iz škrinje, a ondje ga više nema. Stavi gnojivo u škrinju.');
+        else warnOnce(`droneseeds:${e.crop}`, `🚁 Dron nema sjemena (${name(e.crop)}): parcela ostaje prazna. Naruči ga ili izvadi iz plodova.`);
+        break;
+      case 'unloaded':
+        mapNote('drone', `🚁 ${e.plots} ${plots(e.plots)} · ${e.kg} kg u škrinju`, 'ok');
+        break;
+      case 'droneleft':
+        mapNote('drone', `🚁 Ostavio ${e.n} ${plots(e.n)} (bolje od ${stars(e.tier)})`);
+        break;
+      case 'craft': {
+        const r = recipeById[e.recipe];
+        const bld = Object.entries(BUILDINGS).find(([, b]) => b.plan === e.recipe);
+        if (bld) {
+          const [id, b] = bld;
+          if (b.renovation) { ui.say('Plan je spreman. Otvori kuću pa odaberi obnovu.'); break; }
+          const cost = `${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${b.wood} drva, ${b.stone} kamena i ${adjusted(state, 'energy', b.energy)} ⚡`;
+          ui.say(id === 'well' ? `Plan bunara je gotov! Za zidanje trebam ${cost}. Zida se na gradilištu kod kuće.`
+            : `Plan je gotov! Za popravak kokošinjca trebam ${cost}.`, 'happy');
+          ui.notify(`📐 ${r.name}: gradnja košta ${cost}. Klikni gradilište kad sve imaš (popis je i na radnom stolu).`, 'info');
+        } else if (e.recipe === 'ads') {
+          ui.notify('📞 Na plakatu je tvoj broj. Uskoro očekuj prve narudžbe na štandu.', 'ok');
+        } else if (e.recipe === 'rod') {
+          ui.say('Pecaljka je gotova! Uzmi je (tipka 5) i klikni ribnjak.', 'happy');
+        } else ui.say(`Gotovo: ${r.name}!`, 'happy');
+        break;
+      }
+      case 'placed':
+        ui.say('Prskalica postavljena. water.sh zalijeva svako jutro u 6 h.', 'happy');
+        break;
+      case 'pickup':
+        ui.say(`Prskalica i ${HOSE_PER_SPRINKLER} m crijeva su u torbi.`);
+        break;
+      case 'coffee':
+        ui.say(`Ahh, kava. +${e.gain} ⚡`, 'happy');
+        break;
+      case 'eat':
+        ui.say(`Njam. +${e.gain} ⚡`);
+        break;
+      case 'shop':
+        mapNote('stand', e.open ? '🏪 Otvoreno' : '🏪 Zatvoreno za danas');
+        break;
+      case 'slept':
+      case 'passout':
+        nightReport(e, events.some(item => item.type === 'delivered'));
+        break;
+      default:
+    }
+  }
+}
+
+function nightReport(e, delivered) {
+  const saved = save();
+  if (ui.state.panel === 'house' && e.type === 'slept') {
+    ui.state.night = { saved, delivered, ripened: e.summary.ripened };
+  }
+  closePanel();
+  if (e.type === 'passout') ui.say('Zzz… Ovo je bio predug dan.', 'sad');
+  else ui.say('Dobro jutro! Novi dan na farmi.', 'happy');
+  const parts = [`🌙 Dan ${e.day}.`, saved ? 'Igra je spremljena.' : 'Spremanje nije uspjelo (browser ne dopušta).'];
+  if (e.type === 'passout') parts.push('San na nogama! Danas imaš pola energije.');
+  parts.push(dailyReport(e.summary));
+  if (e.summary.ripened) {
+    parts.push(`Preko noći sazrelo: ${e.summary.ripened}.`);
+    browserNote('🌾 Sazrelo je', `Za berbu: ${e.summary.ripened}. Dan ${e.day}.`);
+  }
+  if (e.summary.rotted) parts.push(`Istrunulo: ${e.summary.rotted}.`);
+  ui.notify(parts.join(' '), e.type === 'passout' ? 'err' : 'ok');
+}
+
+
+function phoneTitle() {
+  document.querySelector('.phone-title').textContent = '📱 Mobitel · ' + state.farmer.name;
+}
+
+const levelSelect = document.getElementById('set-level');
+function displayLevel() {
+  const levels = Object.keys(DIFFICULTY);
+  levelSelect.replaceChildren(...levels.map((id, i) => {
+    const option = new Option(DIFFICULTY[id].label, id);
+    option.disabled = i > levels.indexOf(state.difficulty);
+    return option;
+  }));
+  levelSelect.value = state.difficulty;
+  levelSelect.disabled = state.difficulty === levels[0];
+}
+levelSelect.onchange = () => {
+  const id = levelSelect.value;
+  if (window.confirm('Prijeći na ' + DIFFICULTY[id].label + '? Povratak na težu razinu nije moguć. Novac na računu ostaje isti.') &&
+      lowerDifficulty(state, id)) {
+    save();
+    ui.notify('Nova težina · ' + DIFFICULTY[id].label, 'ok');
+    refresh();
+  }
+  displayLevel();
+};
+
+function customize(fresh) {
+  creating = fresh;
+  document.getElementById('settings').hidden = true;
+  editFarmer(state.farmer, fresh, (look, level) => {
+    if (fresh) {
+      state.difficulty = level;
+      state.money = zl(DIFFICULTY[level].start);
+      displayLevel();
+    }
+    Object.assign(state.farmer, look);
+    creating = false;
+    phoneTitle();
+    if (fresh) intro();
+    save();
+    refresh();
+  });
+}
+
+document.getElementById('edit-farmer').onclick = () => customize(false);
+
+function intro() {
+  ui.toggle('phone', false);
+  document.querySelector('#first-day').open = true;
+}
+
+document.querySelector('#first-dismiss').onclick = () => {
+  state.tutorial = null;
+  save();
+  refresh();
+};
+
+document.querySelector('#first-action').onclick = () => {
+  let target = [HOUSE_DOOR[0], HOUSE_DOOR[1] - 1];
+  if (state.found.house) {
+    const planting = !state.roadmap.planted;
+    if (planting) state.seed = HOUSE_SEEDS.crop;
+    onTool(planting ? 'seed' : 'can');
+    target = jobTargets(state, planting ? 'plant' : 'water', planting ? state.seed : null)[0];
+  }
+  if (!target) return;
+  ui.state.panel = null;
+  act(ev => command(state, ...target, 'auto', ev));
+};
+
+// ------------------------------------------------------------------ actions
+
+function act(fn) {
+  const events = [];
+  fn(events);
+  checkRoadmap(state, events);
+  report(events);
+  renderer.notify(events, state, performance.now());
+  refresh();
+}
+
+function closePanel() {
+  ui.state.panel = null;
+  refresh();
+}
+
+function onTool(tool) {
+  if (tool === 'rod' && !state.upgrades.rod) {
+    report([{ type: 'fail', reason: 'norod' }]);
+    return;
+  }
+  if (tool === 'axe' && !state.upgrades.axe) {
+    report([{ type: 'fail', reason: 'noaxe' }]);
+    return;
+  }
+  if (tool === 'mulch' && !countWhere(state.bag, (id) => id === 'mulch')) {
+    report([{ type: 'fail', reason: 'nomulch' }]);
+    return;
+  }
+  ui.state.placing = false;
+  state.tool = tool;
+  refresh();
+}
+
+function onFertTier(tier) {
+  act((ev) => setFertTier(state, tier, ev));
+  state.tool = 'fert';
+  refresh();
+}
+
+function onSeed(id) {
+  state.seed = id;
+  state.tool = 'seed';
+  ui.state.placing = false;
+  refresh();
+}
+
+// "Sortiraj": the thing there is most of first, by its name when amounts are equal
+function onSort(which) {
+  keepSelection(() => act((ev) => sortSlots(state, which, itemName, ev)));
+}
+
+// an item dragged with the mouse onto another slot
+function onDrop(from, slot, to, target) {
+  if (isPaused(state)) return;
+  keepSelection(() => act((ev) => dropItem(state, from, slot, to, target, ev)));
+}
+
+// the item picked in the bag stays picked when sorting or dragging moves it to another slot
+function keepSelection(fn) {
+  const sel = ui.state.selected;
+  const id = state.bag[sel]?.id;
+  fn();
+  if (sel >= 0 && state.bag[sel]?.id !== id) ui.state.selected = id ? state.bag.findIndex((it) => it?.id === id) : -1;
+  refresh();
+}
+
+function onMove(from, slot, to) {
+  const n = ui.state.moveN;
+  if (to === 'coop') act((ev) => feedHens(state, slot, ev, n));
+  else act((ev) => moveItem(state, from, slot, to === 'market' ? 'cargo' : to, ev, n));
+}
+
+// ---- the town market
+function onRentStall() { act((ev) => rentStall(state, ev)); }
+function onBuyVan() { act((ev) => buyVan(state, ev)); }
+function onHire(hire) { act((ev) => hireWorker(state, hire, ev)); }
+function onSendVan() { act((ev) => sendVan(state, ev)); }
+function onComeBack() { act((ev) => comeBack(state, 'farmer', ev)); }
+function onGoMarket() {
+  act((ev) => goToMarket(state, ev));
+  if (state.farmer.task?.type === 'town') ui.say('Idem u grad na tržnicu!');
+}
+
+// ---- selling online
+function onBuildOnline(id) {
+  if (ui.state.panel !== 'house') ui.state.panel = null;
+  act((ev) => buildOnline(state, id, ev));
+}
+function onPack(id) { act((ev) => packOrder(state, id, ev)); }
+function onGoPost() {
+  act((ev) => goToPost(state, ev));
+  if (state.farmer.task?.type === 'town') ui.say('Nosim pakete na poštu!');
+}
+
+// ---- settings, and time passing while the game is not on screen
+// the toolbar order and keys are settings too
+let keys = keymap(settings.keys);
+const mute = document.getElementById('mute-audio');
+function muteLabel() {
+  mute.textContent = (settings.muted ? 'Uključi zvuk' : 'Isključi zvuk') +
+    (keys.mute ? ' (' + keys.mute.toUpperCase() + ')' : '');
+  mute.setAttribute('aria-pressed', String(Boolean(settings.muted)));
+}
+function toggleMute() {
+  onSetting('muted', !settings.muted);
+  sound.mix();
+  muteLabel();
+}
+mute.onclick = toggleMute;
+muteLabel();
+for (const channel of ['music', 'effects', 'ambient']) {
+  const slider = document.getElementById('audio-' + channel);
+  slider.value = Math.round(volume(settings, channel) * 100);
+  slider.oninput = () => {
+    onSetting(channel, Number(slider.value));
+    sound.mix();
+  };
+}
+function onLayout(layout) {
+  keys = layout.keys;
+  pauseLabel();
+  muteLabel();
+  onSetting('keys', layout.keys);
+  onSetting('toolOrder', layout.order);
+}
+function onSetting(key, value) {
+  settings[key] = value;
+  storage.set(SETTINGS_KEY, JSON.stringify(settings));
+  lastReal = Date.now();
+}
+
+let lastReal = Date.now();
+function catchUp() {
+  if (isPaused(state) || editing()) { lastReal = Date.now(); return; }
+  const now = Date.now();
+  const gap = (now - lastReal) / 1000;
+  lastReal = now;
+  if (!settings.bgTime || gap < 0.5) return;
+  const events = advance(state, Math.min(gap, 3 * 3600), []);
+  const sales = events.filter((e) => e.type === 'sale');
+  const quiet = new Set(['sale', 'harvest', 'sprinkle', 'water', 'refill', 'shop', 'plant', 'marketsale']);
+  report(events.filter((e) => !quiet.has(e.type)));
+  if (gap >= 60) {
+    const earned = sales.reduce((a, e) => a + e.money, 0);
+    ui.notify(`⏱ Dok igra nije bila na ekranu (${Math.round(gap / 60)} min): kupaca ${sales.length}, zarada ${formatMoney(earned)}.`, 'info');
+  }
+  refresh();
+}
+
+function onAcceptGig(id) {
+  ui.state.panel = null;
+  act((ev) => acceptGig(state, id, ev));
+}
+
+function onGoWork() {
+  if (ui.state.panel !== 'house') ui.state.panel = null;
+  act((ev) => goWork(state, ev));
+}
+
+function onEat(slot) {
+  act((ev) => eat(state, slot, ev));
+  if (!state.bag[slot]) ui.state.selected = -1;
+}
+
+function onCompost(slot) {
+  act((ev) => makeCompost(state, slot, ev));
+  if (!state.bag[slot]) ui.state.selected = -1;
+}
+
+function onExtract(slot) {
+  act((ev) => extractSeeds(state, slot, ev));
+  if (!state.bag[slot]) ui.state.selected = -1;
+}
+
+function onOrder(crop) {
+  act((ev) => orderSeeds(state, crop, ev));
+}
+
+function onPlaceItem(id) {
+  if (!countWhere(state.bag, (k) => k === id)) return;
+  ui.state.placing = id;
+  ui.state.panel = null;
+  ui.state.bagOpen = false;
+  ui.say('Gdje da to stavim? Klikni travu. Esc kad završim.');
+  refresh();
+}
+
+function onRemoveMode() {
+  ui.state.placing = ui.state.placing === 'remove' ? false : 'remove';
+  ui.state.phoneOpen = false;
+  if (ui.state.placing) ui.say('Što da maknem? Klikni košnicu ili ukras. Esc kad završim.');
+  refresh();
+}
+
+function onFulfill(id) { act((ev) => fulfillRequest(state, id, ev)); }
+function onSellBack(id) { act((ev) => sellBack(state, id, ev)); }
+function onAdopt(kind) { act((ev) => adoptPet(state, kind, ev)); }
+function onBuyPlot(field) { act((ev) => buyPlot(state, field, ev)); }
+function onHirePacker(hire) { act((ev) => hirePacker(state, hire, ev)); }
+function onRenamePet(name) { act((ev) => renamePet(state, name, ev)); }
+
+function onPlace() {
+  if (!countWhere(state.bag, (id) => id === 'sprinkler')) return;
+  ui.state.placing = true;
+  ui.state.panel = null;
+  ui.say('Gdje da je stavim? Klikni križanje parcela.');
+  refresh();
+}
+
+function onSleep() {
+  act((ev) => sleep(state, ev));
+}
+
+function onCoffee() {
+  act((ev) => coffee(state, ev));
+}
+
+function onCraft(id) {
+  act((ev) => craft(state, id, ev));
+}
+
+function onJob(kind, crop = null) {
+  if (state.farmer.job) {
+    cancelJob();
+    return;
+  }
+  ui.state.panel = null;
+  ui.state.placing = false;
+  act((ev) => startJob(state, kind, crop, ev));
+}
+
+function onUpgrade(line) {
+  act((ev) => upgrade(state, line, ev));
+}
+
+function onFillTank() {
+  act((ev) => fillTank(state, ev));
+}
+
+function onCancelOrder(k) {
+  act((ev) => cancelOrder(state, k, ev));
+}
+
+function onOrderItem(id) {
+  act((ev) => orderItem(state, id, ev));
+}
+
+function cancelJob() {
+  const f = state.farmer;
+  if (!f.job) {
+    // Esc also stops a single piece of plot work; nothing is spent
+    if (f.busy?.what === 'work') {
+      f.busy = null;
+      refresh();
+    }
+    return;
+  }
+  report([{ type: 'jobcancel', kind: f.job.kind, done: f.job.done }]);
+  f.job = null;
+  f.queue = [];
+  f.path = f.path.slice(0, 1); // finish the step in progress
+  f.task = null;
+  if (f.busy?.what === 'work') f.busy = null; // drop the plot work in progress, nothing is spent
+  refresh();
+}
+
+function onZoom(dir) {
+  const z = dir > 0 ? renderer.zoomIn() : renderer.zoomOut();
+  storage.set(ZOOM_KEY, String(z));
+  refresh();
+}
+
+document.querySelector('#export-farm').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([serialize(state)], { type: 'application/json' }));
+  link.download = 'dev-farm-dan-' + state.day + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
+function importFarm(raw) {
+  const next = readBackup(raw);
+  if (!next) return window.alert('Neispravna ili nepodržana kopija farme. Odaberi JSON iz Dev Farma od verzije spremanja 15.');
+  const preview = [next.farmer.name, 'Dan ' + next.day, DIFFICULTY[next.difficulty].label].join(' · ');
+  if (!window.confirm(preview + '\nZamijeniti trenutnu farmu? Sačuvat će se samo posljednja farma prije uvoza.')) return;
+  if (!replaceFarm(storage, state, next)) return window.alert('Spremanje nije uspjelo. Trenutna farma ostaje aktivna.');
+  state = next; // pagehide saves again during reload
+  window.location.reload();
+}
+
+const farmFile = document.querySelector('#farm-file');
+document.querySelector('#import-farm').onclick = () => farmFile.click();
+farmFile.onchange = async () => {
+  const file = farmFile.files[0];
+  farmFile.value = '';
+  if (!file) return;
+  let raw;
+  try { raw = await file.text(); }
+  catch { return window.alert('Datoteka se ne može pročitati.'); }
+  importFarm(raw);
+};
+const restoreFarm = document.querySelector('#restore-farm');
+restoreFarm.hidden = !storage.get(PREVIOUS_KEY);
+restoreFarm.onclick = () => importFarm(storage.get(PREVIOUS_KEY));
+
+function onReset() {
+  if (!window.confirm('Obrisati farmu i krenuti ispočetka?')) return;
+  storage.remove(SAVE_KEY);
+  OLDER_KEYS.forEach((k) => storage.remove(k));
+  state = createState(Date.now() % 2147483646 + 1);
+  Object.assign(ui.state, { panel: null, selected: -1, placing: false });
+  ui.clear();
+  customize(true);
+  refresh();
+}
+
+// ------------------------------------------------------------------ input
+
+const fishing = () => state.farmer.busy?.what === 'fish';
+
+// Dragging over the field with a tool marks plots; on release the farmer works them in order.
+let drag = null; // { kind, last: [x, y], tiles, moved }
+let swallowClick = false; // the click that ends a drag is not a click on a plot
+let dragCancelled = false; // Esc or leaving the map dropped a drag: its release is not a click either
+// Shift while dragging with the hands: the whole series instead of just the harvest
+const dragJob = (d, e) => (d.kind === 'harvest' && e.shiftKey ? 'series' : d.kind);
+function endDrag(cancel = false) {
+  if (cancel && drag?.moved) dragCancelled = true;
+  drag = null;
+  renderer.setDragTiles(null);
+}
+canvas.addEventListener('mousedown', (e) => {
+  if (e.button !== 0 || ui.state.placing || state.market.trips.farmer) return;
+  const kind = TOOL_JOB[state.tool];
+  const t = renderer.tileFromClient(e.clientX, e.clientY);
+  if (!kind || !t || !isPlotTile(t[0], t[1])) return;
+  drag = { kind, last: t, tiles: [t], moved: false };
+});
+window.addEventListener('mouseup', (e) => {
+  if (dragCancelled) {
+    dragCancelled = false;
+    swallowClick = e.target === canvas;
+    return;
+  }
+  if (!drag) return;
+  const d = drag;
+  endDrag();
+  if (!d.moved) return; // a plain click: the click handler does it
+  swallowClick = e.target === canvas;
+  ui.state.panel = null;
+  act((ev) => startJobOn(state, dragJob(d, e), d.tiles, ev));
+});
+
+canvas.addEventListener('click', (e) => {
+  if (isPaused(state)) return;
+  if (swallowClick) {
+    swallowClick = false;
+    return;
+  }
+  const c = renderer.cornerFromClient(e.clientX, e.clientY);
+  const placing = ui.state.placing;
+  if (placing && placing !== true) {
+    // hives and decorations go down right where you click; you can keep placing
+    const t = renderer.tileFromClient(e.clientX, e.clientY);
+    if (!t) return;
+    if (placing === 'remove') act((ev) => removeItem(state, t[0], t[1], ev));
+    else {
+      act((ev) => placeItem(state, t[0], t[1], placing, ev));
+      if (!countWhere(state.bag, (id) => id === placing)) ui.state.placing = false;
+    }
+    refresh();
+    return;
+  }
+  if (state.pet && renderer.petHit(e.clientX, e.clientY)) {
+    act((ev) => patPet(state, ev));
+    return;
+  }
+  if (ui.state.placing) {
+    // sprinklers go on the crossing of four plots
+    ui.state.placing = false;
+    ui.state.panel = null;
+    act((ev) => command(state, c.x, c.y, 'place', ev));
+    return;
+  }
+  if (c.near && sprinklerAt(state, c.x, c.y) >= 0) {
+    ui.state.panel = null;
+    act((ev) => command(state, c.x, c.y, 'pickup', ev));
+    return;
+  }
+  const t = renderer.tileFromClient(e.clientX, e.clientY);
+  if (!t) return;
+  ui.state.panel = null;
+  act((ev) => command(state, t[0], t[1], 'auto', ev));
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  hoverTile = renderer.tileFromClient(e.clientX, e.clientY);
+  if (drag && hoverTile && (hoverTile[0] !== drag.last[0] || hoverTile[1] !== drag.last[1])) {
+    drag.tiles.push(...tilesBetween(drag.last, hoverTile).slice(1));
+    drag.last = hoverTile;
+    drag.moved = true;
+  }
+  if (drag?.moved) renderer.setDragTiles(dragTargets(state, dragJob(drag, e), drag.tiles));
+  hoverCorner = renderer.cornerFromClient(e.clientX, e.clientY);
+  renderer.setHover(hoverTile);
+  renderer.setCorner(hoverCorner);
+});
+canvas.addEventListener('mouseleave', () => {
+  endDrag(true);
+  hoverTile = null;
+  hoverCorner = null;
+  renderer.setHover(null);
+  renderer.setCorner(null);
+});
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  onZoom(e.deltaY < 0 ? 1 : -1);
+}, { passive: false });
+
+const pauseButton = document.getElementById('pause-btn');
+const pauseScreen = document.getElementById('pause-screen');
+const resume = document.getElementById('resume');
+function pauseLabel() {
+  const paused = isPaused(state);
+  const label = paused ? 'Nastavi' : 'Pauza';
+  pauseButton.textContent = paused ? '▶' : '⏸';
+  const shortcuts = keys.pause ? [keyLabel(keys.pause)] : [];
+  if (keys.pause !== 'Pause' && actionFor(keys, 'Pause') === 'pause') shortcuts.push('Pause');
+  pauseButton.title = label + (shortcuts.length ? ' (' + shortcuts.join(' / ') + ')' : '');
+  pauseButton.setAttribute('aria-label', label);
+  pauseButton.setAttribute('aria-pressed', String(paused));
+}
+function togglePause() {
+  if (editing() || creating || state.roadmap.pending) return;
+  const paused = !isPaused(state);
+  setPaused(state, paused);
+  lastReal = Date.now();
+  lastFrame = performance.now();
+  sound.hide(document.hidden || paused);
+  endDrag(true);
+  ui.closeAll();
+  document.getElementById('settings').hidden = true;
+  document.body.classList.toggle('paused', paused);
+  pauseScreen.hidden = !paused;
+  for (const node of document.querySelectorAll('#world,.toolbar,#first-day,#hud-trip,#zoom-in,#zoom-out,.job-menu'))
+    node.inert = paused;
+  pauseLabel();
+  refresh();
+  (paused ? resume : pauseButton).focus();
+}
+pauseLabel();
+pauseButton.onclick = resume.onclick = togglePause;
+document.getElementById('pause-settings').onclick = e => {
+  e.stopPropagation();
+  document.getElementById('settings-btn').click();
+};
+document.getElementById('pause-guide').onclick = () => ui.openGuide('pause');
+document.getElementById('pause-desk').onclick = () => {
+  ui.state.panel = 'workbench';
+  refresh();
+};
+
+// The remote bench and the inventory are for inspection only. Keep tabs,
+// filters and item selection usable without issuing commands to the farmer.
+const pauseActions = '#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#tracked-plan button';
+document.addEventListener('click', e => {
+  if (isPaused(state) && e.target.closest(pauseActions)) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
+
+window.addEventListener('keydown', (e) => {
+  if (actionFor(keys, e.key) === 'mute' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      (!e.target.matches?.('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable]'))) {
+    if (!e.repeat) toggleMute();
+    e.preventDefault();
+    return;
+  }
+  if (isPaused(state) && e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+    document.getElementById('settings').hidden = true;
+    ui.closeAll();
+    refresh();
+    return;
+  }
+  if (document.querySelector("dialog[open]")) return;
+  if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+  // the player's own keys (settings → Alatna traka i tipke)
+  const action = actionFor(keys, e.key);
+  if (action === 'pause') {
+    e.preventDefault();
+    if (!e.repeat) togglePause();
+    return;
+  }
+  if (isPaused(state)) {
+    if (action === 'bag') ui.toggle('bag');
+    else if (action === 'phone') ui.toggle('phone');
+    return;
+  }
+  if (action?.startsWith('tool:')) onTool(action.slice(5));
+  else if (action?.startsWith('job:')) onJob(action.slice(4));
+  else if (action === 'bag') ui.toggle('bag');
+  else if (action === 'phone') ui.toggle('phone');
+  else if (action === 'zoomIn') onZoom(1);
+  else if (action === 'zoomOut') onZoom(-1);
+  else if (e.key === 'Escape') {
+    endDrag(true);
+    if (fishing()) act((ev) => stopFishing(state, ev));
+    cancelJob();
+    ui.state.placing = false;
+    ui.closeAll();
+    refresh();
+  }
+});
+
+window.addEventListener('resize', () => {
+  renderer.resize();
+  // Resizing clears the canvas. A paused game has no drawing loop to refill it.
+  if (isPaused(state)) renderer.draw(state, lastFrame, { environment: settings.environment });
+});
+
+// ------------------------------------------------------------------ loop
+
+let lastFrame = performance.now();
+let lastUi = 0;
+
+let phoneWasOpen = false;
+const hintCard = document.getElementById('sprint-hint');
+const hintGo = document.getElementById('hint-go');
+let shownHint;
+function dismissHint() {
+  shownHint = null;
+  hintCard.hidden = true;
+}
+document.getElementById('hint-close').onclick = dismissHint;
+hintGo.onclick = () => {
+  if (!shownHint || isPaused(state) || nextHintKey(state) !== shownHint.key) return;
+  const step = hintStep(state,shownHint.key);
+  dismissHint();
+  if (step.topic) return ui.openGuide(step.topic);
+  if (step.tab) {
+    ui.state.phoneOpen = true;
+    ui.state.phoneTab = step.tab;
+    return refresh();
+  }
+  if (step.plan) ui.selectPlan(step.plan);
+  const target = step.plan ? {x:3,y:8} : {
+    market:LOT, stand:STAND, coop:COOP_AREA, house:{x:HOUSE_DOOR[0],y:HOUSE_DOOR[1]-1}
+  }[step.target];
+  act(ev => command(state,target.x,target.y,'auto',ev));
+};
+
+function updateHint() {
+  if (shownHint && (shownHint.farm !== state || shownHint.day !== state.day || state.roadmap.tasks[shownHint.key])) dismissHint();
+  if (creating || editing() || isPaused(state) || document.hidden || state.roadmap.pending ||
+      ui.state.night || ui.state.panel || ui.state.phoneOpen || ui.state.bagOpen || document.querySelector('dialog[open]')) {
+    hintCard.hidden = true;
+    return;
+  }
+  if (!shownHint) {
+    const f = state.farmer;
+    if (f.busy || f.task || f.job || f.path.length || state.market.trips.farmer) return;
+    const key = takeHint(state);
+    if (!key) return;
+    shownHint = {farm:state,day:state.day,key};
+    ui.notify('💡 ' + hintMessage(state,hintStep(state,key),formatMoney), 'info');
+    save();
+  }
+  const step = hintStep(state,shownHint.key);
+  const text = hintMessage(state,step,formatMoney);
+  const body = hintCard.querySelector('p');
+  if (body.textContent !== text) body.textContent = text;
+  if (hintGo.textContent !== step.button) hintGo.textContent = step.button;
+  hintCard.hidden = false;
+}
+
+function refresh() {
+  if (ui.state.phoneOpen && !phoneWasOpen) sound.play('phone');
+  phoneWasOpen = ui.state.phoneOpen;
+  updateHint();
+  ui.update(state, hoverTile, { canIn: renderer.canZoom(1), canOut: renderer.canZoom(-1) }, hoverCorner);
+}
+
+let idle = idleSession();
+let scrolling = false;
+let pocketUntil = 0;
+function interruptScroll() {
+  if (scrolling) pocketUntil = performance.now() + IDLE.pocketMs;
+  scrolling = false;
+  idle = idleSession();
+  ui.dismissPost();
+}
+for (const event of ['pointerdown', 'keydown', 'click']) window.addEventListener(event, interruptScroll, true);
+document.addEventListener('visibilitychange', interruptScroll);
+
+function phonePose(now, elapsed) {
+  if (document.hidden || settings.scroll === false || document.querySelector('dialog[open]') || elapsed > 1.5) {
+    interruptScroll();
+    return;
+  }
+  const result = scrollPhone(state, idle, elapsed, ui.canPost());
+  if (scrolling && !result.scrolling) ui.dismissPost();
+  scrolling = Boolean(result.scrolling);
+  if (result.post) ui.say(result.post, 'idle-post');
+  if (result.offer) ui.notify("📱 Na UpWerku · " + result.offer.title.split(" · ").at(-1) + " · Mobitel → Poslovi", "ok");
+  if (scrolling) return 'scroll';
+  const f = state.farmer;
+  if (now < pocketUntil && !f.busy && !f.path.length && !f.job && !f.task) return 'pocket';
+}
+
+// The fair is a cutscene. Saves always keep the farmer safely at the house.
+let journey;
+function fairFrame(now, dt) {
+  const dialog = document.getElementById('road-dialog');
+  if (!journey) {
+    if (dialog.open) dialog.close();
+    dialog.replaceChildren();
+    dialog.classList.add('travelling');
+    dialog.dataset.fair = 'true';
+    dialog.oncancel = e => e.preventDefault();
+    dialog.showModal();
+    journey = { elapsed: 0, returning: false };
+    save();
+  }
+  if (journey.scene) return;
+  journey.elapsed += dt * 1000;
+  const progress = Math.min(1, journey.elapsed / FAIR.travelMs);
+  // From the front door down to the path, east to the road and south to town.
+  const distance = (journey.returning ? 1 - progress : progress) * 58;
+  const x = 8 + Math.min(35, Math.max(0, distance - 3));
+  const y = 9 + Math.min(3, distance) + Math.max(0, distance - 38);
+  const horizontal = distance > 3 && distance < 38;
+  const dir = journey.returning ? (horizontal ? 'left' : 'up') : (horizontal ? 'right' : 'down');
+  const farmer = { ...state.farmer, x, y, dir, path: [[x, y]] };
+  renderer.draw({ ...state, farmer }, now, { environment: settings.environment });
+  if (progress < 1) return;
+  if (!journey.returning) {
+    journey.scene = true;
+    sound.play('fair');
+    showFair(state, () => {
+      dialog.replaceChildren();
+      dialog.classList.add('travelling');
+      journey = { elapsed: 0, returning: true };
+    });
+  } else {
+    journey = null;
+    state.roadmap.pending = false;
+    delete dialog.dataset.fair;
+    dialog.classList.remove('travelling');
+    dialog.oncancel = null;
+    dialog.close();
+    save();
+    refresh();
+  }
+}
+
+function frame(now) {
+  // time only runs while the tab is visible; long gaps (sleeping laptop) are capped
+  const elapsed = Math.max(0, (now - lastFrame) / 1000);
+  const dt = Math.min(0.1, elapsed);
+  lastFrame = now;
+  if (!document.hidden && Date.now() - lastReal > 1500) catchUp();
+  lastReal = Date.now();
+  if (isPaused(state) || editing()) { requestAnimationFrame(frame); return; }
+  sound.update(state, Boolean(journey?.scene));
+  if (state.roadmap.pending) {
+    if (!document.hidden) fairFrame(now, dt);
+    requestAnimationFrame(frame);
+    return;
+  }
+  if (!document.hidden && dt > 0) {
+    const events = liveFrame(state, dt, elapsed);
+    if (events.length) {
+      report(events);
+      renderer.notify(events, state, now);
+    }
+  }
+  renderer.draw(state, now, { environment: settings.environment, placing: ui.state.placing, sleeping: Boolean(ui.state.night), idlePose: phonePose(now, elapsed) });
+  const head = renderer.worldToCanvas(state.farmer.x * 32 + 16, state.farmer.y * 32 - 4);
+  ui.placeBubble(head.x, head.y, now);
+  if (now - lastUi > 120) {
+    lastUi = now;
+    refresh();
+  }
+  requestAnimationFrame(frame);
+}
+
+// quiet autosave so closing the tab never loses much; sleeping is the "real" save
+setInterval(save, 30_000);
+document.addEventListener('visibilitychange', () => {
+  sound.hide(document.hidden || isPaused(state));
+  if (document.hidden) save();
+  else catchUp();
+  lastFrame = performance.now();
+});
+setInterval(() => { if (document.hidden) catchUp(); }, 5000);
+window.addEventListener('pagehide', save);
+
+if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan " + state.roadmap.fairDay + ".", "info");
+if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
+else customize(true);
+if (state.posterNotice) {
+  ui.notify('📞 Za nove narudžbe na štandu izradi Reklame i plakate na radnom stolu. Postojeće narudžbe vrijede do roka.', 'info');
+  state.posterNotice = false;
+  save();
+}
+phoneTitle();
+displayLevel();
+ui.setSettings(settings);
+ui.setLayout({ order: toolOrder(settings.toolOrder), keys });
+refresh();
+renderer.draw(state, performance.now(), { environment: settings.environment });
+requestAnimationFrame(frame);
+
+// for poking around in the browser console: devFarm.state, devFarm.redraw(), devFarm.skip(30)
+window.devFarm = {
+  get state() { return state; },
+  ui: ui.state,
+  renderer,
+  itemName,
+  say: (t) => ui.say(t),
+  // fast-forward the game by `seconds` of real time (1 s = 2 game minutes), with messages
+  skip(seconds) {
+    interruptScroll();
+    // Explicit console fast-forward also starts a fresh farm using the displayed choices.
+    if (creating) document.getElementById('farmer-form').requestSubmit();
+    if (!editing() && !isPaused(state)) act((ev) => advance(state, seconds, ev));
+  },
+  redraw() { refresh(); renderer.draw(state, performance.now(), { environment: settings.environment }); },
+};
+
+document.getElementById('playlog').onclick = () => showLog(state);
+document.getElementById('phone-road').onclick = e => {
+  const crop = e.target.dataset.crop;
+  if (crop) act(events => exhibit(state, crop, events));
+};
