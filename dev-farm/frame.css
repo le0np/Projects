@@ -63,7 +63,7 @@ body { overflow:hidden; }
 .overlays .card, .phone { border-color:#604128; }
 .toolbar {
   position:absolute; bottom:var(--rim); left:50%; transform:translateX(-50%); z-index:3;
-  display:flex; flex-direction:column; align-items:center; gap:14px; width:max-content; pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; gap:20px; flex-wrap:nowrap; width:max-content; pointer-events:none;
 }
 .hotbar { flex-wrap:nowrap; gap:10px; }
 .tool-caption { padding:6px 14px; font-weight:600; }
@@ -88,10 +88,15 @@ body { overflow:hidden; }
 .advice { left:calc(var(--rim) + 10px); transform:rotate(-1deg); }
 .recent { right:calc(var(--rim) + 10px); transform:rotate(1deg); }
 .recent:empty::after { content:'Poruke stižu na mobitel.'; }
-.recent > div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.recent > div { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; pointer-events:auto; }
+.recent > div:hover { display:block; }
+.quantity.ripe { background:#38612b; color:#fff8d6; }
 .recent > div::before { content:'› '; color:#426b30; font-weight:bold; }
 .inspect { color:#673816; margin-top:3px; max-height:5em; overflow:auto; }
-.toasts { bottom:135px; }
+.toasts { bottom:150px; gap:12px; left:calc(var(--rim) + 10px); }
+.toast.paper { border-radius:0; overflow-wrap:anywhere; }
+.toast.paper.err { color:#842e1b; }
+.toast.paper.ok { color:#345523; }
 @media(max-width:1200px) {
   .advice,.recent { width:21vw; font-size:13px; padding:9px; }
   .calendar { width:94px; }

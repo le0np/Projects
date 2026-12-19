@@ -405,7 +405,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         `Ljubimac prati farmera po farmi i sjedne kad farmer stane. Klik na njega: maženje, a jednom na dan i +${PETS.pat} ⚡.`,
         `Dostava → Ljubimac → Dresura. Klikom maziš psa i daješ mu prvu prikladnu poslasticu iz torbe, jaje ili 1 kg usjeva ★. Vježbajte jednom dnevno. Nakon ${DOG.days} dana pas ujutro donosi do ${DOG.limits[0]} komada drva ili kamena. Nakon još ${DOG.days} dana donosi do ${DOG.limits[1]} komada i ponekad gljivu.`,
         'Ako na rubu šume nema prikladnog nalaza ili u škrinji nema mjesta, pas se vraća praznih šapa. Radi i dok je farmer na tržnici.',
-        'Ime ljubimca biraš sam: Dostava → Ljubimac → „Promijeni ime“.',
+        'Ime ljubimca biraš: Dostava → Ljubimac → „Promijeni ime“.',
         `Od ${PESTS.from}. dana neka jutra dođu vrane i kljucaju ${PESTS.crows.plots[0]}–${PESTS.crows.plots[1]} biljke koje rastu (svaka gubi ${PESTS.crows.points} bodova kvalitete), a neke noći miševi u škrinji pojedu ${PESTS.mice.kg[0]}–${PESTS.mice.kg[1]} kg ploda. **Pas tjera vrane, mačka lovi miševe**, pa izbor ljubimca nešto znači.`.replace(/\*\*/g, ''),
       ],
     },

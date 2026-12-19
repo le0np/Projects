@@ -620,7 +620,7 @@ export function createUI(cb) {
   function hud(s) {
     setText(els.day, String(s.day));
     setText($('weekday'), dayName(s.day).slice(0, 3).toUpperCase());
-    setText($('fair-day'), 'od ' + s.roadmap.fairDay + ' · sajam');
+    setText($('fair-day'), s.day === s.roadmap.fairDay ? 'SAJAM' : s.day > s.roadmap.fairDay ? 'nakon sajma' : `sajam za ${s.roadmap.fairDay - s.day} d`);
     const night = s.clock >= 20 * 60 || s.clock < 6 * 60;
     setText(els.clock, `${formatClock(s.clock)} ${night ? '🌙' : s.weather === 'rain' ? '🌧️' : '☀️'}`);
     els.clock.title = `Danas: ${s.weather === 'rain' ? 'kiša (sve je zaliveno)' : 'sunčano'}. Sutra: ${s.tomorrow === 'rain' ? 'kiša' : 'sunčano'}.`;
@@ -661,7 +661,12 @@ export function createUI(cb) {
         : t.id === 'can' ? `💧 ${s.water}/${canSize(s)}`
           : t.id === 'fert' ? fertSub(s) : handSub(s);
       setText(sub, text);
-      setText(b.querySelector('.quantity'), String(quantities[t.id]));
+      const badge = b.querySelector('.quantity');
+      if (t.id === 'hand') {
+        badge.hidden = !quantities.hand;
+        badge.classList.add('ripe');
+      }
+      setText(badge, String(quantities[t.id]));
       b.title = t.name + ' (' + toolEls.get(t.id).kbd.textContent + ') · ' + text;
     }
 
@@ -1569,7 +1574,7 @@ export function createUI(cb) {
 
   // While the phone is closed, new messages pop up briefly in the corner of the map.
   function toast(text, kind) {
-    const t = el('div', `toast ${kind}`, text);
+    const t = el('div', `toast paper ${kind}`, text);
     coinify(t);
     els.toasts.append(t);
     while (els.toasts.childElementCount > 3) els.toasts.firstElementChild.remove();
