@@ -28,6 +28,7 @@ test('medium roadmap reaches the fair with a funded expansion and a full exhibit
     const run = play('roadmap', seed);
     const stats = phaseStats(run);
     assert.equal(stats.length, 5);
+    assert.ok(run.callsFilled > 0);
     assert.equal(run.roadmap.box.length, 4);
     assert.ok(run.roadmap.score >= 60);
     assert.ok(run.ledger.some(row => row.dnevnice > 0));

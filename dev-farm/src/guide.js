@@ -267,7 +267,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       body: [
         `Štand uz cestu ima ${STAND_SIZE} mjesta. Otvori ga i klikni plod u torbi (po 1, po 5 ili sve).`,
         `Kupci dolaze cestom od ${hour(SHOP_OPEN)} do ${hour(SHOP_CLOSE)}, kupuju ${CUSTOMER_KG[0]}–${CUSTOMER_KG[1]} kg i uvijek uzmu najbolje što vide.`,
-        `Radni stol → „${recipe('ads').name}“ (${cost(recipe('ads').price)}): ${AD_NAMES.map((n, k) => `${n} +${Math.round((up('ads')[k] - 1) * 100)} %`).join(', ')} kupaca. Svaka razina je nadogradnja na kartici.`,
+        `Radni stol → „${recipe('ads').name}“ (${cost(recipe('ads').price)}): ${AD_NAMES.map((n, k) => `${n} +${Math.round((up('ads')[k] - 1) * 100)} %`).join(', ')} kupaca. Plakat otključava narudžbe unaprijed. Nadogradnje su na kartici reklama.`,
         'Za veće količine postoji tržnica u gradu (vidi „Tržnica, kombi i zaposlenik“).',
       ],
     },
@@ -300,7 +300,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'requests', icon: '📝', title: 'Narudžbe kupaca',
       body: [
-        `Ponekad se ujutro javi kupac s narudžbom, npr. „${REQUESTS.kg[1]} kg mrkve ★★★ ili bolje do petka“. Istodobno ih je najviše ${REQUESTS.max}.`,
+        `Kad izradiš Reklame i plakate na radnom stolu, kupac te može ujutro nazvati s narudžbom, npr. „${REQUESTS.kg[1]} kg mrkve ★★★ ili bolje do petka“. Plakat omogućuje jednu otvorenu narudžbu, letci dvije, a novine, radio i jumbo plakat do ${REQUESTS.max}.`,
         `Narudžba se predaje na štandu (gumb „Predaj iz torbe“), a kupac plaća predanu robu po cijeni na štandu, plus ${Math.round(REQUESTS.bonus * 100)} %. Bolja klasa od tražene također vrijedi i plaća se po svojoj cijeni; prvo se daje najslabija dovoljno dobra.`,
         'Popis narudžbi je i na mobitelu (Poslovi). Ako se ne preda do roka, kupac odustane.',
       ],
