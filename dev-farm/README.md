@@ -215,6 +215,8 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 
 ## Simulacija ekonomije
 
+Za [deset profila do sajma](docs/playtests/2026-12-17.md) pokreni `node tools/playtests.js`. Ispisuje tablice za 40 igara s dva početna stanja, sa psom i bez njega.
+
 Za [usporedbu odluka o Markovoj ponudi](docs/story/balance.md) pokreni `node tools/story-balance.js`. Izvještaj se ispisuje u terminalu. Provjerava se pomak svih pet sprintova u odnosu na igru bez odgovora.
 
 Pri izradi farmera odaberi Lagano (50 zl), Srednje (30 zl) ili Teško (20 zl). Stare farme i cijene u ovom vodiču odgovaraju razini Srednje. U postavkama možeš trajno prijeći na lakšu razinu bez promjene salda. Cijene, utrošak energije, štetočine, kvarenje i pragovi medalja ovise o razini. Dan i rast usjeva traju jednako, a sajam je uvijek 60. dana.
