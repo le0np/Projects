@@ -1,7 +1,7 @@
 import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { requestLimit, dogLevel, dogTreat, isPaused, ledgerTotals } from './sim.js';
+import { requestLimit, dogLevel, dogTreat, isPaused, ledgerTotals, purchaseOutlook } from './sim.js';
 import { STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
@@ -912,7 +912,7 @@ export function createUI(cb) {
     } else if (ui.panel === 'market') {
       marketPanel(s, head);
     } else if (ui.panel === 'workbench') {
-      const sig = JSON.stringify([s.trackedPlan, s.money, s.bag, s.upgrades, s.levels, s.tank, s.fieldOpen,
+      const sig = JSON.stringify([s.day, s.trackedPlan, s.money, s.bag, s.upgrades, s.levels, s.tank, s.fieldOpen,
         s.coop.built, s.sprinklers, s.energy, s.roadmap.tasks, s.roadmap.sprints, s.difficulty]);
       if (!desk.open) {
         desk.showModal();
@@ -948,6 +948,21 @@ export function createUI(cb) {
   $('desk-guide').onclick = () => { ui.panel = null; openGuide('workbench'); };
   $('desk-toggle').onclick = () => { $('desk-bag').hidden = !$('desk-bag').hidden; };
   $('desk-hide').onclick = () => { $('desk-bag').hidden = true; };
+
+  function purchaseNote(s, price, van = false) {
+    const p = purchaseOutlook(s, price, van);
+    const box = el('div', 'small purchase-note');
+    box.append(el('div', '', p.days
+      ? 'Do sajma ' + p.days + ' d · za povrat treba ' + formatMoney(p.required) + '/dan.'
+      : 'Nema preostalih dana za povrat do sajma.'));
+    if (p.days) box.append(el('div', '', p.samples
+      ? 'Promet farme (' + p.samples + ' d) · ' + formatMoney(p.average) + '/dan prije troškova.'
+      : 'Procjena prometa nakon prvog punog obračuna.'));
+    if (p.warn) box.append(el('strong', '', '⚠ Dosadašnji promet ne pokriva kupnju do sajma.'));
+    if (p.droneGap !== null) box.append(el('div', '', 'Za sprint ti još treba dron. ' +
+      (p.droneGap ? 'Nakon kupnje nedostaje ' + formatMoney(p.droneGap) + '.' : 'Ostaje dovoljno za dron.')));
+    return box;
+  }
 
   function drawDesk(s) {
     const items = blueprints(s);
@@ -1000,6 +1015,7 @@ export function createUI(cb) {
         () => cb.onTrack(tracking ? null : active.id), {cls:'track-btn'}));
     }
     detail.replaceChildren(heading, el('h2','',name), art);
+    if (active.price >= zl(adjusted(s, 'cost', 800))) detail.append(purchaseNote(s, active.price));
     if (line) {
       detail.append(el('p','', 'Za ' + (RECIPES.find(v=>v.id === sketch)?.name ?? BUILDINGS[sketch]?.name ??
         (sketch === 'field' ? 'polje' : 'navodnjavanje'))), upgradeLine(s, line, false));
@@ -1146,7 +1162,7 @@ export function createUI(cb) {
     const vp = vanTripProblem(s);
     const goods = countWhere(s.bag, isSellable);
     const plan = vanPlan(s);
-    const sig = JSON.stringify(['market', Math.round(m.rep), m.stall, m.van, m.worker, tv && [tv.phase, tv.kg, tv.pcs, tv.money, tv.post], s.cargo, fp, vp, goods, plan,
+    const sig = JSON.stringify(['market', s.day, s.money, s.difficulty, s.roadmap.tasks.drone, s.roadmap.sprints.length, Math.round(m.rep), m.stall, m.van, m.worker, tv && [tv.phase, tv.kg, tv.pcs, tv.money, tv.post], s.cargo, fp, vp, goods, plan,
       s.money >= zl(adjusted(s, 'cost', MARKET.van)), s.money >= zl(adjusted(s, 'cost', MARKET.stall)), s.online, s.online.orders.map((o) => requestHave(s, o)), postTripProblem(s), s.day]);
     renderIfChanged(els.panel, sig, () => {
       const out = [head(), ...parcelBox(s), el('p', 'muted', `Cesta na sjever vodi u grad: pješice ${MARKET.walk / 60} h, kombijem ${MARKET.drive} min. Tržnica radi ${formatClock(MARKET.open)}–${formatClock(MARKET.close)}: kupaca je puno više nego na štandu uz cestu i uzimaju po ${MARKET.kg[0]}–${MARKET.kg[1]} kg i plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu.`)];
@@ -1178,6 +1194,7 @@ export function createUI(cb) {
       out.push(el('p', 'small catalog-head', '🚐 Kombi i zaposlenik'));
       if (!m.van) {
         out.push(el('p', 'small', `S kombijem i zaposlenikom roba sama ide na tržnicu: ${MARKET.worker} svako jutro u 6 h odveze ono što je utovareno i vrati se oko ${formatClock(MARKET.close + MARKET.drive)} s novcem.`));
+        out.push(purchaseNote(s, zl(adjusted(s, 'cost', MARKET.van)), true));
         out.push(button(`Kupi rabljeni kombi · ${formatMoney(zl(adjusted(s, 'cost', MARKET.van)))}`, cb.onBuyVan, { disabled: s.money < zl(adjusted(s, 'cost', MARKET.van)) }));
         return out;
       }
