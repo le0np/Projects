@@ -157,7 +157,7 @@ function farmerSays(e) {
     case 'fishdark': return 'Prekasno je za pecanje, već je mrak. Sutra ujutro.';
     case 'noaxe': return 'Nemam sjekiru. Naručit ću je na mobitelu (Dostava → Alati).';
     case 'notree': return 'Tu nema stabla.';
-    case 'chopped': return 'Ovo stablo sam danas već sjekao. Sutra opet, ili drugo stablo.';
+    case 'chopped': return 'Za danas je dosta sječe ovog stabla. Sutra opet, ili drugo stablo.';
     case 'nohammer': return e.what ? 'Za gradnju mi treba čekić (Dostava → Alati).' : 'Za kamen mi treba čekić (Dostava → Alati).';
     case 'quarrydone': return `Za danas je dosta kamena (${e.daily}). Sutra opet.`;
     case 'havetool': return 'Taj alat već imam (ili je naručen).';
@@ -229,7 +229,7 @@ function report(events) {
         }
         if (e.reason === 'intown') {
           // the farmer is away: say it on the phone, not too often
-          if (performance.now() - lastAwayNote > 6000) ui.notify('🧺 ' + state.farmer.name + ' je u gradu na tržnici. Klik na 🧺 u gornjoj traci vraća ga ranije.', 'info');
+          if (performance.now() - lastAwayNote > 6000) ui.notify('🧺 ' + state.farmer.name + ' je u gradu na tržnici. Klik na 🧺 u gornjoj traci omogućuje raniji povratak.', 'info');
           lastAwayNote = performance.now();
           break;
         }
@@ -292,13 +292,13 @@ function report(events) {
         ui.say('Pecam. Ovo može potrajati… 🎣 Pozovi me kad me trebaš.');
         break;
       case 'caught':
-        ui.say(`Upecao sam! ${goodById[e.fish].name} ${stars(e.tier)}, ${e.kg} kg.`, 'happy');
+        ui.say(`Na udici! ${goodById[e.fish].name} ${stars(e.tier)}, ${e.kg} kg.`, 'happy');
         break;
       case 'fishstop': {
         const catchText = e.caught ? `Ulov danas: ${e.caught} ${e.caught === 1 ? 'riba' : e.caught < 5 ? 'ribe' : 'riba'}.` : 'Danas ništa nije zagrizlo.';
         if (e.reason === 'dark') {
           ui.say(`Pao je mrak, spremam pecaljku. ${catchText}`);
-        } else if (e.reason === 'tired') ui.say(`Previše sam umoran za pecanje. ${catchText}`, 'sad');
+        } else if (e.reason === 'tired') ui.say(`Nemam više snage za pecanje. ${catchText}`, 'sad');
         else if (e.reason !== 'bagfull') ui.say(`Spremam pecaljku. ${catchText}`);
         break;
       }
@@ -523,7 +523,7 @@ function report(events) {
         break;
       }
       case 'tankfilled':
-        ui.say(`Ulio sam ${e.n} doza gnojiva u spremnik (sad ${e.total}). Prskalice ga svako jutro razvode.`, 'happy');
+        ui.say(`U spremniku je još ${e.n} doza gnojiva (ukupno ${e.total}). Prskalice ga svako jutro razvode.`, 'happy');
         break;
       case 'fertigated':
         mapNote('well', `🧪 Pognojeno ${e.n} ${plots(e.n)} · u spremniku ${e.left}`);
@@ -591,7 +591,7 @@ function nightReport(e, delivered) {
   if (e.type === 'passout') ui.say('Zzz… Ovo je bio predug dan.', 'sad');
   else ui.say('Dobro jutro! Novi dan na farmi.', 'happy');
   const parts = [`🌙 Dan ${e.day}.`, saved ? 'Igra je spremljena.' : 'Spremanje nije uspjelo (browser ne dopušta).'];
-  if (e.type === 'passout') parts.push(state.farmer.name + ' je zaspao na nogama: danas s pola energije.');
+  if (e.type === 'passout') parts.push('San na nogama! Danas imaš pola energije.');
   parts.push(dailyReport(e.summary));
   if (e.summary.ripened) {
     parts.push(`Preko noći sazrelo: ${e.summary.ripened}.`);

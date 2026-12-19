@@ -587,7 +587,13 @@ v74 (#74) dodaje dvije razine po tri dana. Jedna dnevna vježba spaja maženje i
 
 v75 (#75) Plakat otključava jednu narudžbu, letci dvije, novine i više razine tri. Stare obveze ostaju do roka. Veći kapacitet već povećava mogućnost zarade pa su šansa i količina ostale iste. Roadmap nakon prve prskalice izrađuje plakat. Na teškoj težini preskače letke i koristi honorarne poslove za cilj zarade.
 
+## Okvir AD1 19. prosinca 2026.
+
+v76 (#77) Kalendar odbrojava dane do sajma. Ruke imaju zelenu značku samo kad ima zrelih parcela. Razmak iznad sanduka je 20 px da ostane mjesta za okvir odabira i sjenu. Svaka poruka zauzima najviše dva retka kako bi karta ostala vidljiva. Prelazak mišem otkriva cijeli tekst. Kratke obavijesti koriste isti papir kao kalendar. Govor lika, jutarnji sažetak i Stipine poruke više ne pretpostavljaju rod igrača.
+
 ## Zadnja automatizirana provjera
+
+v76 · 206 testova prošlo. Chromium bez JS grešaka na [1024](docs/frame77/1024.png) i [1400 px](docs/frame77/1400.png). Provjereni prvi dan i sajam, nula i jedna zrela parcela, [jutarnji sažetak](docs/frame77/morning.png) s imenom Tea te [puna poruka](docs/frame77/hover.png).
 
 v75 (#75) · 206 testova prošlo. Chromium bez JS grešaka, izrada plakata, mobitel i prijenos v21 s jednokratnom porukom. [Simulacija svih težina](docs/balance/2026-12-19-obnova-tezine.md).
 
@@ -676,6 +682,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Na dodirnom zaslonu dulje poruke mogu se pročitati na mobitelu u igri.
+
 U #75 medijan pomaka po sprintu ostaje unutar dana. Treći sprint na srednjoj za seed 101 ide 27 → 29, na laganoj za 7 ide 30 → 27. Na teškoj za 42 četvrti ide 58 → 56, peti sada završava 60. dana.
 
 Treći sprint u proširenoj provjeri odstupa više od dana u nekim igrama. U usporedbi s nedresiranim psom medijan apsolutne razlike je dan, prosjek 2,13 dana. Za 206 osmi paket i treći sprint padaju na dan 38 bez dresure i 28 s dresurom. Za 202 sprint traje šest dana dulje s dresurom. Pravila online trgovine ostala su ista.
@@ -763,7 +771,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Slijedi #77, uključujući rodno neutralne tekstove i papirnate obavijesti. Za kraj #70 s provjerom raspršenja trećeg sprinta.
+Slijedi #70 s provjerom raspršenja trećeg sprinta.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -788,6 +796,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#77 mijenja prikaz i tekstove. Spremanje ostaje v22. Za #70 usporedi profile bez psa i sa psom.
 
 v22 sprema posterNotice za jednokratnu obavijest starim farmama bez plakata. requestLimit ograničava nove pozive.
 
