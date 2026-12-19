@@ -1579,6 +1579,7 @@ test('the chest: produce slowly loses quality, the cold room keeps it', () => {
 
 test('customers order ahead: hand it over at the stand for extra pay, or it is missed', () => {
   const s = createState();
+  assert.ok(craft(s, 'ads').ok);
   let tries = 0;
   while (!s.requests.length && tries++ < 30) nextDay(s);
   assert.ok(s.requests.length, 'an order came in');

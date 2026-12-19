@@ -26,7 +26,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
   const s = sim.createState(seed,difficulty), f = s.farmer;
   const startMoney = s.money;
   const rows = [], ledger = phases.map(empty);
-  let fetched = 0, postedDay = null;
+  let fetched = 0, postedDay = null, callsFilled = 0;
   const parcels = ROADMAP.flatMap(stage => stage.tasks).find(([id]) => id === 'posted')[2];
   const count = id => sim.countWhere(s.bag, k => k === id);
   const stock = id => count(id) + sim.countWhere(s.chest, k => k === id);
@@ -42,6 +42,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
           row[products.get(e.crop) ?? (e.type === 'sale' ? 'štand' : 'tržnica')] += e.money;
         if (e.type === 'tripstart' && e.who === 'van') row.dnevnice += e.wage;
         if (e.type === 'gigdone') row.honorarci += e.pay;
+        if (e.type === 'requestdone') { row.štand += e.pay; callsFilled++; }
         if (e.type === 'posted') row.web += e.money;
         if (e.type === 'sprint') row.nagrade += zl(e.reward);
         if (e.type === 'built' && BUILDINGS[e.what]) row.zgrade += zl(sim.adjusted(s, 'cost', BUILDINGS[e.what].price));
@@ -124,6 +125,9 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
         if (slot >= 0) action(null,sim.makeCompost,slot);
       }
     }
+    if (roadmap && s.requests.some(r => sim.requestHave(s,r) >= r.kg) && visit(STAND.x,STAND.y)) {
+      for (const r of [...s.requests]) if (sim.requestHave(s,r) >= r.kg) action(null,sim.fulfillRequest,r.id);
+    }
     if (market && (sellable() || s.online.orders.some(o => o.packed)) && s.roadmap.stand >= zl(20) && visit(LOT.x,LOT.y)) {
       for (const order of s.online.orders) if (!order.packed) action(null,sim.packOrder,order.id);
       if (!s.market.stall) action('klupa',sim.rentStall);
@@ -171,6 +175,11 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       for (const y of [10,8,6]) for (const x of [22,24,20,26])
         if (count('sprinkler') && sim.sprinklerAt(s,x,y) < 0) visit(x,y,'place');
     }
+    // Wait for irrigation. Add flyers only if the poster slot is full and cash allows.
+    const flyers = difficulty !== 'teško' && s.levels.ads === 1 && s.requests.length && s.money > zl(100);
+    if (roadmap && s.sprinklers.length && (!u.ads || flyers) && visit(3,8)) {
+      action('nadogradnje', u.ads ? sim.upgrade : sim.craft, 'ads');
+    }
     if (market && s.money > zl(100) && !u.bigCan && visit(3,8)) action('nadogradnje',sim.craft,'bigCan');
     if (market && u.pump && !u.drone && count('iron') && visit(3,8)) action('izumi',sim.craft,'drone');
 
@@ -199,6 +208,10 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       const next = ONLINE.channels.find(c => !s.online.channels[c.id]);
       if (s.gigs.active) action(null,sim.goWork);
       else if (next) action(null,sim.buildOnline,next.id);
+      else if (difficulty === 'teško' && expand && s.totalEarned < zl(FAIR.income)) {
+        const gig = [...s.gigs.offers].sort((a,b) => b.pay-a.pay).find(g => sim.adjusted(s, 'energy', g.energy) <= s.energy && s.clock + g.hours * 60 < PASS_OUT - 30);
+        if (gig) action(null,sim.acceptGig,gig.id);
+      }
       wait();
     }
 
@@ -269,9 +282,9 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     for (const k of Object.keys(row)) phase[k] += row[k];
     rows.push([day,s.money,s.totalEarned,s.fieldOpen.a+s.fieldOpen.b,
       [s.coop.built && 'kokošinjac',s.market.stall && 'klupa',u.bigCan && 'kanta',u.well && 'bunar',
-        u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
+        u.ads && 'reklame ' + s.levels.ads,u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
   }
-  return { fetched, postedDay, lessons:s.pet?.lessons, choice: s.story.choice, before: control?.money, money: s.money, house: sim.houseLevel(s), extras: HOUSE_EXTRAS.filter(it => s.upgrades[it.id]).length, strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
+  return { callsFilled, fetched, postedDay, lessons:s.pet?.lessons, choice: s.story.choice, before: control?.money, money: s.money, house: sim.houseLevel(s), extras: HOUSE_EXTRAS.filter(it => s.upgrades[it.id]).length, strategy, seed, rows, ledger, roadmap:s.roadmap, startMoney, difficulty };
 }
 
 const money = sr => (sr / zl(1)).toFixed(2);
@@ -306,7 +319,7 @@ export function report(runs) {
     '## Dev Farm · ' + DIFFICULTY[runs[0].difficulty].label + ' · 60 dana',
     'Svaki stupac predstavlja strategiju i seed. Crtica znači da cilj nije postignut. Dan 60 završava jutrom sajma. Iznosi su u zl.',
     'Oprezni prodaje rotkvice na štandu i širi se do 12 parcela. Drugi igrač uzgaja mrkvu na najviše 18 parcela, gnoji, ide na tržnicu, gradi navodnjavanje, dron i web kanale te pakira dostupnu robu. Sva tri igrača popravljaju kokošinjac. Hodanje, energiju, trajanje poslova i san računa simulacija. Ako stigne kući na vrijeme, farmer spava u 01:30 ili odmah po kasnijem povratku.',
-    'Roadmap ulaže prema aktivnom sprintu. Nakon Bete uz mrkvu sadi krumpir, kupus i rajčicu, radi kompost ★★★ i pakira narudžbe. Nakon trećeg sprinta postavlja košnicu, otvara drugo polje, gradi hladnjaču, kupuje kombi, zapošljava Jožu i nadograđuje dron. Izloške odvaja čim su dostupni. Prve dvije strategije ciljano se ograničavaju na dio sustava.',
+    'Roadmap ulaže prema aktivnom sprintu. Nakon prve prskalice izrađuje plakat. Na laganoj i srednjoj težini kad je mjesto za narudžbu zauzeto i ima preko 100 zl, kupuje letke. Na teškoj preskače letke i nakon trećeg sprinta i izrade web kanala u preostalom vremenu bira najplaćeniji izvediv honorarac do cilja zarade. Dostupne narudžbe predaje prije tržnice. Nakon Bete uz mrkvu sadi krumpir, kupus i rajčicu, radi kompost ★★★ i pakira narudžbe. Nakon trećeg sprinta postavlja košnicu, otvara drugo polje, gradi hladnjaču, kupuje kombi, zapošljava Jožu i nadograđuje dron. Izloške odvaja čim su dostupni. Prve dvije strategije ciljano se ograničavaju na dio sustava.',
     '## Neobavezna potrošnja',
     'Isti seed bez i s ulaganjem. Bot čuva 1,5 puta trošak sljedeće faze kontrolne igre (u završnoj fazi trošak te faze). Roadmap zasebno kupuje stazu za sajam.',
     table(['Strategija i seed','Prije (zl)','Poslije (zl)','Razina kuće','Kozmetika'],runs.flatMap((r,i) =>

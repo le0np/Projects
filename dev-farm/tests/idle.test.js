@@ -69,7 +69,7 @@ test('v11 retains the farmer and receives an empty feed history', () => {
   assert.equal(state.farmer.name,'Ivo');
   assert.deepEqual(state.scrolling.seen,[]);
   assert.equal(state.scrolling.offered,0);
-  assert.equal(state.version, 21);
+  assert.equal(state.version, 22);
 });
 
 test('first post follows ten seconds of scrolling, then seeded gaps of 25–40 seconds', () => {

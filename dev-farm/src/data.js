@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 export const LEDGER_DAYS = 7;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
@@ -207,6 +207,7 @@ export const CHEST_DECAY = 0.4;
 // costs pays more: stand order +5 %, market +10 % (about Joža's wage on a full van), online +30 % (packing, post).
 // Delivery (Joža taking parcels to the post) costs only his wage; the customer pays just the online price.
 export const REQUESTS = {
+  // Each of the first three ad levels adds a slot. Later levels still increase foot traffic.
   max: 3, chance: 0.5, kg: [3, 8], days: [2, 4], minTier: [2, 3, 3, 4], bonus: 0.05,
   who: ['gospođa Ana', 'susjed Ivo', 'kuharica iz škole', 'restoran Kod Mate', 'baka Milka', 'pekar Stjepan', 'teta iz vrtića'],
 };
@@ -420,7 +421,7 @@ export const RECIPES = [
   },
   {
     id: 'ads', name: 'Reklame i plakati', once: 'ads', price: 20,
-    desc: 'Plakat na stupu uz cestu: kupci na štandu dolaze 10 % češće. Nadogradnje: letci, novine, radio i jumbo plakat, svaka još +10 %.',
+    desc: 'Kupci te mogu nazvati i naručiti unaprijed. Plakat na stupu uz cestu: kupci na štandu dolaze 10 % češće. Nadogradnje: letci, novine, radio i jumbo plakat, svaka još +10 %.',
   },
   {
     id: 'field2', name: 'git clone polje', once: 'field2', price: 800,
@@ -535,7 +536,7 @@ export const UPGRADES = {
   },
   ads: {
     of: 'ads', name: 'Reklame', values: [1.1, 1.2, 1.3, 1.4, 1.5],
-    text: (v, level) => `${AD_NAMES[level - 1]}: +${Math.round((v - 1) * 100)} % kupaca na štandu`,
+    text: (v, level) => `${AD_NAMES[level - 1]}: +${Math.round((v - 1) * 100)} % kupaca na štandu · otvorene narudžbe do ${Math.min(level, REQUESTS.max)}`,
     steps: [{ price: 40 }, { price: 80 }, { price: 150 }, { price: 250 }],
   },
 };

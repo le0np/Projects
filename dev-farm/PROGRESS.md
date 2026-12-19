@@ -583,7 +583,13 @@ v73 (#81) pri prisilnom zatvaranju kreatora nove farme jednom predaje obrazac. N
 
 v74 (#74) dodaje dvije razine po tri dana. Jedna dnevna vježba spaja maženje i prvu prikladnu poslasticu u torbi bez dvostrukog bonusa energije. Pas uzima jednu stvarnu hrpu, najprije jutrošnju, a ako je rub šume već pun može uzeti raniji nalaz. Na drugoj razini svakog sedmog dana traži gljivu. Puna škrinja ostavlja nalaz na karti. Dnevni obračun prenosi predmet prije spremanja, a animacija prikazuje put do nalaza i škrinje. Obnova šumskih nalaza nakon dresure koristi kopiju stanja generatora kako broj novih mjesta ne bi mijenjao ostale slučajne događaje. [Snimke](docs/dog/).
 
+## Narudžbe nakon plakata 19. prosinca 2026.
+
+v75 (#75) Plakat otključava jednu narudžbu, letci dvije, novine i više razine tri. Stare obveze ostaju do roka. Veći kapacitet već povećava mogućnost zarade pa su šansa i količina ostale iste. Roadmap nakon prve prskalice izrađuje plakat. Na teškoj težini preskače letke i koristi honorarne poslove za cilj zarade.
+
 ## Zadnja automatizirana provjera
+
+v75 (#75) · 206 testova prošlo. Chromium bez JS grešaka, izrada plakata, mobitel i prijenos v21 s jednokratnom porukom. [Simulacija svih težina](docs/balance/2026-12-19-obnova-tezine.md).
 
 Prošla su 203 testa, uključujući uvoz v20, nastavak v21, dnevni limit i odlazak na tržnicu. Chromium bez JS grešaka provjerio je udomljavanje, tri dana dresure i povratak s granom. [45 simulacija](docs/dog/balance.md) za 15 početnih vrijednosti daje iste dane prvih dvaju sprintova sa psom prije i poslije dresure. U usporedbi s osnovnom igrom na standardnim vrijednostima 7, 42 i 101 svi su sprintovi unutar jednog dana.
 
@@ -670,6 +676,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+U #75 medijan pomaka po sprintu ostaje unutar dana. Treći sprint na srednjoj za seed 101 ide 27 → 29, na laganoj za 7 ide 30 → 27. Na teškoj za 42 četvrti ide 58 → 56, peti sada završava 60. dana.
+
 Treći sprint u proširenoj provjeri odstupa više od dana u nekim igrama. U usporedbi s nedresiranim psom medijan apsolutne razlike je dan, prosjek 2,13 dana. Za 206 osmi paket i treći sprint padaju na dan 38 bez dresure i 28 s dresurom. Za 202 sprint traje šest dana dulje s dresurom. Pravila online trgovine ostala su ista.
 
 Preglednik odlučuje hoće li drugi Esc zatvoriti dijalog. Ako ostane otvoren, odaberi Kreni na farmu.
@@ -755,7 +763,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Provjeriti odgovor PM-a o dopuštenom odstupanju trećeg sprinta za #74. Slijede #75 i #77. #70 ostaje za kraj.
+Slijedi #77, uključujući rodno neutralne tekstove i papirnate obavijesti. Za kraj #70 s provjerom raspršenja trećeg sprinta.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -780,6 +788,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+v22 sprema posterNotice za jednokratnu obavijest starim farmama bez plakata. requestLimit ograničava nove pozive.
 
 #74 podiže spremanje na v21. Razina se izvodi iz lessons. trainedDay i fetchedDay sprečavaju ponavljanje. Za usporedbu pokreni node tools/dog-balance.js.
 

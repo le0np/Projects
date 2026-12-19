@@ -551,6 +551,8 @@ function report(events) {
           ui.say(id === 'well' ? `Plan bunara je gotov! Za zidanje trebam ${cost}. Zida se na gradilištu kod kuće.`
             : `Plan je gotov! Za popravak kokošinjca trebam ${cost}.`, 'happy');
           ui.notify(`📐 ${r.name}: gradnja košta ${cost}. Klikni gradilište kad sve imaš (popis je i na radnom stolu).`, 'info');
+        } else if (e.recipe === 'ads') {
+          ui.notify('📞 Na plakatu je tvoj broj. Uskoro očekuj prve narudžbe na štandu.', 'ok');
         } else if (e.recipe === 'rod') {
           ui.say('Pecaljka je gotova! Uzmi je (tipka 5) i klikni ribnjak.', 'happy');
         } else ui.say(`Gotovo: ${r.name}!`, 'happy');
@@ -1322,6 +1324,11 @@ window.addEventListener('pagehide', save);
 if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan " + state.roadmap.fairDay + ".", "info");
 if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
 else customize(true);
+if (state.posterNotice) {
+  ui.notify('📞 Za nove narudžbe na štandu izradi Reklame i plakate na radnom stolu. Postojeće narudžbe vrijede do roka.', 'info');
+  state.posterNotice = false;
+  save();
+}
 phoneTitle();
 displayLevel();
 ui.setSettings(settings);

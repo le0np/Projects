@@ -62,7 +62,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -255,6 +255,8 @@ export function deserialize(raw) {
 
   // weather, customers' orders, hives, decorations and the pet (v24)
   for (const k of ['weather', 'tomorrow']) if (d[k] === 'rain' || d[k] === 'sun') s[k] = d[k];
+  // Never trim old commitments to the new, lower advertising limit.
+  s.posterNotice = !s.upgrades.ads && (d.version < 22 || d.posterNotice === true);
   if (Array.isArray(d.requests)) {
     s.requests = d.requests.slice(0, REQUESTS.max).filter((r) => r && cropById[r.crop]).map((r) => ({
       id: int(r.id, 1, big, 1), who: typeof r.who === 'string' ? r.who.slice(0, 40) : 'kupac', crop: r.crop,
@@ -423,7 +425,7 @@ export function readBackup(raw) {
     if (!Number.isInteger(d?.version) || d.version < 15 || d.version > SAVE_VERSION) return null;
     const template = createState();
     for (const [key, value] of Object.entries(template)) {
-      if ((key === 'ledgers' && d.version < 20) || (key === 'trackedPlan' && d.version < 19) || (key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
+      if ((key === 'posterNotice' && d.version < 22) || (key === 'ledgers' && d.version < 20) || (key === 'trackedPlan' && d.version < 19) || (key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
       if (!Object.hasOwn(d, key)) return null;
       if (value === null || (key === 'tutorial' && d[key] === null)) continue;
       if (d[key] === null || typeof value !== typeof d[key] || Array.isArray(value) !== Array.isArray(d[key])) return null;

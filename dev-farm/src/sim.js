@@ -92,6 +92,7 @@ function baseState(seed, difficulty) {
     quarry: { day: 0, n: 0 }, // stone broken at the quarry today
     weather: 'sun', // today: 'sun' or 'rain'
     tomorrow: 'sun', // the forecast
+    posterNotice: false,
     requests: [], // customers' orders at the stand
     // selling online: what is built on the laptop, and the orders (packed ones wait in the parcel box)
     online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false },
@@ -2316,11 +2317,13 @@ export const goodsPay = (crop, items, extra, s) =>
 // A stand order pays for what is handed over plus the bonus; without items, the least it can pay.
 export const requestPay = (r, items = [{ id: cropItem(r.crop, r.tier), n: r.kg }], s) => goodsPay(r.crop, items, REQUESTS.bonus, s);
 
+export const requestLimit = s => s.upgrades.ads ? Math.min(s.levels.ads, REQUESTS.max) : 0;
+
 function customerRequests(s, events) {
   const missed = s.requests.filter((r) => r.due < s.day);
   s.requests = s.requests.filter((r) => r.due >= s.day);
   for (const r of missed) events.push({ type: 'requestmissed', ...r });
-  if (s.requests.length >= REQUESTS.max || rand(s) >= REQUESTS.chance) return;
+  if (s.requests.length >= requestLimit(s) || rand(s) >= REQUESTS.chance) return;
   const crops = CROPS.filter((c) => isUnlocked(s, c.id));
   const crop = crops[Math.floor(rand(s) * crops.length)];
   const pick = (arr) => arr[Math.floor(rand(s) * arr.length)];

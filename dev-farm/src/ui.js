@@ -1,7 +1,7 @@
 import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { dogLevel, dogTreat, isPaused, ledgerTotals } from './sim.js';
+import { requestLimit, dogLevel, dogTreat, isPaused, ledgerTotals } from './sim.js';
 import { STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
@@ -889,7 +889,7 @@ export function createUI(cb) {
       });
     } else if (ui.panel === 'stand') {
       const reqSig = s.requests.map((r) => [r.id, requestHave(s, r)]);
-      renderIfChanged(els.panel, JSON.stringify(['stand', s.stand, shopOpen(s.clock), reqSig, s.day]), () => {
+      renderIfChanged(els.panel, JSON.stringify(['stand', s.stand, shopOpen(s.clock), reqSig, requestLimit(s), s.day]), () => {
         const grid = el('div', 'slots');
         s.stand.forEach((it, i) => {
           const p = it && parseItem(it.id);
@@ -1115,7 +1115,9 @@ export function createUI(cb) {
 
   // Customers' orders: what, by when, the extra pay, and a button to hand it over from the bag.
   function requestCards(s) {
-    if (!s.requests.length) return [el('p', 'small muted', 'Narudžbi kupaca trenutno nema. Ponekad se jave ujutro.')];
+    if (!s.requests.length) return [el('p', 'small muted', s.upgrades.ads ?
+      'Narudžbi kupaca trenutno nema. Ponekad se jave ujutro.' :
+      'Za narudžbe unaprijed izradi Reklame i plakate na radnom stolu.')];
     const out = [el('p', 'small catalog-head', 'Narudžbe kupaca')];
     for (const r of s.requests) {
       const have = requestHave(s, r);
@@ -1505,7 +1507,7 @@ export function createUI(cb) {
 
   function gigsTab(s) {
     const g = s.gigs.active;
-    const sig = JSON.stringify(['gigs', s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= adjusted(s, 'energy', g?.energy ?? 0), s.requests, s.day, s.online.orders]);
+    const sig = JSON.stringify(['gigs', s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= adjusted(s, 'energy', g?.energy ?? 0), s.requests, requestLimit(s), s.day, s.online.orders]);
     renderIfChanged(els.gigsTab, sig, () => {
       const out = [el('p', 'small muted', 'Honorarci za susjede i lokalne firme. Farmer ih radi kod kuće za laptopom: troše vrijeme i energiju, a plaćaju odmah.')];
       if (g) {
@@ -1526,7 +1528,8 @@ export function createUI(cb) {
       }
       // customers' orders are handed over at the stand; here is the list to plan by
       out.push(el('p', 'small catalog-head', 'Narudžbe kupaca (predaju se na štandu)'));
-      if (!s.requests.length) out.push(el('p', 'small muted', 'Trenutno nema narudžbi.'));
+      out.push(el('p', 'small muted', s.upgrades.ads ? 'Najviše otvorenih narudžbi: ' + requestLimit(s)
+        : 'Za nove narudžbe izradi Reklame i plakate na radnom stolu.'));
       for (const r of s.requests) {
         const row = el('div', 'gig');
         const when = r.due === s.day ? 'danas' : `do ${dayNameGen(r.due)}`;
