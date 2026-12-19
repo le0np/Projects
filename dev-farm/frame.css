@@ -137,3 +137,13 @@ body { overflow:hidden; }
 .paused :is(#bubble,#first-day,.job-menu,#seeds) { display:none }
 .paused .toolbar { opacity:.55 }
 .paused :is(#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#tracked-plan button) { opacity:.5; cursor:not-allowed }
+
+#sprint-hint {
+  position:absolute; top:135px; left:22px; width:min(300px,34vw); z-index:3;
+  padding:14px; line-height:1.3;
+}
+#sprint-hint strong { color:#70411a; font-size:18px; }
+#sprint-hint p { margin:7px 0 11px; }
+#sprint-hint button { font:600 15px Pixelify,monospace; padding:5px 8px; border-radius:0; border:2px solid var(--ink); }
+#hint-go { background:#38612b; color:#fff8d6; }
+#hint-close { background:#edd3a2; color:var(--ink); }

@@ -599,7 +599,13 @@ v76 (#77) Kalendar odbrojava dane do sajma. Ruke imaju zelenu značku samo kad i
 
 #70 [Četrdeset igara do sajma](docs/playtests/2026-12-17.md) uspoređuje deset načina igre na seedovima 7 i 206, sa psom i bez njega. Odabran je 206 zbog ranije varijacije iz #74. Bot mjeri napredak samo u aktivnom sprintu da zarada izvan cilja ne prikrije zastoj. Treći sprint varira do 15 dana. I dron i otprema paketa mogu biti posljednji uvjet. Promjene su ograničene na alate, test i dokumentaciju.
 
+## Sljedeći korak 19. prosinca 2026.
+
+v77 (#90) Nakon tri dana od početka sprinta ili njegova posljednjeg završenog koraka mobitel nudi prvi nedovršen zadatak po redu. Raniji uspjesi za kasnije sprintove ne poništavaju zastoj. Savjet prikazuje iznos koji nedostaje ili potvrđuje dostatan saldo. Gumb vodi do stvarnog mjesta i odabire nacrt bez besplatne gradnje. Za postupke bez kupnje vodi do uputa ili odgovarajuće kartice. Dan prikaza spremamo radi dnevnog ograničenja i nakon ponovnog učitavanja. Nema promjena cijena ni zamjenskih ciljeva.
+
 ## Zadnja automatizirana provjera
+
+v77 · 211 testova prošlo. Chromium bez JS grešaka na [1400](docs/hints/1400.png) i [1024 px](docs/hints/1024.png), provjerena pauza i otvaranje plana bunara. [Početnik](docs/playtests/2026-12-17.md) završava drugi sprint od 25. do 27. dana u četiri igre sa savjetima.
 
 #70 · 207 testova prošlo, uključujući deset dana svakog profila. Chromium bez JS grešaka do jutra drugog dana. Svih 40 simulacija evidentiralo je po jedan sajam 60. dana i usklađene dnevne salde.
 
@@ -694,6 +700,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Savjet za zaradu bira dostupnu opciju prema zalihama i poslovima. Vrijeme prodaje na štandu ovisi o dolasku kupaca. Bot slijedi upute sustavno.
+
 #70 Dva seeda otkrivaju odstupanja, ali ne daju pouzdanu učestalost. Odbijeni pokušaji bota nisu broj poruka koje igrač vidi.
 
 Kod brzog premotavanja mogu se istodobno vidjeti obavijesti o otvaranju i zatvaranju štanda. #86 mijenja samo prikaz.
@@ -787,7 +795,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-PM bira među pet prijedloga iz #70. Pričekati konkretnu dodjelu prije promjene balansa.
+Prema #88 slijede #91, #92 i #93. Cijene i bodovanje ostaju isti.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -812,6 +820,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#90 Spremanje v23 dodaje roadmap.hintDay, a v22 i starija kreću s nulom. Pravila su u src/sprint-hint.js. Profil savjet reagira na isti okidač tijekom drugog sprinta.
 
 #70 Pokreni node tools/playtests.js za tablice i usporedi ih s izvještajem. Ne ponavljaj prijedlog dok PM ne odabere zadatke.
 

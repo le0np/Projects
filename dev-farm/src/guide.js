@@ -78,6 +78,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
     ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
+      "Nakon tri dana bez završenog koraka aktivnog sprinta stiže najviše jedan savjet dnevno. Gumb vodi do mjesta ili uputa. Kasnije skriva savjet do sutra. Tijekom pauze nema savjeta.",
       "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
       `Za zadnji sprint ciljaj ukupnu zaradu od ${FAIR.income} zl. Kupnja opreme smanjuje saldo, ali sva dosadašnja zarada i dalje vrijedi za cilj.`,
       "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Kozmetika kuće ne daje bodove. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."

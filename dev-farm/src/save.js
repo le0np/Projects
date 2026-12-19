@@ -62,7 +62,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -392,6 +392,7 @@ function restoreRoadmap(s, d) {
     checkRoadmap(s, [], true);
     return;
   }
+  r.hintDay = int(saved.hintDay, 0, s.day, 0);
   r.fairDay = int(saved.fairDay, FAIR.day, 1e6 + FAIR.grace, FAIR.day);
   for (const key of ['seconds', 'kg', 'best', 'planted', 'stand', 'posted']) {
     r[key] = num(saved[key], 0, key === 'best' ? 5 : Number.MAX_SAFE_INTEGER, 0);

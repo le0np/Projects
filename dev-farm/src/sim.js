@@ -2742,7 +2742,7 @@ export function ripeCount(s) {
 }
 
 function newRoadmap() {
-  return { fairDay: FAIR.day, seconds: 0, kg: 0, best: 0, planted: 0, stand: 0, posted: 0,
+  return { hintDay: 0, fairDay: FAIR.day, seconds: 0, kg: 0, best: 0, planted: 0, stand: 0, posted: 0,
     tasks: {}, sprints: [], box: [], score: null, pending: false };
 }
 

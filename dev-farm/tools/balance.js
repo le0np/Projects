@@ -1,4 +1,5 @@
 // Run the same clock, paths, queues and transactions as the browser.
+import { takeHint } from '../src/sprint-hint.js';
 import * as sim from '../src/sim.js';
 import { HOUSE_EXTRAS, RENOVATIONS, DIFFICULTY, FAIR, COMPOST_KG, MARKET, BUILDINGS, ONLINE, FISH, ROADMAP, SEED_PACK, CHOP, zl, GAME_MIN_PER_SEC, PASS_OUT } from '../src/data.js';
 import { MAP, LOT, COOP_AREA, STAND, HOUSE_DOOR } from '../src/world.js';
@@ -18,7 +19,7 @@ export function playProfile(profile, seed, days = 60, dog = null) {
   return play(profile, seed, days, difficulty, false, null, dog);
 }
 
-const strategies = ['oprezni', 'tržnica', 'roadmap'];
+const strategies = ['savjet','oprezni', 'tržnica', 'roadmap'];
 const empty = () => Object.fromEntries([...income,...costs].map(k => [k,0]));
 const sum = (row, keys) => keys.reduce((n,k) => n + row[k], 0);
 
@@ -27,13 +28,15 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
   if ((!strategies.includes(strategy) && !profiles.includes(strategy)) || !Number.isInteger(seed) || seed < 1 || seed >= 2147483647 ||
       !Number.isInteger(days) || days < 1 || days > 60) throw Error('Neispravna strategija, seed ili broj dana.');
   const web = strategy === 'web', auto = strategy === 'automatizator';
-  const novice = strategy === 'početnik', livestock = strategy === 'stočar';
+  const guided = strategy === 'savjet';
+  const learned = new Set();
+  const novice = guided || strategy === 'početnik', livestock = strategy === 'stočar';
   const fishing = strategy === 'ribič', decorate = strategy === 'uređivač';
   const average = ['lagano','teško'].includes(strategy);
   const roadmap = strategy === 'roadmap' || web || auto || average;
   const audit = { failures:{}, events:{}, flat:[], idle:[], poor:[], wages:0, van:0, vanSales:0, materials:[], drone:0, blocked:[], tools:{} };
   // Paired control run supplies both the comparison and next phase's actual costs.
-  const control = optional && !roadmap ? play(strategy, seed, days, difficulty, false) : null;
+  const control = optional && !roadmap && !guided ? play(strategy, seed, days, difficulty, false) : null;
   const market = roadmap || strategy === 'tržnica';
   const s = sim.createState(seed,difficulty), f = s.farmer;
   const startMoney = s.money;
@@ -44,6 +47,12 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
   const stock = id => count(id) + sim.countWhere(s.chest, k => k === id);
   const sellable = () => s.bag.some(i => i && sim.isSellable(i.id));
   for (let day = 1; day <= days; day++) {
+    if (guided && s.roadmap.sprints.length === 1) {
+      const key = takeHint(s);
+      if (key) learned.add(key);
+    }
+    const buildWell = market || learned.has('well');
+    const fertilize = market || learned.has('quality');
     const current = ROADMAP[s.roadmap.sprints.length];
     const progress = () => {
       const v = sim.roadmapValues(s);
@@ -125,7 +134,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     if (roadmap && visit(11,8)) transfer('chest','bag',sim.isSellable);
     if (!roadmap && s.chest.some(Boolean) && visit(11,8)) transfer('chest','bag', () => true);
     // If field work would leave too little energy, build the well before harvesting.
-    if (market && !u.well && s.coop.built && s.fieldOpen.a >= 15 && s.money >= zl(sim.adjusted(s,"cost",BUILDINGS.well.price))) {
+    if (buildWell && !u.well && s.coop.built && (guided || s.fieldOpen.a >= 15) && s.money >= zl(sim.adjusted(s,"cost",BUILDINGS.well.price))) {
       if (visit(11,8)) transfer("chest","bag",id => id === "wood" || id === "stone");
       visit(15,6);
     }
@@ -163,6 +172,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     if (roadmap && s.requests.some(r => sim.requestHave(s,r) >= r.kg) && visit(STAND.x,STAND.y)) {
       for (const r of [...s.requests]) if (sim.requestHave(s,r) >= r.kg) action(null,sim.fulfillRequest,r.id);
     }
+    if (learned.has('stall') && !s.market.stall && visit(LOT.x,LOT.y)) action('klupa',sim.rentStall);
     if (market && (sellable() || s.online.orders.some(o => o.packed)) && s.roadmap.stand >= zl(20) && visit(LOT.x,LOT.y)) {
       for (const order of s.online.orders) if (!order.packed) action(null,sim.packOrder,order.id);
       if (!s.market.stall) action('klupa',sim.rentStall);
@@ -191,11 +201,11 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     }
     job('plant',crop);
     job('plant');
-    if (!(novice && day % 3 === 0)) job('water');
-    if (market) job('fertilize');
+    if (!novice || fertilize || day % 3 !== 0) job('water');
+    if (fertilize) job('fertilize');
 
     const needHive = (expand || livestock) && !s.hives.length && !count('hive');
-    const wood = !s.coop.built ? BUILDINGS.coop.wood : market && !u.well ? BUILDINGS.well.wood :
+    const wood = !s.coop.built ? BUILDINGS.coop.wood : buildWell && !u.well ? BUILDINGS.well.wood :
       needHive ? sim.recipeById.hive.mats.wood : fishing && !u.rod ? 2 : 0;
     if (active() && u.axe && count('wood') < wood) {
       s.tool = 'axe';
@@ -206,7 +216,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       s.tool = 'hand';
     }
     if (!s.coop.built && count('wood') >= BUILDINGS.coop.wood) visit(COOP_AREA.x,COOP_AREA.y);
-    if (market && s.coop.built && (!u.well || count('pump'))) visit(15,6);
+    if (buildWell && s.coop.built && (!u.well || count('pump'))) visit(15,6);
     if (market && u.pump) {
       for (const y of [10,8,6]) for (const x of [22,24,20,26])
         if (count('sprinkler') && sim.sprinklerAt(s,x,y) < 0) visit(x,y,'place');
@@ -277,10 +287,10 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     if (!u.axe) order('axe');
     if (!u.hammer) order('hammer');
     if (!s.coop.built && !stock('nails')) order('nails','zgrade');
-    if (stock('stone') < (!s.coop.built ? 4 : market && !u.well ? 12 : 0)) order('stone','zgrade');
+    if (stock('stone') < (!s.coop.built ? 4 : buildWell && !u.well ? 12 : 0)) order('stone','zgrade');
     if (s.coop.built && s.coop.hens < (livestock ? 3 : 1)) order('hen','kokoši');
-    if (market && stock('fertilizer:2') + stock('fertilizer:3') < s.fieldOpen.a && s.money > zl(15)) order('fertilizer','gnojivo');
-    const plotLimit = market ? 18 : (livestock || fishing) ? 8 : 12;
+    if (fertilize && stock('fertilizer:2') + stock('fertilizer:3') < s.fieldOpen.a && s.money > zl(15)) order('fertilizer','gnojivo');
+    const plotLimit = learned.has('plots') ? 17 : market ? 18 : (livestock || fishing) ? 8 : 12;
     if (s.fieldOpen.a < plotLimit && s.money > sim.plotPrice(s,'a') + zl(30))
       action('parcele',sim.buyPlot,'a');
     if (expand && u.field2 && s.fieldOpen.b < 16 && s.money > zl(180)) action('parcele',sim.buyPlot,'b');
@@ -339,6 +349,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       [s.coop.built && 'kokošinjac',s.market.stall && 'klupa',u.bigCan && 'kanta',u.well && 'bunar',
         u.ads && 'reklame ' + s.levels.ads,u.pump && 'pumpa × ' + s.sprinklers.length,u.drone && "dron",u.field2 && "B",u.coldroom && "hladnjača",s.hives.length && "košnica",s.market.worker && "Joža",s.online.channels.webshop && "web"].filter(Boolean).join(', ') || '—']);
   }
+  audit.learned = [...learned];
   audit.day = s.day;
   audit.medal = FAIR.medals[sim.medalIndex(s.roadmap.score,s)];
   audit.decor = s.decor.length;
