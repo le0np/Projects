@@ -341,6 +341,22 @@ export function ledgerTotals(ledger) {
   return { ...ledger, earned, change };
 }
 
+// Gross turnover is a benchmark, not projected profit.
+export function purchaseOutlook(s, price, van = false) {
+  const r = s.roadmap, days = Math.max(0, r.fairDay - s.day);
+  const history = s.ledgers.slice(0, LEDGER_DAYS).filter(d => !d.partial);
+  const total = history.reduce((n,d) => n + ledgerTotals(d).earned, 0);
+  const needsDrone = van && !r.tasks.drone && ROADMAP[r.sprints.length]?.tasks.some(([id]) => id === 'drone');
+  const drone = zl(adjusted(s, 'cost', recipeById.drone.price));
+  return {
+    days, samples: history.length,
+    required: days ? Math.ceil(price / days) : null,
+    average: history.length ? Math.round(total / history.length) : null,
+    warn: s.difficulty === 'teško' && days > 0 && history.length > 0 && total * days < price * history.length,
+    droneGap: needsDrone ? Math.max(0, drone - Math.max(0, s.money - price)) : null,
+  };
+}
+
 function closeLedger(s) {
   const entry = { ...s.daily, day: s.day };
   s.ledgers.unshift(entry);

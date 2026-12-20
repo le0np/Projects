@@ -612,3 +612,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #phone-ledgers .loss { color:#ffaaa0; }
 #phone-ledgers .gain { color:#96e8ae; }
 #phone-ledgers p { line-height:1.5; margin:6px 0; }
+
+.purchase-note { margin:8px 0; padding:7px 9px; background:#081a3070; border-left:3px solid #91cef1; }
+.purchase-note > * + * { margin-top:5px; }
+.purchase-note strong { display:block; padding:3px 6px; background:#ffe1a1; color:#5c2b0c; }
