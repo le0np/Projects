@@ -39,10 +39,10 @@ export function registerKasa(app) {
     return { ok: true };
   });
 
-  app.get('/api/kasa/orders', { preHandler: requireAuth }, async () => ({
-    orders: db.listForKasa(now()),
-    settings: settings(),
-  }));
+  app.get('/api/kasa/orders', { preHandler: requireAuth }, async () => {
+    availability.kasaSeen();
+    return { orders: db.listForKasa(now()), settings: settings() };
+  });
 
   app.get('/api/kasa/events', { preHandler: requireAuth }, (req, reply) => {
     reply.hijack();

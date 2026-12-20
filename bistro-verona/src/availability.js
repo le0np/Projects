@@ -15,6 +15,10 @@ export function createAvailability({ db, now }) {
       clients = Math.max(0, clients - 1);
       if (clients === 0) lastZeroAt = now().getTime();
     },
+    // A till that polls the order list counts as present too.
+    kasaSeen() {
+      lastZeroAt = Math.max(lastZeroAt, now().getTime());
+    },
     kasaClients: () => clients,
     manual: () => db.getSetting('manual', 'on') === 'on',
     state() {

@@ -102,3 +102,15 @@ test('hub writes SSE frames and tracks clients', () => {
   assert.equal(hub.size(), 0);
   assert.equal(connected, 0);
 });
+
+test('till that only polls (no SSE) still counts as connected', async () => {
+  const { app, clock } = await makeApp({ kasa: false });
+  const headers = await login(app);
+  for (let i = 0; i < 20; i++) {
+    clock.now = new Date(clock.now.getTime() + 10_000);
+    await app.inject({ url: '/api/kasa/orders', headers });
+  }
+  assert.equal((await app.inject('/api/status')).json().accepting, true);
+  clock.now = new Date(clock.now.getTime() + 121_000);
+  assert.equal((await app.inject('/api/status')).json().reason, 'no-kasa');
+});
