@@ -1,7 +1,7 @@
 import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { requestLimit, dogLevel, dogTreat, isPaused, ledgerTotals, purchaseOutlook } from './sim.js';
+import { onlinePlan, requestLimit, dogLevel, dogTreat, isPaused, ledgerTotals, purchaseOutlook } from './sim.js';
 import { STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
@@ -250,6 +250,17 @@ function makeDraggable(b, it, from, slot) {
 }
 
 // `from`/`slot`: where this slot is, so items can be dragged out of it and dropped on it
+const wanted = (s,id) => s.online.orders.some(o => !o.packed && o.due >= s.day && o.crop === id);
+function webDeadline(s,o) {
+  const days = o.due - s.day;
+  return days === 0 ? 'danas' : days === 1 ? 'za 1 dan' : 'za ' + days + ' dana';
+}
+function webStock(o, line) {
+  const unit = goodById[o.crop].unit;
+  return 'Škrinja ' + line.chest + ' ' + unit + ' · polje do roka ≈ ' + line.field + ' ' + unit +
+    (line.missing ? ' · nedostaje ' + line.missing + ' ' + unit : ' · dovoljno');
+}
+
 function slotButton(it, onClick, { label = '', from = null, slot = -1 } = {}) {
   const b = el('button', 'slot');
   b.type = 'button';
@@ -657,7 +668,7 @@ export function createUI(cb) {
       const text = t.id === 'axe' ? `drva u torbi: ${matCount(s, 'wood')}`
         : t.id === 'rod' ? `${fishing ? 'peca… ' : ''}ulov danas: ${s.pond.caught}`
         : t.id === 'mulch' ? `${mulchDoses} doza`
-        : t.id === 'seed' ? `${cropById[s.seed].name} × ${s.seeds[s.seed]}`
+        : t.id === 'seed' ? `${cropById[s.seed].name}${wanted(s,s.seed) ? " 📦" : ""} × ${s.seeds[s.seed]}`
         : t.id === 'can' ? `💧 ${s.water}/${canSize(s)}`
           : t.id === 'fert' ? fertSub(s) : handSub(s);
       setText(sub, text);
@@ -736,7 +747,7 @@ export function createUI(cb) {
       return;
     }
     const owned = CROPS.filter((c) => s.seeds[c.id] > 0 || c.id === s.seed);
-    const sig = JSON.stringify(['seeds', s.seeds, s.seed, s.levels.greenhouse]);
+    const sig = JSON.stringify(['seeds', s.seeds, s.seed, s.levels.greenhouse, s.online.orders]);
     renderIfChanged(els.seeds, sig, () => {
       if (!Object.values(s.seeds).some((n) => n > 0)) {
         return [el('span', 'pouch-empty', 'Vrećica sa sjemenom je prazna. Potraži ga po imanju ili naruči dostavu na mobitelu.')];
@@ -746,7 +757,7 @@ export function createUI(cb) {
         const b = button('', () => cb.onSeed(c.id), { cls: 'seed', disabled: n <= 0 });
         b.classList.toggle('selected', s.seed === c.id);
         b.title = `${c.name}: ${n} ${n === 1 ? 'sjemenka' : 'sjemenki'} · raste ${days(cropDays(s, c.id))} · ${c.yield} kg po parceli`;
-        b.append(icon(seedIcon(c.id), ''), el('span', 'seed-name', c.name), el('span', 'seed-count', `× ${n}`));
+        b.append(icon(seedIcon(c.id), ''), el('span', 'seed-name', c.name + (wanted(s,c.id) ? ' 📦' : '')), el('span', 'seed-count', `× ${n}`));
         return b;
       });
     });
@@ -886,9 +897,16 @@ export function createUI(cb) {
         el('p', 'muted small', `Kokoš pojede oko ${COOP.feedPerHen * 1000} g na dan: 1 kg ploda nahrani ${Math.round(1 / COOP.feedPerHen)} kokoši. Svaka nahranjena kokoš ujutro snese jaje. Jaja se skupe klikom na kokošinjac. Hranilica drži najviše ${feederCap(s)} kg.`),
       ]);
     } else if (ui.panel === 'chest') {
-      renderIfChanged(els.panel, JSON.stringify(['chest', s.chest, s.upgrades.coldroom]), () => {
+      renderIfChanged(els.panel, JSON.stringify(['chest', s.chest, s.upgrades.coldroom, s.online.orders]), () => {
         const grid = el('div', 'slots chest');
-        s.chest.forEach((it, i) => grid.append(slotButton(it, it ? () => cb.onMove('chest', i, 'bag') : null, { from: 'chest', slot: i })));
+        const { reserved } = onlinePlan(s);
+        s.chest.forEach((it, i) => {
+          const label = reserved[i] ? 'Za narudžbu · ' + reserved[i] + ' ' + unitOf(it.id) : '';
+          const slot = slotButton(it, it ? () => cb.onMove('chest', i, 'bag') : null, { from:'chest', slot:i, label });
+          if (label) slot.append(el('span','web-reserved','📦'));
+          grid.append(slot);
+        });
+        if (reserved.some(Boolean)) grid.prepend(el('div','web-key','📦 Za narudžbu · količina na oznaci pri prelasku mišem'));
         return [head(), el('p', 'muted', 'Klik na stvar u škrinji vrati je u torbu; mišem je možeš povući kamo hoćeš.'), sortButton('chest'), grid,
           el('p', 'small muted', s.upgrades.coldroom ? `❄️ Hladnjača (${chestSize(s)} mjesta): plodovi u njoj ne gube kvalitetu.` : 'Plodovi u škrinji polako gube kvalitetu (klasu na otprilike svako drugo jutro). Hladnjača s radnog stola ih čuva.')];
       });
@@ -1099,7 +1117,7 @@ export function createUI(cb) {
   }
 
   // Online orders at the parcel box: pack from the bag, then take the parcels to the post office.
-  function parcelBox(s) {
+  function parcelBox(s, plan) {
     const out = [el('p', 'small catalog-head', '📦 Kutija za pakete (web shop)')];
     if (!hasWebshop(s)) {
       out.push(el('p', 'small muted', 'Ovdje se pakiraju online narudžbe. Web shop se radi na laptopu u kući.'));
@@ -1108,13 +1126,14 @@ export function createUI(cb) {
     if (!s.online.orders.length) out.push(el('p', 'small muted', 'Nema online narudžbi. Nove stižu ujutro.'));
     for (const o of s.online.orders) {
       const card = el('div', 'recipe');
-      const when = o.due === s.day ? 'danas' : `do ${dayNameGen(o.due)} (dan ${o.due})`;
+      const when = webDeadline(s,o);
       const unit = goodById[o.crop].unit;
       const have = requestHave(s, o);
       card.append(
         el('div', 'small', `${o.who}: ${o.kg} ${unit} ${goodById[o.crop].gen ?? goodById[o.crop].name.toLowerCase()}${o.tier > 2 || cropById[o.crop] ? ` ${stars(o.tier)} ili bolje` : ''}, poslati ${when}`),
         el('div', 'small muted', o.packed ? `Plaća ${formatMoney(o.pay)} (vrijednost paketa +${Math.round(ONLINE.markup * 100)} %).`
           : `Plaća vrijednost robe +${Math.round(ONLINE.markup * 100)} %, najmanje ${formatMoney(o.pay)}. U torbi: ${have} ${unit}${have >= o.kg ? ` → ${formatMoney(orderPay({ ...o, items: orderPick(s, o) }, s))}` : ''}.`),
+        ...(plan[o.id] ? [el('div','small web-stock',webStock(o,plan[o.id]))] : []),
         o.packed ? el('p', 'small ok', o.carried === 'van' ? `🚐 ${MARKET.worker} ga vozi na poštu` : '✔ Spakirano, čeka poštu')
           : button(have >= o.kg ? `Spakiraj iz torbe · ${adjusted(s, 'energy', ONLINE.packEnergy)} ⚡` : `Fali još ${o.kg - have} ${unit}`, () => cb.onPack(o.id), { disabled: have < o.kg }),
       );
@@ -1162,10 +1181,11 @@ export function createUI(cb) {
     const vp = vanTripProblem(s);
     const goods = countWhere(s.bag, isSellable);
     const plan = vanPlan(s);
-    const sig = JSON.stringify(['market', s.day, s.money, s.difficulty, s.roadmap.tasks.drone, s.roadmap.sprints.length, Math.round(m.rep), m.stall, m.van, m.worker, tv && [tv.phase, tv.kg, tv.pcs, tv.money, tv.post], s.cargo, fp, vp, goods, plan,
+    const planStock = onlinePlan(s).orders;
+    const sig = JSON.stringify(['market', planStock, s.day, s.money, s.difficulty, s.roadmap.tasks.drone, s.roadmap.sprints.length, Math.round(m.rep), m.stall, m.van, m.worker, tv && [tv.phase, tv.kg, tv.pcs, tv.money, tv.post], s.cargo, fp, vp, goods, plan,
       s.money >= zl(adjusted(s, 'cost', MARKET.van)), s.money >= zl(adjusted(s, 'cost', MARKET.stall)), s.online, s.online.orders.map((o) => requestHave(s, o)), postTripProblem(s), s.day]);
     renderIfChanged(els.panel, sig, () => {
-      const out = [head(), ...parcelBox(s), el('p', 'muted', `Cesta na sjever vodi u grad: pješice ${MARKET.walk / 60} h, kombijem ${MARKET.drive} min. Tržnica radi ${formatClock(MARKET.open)}–${formatClock(MARKET.close)}: kupaca je puno više nego na štandu uz cestu i uzimaju po ${MARKET.kg[0]}–${MARKET.kg[1]} kg i plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu.`)];
+      const out = [head(), ...parcelBox(s, planStock), el('p', 'muted', `Cesta na sjever vodi u grad: pješice ${MARKET.walk / 60} h, kombijem ${MARKET.drive} min. Tržnica radi ${formatClock(MARKET.open)}–${formatClock(MARKET.close)}: kupaca je puno više nego na štandu uz cestu i uzimaju po ${MARKET.kg[0]}–${MARKET.kg[1]} kg i plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu.`)];
       out.push(el('p', 'small catalog-head', '🧺 Klupa na tržnici'));
       if (m.stall) {
         // reputation: a meter and what it gives
@@ -1529,7 +1549,8 @@ export function createUI(cb) {
 
   function gigsTab(s) {
     const g = s.gigs.active;
-    const sig = JSON.stringify(['gigs', s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= adjusted(s, 'energy', g?.energy ?? 0), s.requests, requestLimit(s), s.day, s.online.orders]);
+    const plan = onlinePlan(s).orders;
+    const sig = JSON.stringify(['gigs', plan, s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= adjusted(s, 'energy', g?.energy ?? 0), s.requests, requestLimit(s), s.day, s.online.orders]);
     renderIfChanged(els.gigsTab, sig, () => {
       const out = [el('p', 'small muted', 'Honorarci za susjede i lokalne firme. Farmer ih radi kod kuće za laptopom: troše vrijeme i energiju, a plaćaju odmah.')];
       if (g) {
@@ -1563,8 +1584,11 @@ export function createUI(cb) {
         if (!s.online.orders.length) out.push(el('p', 'small muted', 'Trenutno nema online narudžbi.'));
         for (const o of s.online.orders) {
           const row = el('div', 'gig');
-          const when = o.due === s.day ? 'danas' : `do ${dayNameGen(o.due)}`;
-          row.append(icon(o.crop, 'px-icon small-icon'), el('span', 'grow', `${o.who}: ${o.kg} ${goodById[o.crop].unit}${cropById[o.crop] ? ` ${stars(o.tier)}+` : ''} · ${when}${o.packed ? ' · 📦' : ''}`), el('span', 'muted', formatMoney(o.pay)));
+          const good = goodById[o.crop];
+          const info = el('span','grow',`${o.who} · ${good.name} · ${o.kg} ${good.unit} ${stars(o.tier)}+ · ${webDeadline(s,o)}`);
+          if (plan[o.id]) info.append(el('span','small web-stock',webStock(o,plan[o.id])));
+          if (o.packed) info.append(' · 📦 Spakirano');
+          row.append(icon(o.crop,'px-icon small-icon'), info, el('span','muted',formatMoney(o.pay)));
           out.push(row);
         }
       }

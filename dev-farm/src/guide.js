@@ -288,6 +288,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'webshop', icon: '🌐', title: 'Web shop i online narudžbe',
       body: [
+        "Poslovi i kutija za pakete prikazuju rok, škrinju i očekivanu berbu do roka uz svakodnevno zalijevanje. Prednost ima bliži rok, zatim viša tražena klasa. Torba se računa zasebno pri pakiranju. 📦 označava traženo sjeme i zalihe u škrinji. Ručno premještanje ostaje dostupno.",
         'Prodaja preko interneta radi se na laptopu u kući (klik na kuću). Farmer sve radi sam, kao honorarac bez plaće: troši vrijeme i energiju, a zauzvrat stižu online narudžbe.',
         { list: ONLINE.channels.map((c, k) => `${c.name} (${c.hours} h, ${energy(c.hours * GIG_ENERGY_PER_HOUR)} ⚡): ${c.desc}${k ? '' : '. Prvi korak, ostalo traži web shop'}; donosi novu narudžbu otprilike ${Math.round(c.chance * 100)} % jutara.`) },
         `Narudžbe stižu ujutro (najviše ${ONLINE.max} otvorenih) i plaćaju ono što je u paketu po cijeni na štandu, plus ${Math.round(ONLINE.markup * 100)} %. Bolja klasa od tražene plaća se po svojoj cijeni. Traže plodove iz kataloga, a kad imaš kokoši ili košnice, i jaja ili med.`,

@@ -71,6 +71,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
         if (e.type === 'harvest' && e.by === 'drone') audit.drone++;
         if (e.who === 'van' && ['marketsale','posted'].includes(e.type)) audit.vanSales += e.money;
         if (e.type === 'packerdone') { row.dnevnice += e.wage; audit.wages += e.wage; }
+        if (e.type === 'onlineorder' && sim.isUnlocked(s,e.crop) && sim.cropDays(s,e.crop) <= e.due-s.day) audit.sowable = (audit.sowable ?? 0) + 1;
         if (e.type === 'fetched') fetched += e.n;
         if (e.type === 'posted' && s.roadmap.posted >= parcels) postedDay ??= day;
         if (e.type === 'sale' || e.type === 'marketsale')
@@ -131,7 +132,15 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     // Stow supplies before harvest to free the eight slots for different crops.
     if (roadmap && s.bag.some(i => i && !sim.isSellable(i.id)) && visit(11,8))
       transfer('bag','chest',id => !sim.isSellable(id));
-    if (roadmap && visit(11,8)) transfer('chest','bag',sim.isSellable);
+    if (roadmap && visit(11,8)) {
+      if (web) {
+        const { reserved } = sim.onlinePlan(s);
+        s.chest.forEach((it,i) => {
+          if (it && sim.isSellable(it.id) && it.n > reserved[i])
+            action(null,(farm,ev) => sim.moveItem(farm,'chest',i,'bag',ev,it.n-reserved[i]));
+        });
+      } else transfer('chest','bag',sim.isSellable);
+    }
     if (!roadmap && s.chest.some(Boolean) && visit(11,8)) transfer('chest','bag', () => true);
     // If field work would leave too little energy, build the well before harvesting.
     if (buildWell && !u.well && s.coop.built && (guided || s.fieldOpen.a >= 15) && s.money >= zl(sim.adjusted(s,"cost",BUILDINGS.well.price))) {
@@ -189,6 +198,17 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     if (sellable() && visit(STAND.x,STAND.y)) transfer('bag','stand',sim.isSellable);
     const crop = market ? 'carrot' : 'radish';
     if (roadmap && visit(11,8)) transfer('chest','bag',id => !sim.isSellable(id));
+    if (web) {
+      const { orders } = sim.onlinePlan(s);
+      for (const o of [...s.online.orders].sort((a,b) => a.due-b.due)) {
+        if (!orders[o.id]?.missing || !s.seeds[o.crop] || sim.cropDays(s,o.crop) > o.due-s.day) continue;
+        const n = Math.ceil(orders[o.id].missing / sim.cropById[o.crop].yield);
+        const tiles = sim.jobTargets(s,'plant',o.crop).slice(0,n);
+        if (!tiles.length) continue;
+        s.seed = o.crop;
+        if (action(null,sim.startJobOn,'plant',tiles)) wait();
+      }
+    }
     if (diversified) {
       for (const id of mix) {
         const growing = Object.values(s.plots).filter(p => p.crop === id).length;
