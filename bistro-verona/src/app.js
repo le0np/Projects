@@ -4,6 +4,7 @@ import { isOpen, openLabel } from './hours.js';
 import { validateOrder, createOrder } from './orders.js';
 import { createAvailability } from './availability.js';
 import { createLimiter } from './ratelimit.js';
+import { registerKasa } from './kasa.js';
 
 export const PHONE_DISPLAY = '031 812 313';
 
@@ -68,5 +69,6 @@ export async function buildApp({ db, menu, config, now = () => new Date(), logge
     return publicOrder(order);
   });
 
+  registerKasa(app);
   return app;
 }
