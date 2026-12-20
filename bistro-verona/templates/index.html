@@ -1,0 +1,118 @@
+<main>
+<section class="hero">
+  <div class="hero-bg" role="img" aria-label="Jela iz Bistroa Verona"></div>
+  <div class="wrap hero-in">
+    <p class="hero-kicker">Bistro u Đakovu</p>
+    <h1>Verona</h1>
+    <p class="hero-lead">Pizza u četiri veličine, roštilj, tjestenine i slavonski specijaliteti. Besplatna dostava po Đakovu.</p>
+    <p class="open-badge" data-open-badge><span class="dot"></span><span data-open-label>Radno vrijeme: pogledajte dolje</span></p>
+    <div class="hero-cta">
+      <a class="btn btn-call btn-big" href="{{PHONE_HREF}}"><span aria-hidden="true">☎</span> Nazovi i naruči <span class="btn-sub">{{PHONE}}</span></a>
+      <a class="btn btn-ghost btn-big" href="#jelovnik">Naruči online</a>
+    </div>
+  </div>
+</section>
+
+<section class="section menu" id="jelovnik">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Jelovnik</h2>
+      <p>Telefonom ili online: dodajte jela u košaricu i pošaljite narudžbu. Dostava po Đakovu je besplatna.</p>
+      <p class="order-off" data-order-off hidden></p>
+    </div>
+  </div>
+  <nav class="menu-nav" aria-label="Kategorije jelovnika"><div class="wrap menu-nav-in">{{MENU_NAV}}</div></nav>
+  <div class="wrap menu-body">
+{{MENU}}
+  </div>
+</section>
+
+<section class="section about" id="o-nama">
+  <div class="wrap about-in">
+    <div class="about-text">
+      <h2>O nama</h2>
+      <p>Veliki izbor jela ono je što krasi Bistro Verona. Spoj autentične slavonske kuhinje i ostalih kuhinja znači pizze u maloj, normalnoj, jumbo i giga veličini, jela s roštilja, tjestenine, ribu, pohana jela, salate, sendviče i deserte.</p>
+      <p>Uživajte u moderno uređenom interijeru ili na terasi s pogledom na katedralu, a ako vam je draže jesti kod kuće, dostavljamo na kućnu adresu. Ponosni smo i na posebnu <strong>Žakovu pizzu</strong>, koju je osmislio i isprobao naš poznati gost Jacques Houdek.</p>
+    </div>
+    <ul class="features">
+      <li><strong>Terasa</strong><span>s pogledom na katedralu</span></li>
+      <li><strong>Proslave</strong><span>do 100 osoba</span></li>
+      <li><strong>Parking</strong><span>besplatan za goste</span></li>
+      <li><strong>Dostava</strong><span>besplatna po Đakovu</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section gallery" id="galerija">
+  <div class="wrap">
+    <h2>Galerija</h2>
+    <div class="g-grid">{{GALLERY}}</div>
+  </div>
+  <dialog class="lightbox" data-lightbox><button type="button" class="lb-close" aria-label="Zatvori">×</button><img alt=""></dialog>
+</section>
+
+<section class="section contact" id="kontakt">
+  <div class="wrap contact-in">
+    <div>
+      <h2>Kontakt i lokacija</h2>
+      <p class="contact-big"><a href="{{PHONE_HREF}}">{{PHONE}}</a></p>
+      <p>{{STREET}}<br>{{CITY}}</p>
+      <p><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>
+      <h3>Radno vrijeme</h3>
+      <table class="hours">{{HOURS}}</table>
+      <p class="socials"><a href="{{FACEBOOK}}" rel="noopener" target="_blank">Facebook</a> · <a href="{{INSTAGRAM}}" rel="noopener" target="_blank">Instagram</a></p>
+    </div>
+    <div class="map">
+      <iframe title="Karta: Bistro Verona, Splitska 21, Đakovo" src="{{OSM_EMBED}}" loading="lazy"></iframe>
+      <a class="btn btn-ghost-dark" href="{{MAPS_LINK}}" rel="noopener" target="_blank">Otvori u Google kartama</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="dock" data-dock>
+  <a class="dock-call" href="{{PHONE_HREF}}"><span aria-hidden="true">☎</span> Nazovi</a>
+  <button type="button" class="dock-cart" data-open-cart hidden>Košarica (<span data-cart-count>0</span>) · <span data-cart-total>0,00 €</span></button>
+</div>
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<dialog class="cart" data-cart aria-labelledby="cart-title">
+  <div class="cart-head">
+    <h2 id="cart-title">Vaša narudžba</h2>
+    <button type="button" class="cart-close" data-close-cart aria-label="Zatvori košaricu">×</button>
+  </div>
+  <div class="cart-body">
+    <ul class="cart-lines" data-cart-lines></ul>
+    <p class="cart-empty" data-cart-empty>Košarica je prazna. Dodajte jela iz jelovnika.</p>
+    <div class="cart-total">Ukupno <strong data-cart-sum>0,00 €</strong></div>
+    <p class="order-off" data-order-off hidden></p>
+
+    <form class="checkout" data-checkout novalidate>
+      <fieldset class="seg">
+        <legend>Način</legend>
+        <label><input type="radio" name="type" value="delivery" checked> Dostava</label>
+        <label><input type="radio" name="type" value="pickup"> Osobno preuzimanje</label>
+      </fieldset>
+      <label class="field">Ime i prezime<input name="name" autocomplete="name" required maxlength="80"></label>
+      <label class="field">Mobitel<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="091 234 5678"></label>
+      <div data-delivery-only>
+        <label class="field">Adresa za dostavu (ulica i kućni broj)<input name="address" autocomplete="street-address" maxlength="120" placeholder="Ulica i broj"></label>
+        <p class="hint">Mjesto: Đakovo. Dostava je besplatna po Đakovu. Za dostavu izvan Đakova nazovite <a href="{{PHONE_HREF}}">{{PHONE}}</a>.</p>
+      </div>
+      <fieldset class="seg">
+        <legend>Plaćanje</legend>
+        <label><input type="radio" name="payment" value="cash" checked> Gotovina</label>
+        <label data-card-option><input type="radio" name="payment" value="card"> Kartica pri preuzimanju</label>
+      </fieldset>
+      <p class="hint" data-card-hint>Kod dostave plaćanje je samo gotovinom.</p>
+      <label class="field">Napomena (neobavezno)<textarea name="note" rows="2" maxlength="300" placeholder="npr. bez luka, zvono ne radi"></textarea></label>
+      <label class="hp" aria-hidden="true">Web stranica<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" name="privacy" required> Pročitao/la sam <a href="/privatnost" target="_blank">obavijest o privatnosti</a>.</label>
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      <button type="submit" class="btn btn-call btn-block" data-submit>Pošalji narudžbu</button>
+      <p class="hint center">Ili naručite telefonom: <a href="{{PHONE_HREF}}">{{PHONE}}</a></p>
+    </form>
+  </div>
+</dialog>
+
+<script type="application/json" id="menu-data">{{MENU_DATA}}</script>

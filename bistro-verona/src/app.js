@@ -5,6 +5,9 @@ import { validateOrder, createOrder } from './orders.js';
 import { createAvailability } from './availability.js';
 import { createLimiter } from './ratelimit.js';
 import { registerKasa } from './kasa.js';
+import { createRenderer } from './render.js';
+import fastifyStatic from '@fastify/static';
+import { ROOT } from './config.js';
 
 export const PHONE_DISPLAY = '031 812 313';
 
@@ -68,6 +71,14 @@ export async function buildApp({ db, menu, config, now = () => new Date(), logge
     if (!order) return reply.code(404).send({ error: 'Narudžba nije pronađena.' });
     return publicOrder(order);
   });
+
+  const pages = createRenderer(menu);
+  const html = (reply, body) => reply.type('text/html; charset=utf-8').send(body);
+  app.get('/', (req, reply) => html(reply, pages.index()));
+  app.get('/narudzba/:token', (req, reply) => html(reply, pages.status()));
+  app.get('/privatnost', (req, reply) => html(reply, pages.privacy()));
+  app.get('/kasa', (req, reply) => reply.sendFile('kasa/index.html'));
+  await app.register(fastifyStatic, { root: `${ROOT}/public`, prefix: '/static/', maxAge: config.production ? '7d' : 0 });
 
   registerKasa(app);
   return app;

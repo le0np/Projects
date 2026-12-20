@@ -3,11 +3,9 @@ import { createHub } from './events.js';
 import { createLimiter } from './ratelimit.js';
 import { transition } from './orders.js';
 import { formatEur } from './menu.js';
+import { esc } from './html.js';
 
 const ACTIONS = new Set(['accept', 'reject', 'dispatch', 'done']);
-
-export const esc = (s) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export function registerKasa(app) {
   const { db, config, now } = app.ctx;
