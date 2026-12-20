@@ -875,6 +875,10 @@ export function createUI(cb) {
     }
     home.update(s);
     els.panel.hidden = ui.panel === 'house' || !ui.panel || ui.panel === 'workbench'; // only shown when a building is open
+    if (els.panel.dataset.place !== (ui.panel ?? '')) {
+      els.panel.dataset.place = ui.panel ?? '';
+      els.panel.scrollTop = 0;
+    }
     if (!ui.panel) return;
     const head = () => {
       const h = el('div', 'panel-head');
@@ -892,7 +896,7 @@ export function createUI(cb) {
         (() => {
           const daily = c.hens * COOP.feedPerHen;
           const left = daily ? Math.floor(c.feed / daily + 1e-9) : 0;
-          return el('p', '', `Hranilica: ${kgText(c.feed)} kg${!c.hens ? '' : left < 1 ? ' · premalo za sutra!' : ` · dosta za ${days(left)}`}`);
+          return el('p', daily && left < 1 ? 'warning' : '', `Hranilica: ${kgText(c.feed)} kg${!c.hens ? '' : left < 1 ? ' · premalo za sutra!' : ` · dosta za ${days(left)}`}`);
         })(),
         el('p', 'muted small', `Kokoš pojede oko ${COOP.feedPerHen * 1000} g na dan: 1 kg ploda nahrani ${Math.round(1 / COOP.feedPerHen)} kokoši. Svaka nahranjena kokoš ujutro snese jaje. Jaja se skupe klikom na kokošinjac. Hranilica drži najviše ${feederCap(s)} kg.`),
       ]);
@@ -923,7 +927,7 @@ export function createUI(cb) {
           el('p', 'muted', `Kupci dolaze ${formatClock(SHOP_OPEN)}–${formatClock(SHOP_CLOSE)} i uvijek uzmu najbolje što vide. Cijena ovisi o kvaliteti: ★ ide za pola cijene i samo kad nema boljeg.`),
           sortButton('stand'),
           grid,
-          el('p', 'muted small', shopOpen(s.clock) ? 'Štand je otvoren.' : 'Štand je sada zatvoren.'),
+          el('p', shopOpen(s.clock) ? 'muted small' : 'warning', shopOpen(s.clock) ? 'Štand je otvoren.' : 'Štand je sada zatvoren.'),
           ...requestCards(s),
         ];
       });
