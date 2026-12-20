@@ -1622,7 +1622,11 @@ export function createUI(cb) {
     const t = el('div', `toast paper ${kind}`, text);
     coinify(t);
     els.toasts.append(t);
-    while (els.toasts.childElementCount > 3) els.toasts.firstElementChild.remove();
+    // Older notices remain in the phone. Leave room for the HUD and tool notes.
+    while (els.toasts.childElementCount > 1 && (els.toasts.childElementCount > 3 ||
+        els.toasts.offsetHeight > els.toasts.parentElement.clientHeight - 280)) {
+      els.toasts.firstElementChild.remove();
+    }
     setTimeout(() => t.classList.add('gone'), 4200 + Math.min(4000, text.length * 25));
     setTimeout(() => t.remove(), 4800 + Math.min(4000, text.length * 25));
   }
@@ -1669,12 +1673,21 @@ export function createUI(cb) {
         return;
       }
     }
-    const wrap = els.bubble.parentElement.getBoundingClientRect();
+    const wrap = els.bubble.parentElement;
     const half = els.bubble.offsetWidth / 2;
-    const cx = Math.max(half + 6, Math.min(wrap.width - half - 6, x));
+    const height = els.bubble.offsetHeight;
+    const top = Math.min(wrap.clientHeight - 8, Math.max(height + 18, y));
+    const right = wrap.clientWidth - half - 8;
+    let cx = Math.max(half + 8, Math.min(right, x));
+    const notes = els.toasts;
+    if (notes.childElementCount && top > notes.offsetTop && top - height - 10 < notes.offsetTop + notes.offsetHeight) {
+      const edge = notes.offsetLeft + notes.offsetWidth + 10;
+      if (edge + half <= right) cx = Math.max(cx, edge + half);
+    }
+    const tail = Math.max(0, half - 12);
     els.bubble.style.left = `${cx}px`;
-    els.bubble.style.top = `${Math.max(els.bubble.offsetHeight + 8, y)}px`;
-    els.bubble.style.setProperty('--tail', `${x - cx}px`);
+    els.bubble.style.top = `${top}px`;
+    els.bubble.style.setProperty('--tail', `${Math.max(-tail, Math.min(tail, x - cx))}px`);
   }
 
   // ---- tab title, zoom buttons and inspector
