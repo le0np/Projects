@@ -619,7 +619,13 @@ v80 (#93) Roadmap i sajam koriste isti izračun. Svaka kategorija ima kratku upu
 
 v81 (#96) Panel zgrade i torba imaju odvojeno pomicanje i stalno vidljive naslove. Otvaranje druge zgrade vraća sadržaj na početak. Dijele papir, drvene rubove, gumbe i žute obavijesti s prozorima sajma, dnevnika, postavki i kreatora. Mobitel zadržava tamni ekran, kuća svoj drveni interijer i radni stol plave nacrte.
 
+## Provjera rasporeda 20. prosinca 2026.
+
+v82 (#101) Bilješke se prelamaju i ostaju najviše tri, uz uklanjanje najstarije kad nema visine. Cijeli tekst ostaje na mobitelu. Otvoreni dijalog skriva oblačić i bilješke kako prozor ne bi prekrio samo dio teksta. Oblačić zadržava širinu pri kretanju, a položaj i rep ograničeni su rubovima karte.
+
 ## Zadnja automatizirana provjera
+
+v82 · 218 testova prošlo. Playwright u tools/layout.mjs provjerava 1024 × 768 i 1400 × 860, punu torbu, pet narudžbi, naslove i gumbe, rubove oblačića, razmak bilješki te kalendar i sajam 60. dana. Obje veličine prošle su lokalno u Chromiumu bez JS grešaka. Istu provjeru poziva dev-farm CI.
 
 v81 · 218 testova prošlo. [Usporedbe i kontrast](docs/panels/) za pet panela na 1400 i 1024 px danju i noću. Chromium bez JS grešaka. Pri prijelazu kroz noć prirodnim tijekom i premotavanjem kalendar i sajam pokazuju 60. dan. Stara snimka iz #93 izravno je mijenjala dan bez osvježavanja kalendara.
 
@@ -724,6 +730,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#101 Automatska provjera mjeri položaj elemenata u Chromiumu na dvije veličine prozora. Ne uspoređuje boje ni izgled piksela.
+
 Na niskim prozorima sadržaj tržnice i torbe može zahtijevati zasebno pomicanje.
 
 Prikaz pojedinačnih bodova koristi najviše dvije decimale. Puni broj bodova prikazuje se tek kad je dosegnuta granica.
@@ -827,7 +835,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Nakon #96 provjeri nove PM zadatke za dev-farm.
+Prema PM komentaru na #100 pričekati Leonovo igranje prije daljnjih prijedloga.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -852,6 +860,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#101 checkLayout prima otvoreni preglednik i URL servera iz postojećeg Playwright testa. PM je odgodio daljnju analizu isteka web narudžbi.
 
 #96 Zajednički stilovi u panels.css učitavaju se nakon house.css. Oznake rezerviranih zaliha ostaju u škrinji.
 

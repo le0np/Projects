@@ -46,6 +46,8 @@ jobs:
           await p.waitForFunction(() => window.devFarm && window.devFarm.state);
           await p.evaluate(() => devFarm.skip(330));
           await p.waitForTimeout(500);
+          const { checkLayout } = await import(process.env.GITHUB_WORKSPACE + "/dev-farm/tools/layout.mjs");
+          await checkLayout(b, "http://localhost:8081/");
           await b.close();
           if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
           console.log('browser smoke ok');

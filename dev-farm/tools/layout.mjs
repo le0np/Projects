@@ -1,0 +1,133 @@
+// The CI smoke test supplies its own Chromium instance and running game server.
+import assert from 'node:assert/strict';
+
+export async function checkLayout(browser, url) {
+  for (const [width, height] of [[1024,768],[1400,860]]) {
+    const page = await browser.newPage({ viewport:{width,height} });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    page.setDefaultTimeout(15000);
+    try {
+      await page.goto(url);
+      await page.waitForSelector('#farmer-name');
+      await page.evaluate(() => document.fonts.ready);
+      async function visible(selector) {
+        const item = page.locator(selector).last();
+        await item.waitFor({state:'visible'});
+        const issue = await item.evaluate(node => {
+          const r = node.getBoundingClientRect();
+          if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) return 'viewport';
+          for (let p=node.parentElement; p; p=p.parentElement) {
+            const b = p.getBoundingClientRect();
+            if (getComputedStyle(p).overflowY !== 'visible' && (r.top < b.top-1 || r.bottom > b.bottom+1)) return p.id || p.className;
+          }
+          const hit = document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          return node.contains(hit) || hit?.contains(node) ? null : 'covered by ' + hit?.outerHTML.slice(0,90);
+        });
+        assert.equal(issue,null,width+' '+selector+' '+issue);
+      }
+      async function panel(root,header,last) {
+        await visible(header);
+        await page.locator(last).last().scrollIntoViewIfNeeded();
+        await visible(last);
+        await visible(header);
+        assert.ok(await page.locator(root).evaluate(n => n.scrollWidth <= n.clientWidth+1),root+' horizontal overflow');
+      }
+      await panel('#creator','#creator-title','#start-farm');
+      await page.click('#start-farm');
+      await page.click('#first-dismiss');
+      await page.evaluate(() => {
+        const s = devFarm.state;
+        s.day=20;
+        s.roadmap.hintDay=20;
+        s.market.stall=true;
+        s.coop.built=true;
+        s.coop.hens=3;
+        s.online.channels.webshop=true;
+        s.online.orders=Array.from({length:5},(_,i)=>({
+          id:100+i,who:'Obitelj iz Zagreba '+i,crop:'carrot',tier:3,kg:6,due:s.day,items:[],packed:false,pay:850
+        }));
+        s.bag=Array.from(s.bag,(_,i)=>({id:'crop:carrot:'+(i%5+1),n:10}));
+        devFarm.redraw();
+      });
+      await page.click('#settings-btn');
+      await visible('#set-level');
+      await page.locator('#reset').scrollIntoViewIfNeeded();
+      await visible('#reset');
+      await page.click('#playlog');
+      await panel('#road-dialog','#road-dialog h2','#road-dialog button');
+      await page.click('#road-dialog button:last-child');
+      await page.evaluate(()=>{ document.querySelector('#settings').hidden=true; });
+      await page.click('#phone-btn');
+      await page.click('[data-tab=gigs]');
+      await panel('#phone','.phone-title','#phone-close');
+      await page.click('#phone-close');
+      await page.evaluate(()=>{devFarm.ui.panel='house';devFarm.redraw();});
+      await panel('#home','#home header strong','#home-close');
+      await page.click('#home-close');
+      await page.evaluate(()=>{devFarm.ui.panel='workbench';devFarm.redraw();});
+      await panel('#desk','#desk-title','#desk-close');
+      await page.click('#desk-close');
+      for (const place of ['market','chest','stand','coop','bag']) {
+        await page.evaluate(k => {
+          devFarm.ui.bagOpen=k==='bag';
+          devFarm.ui.panel=k==='bag'?null:k;
+          devFarm.redraw();
+        },place);
+        if (place !== 'bag') {
+          if (place==='market') assert.equal(await page.locator('#panel .web-stock').count(),5);
+          await panel('#panel','#panel > .panel-head h2','#panel button:visible');
+        }
+        await panel('#bag-card','#bag-card .card-title','#bag-card button:visible');
+      }
+      await page.evaluate(() => {
+        devFarm.ui.bagOpen=false;
+        devFarm.state.clock=1559;
+        devFarm.skip(1);
+      });
+      await page.waitForSelector('.toast');
+      await page.waitForSelector('#bubble');
+      await page.waitForTimeout(300);
+      async function checkNotes() {
+        const result = await page.evaluate(() => {
+          const wrap=document.querySelector('.world-wrap').getBoundingClientRect();
+          const nodes=[...document.querySelectorAll('#toasts .toast, #bubble')];
+          const boxes=nodes.map(n=>n.getBoundingClientRect());
+          return nodes.length>=3 && nodes.length<=4 && nodes.every((n,i)=>{
+            const b=boxes[i];
+            return b.width>0 && b.height>0 && b.left>=wrap.left && b.top>=wrap.top &&
+              b.right<=wrap.right && b.bottom+(n.id==='bubble'?8:0)<=wrap.bottom && n.scrollWidth<=n.clientWidth+1 &&
+              n.scrollHeight<=n.clientHeight+(n.id==='bubble'?8:1) && boxes.slice(i+1).every(c=>
+                b.right<=c.left || b.left>=c.right || b.top>=c.bottom || b.bottom+(n.id==='bubble'?8:0)<=c.top);
+          });
+        });
+        if (!result) console.log(await page.evaluate(()=>[...document.querySelectorAll('.world-wrap,#toasts .toast,#bubble')].map(n=>[n.id,n.getBoundingClientRect().toJSON(),n.clientWidth,n.scrollWidth,n.clientHeight,n.scrollHeight])));
+        assert.ok(result,width+' clipped or overlapping notifications');
+      }
+      await checkNotes();
+      await page.evaluate(()=>{devFarm.state.farmer.x=0;devFarm.state.farmer.y=0;});
+      await page.waitForTimeout(550);
+      await checkNotes();
+      await page.evaluate(()=>{devFarm.state.farmer.x=47;devFarm.state.farmer.y=27;});
+      await page.waitForTimeout(550);
+      await checkNotes();
+      await page.evaluate(()=>{
+        const s=devFarm.state;
+        s.day=59;
+        s.clock=1559;
+        s.roadmap.hintDay=59;
+        devFarm.skip(1);
+      });
+      await page.waitForSelector('#road-dialog .fair-row');
+      assert.equal(await page.innerText('#hud-day'),'60');
+      assert.equal(await page.innerText('#fair-day'),'SAJAM');
+      assert.equal(await page.locator('.toast:visible, #bubble:visible').count(),0);
+      await panel('#road-dialog','#road-dialog h2','#road-dialog button');
+      assert.deepEqual(errors,[]);
+      console.log('layout ok',width,height);
+    } finally {
+      await page.close();
+    }
+  }
+}

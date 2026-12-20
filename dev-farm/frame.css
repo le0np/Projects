@@ -147,3 +147,9 @@ body { overflow:hidden; }
 #sprint-hint button { font:600 15px Pixelify,monospace; padding:5px 8px; border-radius:0; border:2px solid var(--ink); }
 #hint-go { background:#38612b; color:#fff8d6; }
 #hint-close { background:#edd3a2; color:var(--ink); }
+
+/* A modal stops the map's speech animation. Keep messages in the phone feed. */
+body:has(dialog[open]) :is(#bubble, #toasts) { visibility:hidden; }
+#bubble { width:max-content; overflow-wrap:anywhere; }
+#toasts { width:min(380px,39%); grid-template-columns:minmax(0,1fr); }
+#toasts .toast { min-width:0; font-size:15px; }
