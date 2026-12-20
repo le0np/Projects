@@ -4,10 +4,17 @@
   "private": true,
   "type": "module",
   "description": "Bistro Verona Đakovo: website with online ordering",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "test": "node --test test/*.test.js",
     "e2e": "node e2e/order-flow.mjs"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "better-sqlite3": "^13.2.0",
+    "fastify": "^5.12.10"
   }
 }
