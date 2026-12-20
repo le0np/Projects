@@ -275,6 +275,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'market', icon: '🧺', title: 'Tržnica, kombi i zaposlenik',
       body: [
+        "Uz cijenu kombija vidiš potreban dnevni promet do sajma i prosjek punih obračuna u zadnjih sedam dana. Promet je prije troškova. Ako sprint traži dron, vidiš koliko bi ti još nedostajalo nakon kupnje.",
         `Parkiralište s putokazom „GRAD“ uz cestu. Ondje se jednom zakupi klupa na tržnici (${cost(MARKET.stall)}).`,
         `Ugled na tržnici (0–${REPUTATION.max}) donosi više kupaca, do +${Math.round(REPUTATION.bonus * 100)} % kad je pun. Raste svaki put kad kupac dobije robu ★★★ ili bolju (★★★★★ najviše), pada od škarta (★), a svako jutro nakon dana bez prodaje na tržnici malo padne. Piše na parkiralištu, uz klupu.`,
         `Tržnica radi ${hour(MARKET.open)}–${hour(MARKET.close)}, do grada je pješice ${MARKET.walk / 60} h, a kombijem ${MARKET.drive} min. Kupaca je puno više nego na štandu i uzimaju ${MARKET.kg[0]}–${MARKET.kg[1]} kg, a plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu (klupa, put i dnevnica koštaju).`,

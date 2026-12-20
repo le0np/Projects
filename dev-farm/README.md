@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v77 igriva)
+**Status:** 🚧 u izradi (v78 igriva)
 
 **[Pauza](docs/pause/pause.png).** Na karti klikni ⏸ uz sat ili pritisni razmaknicu. Radi i `Pause` ako ta tipka nema drugu dodjelu. Tipku možeš promijeniti u Postavke → Alatna traka i tipke. Za vrijeme pauze pregledaj torbu, mobitel i nacrte na radnom stolu. Esc zatvara prozor, a Nastavi ili ista tipka vraća te u igru. Sat i brojač vremena igranja stoje čak i uz uključen rad u pozadini. Nakon učitavanja igra teče.
 
@@ -45,6 +45,8 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 **Obnova kuće.** Na radnom stolu skiciraj plan. Nabavi čekić i u torbu stavi kamen i čavle pa na zidnom planu odaberi „Obnovi kuću“. Fasada i kapci, trijem s lampionima i zimski vrt na Srednjem koštaju redom 350, 750 i 1450 zl. Plaćaš po završetku radova. Svaka razina daje još 2 ⚡ uz kavu. Možeš graditi i nakon sajma.
 
 Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dovoljna su i tri dijela staze. U Dostavi pod „Kuća“ možeš naručiti plavi krov, zelenu fasadu, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom. Natpis koristi pikselna slova i podržava hrvatske dijakritičke znakove. Ti su dodaci trajni, stižu ujutro i služe samo za izgled.
+
+**Veće kupnje.** Za kombi i nacrte od 800 zl osnovne cijene prikazujemo dnevni promet potreban za povrat do sajma. Usporedba koristi pune obračune iz zadnjih sedam dana. Promet cijele farme ne jamči dobit od kupnje. Na Teškom se pojavljuje upozorenje ako je prosjek prenizak.
 
 **Sljedeći korak.** Nakon tri dana bez završenog koraka aktivnog sprinta mobitel daje jedan savjet na dan. Gumb vodi do nacrta, lokacije ili odgovarajuće kartice. Odaberi **Kasnije** za skrivanje do sutra.
 

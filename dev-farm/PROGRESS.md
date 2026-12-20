@@ -603,7 +603,13 @@ v76 (#77) Kalendar odbrojava dane do sajma. Ruke imaju zelenu značku samo kad i
 
 v77 (#90) Nakon tri dana od početka sprinta ili njegova posljednjeg završenog koraka mobitel nudi prvi nedovršen zadatak po redu. Raniji uspjesi za kasnije sprintove ne poništavaju zastoj. Savjet prikazuje iznos koji nedostaje ili potvrđuje dostatan saldo. Gumb vodi do stvarnog mjesta i odabire nacrt bez besplatne gradnje. Za postupke bez kupnje vodi do uputa ili odgovarajuće kartice. Dan prikaza spremamo radi dnevnog ograničenja i nakon ponovnog učitavanja. Nema promjena cijena ni zamjenskih ciljeva.
 
+## Procjena povrata 20. prosinca 2026.
+
+v78 (#91) Kombi i nacrti od 800 zl osnovne cijene prikazuju koliko prometa dnevno treba do sajma. Cilj zaokružujemo prema gore na srebrenjak. Uzimamo samo pune dane iz zadnjih sedam obračuna, bez nagrada i povrata. Na Teškom upozorenje ostavlja kupnju dostupnom. Za aktivni cilj drona računamo razliku nakon kupnje kombija.
+
 ## Zadnja automatizirana provjera
+
+v78 · 213 testova prošlo. Chromium bez JS grešaka. [Snimke](docs/payback/) za dron i kombi na 1400 i 1024 px. Na Teškom uz 1.600 zl prije kupnje kombija ostaje 335 zl i nedostaje 1.160 zl za dron.
 
 v77 · 211 testova prošlo. Chromium bez JS grešaka na [1400](docs/hints/1400.png) i [1024 px](docs/hints/1024.png), provjerena pauza i otvaranje plana bunara. [Početnik](docs/playtests/2026-12-17.md) završava drugi sprint od 25. do 27. dana u četiri igre sa savjetima.
 
@@ -700,6 +706,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#91 Prosjek cijele farme služi za usporedbu. Ne predviđa dodatnu zaradu pojedinog stroja niti odbija troškove.
+
 Savjet za zaradu bira dostupnu opciju prema zalihama i poslovima. Vrijeme prodaje na štandu ovisi o dolasku kupaca. Bot slijedi upute sustavno.
 
 #70 Dva seeda otkrivaju odstupanja, ali ne daju pouzdanu učestalost. Odbijeni pokušaji bota nisu broj poruka koje igrač vidi.
@@ -795,7 +803,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Prema #88 slijede #91, #92 i #93. Cijene i bodovanje ostaju isti.
+Prema #88 slijede #92 i #93. Cijene i bodovanje ostaju isti.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -820,6 +828,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#91 purchaseOutlook je u src/sim.js, a purchaseNote u src/ui.js. Bez promjene cijena ili spremanja.
 
 #90 Spremanje v23 dodaje roadmap.hintDay, a v22 i starija kreću s nulom. Pravila su u src/sprint-hint.js. Profil savjet reagira na isti okidač tijekom drugog sprinta.
 
