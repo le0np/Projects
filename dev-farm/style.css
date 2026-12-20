@@ -616,3 +616,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .purchase-note { margin:8px 0; padding:7px 9px; background:#081a3070; border-left:3px solid #91cef1; }
 .purchase-note > * + * { margin-top:5px; }
 .purchase-note strong { display:block; padding:3px 6px; background:#ffe1a1; color:#5c2b0c; }
+
+.web-stock, .web-key { display:block; margin:4px 0; color:#b1e4a1; line-height:1.4; }
+.web-key { grid-column:1/-1; font-size:12px; }
+.web-reserved { position:absolute; bottom:1px; left:1px; font-size:13px; background:#362512; border-radius:3px; }

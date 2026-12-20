@@ -1950,6 +1950,41 @@ function onlineGoods(s) {
   return out;
 }
 
+// Project daily watering, no future fertilizer, pests or additional pollination.
+// Allocate each stack and plot only once, earliest deadline and highest grade first.
+export function onlinePlan(s) {
+  const reserved = s.chest.map(() => 0), orders = {};
+  const pending = s.online.orders.filter(o => !o.packed && o.due >= s.day)
+    .sort((a,b) => a.due - b.due || b.tier - a.tier);
+  if (!pending.length) return { reserved, orders };
+  const stock = [];
+  s.chest.forEach((it,slot) => {
+    const item = parseItem(it?.id);
+    if (item?.crop) stock.push({ ...item, slot, n:it.n, days:0 });
+  });
+  for (const [i,p] of Object.entries(s.plots)) {
+    if (!p.crop || p.rotten || !plotUnlocked(s,Number(i))) continue;
+    const days = daysLeft(p,s);
+    const wetDays = p.wetDays + days - (days && p.wetBy === 'auto' ? 1 - levelValue(s,'nozzles') : 0);
+    const tier = tierOf(qualityScore({ ...p, wetDays, growDays:p.growDays + days }));
+    stock.push({ crop:p.crop, tier, days, n:cropById[p.crop].yield });
+  }
+  stock.sort((a,b) => Number(a.slot === undefined) - Number(b.slot === undefined) || a.tier - b.tier || a.days - b.days);
+  for (const o of pending) {
+    const line = orders[o.id] = { chest:0, field:0, missing:o.kg };
+    for (const item of stock) {
+      if (!line.missing) break;
+      if (item.crop !== o.crop || item.tier < o.tier || item.days > o.due - s.day) continue;
+      const n = Math.min(item.n,line.missing);
+      if (item.slot === undefined) line.field += n;
+      else { reserved[item.slot] += n; line.chest += n; }
+      item.n -= n;
+      line.missing -= n;
+    }
+  }
+  return { reserved, orders };
+}
+
 // An online order pays for what is in the parcel (a better class at its own price) plus the markup;
 // before packing, the least it can pay (everything in the class asked for).
 export const orderPay = (o, s) => goodsPay(o.crop, o.items?.length ? o.items : [{ id: cropItem(o.crop, o.tier), n: o.kg }], ONLINE.markup, s);

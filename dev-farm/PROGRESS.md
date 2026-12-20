@@ -607,7 +607,13 @@ v77 (#90) Nakon tri dana od početka sprinta ili njegova posljednjeg završenog 
 
 v78 (#91) Kombi i nacrti od 800 zl osnovne cijene prikazuju koliko prometa dnevno treba do sajma. Cilj zaokružujemo prema gore na srebrenjak. Uzimamo samo pune dane iz zadnjih sedam obračuna, bez nagrada i povrata. Na Teškom upozorenje ostavlja kupnju dostupnom. Za aktivni cilj drona računamo razliku nakon kupnje kombija.
 
+## Planiranje web narudžbi 20. prosinca 2026.
+
+v79 (#92) Količine iz škrinje i s polja dijele se bez dvostrukog brojanja po roku pa traženoj klasi. Oznaka paketa prati sjeme i zalihe. Otkup već isključuje urod, a štand prodaje samo vlastite zalihe. Ručno premještanje ostaje moguće. Generator bira otključane kulture i redovito daje rok dovoljan za uzgoj, pa je ostao nepromijenjen.
+
 ## Zadnja automatizirana provjera
+
+v79 · 216 testova prošlo. [Chromium](docs/orders/) bez JS grešaka na 1400 i 1024 px. [Četiri igre web profila](docs/playtests/2026-12-17.md) bilježe 156/323 istekle narudžbe prema 164/322 prije.
 
 v78 · 213 testova prošlo. Chromium bez JS grešaka. [Snimke](docs/payback/) za dron i kombi na 1400 i 1024 px. Na Teškom uz 1.600 zl prije kupnje kombija ostaje 335 zl i nedostaje 1.160 zl za dron.
 
@@ -706,6 +712,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#92 Procjena pretpostavlja svakodnevno zalijevanje i sadašnje gnojivo. Štetnici, oprašivanje i promjene kvalitete mogu promijeniti rezultat.
+
 #91 Prosjek cijele farme služi za usporedbu. Ne predviđa dodatnu zaradu pojedinog stroja niti odbija troškove.
 
 Savjet za zaradu bira dostupnu opciju prema zalihama i poslovima. Vrijeme prodaje na štandu ovisi o dolasku kupaca. Bot slijedi upute sustavno.
@@ -803,7 +811,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Prema #88 slijede #92 i #93. Cijene i bodovanje ostaju isti.
+Slijede #93 i #96. Cijene i bodovanje ostaju isti.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -828,6 +836,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#92 onlinePlan računa rezervacije iz trenutačnog stanja bez promjene spremanja. Pri doradi panela #96 sačuvaj oznake u škrinji.
 
 #91 purchaseOutlook je u src/sim.js, a purchaseNote u src/ui.js. Bez promjene cijena ili spremanja.
 
