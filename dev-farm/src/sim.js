@@ -2892,6 +2892,17 @@ export function answerStory(s, accept, events = []) {
   return { ok: true };
 }
 
+export function fairBreakdown(s, v = roadmapValues(s)) {
+  const factors = [v.fruit / FAIR.fruit, (v.fruit + Number(v.food)) / (FAIR.fruit + 1),
+    Number(v.food), v.rep / 100, v.income / FAIR.income, v.appearance / FAIR.appearance];
+  const categories = FAIR.weights.map((max,i) => ({ max, points: max * Math.min(1, factors[i]) }));
+  const points = categories.reduce((sum,c) => sum + c.points, 0);
+  // A perfect-score medal requires full credit in every category.
+  const score = DIFFICULTY[s.difficulty].medals[0] === 100 && points < 100
+    ? Math.min(99, Math.round(points)) : Math.round(points);
+  return { score, categories };
+}
+
 export function checkRoadmap(s, events = [], migrating = false) {
   const r = s.roadmap;
   if (r.score !== null) return;
@@ -2914,12 +2925,7 @@ export function checkRoadmap(s, events = [], migrating = false) {
   }
   if (!migrating) storyProgress(s);
   if (v.attend) {
-    const factors = [v.fruit / FAIR.fruit, (v.fruit + Number(v.food)) / (FAIR.fruit + 1),
-      Number(v.food), v.rep / 100, v.income / FAIR.income, v.appearance / FAIR.appearance];
-    const points = FAIR.weights.reduce((sum, w, i) => sum + w * Math.min(1, factors[i]), 0);
-    // A perfect-score medal requires full credit in every category.
-    r.score = DIFFICULTY[s.difficulty].medals[0] === 100 && points < 100
-      ? Math.min(99, Math.round(points)) : Math.round(points);
+    r.score = fairBreakdown(s, v).score;
     s.fairDifficulty = s.difficulty;
     r.pending = true;
     events.push({ type: 'fair', score: r.score });

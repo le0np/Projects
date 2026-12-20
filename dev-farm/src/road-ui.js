@@ -1,11 +1,32 @@
 import { drawAward, farmerImage, toCanvas } from './render.js';
 import { person, VILLAGERS, icon } from './art.js';
 import { DIFFICULTY, ROADMAP, FAIR, zl } from './data.js';
-import { goodById, medalIndex, parseItem, roadmapValues } from './sim.js';
+import { fairBreakdown, goodById, medalIndex, parseItem, roadmapValues } from './sim.js';
 
 const dialog = () => document.getElementById('road-dialog');
 const duration = seconds => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60,
   Math.floor(seconds) % 60].map(n => String(n).padStart(2, '0')).join(':');
+
+const criteria = [
+  ['Plodovi', 'Izdvoji po 1 kg triju usjeva ★★★★★.'],
+  ['Popunjenost sanduka', 'Svako popunjeno mjesto donosi 5 bodova.'],
+  ['Jaja ili med', `Izdvoji ${FAIR.egg} jaja ili ${FAIR.honey} kg meda u sanduk.`],
+  ['Ugled', 'Na tržnici prodaj robu s barem 3 zvjezdice.'],
+  ['Zarada', `Zaradi ukupno ${FAIR.income} zl, bez odbijanja troškova.`],
+  ['Izgled farme', 'Svaka obnova kuće i svaki postavljeni ukras donose po bod.'],
+];
+
+function scoreCard(s, preview = false) {
+  const { score, categories } = fairBreakdown(s);
+  const rows = categories.map(({ points, max },i) => {
+    const [name,tip] = criteria[i];
+    const value = points === max ? max : Math.min(max - 0.01, Math.round(points * 100) / 100);
+    return `<div class="fair-row"><b>${name}</b><strong>${String(value).replace('.', ',')}/${max}</strong>
+      <small>${tip}</small></div>`;
+  });
+  return `<section class="fair-card"><h3>${preview ? 'Procjena za sajam · ' + score + '/100' : 'Bodovi po kategorijama'}</h3>
+    ${rows.join('')}<small>Bodovi se zbrajaju prije zaokruživanja. Sprintovi se ne boduju.</small></section>`;
+}
 
 export function renderRoad(s) {
   const root = document.getElementById('phone-road');
@@ -16,7 +37,6 @@ export function renderRoad(s) {
     '<h3>' + (sprint?.name ?? 'Spremno za sajam') + '</h3>',
     ...(sprint?.tasks ?? []).map(([key, title, goal = 1]) =>
       (r.tasks[key] ? '✓ ' : '□ ') + title + (!r.tasks[key] && goal > 1 ? ' · ' + Math.floor(v[key]) + '/' + goal : '')),
-    'Izgled farme · ' + v.appearance + '/' + FAIR.appearance + ' bodova (obnova ili postavljeni ukrasi)',
     '<h3>Sajamski sanduk</h3>',
     'Trajno izdvoji iz torbe po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja.',
     'U sanduku · ' + (r.box.map(id => goodById[id].name).join(', ') || 'prazno'),
@@ -35,7 +55,7 @@ export function renderRoad(s) {
         '>Izdvoji · ' + goodById[id].name + ' × ' + need + '</button>');
     }
   }
-  const html = lines.map(line => '<p>' + line + '</p>').join('');
+  const html = lines.map(line => '<p>' + line + '</p>').join('') + (r.score === null ? scoreCard(s,true) : '');
   if (root.dataset.content !== html) {
     root.innerHTML = html;
     root.dataset.content = html;
@@ -133,6 +153,7 @@ export function showFair(s, onReturn) {
   d.innerHTML = `<canvas width="224" height="96"></canvas><h2>Seoski sajam · dan ${s.day}</h2>
     <strong>${award(medal)} · ${DIFFICULTY[s.fairDifficulty ?? s.difficulty].label} · ${r.score}/100</strong>
     <p>${lines[(r.score + s.farmer.name.length) % lines.length]}</p>
+    ${scoreCard(s)}
     <p>Zarada ${s.totalEarned / zl(1)} zl · ${harvest}</p>
     <p>Potrošeno ${s.totalSpent / zl(1)} zl${ratio ? ' · Zarada / potrošnja ' + ratio : ''}
     ${s.earningsBaseline === null ? '' : '<br>(potrošnja i omjer od nadogradnje)'}</p>
@@ -140,5 +161,6 @@ export function showFair(s, onReturn) {
   d.querySelector('h2').prepend(s.farmer.name + ' · ');
   fairScene(d.querySelector('canvas'), s, medal);
   d.querySelector('button').onclick = onReturn;
-  d.querySelector('button').focus();
+  d.querySelector('button').focus({ preventScroll:true });
+  d.scrollTop = 0;
 }

@@ -611,7 +611,13 @@ v78 (#91) Kombi i nacrti od 800 zl osnovne cijene prikazuju koliko prometa dnevn
 
 v79 (#92) Količine iz škrinje i s polja dijele se bez dvostrukog brojanja po roku pa traženoj klasi. Oznaka paketa prati sjeme i zalihe. Otkup već isključuje urod, a štand prodaje samo vlastite zalihe. Ručno premještanje ostaje moguće. Generator bira otključane kulture i redovito daje rok dovoljan za uzgoj, pa je ostao nepromijenjen.
 
+## Bodovi sajma 20. prosinca 2026.
+
+v80 (#93) Roadmap i sajam koriste isti izračun. Svaka kategorija ima kratku uputu, osvojene bodove i maksimum. Plodovi i popunjenost sanduka zasebno se boduju. Zbroj koristi punu preciznost. Formula, težine i pragovi medalja ostaju isti.
+
 ## Zadnja automatizirana provjera
+
+v80 · 218 testova prošlo, uključujući granicu za zlato na Teškom. [Snimke](docs/fair-score/) iz Chromiuma bez JS grešaka. Procjena i rezultat za isto probno stanje iznose 49/100. Na 1024 i 1400 px svih šest kategorija i gumb za nastavak stanu u prozor sajma.
 
 v79 · 216 testova prošlo. [Chromium](docs/orders/) bez JS grešaka na 1400 i 1024 px. [Četiri igre web profila](docs/playtests/2026-12-17.md) bilježe 156/323 istekle narudžbe prema 164/322 prije.
 
@@ -712,6 +718,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Prikaz pojedinačnih bodova koristi najviše dvije decimale. Puni broj bodova prikazuje se tek kad je dosegnuta granica.
+
 #92 Procjena pretpostavlja svakodnevno zalijevanje i sadašnje gnojivo. Štetnici, oprašivanje i promjene kvalitete mogu promijeniti rezultat.
 
 #91 Prosjek cijele farme služi za usporedbu. Ne predviđa dodatnu zaradu pojedinog stroja niti odbija troškove.
@@ -811,7 +819,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Slijede #93 i #96. Cijene i bodovanje ostaju isti.
+Slijedi #96. Cijene i bodovanje ostaju isti.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -836,6 +844,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#93 fairBreakdown u sim.js računa bodove za scoreCard u road-ui.js. Nema promjene spremanja.
 
 #92 onlinePlan računa rezervacije iz trenutačnog stanja bez promjene spremanja. Pri doradi panela #96 sačuvaj oznake u škrinji.
 

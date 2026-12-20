@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, checkRoadmap, orderSeeds, cancelOrder, exhibit, advance, medalIndex, sleep } from '../src/sim.js';
+import { createState, checkRoadmap, orderSeeds, cancelOrder, exhibit, advance, medalIndex, sleep, fairBreakdown } from '../src/sim.js';
 import { ROADMAP, zl } from '../src/data.js';
 import { serialize, deserialize } from '../src/save.js';
 
@@ -100,4 +100,30 @@ test('spending survives reload, reverses refunds and marks pre-counter farms', (
   const migrated = deserialize(serialize(s)).state;
   assert.equal(migrated.totalSpent, 0);
   assert.equal(deserialize(serialize(migrated)).state.earningsBaseline, 120);
+});
+
+test('fair preview and final categories share caps independent of sprint count', () => {
+  const s = createState(7);
+  s.roadmap.box = ['carrot','egg'];
+  s.market.rep = 50;
+  s.totalEarned = zl(3000);
+  s.decor = Array(5).fill({});
+  const preview = fairBreakdown(s);
+  assert.deepEqual(preview.categories.map(c => c.max), [30,20,10,20,17,3]);
+  assert.deepEqual(preview.categories.map(c => c.points), [10,10,10,10,8.5,3]);
+  s.day = s.roadmap.fairDay;
+  checkRoadmap(s);
+  assert.equal(s.roadmap.score,52);
+  assert.equal(preview.score,s.roadmap.score);
+});
+
+test('hard fair preview reserves 100 for full credit', () => {
+  const s = createState(42,'teško');
+  s.roadmap.box = ['carrot','potato','radish','egg'];
+  s.market.rep = 100;
+  s.decor = Array(3).fill({});
+  s.totalEarned = zl(6000)-1;
+  assert.equal(fairBreakdown(s).score,99);
+  s.totalEarned++;
+  assert.equal(fairBreakdown(s).score,100);
 });
