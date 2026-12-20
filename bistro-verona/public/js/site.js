@@ -36,6 +36,8 @@
 
   // ---- availability -----------------------------------------------------
   let status = { accepting: true, reason: null };
+  let sending = false; // an order is on its way to the server
+  const canSubmit = () => !sending && status.accepting && cart.length > 0;
   const OFF_TEXT = {
     closed: 'Online narudžbe primamo od otvaranja do 30 minuta prije zatvaranja. Sada nas možete nazvati: 031 812 313.',
     paused: 'Online narudžbe su trenutno isključene. Naručite telefonom: 031 812 313.',
@@ -57,7 +59,7 @@
       el.hidden = status.accepting;
       el.textContent = status.accepting ? '' : OFF_TEXT[status.reason] || OFF_TEXT['no-kasa'];
     }
-    $('[data-submit]').disabled = !status.accepting || cart.length === 0;
+    $('[data-submit]').disabled = !canSubmit();
   }
 
   // ---- rendering --------------------------------------------------------
@@ -81,8 +83,8 @@
         </li>`;
       })
       .join('');
-    $('[data-submit]').textContent = `Pošalji narudžbu · ${eur(total())}`;
-    $('[data-submit]').disabled = !status.accepting || cart.length === 0;
+    $('[data-submit]').textContent = sending ? 'Šaljem…' : `Pošalji narudžbu · ${eur(total())}`;
+    $('[data-submit]').disabled = !canSubmit();
   }
 
   let toastTimer;
@@ -166,9 +168,9 @@
     if (data.type === 'delivery' && !data.address.trim()) return showError('Upišite adresu za dostavu (ulica i kućni broj).');
     if (!data.privacy) return showError('Potvrdite da ste pročitali obavijest o privatnosti.');
 
-    const submit = $('[data-submit]');
-    submit.disabled = true;
-    submit.textContent = 'Šaljem…';
+    if (sending) return;
+    sending = true;
+    render();
     try {
       const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       const body = await r.json().catch(() => ({}));
@@ -177,11 +179,13 @@
         cart = [];
         save();
         location.href = `/narudzba/${body.token}`;
-        return;
+        return; // stay "sending" until the page changes
       }
+      sending = false;
       showError(body.error || 'Narudžba nije poslana. Pokušajte ponovno ili nas nazovite: 031 812 313.');
       if (r.status === 409) refreshStatus();
     } catch {
+      sending = false;
       showError('Nema veze sa serverom. Provjerite internet ili nas nazovite: 031 812 313.');
     }
     render();

@@ -11,6 +11,7 @@ EnvironmentFile=/opt/bistro-verona/.env
 ExecStart=/usr/bin/node src/server.js
 Restart=always
 RestartSec=3
+TimeoutStopSec=10
 NoNewPrivileges=true
 ProtectSystem=full
 ProtectHome=true

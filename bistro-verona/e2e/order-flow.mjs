@@ -10,6 +10,8 @@ const step = (msg) => console.log(`✓ ${msg}`);
 
 async function openTill(query = '') {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.polls = [];
+  page.on('request', (r) => r.url().includes('/api/kasa/orders') && page.polls.push(new URL(r.url()).searchParams.get('sound')));
   await page.goto(`${srv.url}/kasa${query}`);
   await page.fill('input[name="password"]', srv.password);
   await page.click('button[type="submit"]');
@@ -23,6 +25,9 @@ try {
   const tillLive = await openTill();
   await tillLive.waitForSelector('.conn.live', { timeout: 5000 });
   step('till pages logged in (polling and live)');
+  await tillPoll.waitForTimeout(500);
+  assert.equal(tillPoll.polls.at(-1), '1', `till must report sound on, got ${tillPoll.polls}`);
+  step('till reports its sound is on when polling');
 
   const shop = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await shop.goto(srv.url);
@@ -37,10 +42,21 @@ try {
   await shop.fill('input[name="address"]', 'Ulica kralja Tomislava 5');
   await shop.fill('textarea[name="note"]', 'zvono ne radi');
   await shop.check('input[name="privacy"]');
+  // Honeypot must be truly hidden so autofill cannot fill it.
+  assert.equal(await shop.$eval('.hp', (el) => getComputedStyle(el).display), 'none');
+  // Slow network: while the order is being sent, a status refresh must not re-enable the button.
+  await shop.route('**/api/orders', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
   await shop.click('[data-submit]');
+  await shop.evaluate(() => document.querySelector('[data-open-cart]').click());
+  await shop.waitForTimeout(500);
+  assert.equal(await shop.isDisabled('[data-submit]'), true, 'submit re-enabled during send');
   await shop.waitForURL(/\/narudzba\//, { timeout: 5000 });
   await shop.waitForSelector('text=Narudžba je poslana');
-  step('customer sent order and sees status page');
+  await shop.unroute('**/api/orders');
+  step('customer sent order (button stayed disabled while sending) and sees status page');
 
   const t0 = Date.now();
   await tillLive.waitForSelector('.order.st-new.unseen', { timeout: 3000 });

@@ -103,14 +103,61 @@ test('hub writes SSE frames and tracks clients', () => {
   assert.equal(connected, 0);
 });
 
-test('till that only polls (no SSE) still counts as connected', async () => {
+test('till presence comes from polls with sound on, not from an open SSE socket', async () => {
   const { app, clock } = await makeApp({ kasa: false });
   const headers = await login(app);
+  const poll = (sound) => app.inject({ url: `/api/kasa/orders?sound=${sound}`, headers });
   for (let i = 0; i < 20; i++) {
     clock.now = new Date(clock.now.getTime() + 10_000);
-    await app.inject({ url: '/api/kasa/orders', headers });
+    await poll(1);
   }
   assert.equal((await app.inject('/api/status')).json().accepting, true);
-  clock.now = new Date(clock.now.getTime() + 121_000);
+  // Sound off: polls keep coming but do not count.
+  for (let i = 0; i < 13; i++) {
+    clock.now = new Date(clock.now.getTime() + 10_000);
+    await poll(0);
+  }
   assert.equal((await app.inject('/api/status')).json().reason, 'no-kasa');
+  // An open SSE connection alone (frozen tab, dead Wi-Fi) does not count either.
+  await poll(1);
+  assert.equal((await app.inject('/api/status')).json().accepting, true);
+  clock.now = new Date(clock.now.getTime() + 121_000);
+  assert.equal(typeof app.availability.kasaConnected, 'undefined');
+  assert.equal((await app.inject('/api/status')).json().reason, 'no-kasa');
+});
+
+test('poll renews the session cookie (sliding expiry)', async () => {
+  const { app } = await makeApp();
+  const headers = await login(app);
+  const r = await app.inject({ url: '/api/kasa/orders?sound=1', headers });
+  assert.match(r.headers['set-cookie'] || '', /kasa_session=kasa\./);
+});
+
+test('app.close() finishes while a till SSE client is connected', async () => {
+  const { app } = await makeApp();
+  const headers = await login(app);
+  await app.listen({ port: 0, host: '127.0.0.1' });
+  const { port } = app.server.address();
+  const http = await import('node:http');
+  await new Promise((resolve) => {
+    const req = http.get({ host: '127.0.0.1', port, path: '/api/kasa/events', headers }, (res) => {
+      res.once('data', () => resolve());
+      res.on('error', () => {});
+    });
+    req.on('error', () => {});
+  });
+  const started = Date.now();
+  await Promise.race([app.close(), new Promise((_, rej) => setTimeout(() => rej(new Error('close hung')), 3000))]);
+  assert.ok(Date.now() - started < 3000);
+});
+
+test('hub.closeAll ends every client', () => {
+  let ended = 0;
+  const raw = { writeHead() {}, write() {}, on() {}, end: () => ended++ };
+  const hub = createHub({ heartbeatMs: 0 });
+  hub.add(raw);
+  hub.add({ ...raw });
+  hub.closeAll();
+  assert.equal(ended, 2);
+  assert.equal(hub.size(), 0);
 });

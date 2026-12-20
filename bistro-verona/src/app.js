@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import Fastify from 'fastify';
 import { isOpen, openLabel } from './hours.js';
 import { validateOrder, createOrder } from './orders.js';
@@ -73,12 +74,22 @@ export async function buildApp({ db, menu, config, now = () => new Date(), logge
   });
 
   const pages = createRenderer(menu);
-  const html = (reply, body) => reply.type('text/html; charset=utf-8').send(body);
+  const html = (reply, body) => reply.header('Cache-Control', 'no-cache').type('text/html; charset=utf-8').send(body);
   app.get('/', (req, reply) => html(reply, pages.index()));
   app.get('/narudzba/:token', (req, reply) => html(reply, pages.status()));
   app.get('/privatnost', (req, reply) => html(reply, pages.privacy()));
-  app.get('/kasa', (req, reply) => reply.sendFile('kasa/index.html'));
-  await app.register(fastifyStatic, { root: `${ROOT}/public`, prefix: '/static/', maxAge: config.production ? '7d' : 0 });
+  const kasaPage = fs.readFileSync(`${ROOT}/public/kasa/index.html`, 'utf8');
+  app.get('/kasa', (req, reply) => html(reply, kasaPage));
+  // Code and pages revalidate (ETag) so a deploy reaches the till at once; media is cached for a week.
+  await app.register(fastifyStatic, {
+    root: `${ROOT}/public`,
+    prefix: '/static/',
+    cacheControl: false,
+    setHeaders(reply, file) {
+      const media = /\.(jpe?g|png|webp|svg|woff2|wav)$/.test(file);
+      reply.header('Cache-Control', media && config.production ? 'public, max-age=604800' : 'no-cache');
+    },
+  });
 
   registerKasa(app);
   return app;

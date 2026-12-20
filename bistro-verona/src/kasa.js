@@ -11,7 +11,8 @@ export function registerKasa(app) {
   const { db, config, now } = app.ctx;
   const availability = app.availability;
   const loginLimiter = createLimiter({ max: 10, windowMs: 15 * 60 * 1000, now });
-  const hub = createHub({ onConnect: () => availability.kasaConnected(), onDisconnect: () => availability.kasaDisconnected() });
+  const hub = createHub();
+  app.addHook('preClose', async () => hub.closeAll());
 
   app.events.emit = (event, data) => hub.broadcast(event, data);
   const settings = () => {
@@ -19,6 +20,12 @@ export function registerKasa(app) {
     return { manual, accepting, reason };
   };
 
+  const setSession = (reply) => {
+    const maxAge = SESSION_DAYS * 24 * 3600;
+    const value = signSession(config.sessionSecret, now().getTime() + maxAge * 1000);
+    const secure = config.production ? '; Secure' : '';
+    reply.header('Set-Cookie', `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`);
+  };
   const authed = (req) => verifySession(config.sessionSecret, readCookie(req.headers.cookie, COOKIE), now());
   const requireAuth = async (req, reply) => {
     if (!authed(req)) return reply.code(401).send({ error: 'Prijavite se.' });
@@ -27,10 +34,7 @@ export function registerKasa(app) {
   app.post('/api/kasa/login', async (req, reply) => {
     if (!loginLimiter.hit(req.ip)) return reply.code(429).send({ error: 'Previše pokušaja. Pokušajte za 15 minuta.' });
     if (!passwordMatches(config.adminPassword, req.body?.password)) return reply.code(401).send({ error: 'Kriva zaporka.' });
-    const maxAge = SESSION_DAYS * 24 * 3600;
-    const value = signSession(config.sessionSecret, now().getTime() + maxAge * 1000);
-    const secure = config.production ? '; Secure' : '';
-    reply.header('Set-Cookie', `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`);
+    setSession(reply);
     return { ok: true };
   });
 
@@ -39,8 +43,9 @@ export function registerKasa(app) {
     return { ok: true };
   });
 
-  app.get('/api/kasa/orders', { preHandler: requireAuth }, async () => {
-    availability.kasaSeen();
+  app.get('/api/kasa/orders', { preHandler: requireAuth }, async (req, reply) => {
+    availability.kasaSeen({ sound: req.query.sound === '1' });
+    setSession(reply); // sliding expiry: a till in use never gets logged out
     return { orders: db.listForKasa(now()), settings: settings() };
   });
 

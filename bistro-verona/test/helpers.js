@@ -11,7 +11,8 @@ export async function makeApp({ at = '2026-12-22T11:00:00Z', kasa = true } = {})
   const db = openDb(':memory:');
   const config = { adminPassword: 'tajna123', sessionSecret: 'x'.repeat(32), production: false };
   const app = await buildApp({ db, menu, config, now: () => clock.now });
-  if (kasa) app.availability.kasaConnected();
+  // A till with sound on is polling all the time.
+  if (kasa) app.addHook('onRequest', async () => app.availability.kasaSeen({ sound: true }));
   return { app, db, clock };
 }
 

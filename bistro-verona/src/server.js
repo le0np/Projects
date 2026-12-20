@@ -1,4 +1,4 @@
-import { loadConfig, ROOT } from './config.js';
+import { loadConfig, configProblem, ROOT } from './config.js';
 import { loadMenu } from './menu.js';
 import { openDb } from './db.js';
 import { buildApp } from './app.js';
@@ -6,8 +6,9 @@ import { buildApp } from './app.js';
 const RETENTION_MS = 90 * 24 * 3600 * 1000;
 
 const config = loadConfig();
-if (!config.adminPassword || !config.sessionSecret) {
-  console.error('ADMIN_PASSWORD i SESSION_SECRET moraju biti postavljeni (vidi .env.example).');
+const problem = configProblem(config);
+if (problem) {
+  console.error(problem);
   process.exit(1);
 }
 

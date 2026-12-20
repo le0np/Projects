@@ -25,6 +25,11 @@ export function createHub({ onConnect = () => {}, onDisconnect = () => {}, heart
       const frame = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
       for (const raw of clients) raw.write(frame);
     },
+    // Ends every open stream so the server can shut down at once.
+    closeAll() {
+      for (const raw of clients) raw.end();
+      clients.clear();
+    },
     size: () => clients.size,
   };
 }

@@ -39,17 +39,19 @@ test('order refused when paused manually', async () => {
   assert.equal((await app.inject('/api/status')).json().reason, 'paused');
 });
 
-test('order refused when no till connected for over 2 minutes', async () => {
+test('order refused when no till has polled with sound on for over 2 minutes', async () => {
   const { app, clock } = await makeApp({ kasa: false });
+  const av = app.availability;
   clock.now = new Date(clock.now.getTime() + 60_000);
   assert.equal((await post(app, '/api/orders', orderBody())).statusCode, 201); // grace after boot
   clock.now = new Date(clock.now.getTime() + 2 * 60_000);
   const res = await post(app, '/api/orders', orderBody());
   assert.equal(res.statusCode, 409);
   assert.equal((await app.inject('/api/status')).json().reason, 'no-kasa');
-  app.availability.kasaConnected();
+  av.kasaSeen({ sound: false }); // till open but muted does not count
+  assert.equal((await post(app, '/api/orders', orderBody())).statusCode, 409);
+  av.kasaSeen({ sound: true });
   assert.equal((await post(app, '/api/orders', orderBody())).statusCode, 201);
-  app.availability.kasaDisconnected();
   clock.now = new Date(clock.now.getTime() + 121_000);
   assert.equal((await post(app, '/api/orders', orderBody())).statusCode, 409);
 });
@@ -87,4 +89,16 @@ test('rate limit uses the address Apache appended, not a spoofed one', async () 
   const send = (spoof) => post(app, '/api/orders', orderBody(), { 'x-forwarded-for': `${spoof}, 203.0.113.7` });
   for (let i = 0; i < 5; i++) assert.equal((await send(`10.0.0.${i}`)).statusCode, 201);
   assert.equal((await send('10.0.0.99')).statusCode, 429);
+});
+
+test('in production JS, CSS and pages revalidate; images are cached', async () => {
+  const { app } = await makeApp();
+  app.ctx.config.production = true; // read at request time
+  const cc = async (url) => (await app.inject(url)).headers['cache-control'];
+  assert.equal(await cc('/static/js/site.js'), 'no-cache');
+  assert.equal(await cc('/static/kasa/kasa.js'), 'no-cache');
+  assert.equal(await cc('/static/css/site.css'), 'no-cache');
+  assert.equal(await cc('/kasa'), 'no-cache');
+  assert.equal(await cc('/'), 'no-cache');
+  assert.match(await cc('/static/img/kava.jpg'), /max-age=604800/);
 });

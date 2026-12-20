@@ -38,13 +38,13 @@ npm run screens -- <mapa> # slike stranice za mobitel i računalo
 **Za osoblje (`/kasa`, zaporka iz `.env`):**
 - Nova narudžba se pojavi sama, a **zvučni signal ponavlja se svakih 10 s** dok netko ne klikne na narudžbu ili je ne prihvati. Uz to stiže i obavijest sustava (Windows) te broj novih narudžbi u naslovu kartice.
 - Prihvaćanje s procjenom 15/30/45/60/90 min, odbijanje s razlogom, „Krenulo na dostavu“ ili „Spremno za preuzimanje“, „Završeno“ i ispis narudžbe.
-- Prekidač „Primamo online narudžbe“. Uz njega se online narudžbe isključuju i same: izvan radnog vremena, 30 min prije zatvaranja i kad nijedna kasa nije spojena dulje od 2 minute.
+- Prekidač „Primamo online narudžbe“. Uz njega se online narudžbe isključuju i same: izvan radnog vremena, 30 min prije zatvaranja i kad nijedna kasa **s uključenim zvukom** nije javila dulje od 2 minute (računalo ugašeno, preglednik zatvoren, nema interneta ili je zvuk isključen). Gost tada vidi telefon.
 - Upozorenje preko cijelog ekrana ako se izgubi veza sa serverom.
 
 ## Prvo pokretanje kase u bistrou
 
 1. Na računalu za kasu otvori `https://<domena>/kasa` u Chromeu ili Edgeu i prijavi se.
-2. Klikni **„Uključi zvuk i obavijesti“** i dopusti obavijesti kad preglednik pita. Preglednik ne smije pustiti zvuk prije prvog klika, pa se ovaj korak ponavlja nakon svakog ponovnog otvaranja preglednika.
+2. Klikni **„Uključi zvuk i obavijesti“** i dopusti obavijesti kad preglednik pita. Preglednik ne smije pustiti zvuk prije prvog klika, pa se ovaj korak ponavlja nakon svakog ponovnog otvaranja preglednika. **Dok zvuk nije uključen, gosti ne mogu naručiti online**, pa narudžba ne može stići na kasu koja ne zvoni.
 3. Provjeri da su zvučnici uključeni. Karticu kase ne zatvaraj, može biti u pozadini iza programa za kasu.
 4. Za probu napravi jednu narudžbu s mobitela i odbij je s razlogom „Proba“.
 
@@ -74,7 +74,7 @@ curl -s http://127.0.0.1:3000/api/status     # mora vratiti JSON
 setsebool -P httpd_can_network_connect 1      # SELinux: Apache smije na lokalni port
 cp deploy/apache-bistro-verona.conf /etc/httpd/conf.d/bistro-verona.conf   # uredi ServerName
 apachectl configtest && systemctl reload httpd
-dnf install -y certbot python3-certbot-apache
+dnf install -y mod_ssl certbot python3-certbot-apache && systemctl restart httpd
 certbot --apache -d bistroverona.hr -d www.bistroverona.hr
 
 # 5. Dnevna sigurnosna kopija baze (čuva 30 dana)
@@ -90,9 +90,11 @@ Moduli `mod_proxy` i `mod_proxy_http` na AlmaLinuxu su uključeni po zadanom (`h
 - **Node.js + Fastify + SQLite (better-sqlite3)**, bez build koraka, običan JavaScript. Jedan proces i jedna datoteka baze, pa je lako za održavanje i sigurnosnu kopiju. Vlasnik je izabrao ovaj pristup umjesto PHP-a i WordPressa (vidi [dizajn](docs/2026-12-20-design.md)).
 - **Stranica se slaže na serveru** iz `templates/` i `content/menu.json`, pa jelovnik vide i tražilice i gosti bez JavaScripta. JavaScript na stranici je samo za košaricu i status.
 - **Cijene uvijek računa server** iz `content/menu.json`. Cijene koje šalje preglednik se ne koriste.
+- **Je li kasa „tu“** server zna po tome što kasa svakih 10 s javlja da je otvorena i da joj je zvuk uključen. Sama otvorena live veza se ne računa, jer može ostati visjeti nakon pada interneta ili kad preglednik uspava karticu.
+- **JS, CSS i stranice** preglednik uvijek provjeri kod servera (ETag), pa nova verzija odmah stiže i na kasu. Slike i font čuvaju se tjedan dana.
 - **Narudžbe na kasu stižu dvama putovima istovremeno:** live vezom (Server-Sent Events, odmah) i provjerom svakih 10 s. Druga provjera je za slučaj da Apache ili mreža zadrže live vezu.
 - **Zvuk** je datoteka `public/sounds/alert.wav`: zvono pa tišina, ukupno 10 s, pušta se u petlji. Tako se ponavlja svakih 10 s i kad je kartica u pozadini (preglednici usporavaju tajmere u pozadini). Ponovno se generira s `node scripts/make-alert-sound.js`.
-- **Privatnost:** ime, mobitel, adresa i napomena brišu se automatski 90 dana nakon narudžbe. Server ne zapisuje pojedinačne zahtjeve ni IP adrese u log.
+- **Privatnost:** ime, mobitel, adresa i napomena brišu se automatski 90 dana nakon narudžbe. Aplikacija ne zapisuje pojedinačne zahtjeve u log, a priložena Apache konfiguracija bilježi pristup bez IP adresa.
 - **Zaštita:** najviše 5 narudžbi u 10 min s iste adrese, skriveno polje protiv botova, najviše 10 pokušaja prijave u 15 min, kolačić sesije HttpOnly/Secure/SameSite.
 - **Fotografije** su sa starog profila na djakovoinfo.com (vlasnik je odobrio), smanjene za web. U podnožju stoji „Fotografije: djakovoinfo.com“.
 - **Font** Playfair Display (OFL) poslužuje sam server, bez Google Fonts poziva.

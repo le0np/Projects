@@ -199,7 +199,7 @@ body.home { --dock-h: 76px; }
 .hint { color: var(--muted); font-size: .88rem; margin: 0; }
 .center { text-align: center; }
 .form-error { background: #fde8e8; color: #8b1111; border-radius: 10px; padding: .7em 1em; margin: 0; font-weight: 500; }
-.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.hp { display: none; }
 
 /* Status page */
 .status-main { padding: 2.5rem 0 4rem; }

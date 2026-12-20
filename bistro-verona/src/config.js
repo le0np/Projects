@@ -15,3 +15,17 @@ export function loadConfig(env = process.env) {
     fakeNow: env.FAKE_NOW || '',
   };
 }
+
+const EXAMPLES = ['promijeni-me', 'promijeni-me-dugi-nasumicni-niz'];
+
+// Returns a Croatian error message, or null when the config is usable.
+export function configProblem(config) {
+  if (!config.adminPassword) return 'ADMIN_PASSWORD mora biti postavljen (vidi .env.example).';
+  if (!config.sessionSecret) return 'SESSION_SECRET mora biti postavljen (vidi .env.example).';
+  if (!config.production) return null;
+  if (EXAMPLES.includes(config.adminPassword) || config.adminPassword.length < 10)
+    return 'ADMIN_PASSWORD: postavite vlastitu zaporku od barem 10 znakova.';
+  if (EXAMPLES.includes(config.sessionSecret) || config.sessionSecret.length < 32)
+    return 'SESSION_SECRET: postavite nasumičan niz od barem 32 znaka (openssl rand -hex 32).';
+  return null;
+}

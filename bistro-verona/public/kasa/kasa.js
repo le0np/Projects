@@ -9,7 +9,7 @@
   const POLL_MS = 10_000;
   const ETAS = [15, 30, 45, 60, 90];
   const STATUS = { new: 'NOVA', accepted: 'Prihvaćena', out_for_delivery: 'Na dostavi', ready: 'Spremno', done: 'Završena', rejected: 'Odbijena' };
-  const REASON = { closed: 'zatvoreno ili zadnjih 30 min', paused: 'isključeno ručno', 'no-kasa': 'kasa nije bila spojena' };
+  const REASON = { closed: 'zatvoreno ili zadnjih 30 min', paused: 'isključeno ručno', 'no-kasa': 'kasa nije spojena ili je zvuk isključen' };
   const ACTIVE = ['new', 'accepted', 'out_for_delivery', 'ready'];
 
   const orders = new Map();
@@ -76,7 +76,8 @@
 
   async function poll() {
     try {
-      const data = await api('/api/kasa/orders');
+      // The server only counts this till as present while its sound is on.
+      const data = await api(`/api/kasa/orders?sound=${soundOn ? 1 : 0}`);
       const ids = new Set(data.orders.map((o) => o.id));
       for (const id of [...orders.keys()]) if (!ids.has(id)) orders.delete(id);
       data.orders.forEach(upsert);
@@ -131,6 +132,7 @@
     b.classList.toggle('on', on);
     $('[data-gate]').hidden = on;
     syncAlert();
+    if (!$('[data-app]').hidden) poll();
   }
   async function unlock() {
     try {
@@ -278,7 +280,11 @@
     conn.className = `conn ${stale ? 'down' : live ? 'live' : 'poll'}`;
     conn.textContent = stale ? 'Nema veze sa serverom' : live ? 'Uživo' : 'Povezano (provjera svakih 10 s)';
     const banner = $('[data-banner]');
-    if (stale) {
+    if (!soundOn && !stale) {
+      banner.className = 'banner';
+      banner.textContent = 'Zvuk je isključen! Gosti ne mogu naručiti online dok ne uključite zvuk (gumb gore desno).';
+      banner.hidden = false;
+    } else if (stale) {
       banner.className = 'banner';
       banner.textContent = 'Nema veze sa serverom! Provjerite internet. Nove narudžbe se možda ne vide.';
       banner.hidden = false;
