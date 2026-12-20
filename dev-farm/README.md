@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v80 igriva)
+**Status:** 🚧 u izradi (v81 igriva)
 
 **[Pauza](docs/pause/pause.png).** Na karti klikni ⏸ uz sat ili pritisni razmaknicu. Radi i `Pause` ako ta tipka nema drugu dodjelu. Tipku možeš promijeniti u Postavke → Alatna traka i tipke. Za vrijeme pauze pregledaj torbu, mobitel i nacrte na radnom stolu. Esc zatvara prozor, a Nastavi ili ista tipka vraća te u igru. Sat i brojač vremena igranja stoje čak i uz uključen rad u pozadini. Nakon učitavanja igra teče.
 
@@ -112,6 +112,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 - **Kuća:** spavanje (od 18 h) završava dan, vraća svu energiju i **sprema igru**. Ranije se ne može, inače bi se spavanjem preskakali dani rasta. Kava (1 zl 50 sr) daje 35 energije i još 2 po razini obnove. Tko ostane budan do 02 h, zaspi na nogama i budi se s pola energije.
 - **Energija:** svaki posao troši energiju (sadnja 2, zalijevanje, gnojenje i berba po 1). Hodanje je besplatno.
 - **Voda:** na početku samo **ribnjak** puni kantu (12 zalijevanja; velika kanta 30, nadogradnjama 50 i 80). **Bunara nema:** kod kuće je gradilište. Na radnom stolu se skicira plan, a onda farmer ode na gradilište i zida (nekoliko sekundi, 150 zl, 12 kamena, 6 drva i 30 energije; plaća se tek kad je gotovo, a ako farmer ode, zidanje stane). Kad je sazidan, voda je blizu polja i postaje izvor za **navodnjavanje** (vidi gore). Nadogradnja bunara **Slavina uz polje** (60 zl, 3 željeza, 2 plastike) stavi slavinu na južnu ogradu prvog polja: kanta se puni ondje, i kod skupnog zalijevanja.
+- **Paneli zgrada i torba** pomiču se zasebno. Naslov i gumb za zatvaranje ostaju pri vrhu. [Primjeri prikaza](docs/panels/).
 - **Škrinja** (24 mjesta) za višak. Torba ima samo 8 mjesta. Plodovi u škrinji polako gube kvalitetu (svako jutro 40 % šanse da hrpa padne za klasu); **hladnjača** s radnog stola (350 zl, 6 željeza, 4 plastike) to zaustavlja i škrinja postane plava. Police u hladnjači (nadogradnja) daju 36 pa 48 mjesta.
 - **Kiša i prognoza:** otprilike svaki peti dan pada kiša i ujutro zalije sve posađeno (i ono što se posadi tog dana), kao ručno zalijevanje. Po kiši dolazi manje kupaca. Prognoza za sutra stiže svako jutro na mobitel i piše na papiriću sa satom (☀️/🌧️). Uz sat je i dan u tjednu.
 - **Malč:** malčirana zemlja ostaje vlažna dva dana, pa je dovoljno zalijevati svaki drugi dan. Radi se na radnom stolu (2 drva → 10 doza) ili naručuje (3 zl za 10 doza); stavlja se alatom 6 ili ▾ na sve parcele i ostaje do berbe. Nadogradnje: **Drobilica** (2 drva → 20 doza) i **Kora** (zemlja vlažna 3 dana; vrijedi za parcele malčirane nakon nadogradnje).

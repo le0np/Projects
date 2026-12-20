@@ -615,7 +615,13 @@ v79 (#92) Količine iz škrinje i s polja dijele se bez dvostrukog brojanja po r
 
 v80 (#93) Roadmap i sajam koriste isti izračun. Svaka kategorija ima kratku uputu, osvojene bodove i maksimum. Plodovi i popunjenost sanduka zasebno se boduju. Zbroj koristi punu preciznost. Formula, težine i pragovi medalja ostaju isti.
 
+## Bočni paneli i sajam 20. prosinca 2026.
+
+v81 (#96) Panel zgrade i torba imaju odvojeno pomicanje i stalno vidljive naslove. Otvaranje druge zgrade vraća sadržaj na početak. Dijele papir, drvene rubove, gumbe i žute obavijesti s prozorima sajma, dnevnika, postavki i kreatora. Mobitel zadržava tamni ekran, kuća svoj drveni interijer i radni stol plave nacrte.
+
 ## Zadnja automatizirana provjera
+
+v81 · 218 testova prošlo. [Usporedbe i kontrast](docs/panels/) za pet panela na 1400 i 1024 px danju i noću. Chromium bez JS grešaka. Pri prijelazu kroz noć prirodnim tijekom i premotavanjem kalendar i sajam pokazuju 60. dan. Stara snimka iz #93 izravno je mijenjala dan bez osvježavanja kalendara.
 
 v80 · 218 testova prošlo, uključujući granicu za zlato na Teškom. [Snimke](docs/fair-score/) iz Chromiuma bez JS grešaka. Procjena i rezultat za isto probno stanje iznose 49/100. Na 1024 i 1400 px svih šest kategorija i gumb za nastavak stanu u prozor sajma.
 
@@ -718,6 +724,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Na niskim prozorima sadržaj tržnice i torbe može zahtijevati zasebno pomicanje.
+
 Prikaz pojedinačnih bodova koristi najviše dvije decimale. Puni broj bodova prikazuje se tek kad je dosegnuta granica.
 
 #92 Procjena pretpostavlja svakodnevno zalijevanje i sadašnje gnojivo. Štetnici, oprašivanje i promjene kvalitete mogu promijeniti rezultat.
@@ -819,7 +827,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-Slijedi #96. Cijene i bodovanje ostaju isti.
+Nakon #96 provjeri nove PM zadatke za dev-farm.
 
 
 Provjeriti dojam zvuka tijekom dulje igre. Pričekati PM odabir sljedećeg zadatka.
@@ -844,6 +852,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#96 Zajednički stilovi u panels.css učitavaju se nakon house.css. Oznake rezerviranih zaliha ostaju u škrinji.
 
 #93 fairBreakdown u sim.js računa bodove za scoreCard u road-ui.js. Nema promjene spremanja.
 
