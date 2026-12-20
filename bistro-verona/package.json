@@ -1,0 +1,13 @@
+{
+  "name": "bistro-verona",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bistro Verona Đakovo: website with online ordering",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "node e2e/order-flow.mjs"
+  }
+}
