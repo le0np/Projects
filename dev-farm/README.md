@@ -2,7 +2,7 @@
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.
 
-**Status:** 🚧 u izradi (v79 igriva)
+**Status:** 🚧 u izradi (v80 igriva)
 
 **[Pauza](docs/pause/pause.png).** Na karti klikni ⏸ uz sat ili pritisni razmaknicu. Radi i `Pause` ako ta tipka nema drugu dodjelu. Tipku možeš promijeniti u Postavke → Alatna traka i tipke. Za vrijeme pauze pregledaj torbu, mobitel i nacrte na radnom stolu. Esc zatvara prozor, a Nastavi ili ista tipka vraća te u igru. Sat i brojač vremena igranja stoje čak i uz uključen rad u pozadini. Nakon učitavanja igra teče.
 
@@ -50,7 +50,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 
 **Sljedeći korak.** Nakon tri dana bez završenog koraka aktivnog sprinta mobitel daje jedan savjet na dan. Gumb vodi do nacrta, lokacije ili odgovarajuće kartice. Odaberi **Kasnije** za skrivanje do sutra.
 
-**Roadmap i sajam.** Na mobitelu prati pet sprintova. Od prvog dana možeš u Sajamski sanduk trajno izdvojiti po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja. Ujutro 60. dana automatski ideš na Seoski sajam. Na starijim farmama do sajma ostaje barem 20 dana. Na sajmu tvoj farmer izlaže sadržaj sanduka pred žirijem. Nakon dodjele medalje ili vrpce odaberi „Nastavi igrati“ za povratak kući. Odličje ostaje na kući i u Roadmapu (🗺️). Potrošnja uključuje kupnje i dnevnice umanjene za povrate. Na starim farmama potrošnja i omjer zarade i potrošnje prate se od nadogradnje na v55. U Postavkama otvori Playtest log za izvoz vremena i ciljeva u JSON.
+**Roadmap i sajam.** Na mobitelu prati pet sprintova. Roadmap prikazuje procjenu bodova po kategorijama, a sajam konačan rezultat. Plodovi donose do 30 bodova, popunjenost sanduka 20, jaja ili med 10, ugled 20, zarada 17 i izgled farme 3. Broj završenih sprintova ne ulazi u zbroj. Od prvog dana možeš u Sajamski sanduk trajno izdvojiti po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja. Ujutro 60. dana automatski ideš na Seoski sajam. Na starijim farmama do sajma ostaje barem 20 dana. Na sajmu tvoj farmer izlaže sadržaj sanduka pred žirijem. Nakon dodjele medalje ili vrpce odaberi „Nastavi igrati“ za povratak kući. Odličje ostaje na kući i u Roadmapu (🗺️). Potrošnja uključuje kupnje i dnevnice umanjene za povrate. Na starim farmama potrošnja i omjer zarade i potrošnje prate se od nadogradnje na v55. U Postavkama otvori Playtest log za izvoz vremena i ciljeva u JSON.
 
 
 - **Kretanje:** klikni bilo gdje na mapi i farmer ode tamo najkraćim putem. Klik na zgradu ili parcelu znači „idi tamo i napravi nešto“.

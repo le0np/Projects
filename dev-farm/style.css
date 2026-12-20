@@ -620,3 +620,17 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .web-stock, .web-key { display:block; margin:4px 0; color:#b1e4a1; line-height:1.4; }
 .web-key { grid-column:1/-1; font-size:12px; }
 .web-reserved { position:absolute; bottom:1px; left:1px; font-size:13px; background:#362512; border-radius:3px; }
+
+.fair-card { display:grid; gap:5px; text-align:left; line-height:1.3; font-size:13px; }
+.fair-card h3, .fair-card > small { grid-column:1/-1; margin:5px 0; }
+.fair-row { display:grid; grid-template-columns:1fr auto; gap:3px 6px; padding:7px; background:#162021; border-left:3px solid #82a96f; }
+.fair-row strong { color:#ffd477; }
+.fair-row small { grid-column:1/-1; color:#e5eddd; font-size:12px; }
+#road-dialog[data-fair]:not(.travelling) { max-height:92vh; overflow:auto; }
+#road-dialog[data-fair] p { font-size:12px; margin:6px 0; }
+@media (min-width:550px) {
+  #road-dialog .fair-card { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #road-dialog[data-fair] canvas { width:65%; }
+}
+#phone-road .fair-card { gap:3px; line-height:1.2; }
+#phone-road .fair-row { padding:4px 6px; }
