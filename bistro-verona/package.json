@@ -5,13 +5,14 @@
   "type": "module",
   "description": "Bistro Verona Đakovo: website with online ordering",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.9"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "test": "node --test test/*.test.js",
     "e2e": "node e2e/order-flow.mjs",
-    "screens": "node e2e/screens.mjs"
+    "screens": "node e2e/screens.mjs",
+    "backup": "node --env-file-if-exists=.env scripts/backup.js"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

@@ -33,7 +33,7 @@ export function publicOrder(o) {
 }
 
 export async function buildApp({ db, menu, config, now = () => new Date(), logger = false }) {
-  const app = Fastify({ logger, trustProxy: true, bodyLimit: 64 * 1024 });
+  const app = Fastify({ logger, trustProxy: 'loopback', bodyLimit: 64 * 1024, disableRequestLogging: true });
   const availability = createAvailability({ db, now });
   const orderLimiter = createLimiter({ max: 5, windowMs: 10 * 60 * 1000, now });
   const events = { emit: () => {} }; // replaced by the till hub when present

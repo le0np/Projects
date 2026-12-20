@@ -81,3 +81,10 @@ test('unknown token 404', async () => {
   const { app } = await makeApp();
   assert.equal((await app.inject('/api/orders/nope')).statusCode, 404);
 });
+
+test('rate limit uses the address Apache appended, not a spoofed one', async () => {
+  const { app } = await makeApp();
+  const send = (spoof) => post(app, '/api/orders', orderBody(), { 'x-forwarded-for': `${spoof}, 203.0.113.7` });
+  for (let i = 0; i < 5; i++) assert.equal((await send(`10.0.0.${i}`)).statusCode, 201);
+  assert.equal((await send('10.0.0.99')).statusCode, 429);
+});

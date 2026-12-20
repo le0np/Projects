@@ -7,6 +7,7 @@ Radionica za projekte: ja zamislim ideju, Claude je napravi. Svaki projekt živi
 | Projekt | Opis | Tehnologije | Status |
 | ------- | ---- | ----------- | ------ |
 | [assassuto](assassuto) | Project Fourfold: third-person fantasy akcijski RPG u browseru, četiri elementalne regije, Echo duh čuvar, likovi iz Tripa | TypeScript, Three.js, Vite, Tripo API | 🚧 u izradi (faza 4/8 + proširenje borbe) |
+| [bistro-verona](bistro-verona) | Web stranica Bistro Verona (Đakovo): telefon na prvom mjestu, jelovnik, online narudžbe koje stižu na kasu uz zvučni signal | Node.js, Fastify, SQLite, HTML/CSS/JS | 🚧 u izradi (radi lokalno, čeka objavu na VPS) |
 | [bjj-fighter](bjj-fighter) | No-gi BJJ karijera u browseru: potezi se uče na timer, borbe protiv AI-a s usporenim kritičnim trenucima i 5 opcija | HTML, CSS, JavaScript (Canvas 2D) | 🚧 u izradi (testna verzija) |
 | [dev-farm](dev-farm) | 2D farma za browser: farmer, kvaliteta uroda, štand, tržnica u gradu, izumi i navodnjavanje | HTML, CSS, JavaScript | 🚧 u izradi |
 | [life-simulation](life-simulation) | Kratka igra života u browseru: jedan život u 6 poglavlja (san, mana, posao, stalni likovi, tajne); stari multiplayer grad u stvarnom vremenu je skriven | TypeScript, React, Fastify, Socket.IO, PostgreSQL | 🚧 u izradi (Sprint 5a: nova jezgra, čeka test) |
@@ -23,6 +24,7 @@ Statusi: 💡 ideja · 🚧 u izradi · ✅ gotovo · 🧊 pauzirano
 ├── IDEJE.md             # ideje koje čekaju na red
 ├── _template/           # predlošci README.md i PROGRESS.md za novi projekt
 ├── assassuto/           # Project Fourfold
+├── bistro-verona/       # web stranica i online narudžbe za Bistro Verona
 ├── bjj-fighter/
 ├── dev-farm/            # jedan projekt = jedna mapa
 ├── life-simulation/
