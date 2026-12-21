@@ -18,7 +18,7 @@ import {
   buildOnline, packOrder, goToPost, channelById, TOOL_JOB, tilesBetween, dragTargets, startJobOn, sortSlots, dropItem, setFertTier, renamePet, hirePacker, buyPlot, costNeeds,
 } from './sim.js';
 import { ONLINE } from './data.js';
-import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS } from './data.js';
+import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS, QUARRY } from './data.js';
 import { SAVE_KEY, OLDER_KEYS, PREVIOUS_KEY, readBackup, replaceFarm, serialize, deserialize } from './save.js';
 import { jobTargets } from './sim.js';
 import { HOUSE_SEEDS } from './data.js';
@@ -159,8 +159,9 @@ function farmerSays(e) {
     case 'noaxe': return 'Nemam sjekiru. Naručit ću je na mobitelu (Dostava → Alati).';
     case 'notree': return 'Tu nema stabla.';
     case 'chopped': return 'Za danas je dosta sječe ovog stabla. Sutra opet, ili drugo stablo.';
-    case 'nohammer': return e.what ? 'Za gradnju mi treba čekić (Dostava → Alati).' : 'Za kamen mi treba čekić (Dostava → Alati).';
-    case 'quarrydone': return `Za danas je dosta kamena (${e.daily}). Sutra opet.`;
+    case 'nohammer': return 'Za gradnju mi treba čekić (Dostava → Alati).';
+    case 'nopickaxe': return 'Za kamen mi treba kramp (Dostava → Alati).';
+    case 'quarrydone': return `Za danas je dosta kamena (${e.daily ?? QUARRY.daily}). Sutra opet.`;
     case 'havetool': return 'Taj alat već imam (ili je naručen).';
     case 'norod': return 'Nemam pecaljku. Napravit ću je na radnom stolu od 2 drva (📖 Priručnik → Pecanje).';
     case 'nostall': return 'Prvo moram zakupiti klupu na tržnici.';
@@ -214,6 +215,9 @@ function warnOnce(key, text) {
   ui.notify(text, 'err');
 }
 let jobTally = null; // quality counts while "harvest all" runs
+let gathered = 0; // wood or stone brought in while a chop or quarry series runs
+// Croatian plural: 1 stablo, 2–4 stabla, 5+ stabala (11–14 count as many)
+const trees = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'stablo' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'stabla' : 'stabala');
 
 const tallyText = (t) => [5, 4, 3, 2, 1].filter((k) => t[k]).map((k) => `${stars(k)} ${t[k]} kg`).join(', ');
 
@@ -447,7 +451,10 @@ function report(events) {
         break;
       case 'jobstart':
         jobTally = e.kind === 'harvest' || e.kind === 'series' ? {} : null;
+        gathered = 0;
         ui.say({
+          chop: `Idem sjeći drva: ${e.total} ${trees(e.total)}, dok ima snage i mjesta u torbi.`,
+          quarry: `Idem razbijati kamen, do ${e.total * QUARRY.stone} komada.`,
           plant: `Idem sijati: ${e.total} ${plots(e.total)}.`,
           water: `Idem zalijevati: ${e.total} ${plots(e.total)}.`,
           fertilize: `Idem gnojiti: ${e.total} ${plots(e.total)}.`,
@@ -457,18 +464,21 @@ function report(events) {
         break;
       case 'jobcancel':
         jobTally = null;
-        ui.say(`Dobro, prekidam ${{ plant: 'sadnju', harvest: 'berbu', water: 'zalijevanje', fertilize: 'gnojenje', mulch: 'malčiranje', series: 'seriju' }[e.kind]}.`);
+        ui.say(`Dobro, prekidam ${{ chop: 'sječu', quarry: 'kamenolom', plant: 'sadnju', harvest: 'berbu', water: 'zalijevanje', fertilize: 'gnojenje', mulch: 'malčiranje', series: 'seriju' }[e.kind]}.`);
         break;
       case 'jobend': {
         const cleared = jobTally?.cleared ?? 0;
         const picked = e.done - cleared;
-        const what = e.kind === 'series' ? `Serija na ${e.done} ${plots(e.done)}`
+        const what = e.kind === 'chop' ? `Sječa: ${e.done} ${trees(e.done)} (+${gathered} drva)`
+          : e.kind === 'quarry' ? `Kamenolom: +${gathered} kamena`
+          : e.kind === 'series' ? `Serija na ${e.done} ${plots(e.done)}`
           : e.kind === 'harvest' && cleared ? `Ubrano ${picked}, očišćeno trulih ${cleared}`
             : `${{ plant: 'Posađeno', harvest: 'Ubrano', water: 'Zaliveno', fertilize: 'Pognojeno', mulch: 'Malčirano' }[e.kind]} ${e.done}`;
         const tally = jobTally ? tallyText(jobTally) : '';
         const detail = tally ? ` (${tally})` : '';
         jobTally = null;
-        if (e.reason) ui.say(`${farmerSays(e)} ${what} od ${e.total}${detail}.`, 'sad');
+        if (e.reason && (e.kind === 'chop' || e.kind === 'quarry')) ui.say(`${farmerSays(e)} ${what}.`, e.reason === 'quarrydone' ? 'happy' : 'sad');
+        else if (e.reason) ui.say(`${farmerSays(e)} ${what} od ${e.total}${detail}.`, 'sad');
         else ui.say(`Gotovo! ${what}${detail}.`, 'happy');
         break;
       }
@@ -496,14 +506,16 @@ function report(events) {
         ui.notify(`📦 Novo u katalogu dostave: ${cropById[e.crop].name}.`, 'ok');
         break;
       case 'chopped':
+        gathered += e.n;
         ui.say(`+${e.n} drva.`, 'happy');
         break;
       case 'quarried':
+        gathered += e.n;
         ui.say(`+${e.n} kamena. Danas još ${e.left}.`, 'happy');
         break;
       case 'delivered':
         if (shopItemById[e.item]?.cosmetic) ui.notify("🏡 Stiglo na kuću · " + shopItemById[e.item].name, "ok");
-        else if (e.tool) ui.notify(`📦 Stigao je alat: ${shopItemById[e.item].name}.${e.item === 'axe' ? ' Sjekira je alat 7: klik na stablo u šumi daje drva.' : ' Čekićem se gradi i razbija kamen u kamenolomu na jugu.'}`, 'ok');
+        else if (e.tool) ui.notify(`📦 Stigao je alat: ${shopItemById[e.item].name}.${e.item === 'axe' ? ' Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva dok ima snage.' : e.item === 'pickaxe' ? ' Krampom se razbija kamen u kamenolomu na jugu.' : ' Čekićem se grade bunar, kokošinjac i obnova kuće.'}`, 'ok');
         else if (e.item === 'hen') mapNote('coop', `🐔 Stiglo kokoši: ${e.n}`, 'ok');
         else mapNote('chest', e.item ? `📦 ${shopItemById[e.item].name} · ${e.n} ${shopItemById[e.item].unit}` : `📦 Sjeme: ${name(e.crop)} × ${e.n}`, 'ok');
         break;

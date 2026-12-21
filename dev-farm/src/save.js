@@ -95,6 +95,8 @@ export function deserialize(raw) {
   s.energy = num(d.energy, 0, MAX_ENERGY, MAX_ENERGY);
   if (TOOLS.includes(d.tool)) s.tool = d.tool;
   for (const k of Object.keys(s.upgrades)) s.upgrades[k] = d.upgrades?.[k] === true;
+  // the quarry took the hammer before the pickaxe existed: whoever owns a hammer gets the pickaxe too
+  if (d.upgrades?.hammer === true && d.upgrades.pickaxe === undefined) s.upgrades.pickaxe = true;
   if (cropById[d.seed]) s.seed = d.seed;
   s.fertTier = int(d.fertTier, 0, 3, 0);
   // trees cut and stone broken today (so a reload does not give the day's wood twice)

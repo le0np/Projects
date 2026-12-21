@@ -115,7 +115,7 @@ export const MATERIALS = {
 // Where each material is found, shown on the workbench next to what is missing.
 export const MATERIAL_SOURCE = {
   wood: 'grane uz rub šume ili sjekirom u šumi',
-  stone: 'kamenje uz rub šume, kamenolom (čekić) ili Dostava',
+  stone: 'kamenje uz rub šume, kamenolom (kramp) ili Dostava',
   iron: 'Dostava ili odbačeni dijelovi u šumi',
   plastic: 'Dostava ili odbačeni dijelovi u šumi',
   nails: 'Dostava',
@@ -123,10 +123,11 @@ export const MATERIAL_SOURCE = {
 };
 
 // Tools bought once on the phone (Dostava → Alati), owned for good. The axe cuts wood from the trees in
-// the woods (tool 7); the hammer breaks stone at the quarry and is needed for every building.
+// the woods (tool 7); the pickaxe breaks stone at the quarry; the hammer is needed for every building.
 export const HAND_TOOLS = {
   axe: { name: 'Sjekira' }, // prices are in SHOP_ITEMS
   hammer: { name: 'Čekić' },
+  pickaxe: { name: 'Kramp' },
 };
 // Cutting wood: a tree gives wood once a day. The quarry at the south edge gives stone, up to `daily` a day.
 // (how long each takes is in WORK_SECONDS)
@@ -153,9 +154,10 @@ export const SHOP_ITEMS = [
   { id: 'nails', name: 'Čavli', n: 20, unit: 'kom', price: 3 },
   { id: 'paint', name: 'Boja (kanta)', n: 1, unit: 'kom', price: 6 },
   { id: 'stone', name: 'Kamen (vreća)', n: 10, unit: 'kom', price: 6 },
-  // tools: owned once delivered (s.upgrades.axe / hammer), not things in the bag
+  // tools: owned once delivered (s.upgrades.axe / hammer / pickaxe), not things in the bag
   { id: 'axe', name: 'Sjekira', n: 1, unit: 'kom', price: 12, tool: true },
   { id: 'hammer', name: 'Čekić', n: 1, unit: 'kom', price: 8, tool: true },
+  { id: 'pickaxe', name: 'Kramp', n: 1, unit: 'kom', price: 10, tool: true },
 ];
 // decorations are in the catalogue too (Dostava → Uređenje); DECOR is declared further down
 export const decorShopItems = (decor) => Object.entries(decor).map(([k, d]) => ({ id: `deco:${k}`, name: d.name, n: d.n, unit: 'kom', price: d.price, decor: true }));
@@ -251,7 +253,7 @@ export const PESTS = {
 };
 
 // A dog or a cat from the shelter follows the farmer around. A pat once a day gives energy.
-export const DOG = { days: 3, limits: [2, 3], mushroomEvery: 7, treatTier: 1 };
+export const DOG = { days: 3, limits: [2, 3], mushroomEvery: 7 }; // a treat: an egg or 1 kg of any crop, any quality
 export const PETS = { dog: { name: 'Šarko', species: 'pas' }, cat: { name: 'Maca', species: 'mačka' }, adopt: 5, pat: 5 };
 export const PET_NAME_MAX = 16; // letters in a pet's name, chosen by the player
 

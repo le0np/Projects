@@ -1433,7 +1433,7 @@ export function createUI(cb) {
     els.badge.hidden = !ui.unread;
     if (ui.phoneTab !== 'shop') return;
     const pump = pumpStatus(s);
-    const sig = JSON.stringify(['shop', s.upgrades, s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, s.day, dogTreat(s), ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer]);
+    const sig = JSON.stringify(['shop', s.upgrades, s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, s.day, dogTreat(s), ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer, s.upgrades.pickaxe]);
     renderIfChanged(els.shopTab, sig, () => {
       const out = [];
       // Like a web shop: every row has its price and a "− count +" stepper. The count is how many
@@ -1481,7 +1481,7 @@ export function createUI(cb) {
         for (const id of ids) out.push(shopRow(shopItemById[id]));
       };
       group('Vrt', ['fertilizer', 'mulch', 'jar']);
-      group('Alati', ['axe', 'hammer']);
+      group('Alati', ['axe', 'pickaxe', 'hammer']);
       group('Građevinski materijal', ['nails', 'paint', 'stone']);
       group('Materijal za strojeve', ['iron', 'plastic']);
       group('Navodnjavanje', ['pump', 'hose', 'sprinkler']);
@@ -1522,13 +1522,13 @@ export function createUI(cb) {
           const today = s.pet.trainedDay === s.day;
           const treat = dogTreat(s);
           const snack = !treat ? 'poslasticu' : parseItem(treat).crop === 'egg' ? 'jaje' :
-            '1 kg ' + cropById[parseItem(treat).crop].gen + ' ★';
+            '1 kg ' + cropById[parseItem(treat).crop].gen + ' ' + stars(parseItem(treat).tier);
           const progress = done ? 'završena' : (s.pet.lessons % DOG.days) + '/' + DOG.days;
           out.push(el('strong', 'small', 'Dresura ' + progress + ' · razina ' + level + '/' + DOG.limits.length));
           if (level) out.push(el('p', 'small', 'Ujutro donosi do ' + DOG.limits[level-1] + ' komada u škrinju.'));
           if (!done) {
             out.push(el('p', 'small', today ? 'Danas ste već vježbali. Nastavite sutra.' :
-              'Jednom dnevno pomazi psa i daj mu jaje ili 1 kg usjeva ★ iz torbe.'));
+              'Jednom dnevno pomazi psa i daj mu jaje ili 1 kg usjeva iz torbe, bilo koje kvalitete.'));
             out.push(button('Dresura · pomazi i daj ' + snack,
               cb.onTrainDog, { disabled: today || !treat }));
           }
@@ -1732,11 +1732,11 @@ export function createUI(cb) {
       } else if (dc && dc.kind !== 'path') {
         text = `${DECOR[dc.kind].name}. Ukloniti se može na mobitelu (Dostava → Uređenje → Ukloni).`;
       } else if (obj === 'quarry') {
-        text = s.upgrades.hammer ? `Kamenolom: klik i farmer čekićem razbije ${QUARRY.stone} kamena (${adjusted(s, 'energy', QUARRY.energy)} ⚡). Danas još ${QUARRY.daily - quarryToday(s)}.`
-          : 'Kamenolom. Za kamen treba čekić (Dostava → Alati).';
+        text = s.upgrades.pickaxe ? `Kamenolom: klik i farmer krampom razbija kamen, ${QUARRY.stone} po udarcu (${adjusted(s, 'energy', QUARRY.energy)} ⚡), dok ima snage. Danas još ${QUARRY.daily - quarryToday(s)}.`
+          : 'Kamenolom. Za kamen treba kramp (Dostava → Alati).';
       } else if (s.tool === 'axe' && charAt(x, y) === 't') {
         const why = chopProblem(s, x, y);
-        text = why === 'chopped' ? 'Ovo stablo je danas već sječeno. Sutra opet.' : `Stablo: klik i farmer siječe drva (+${CHOP.wood} drva, ${adjusted(s, 'energy', CHOP.energy)} ⚡).`;
+        text = why === 'chopped' ? 'Ovo stablo je danas već sječeno. Sutra opet.' : `Stablo: klik i farmer siječe redom najbliža stabla (+${CHOP.wood} drva i ${adjusted(s, 'energy', CHOP.energy)} ⚡ po stablu) dok ima snage i mjesta u torbi.`;
       } else if (fo) {
         text = `U šumi: ${forageById[fo.type].name}. Klik: farmer ode ubrati.`;
       } else if (f) {

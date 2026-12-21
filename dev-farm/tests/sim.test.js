@@ -2646,12 +2646,13 @@ test('axe: a tree in the woods gives wood once a day', () => {
   let r = walkTo(s, tx, ty);
   assert.equal(r.events.find((e) => e.type === 'fail')?.reason, 'noaxe');
   s.upgrades.axe = true;
-  const energy = s.energy;
+  s.energy = CHOP.energy + 1; // enough for one tree only: no series
   r = walkTo(s, tx, ty);
-  advance(s, 4);
+  assert.ok(!r.events.some((e) => e.type === 'jobstart'));
   assert.equal(matCount(s, 'wood'), CHOP.wood);
-  assert.equal(s.energy, energy - CHOP.energy);
+  assert.equal(s.energy, 1);
   assert.equal(chopProblem(s, tx, ty), 'chopped', 'once a day');
+  s.energy = MAX_ENERGY;
   const ev = walkTo(s, tx, ty).events;
   assert.equal(ev.find((e) => e.type === 'fail')?.reason, 'chopped');
   nextDay(s);
@@ -2661,24 +2662,63 @@ test('axe: a tree in the woods gives wood once a day', () => {
   assert.equal(command(s, tx, ty).ok, false);
 });
 
-test('quarry: the hammer breaks stone, up to a limit a day', () => {
+test('axe: one click cuts the nearest trees in a row while there is energy', () => {
   const s = newFarm();
-  assert.equal(quarryProblem(s), 'nohammer');
+  s.upgrades.axe = true;
+  s.tool = 'axe';
+  s.energy = CHOP.energy * 4 + 2;
+  const { r, events } = walkTo(s, 3, 4);
+  assert.ok(r.ok);
+  assert.deepEqual(events.find((e) => e.type === 'jobstart'), { type: 'jobstart', kind: 'chop', total: 4 });
+  assert.equal(matCount(s, 'wood'), CHOP.wood * 4);
+  assert.equal(events.filter((e) => e.type === 'chopped').length, 4);
+  assert.equal(new Set(events.filter((e) => e.type === 'chopped').map((e) => `${e.x},${e.y}`)).size, 4, 'four different trees');
+  assert.equal(s.chopped[idx(3, 4)], s.day, 'the clicked tree first');
+  assert.ok(events.some((e) => e.type === 'jobend' && e.kind === 'chop' && e.done === 4));
+  assert.equal(s.farmer.job, null);
+  // a click elsewhere stops the series
+  const t = newFarm();
+  t.upgrades.axe = true;
+  t.tool = 'axe';
+  const ev = [];
+  command(t, 3, 4, 'auto', ev);
+  assert.equal(t.farmer.job?.kind, 'chop');
+  command(t, HOUSE_DOOR[0], HOUSE_DOOR[1], 'auto', ev);
+  assert.equal(t.farmer.job, null);
+  assert.ok(ev.some((e) => e.type === 'jobcancel' && e.kind === 'chop'));
+});
+
+test('quarry: the pickaxe breaks stone in a row, up to a limit a day', () => {
+  const s = newFarm();
+  assert.equal(quarryProblem(s), 'nopickaxe');
   s.upgrades.hammer = true;
+  assert.equal(quarryProblem(s), 'nopickaxe', 'the hammer is for building');
+  s.upgrades.pickaxe = true;
   s.energy = MAX_ENERGY;
-  let stone = 0;
-  for (let k = 0; k < 10; k++) {
-    walkTo(s, 21, 28);
-    advance(s, 4);
-    s.energy = MAX_ENERGY;
-  }
-  stone = matCount(s, 'stone');
-  assert.equal(stone, QUARRY.daily, 'no more than the daily limit');
+  const { events } = walkTo(s, 21, 28);
+  assert.deepEqual(events.find((e) => e.type === 'jobstart'), { type: 'jobstart', kind: 'quarry', total: QUARRY.daily / QUARRY.stone });
+  assert.equal(matCount(s, 'stone'), QUARRY.daily, 'one click, the whole day\'s stone');
   assert.equal(quarryToday(s), QUARRY.daily);
   assert.equal(quarryProblem(s), 'quarrydone');
+  assert.equal(walkTo(s, 21, 28).events.find((e) => e.type === 'fail')?.reason, 'quarrydone');
   nextDay(s);
   assert.equal(quarryToday(s), 0);
   assert.equal(deserialize(serialize(s)).state.quarry.day, s.quarry.day);
+  // tired halfway: stops with what it has
+  s.energy = QUARRY.energy * 2 + 1;
+  const tired = walkTo(s, 21, 28).events;
+  assert.equal(matCount(s, 'stone'), QUARRY.daily + 2 * QUARRY.stone);
+  assert.ok(tired.some((e) => e.type === 'jobend' && e.kind === 'quarry' && e.done === 2));
+});
+
+test('save: an old farm with the hammer gets the pickaxe too', () => {
+  const s = newFarm();
+  s.upgrades.hammer = true;
+  const d = JSON.parse(serialize(s));
+  delete d.upgrades.pickaxe;
+  assert.ok(deserialize(JSON.stringify(d)).state.upgrades.pickaxe);
+  d.upgrades.hammer = false;
+  assert.ok(!deserialize(JSON.stringify(d)).state.upgrades.pickaxe);
 });
 
 test('buildings need the hammer; wooden decorations are made at the workbench', () => {

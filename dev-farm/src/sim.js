@@ -87,7 +87,7 @@ function baseState(seed, difficulty) {
     gigs: { offers: [], active: null, done: 0 },
     upgrades: {
       ...Object.fromEntries([...RENOVATIONS, ...RENOVATIONS.map(id => BUILDINGS[id].plan), ...HOUSE_EXTRAS.map(it => it.id)].map(id => [id, false])),
-      wellPlan: false, well: false, pump: false, coopPlan: false, bigCan: false, drone: false, replant: false, ads: false, field2: false, rod: false, coldroom: false, axe: false, hammer: false },
+      wellPlan: false, well: false, pump: false, coopPlan: false, bigCan: false, drone: false, replant: false, ads: false, field2: false, rod: false, coldroom: false, axe: false, hammer: false, pickaxe: false },
     chopped: {}, // tree tile → the day it was last cut (a tree gives wood once a day)
     quarry: { day: 0, n: 0 }, // stone broken at the quarry today
     weather: 'sun', // today: 'sun' or 'rain'
@@ -464,8 +464,73 @@ export function command(s, x, y, mode = 'auto', events = [], itemId = null) {
   if (f.x !== sx || f.y !== sy) path.unshift([sx, sy]);
   f.path = path;
   f.task = task;
+  if (task?.type === 'chop' || (task?.type === 'object' && task.id === 'quarry')) gatherJob(s, task, events);
   if (!path.length) arrive(s, events);
   return { ok: true, task };
+}
+
+// ---------------------------------------------------------------- wood and stone in a row
+
+// Trees that can be cut today and have a free tile next to them.
+function choppableTrees(s) {
+  const out = [];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (charAt(x, y) !== 't' || s.chopped[idx(x, y)] === s.day) continue;
+      if ([[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some(([tx, ty]) => walkFn(s)(tx, ty))) out.push([x, y]);
+    }
+  }
+  return out;
+}
+
+// How many more cuts (or breaks) the energy and the bag allow, `already` counted in.
+function gatherCap(s, energy, item, per) {
+  return Math.min(Math.floor(s.energy / Math.max(1, adjusted(s, 'energy', energy)) + EPS), Math.floor(spaceFor(s.bag, item) / per));
+}
+
+// A click on a tree with the axe, or on the quarry, starts a series like planting does: the farmer
+// cuts the nearest trees one after another (breaks stone again) while he has energy and room in the
+// bag, and for stone until the day's limit. The first one is the task already on its way.
+function gatherJob(s, task, events) {
+  const f = s.farmer;
+  let rest = [];
+  let total;
+  if (task.type === 'chop') {
+    if (chopProblem(s, task.x, task.y)) return;
+    total = gatherCap(s, CHOP.energy, 'wood', CHOP.wood);
+    const others = choppableTrees(s).filter(([x, y]) => x !== task.x || y !== task.y);
+    const from = { farmer: { x: task.x, y: task.y } };
+    rest = route(from, others).slice(0, Math.max(0, total - 1)).map(([x, y]) => ({ type: 'jobchop', x, y }));
+    f.task = { type: 'jobchop', x: task.x, y: task.y };
+    total = rest.length + 1;
+  } else {
+    if (quarryProblem(s)) return;
+    const left = Math.ceil((QUARRY.daily - quarryToday(s)) / QUARRY.stone);
+    total = Math.max(1, Math.min(left, gatherCap(s, QUARRY.energy, 'stone', QUARRY.stone)));
+    rest = Array.from({ length: total - 1 }, () => ({ type: 'jobquarry' }));
+    f.task = { type: 'jobquarry' };
+  }
+  if (total < 2) {
+    f.task = task; // just the one: no series to announce
+    return;
+  }
+  const kind = task.type === 'chop' ? 'chop' : 'quarry';
+  f.queue = rest;
+  f.job = { kind, crop: null, done: 0, total };
+  events.push({ type: 'jobstart', kind, total });
+}
+
+function jobChop(s, x, y, events) {
+  const problem = chopProblem(s, x, y);
+  if (problem === 'chopped' || problem === 'notree') return { ok: false, reason: 'skip' };
+  if (problem) return { ok: false, reason: problem };
+  return chopTree(s, x, y, events);
+}
+
+function jobQuarry(s, events) {
+  const problem = quarryProblem(s);
+  if (problem) return { ok: false, reason: problem };
+  return breakStone(s, events);
 }
 
 // Which piece of plot work task `t` would do right now ('plant', 'harvest', …), or null when
@@ -484,8 +549,8 @@ const seedFor = (s, only) => (only ? s.seeds[only] > 0 : totalSeeds(s) > 0);
 
 function workKind(s, t) {
   if (t.type === 'jobrefill') return 'refill';
-  if (t.type === 'chop') return chopProblem(s, t.x, t.y) ? null : 'chop';
-  if (t.type === 'object' && t.id === 'quarry') return quarryProblem(s) ? null : 'quarry';
+  if (t.type === 'chop' || t.type === 'jobchop') return chopProblem(s, t.x, t.y) ? null : 'chop';
+  if ((t.type === 'object' && t.id === 'quarry') || t.type === 'jobquarry') return quarryProblem(s) ? null : 'quarry';
   if (t.type === 'object') {
     const id = t.id;
     const source = (id === 'pond' && !(s.tool === 'rod' && s.upgrades.rod))
@@ -554,6 +619,8 @@ function doTask(s, t, events) {
   else if (t.type === 'jobwater') continueJob(s, jobWater(s, t.x, t.y, events), events);
   else if (t.type === 'jobfert') continueJob(s, jobFert(s, t.x, t.y, events), events);
   else if (t.type === 'jobseries') continueJob(s, jobSeries(s, t, events), events);
+  else if (t.type === 'jobchop') continueJob(s, jobChop(s, t.x, t.y, events), events);
+  else if (t.type === 'jobquarry') continueJob(s, jobQuarry(s, events), events);
   else if (t.type === 'jobrefill') {
     s.water = canSize(s);
     events.push({ type: 'refill', water: s.water });
@@ -650,7 +717,7 @@ function route(s, tiles) {
   return out;
 }
 
-const JOB_STOP = new Set(['tired', 'bagfull', 'noseeds', 'nofert', 'nomulch']);
+const JOB_STOP = new Set(['tired', 'bagfull', 'noseeds', 'nofert', 'nomulch', 'quarrydone', 'noaxe', 'nopickaxe']);
 const jobTask = (kind, x, y, crop) => ({ type: JOB_TASK[kind], x, y, ...(kind === 'plant' ? { crop } : {}) });
 const JOB_TASK = { plant: 'jobplant', harvest: 'jobharvest', water: 'jobwater', fertilize: 'jobfert', mulch: 'jobmulch', series: 'jobseries' };
 const unmulched = (p) => Boolean(p.crop) && !p.rotten && p.progress < 1 && !p.mulch;
@@ -798,7 +865,9 @@ function continueJob(s, result, events) {
   }
   while (f.queue.length) {
     const next = f.queue.shift();
-    const goals = next.type === 'jobrefill' ? waterSources(s) : [[next.x, next.y]];
+    const goals = next.type === 'jobrefill' ? waterSources(s) : next.type === 'jobquarry' ? OBJECTS.quarry.access
+      : next.type === 'jobchop' ? [[next.x + 1, next.y], [next.x - 1, next.y], [next.x, next.y + 1], [next.x, next.y - 1]].filter(([tx, ty]) => walkFn(s)(tx, ty))
+        : [[next.x, next.y]];
     const path = findPath([Math.round(f.x), Math.round(f.y)], goals, walkFn(s));
     if (!path) continue;
     if (f.x !== Math.round(f.x) || f.y !== Math.round(f.y)) path.unshift([Math.round(f.x), Math.round(f.y)]);
@@ -896,7 +965,7 @@ function chopTree(s, x, y, events) {
 // stone broken today (the count starts again every day)
 export const quarryToday = (s) => (s.quarry.day === s.day ? s.quarry.n : 0);
 export function quarryProblem(s) {
-  if (!s.upgrades.hammer) return 'nohammer';
+  if (!s.upgrades.pickaxe) return 'nopickaxe';
   if (quarryToday(s) >= QUARRY.daily) return 'quarrydone';
   if (s.energy < adjusted(s, 'energy', QUARRY.energy)) return 'tired';
   if (spaceFor(s.bag, 'stone') < QUARRY.stone) return 'bagfull';
@@ -2239,12 +2308,16 @@ export function adoptPet(s, kind, events = []) {
 
 export const dogLevel = s => s.pet?.kind === 'dog' ? Math.floor((s.pet.lessons ?? 0) / DOG.days) : 0;
 
+// The dog eats an egg or 1 kg of any crop, whatever its quality; the plainest one in the bag goes first,
+// so a ★★★ for the fair is the last thing he gets.
 export function dogTreat(s) {
-  return s.bag.find(it => {
+  let best = null;
+  for (const it of s.bag) {
     const item = it && parseItem(it.id);
-    return item?.kind === 'crop' && (item.crop === 'egg' ||
-      (cropById[item.crop] && item.tier === DOG.treatTier));
-  })?.id;
+    if (item?.kind !== 'crop' || (item.crop !== 'egg' && !cropById[item.crop])) continue;
+    if (!best || item.tier < best.tier) best = { id: it.id, tier: item.tier };
+  }
+  return best?.id;
 }
 
 export function trainDog(s, events = []) {
