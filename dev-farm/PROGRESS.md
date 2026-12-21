@@ -623,6 +623,10 @@ v81 (#96) Panel zgrade i torba imaju odvojeno pomicanje i stalno vidljive naslov
 
 v82 (#101) Bilješke se prelamaju i ostaju najviše tri, uz uklanjanje najstarije kad nema visine. Cijeli tekst ostaje na mobitelu. Otvoreni dijalog skriva oblačić i bilješke kako prozor ne bi prekrio samo dio teksta. Oblačić zadržava širinu pri kretanju, a položaj i rep ograničeni su rubovima karte.
 
+## Terminalski font 21. prosinca 2026.
+
+v83 Pixelify Sans zamijenjen je fontom DejaVu Sans Mono (zadani font Linux terminala) jer je dvojka izgledala kao obrnuto S. Font je lokalni woff2 podskup (latinica, hrvatski znakovi, strelice, okviri), ima licencu u `fonts/DejaVu-LICENSE.txt` i `size-adjust: 90%` kako bi stao u postojeće papiriće. Isti font koriste HUD, paneli, kuća i natpisi na karti. [Usporedba](docs/font/usporedba.png).
+
 ## Zadnja automatizirana provjera
 
 v82 · 218 testova prošlo. Playwright u tools/layout.mjs provjerava 1024 × 768 i 1400 × 860, punu torbu, pet narudžbi, naslove i gumbe, rubove oblačića, razmak bilješki te kalendar i sajam 60. dana. Obje veličine prošle su lokalno u Chromiumu bez JS grešaka. Istu provjeru poziva dev-farm CI.
