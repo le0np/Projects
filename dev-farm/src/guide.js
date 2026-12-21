@@ -321,8 +321,8 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       id: 'materials', icon: '🪓', title: 'Alati i građevinski materijal (drva, kamen, čavli, boja)',
       body: [
         `Alati se kupuju jednom, na mobitelu (Dostava → Alati), i stižu sutra ujutro: sjekira (${shopItemById.axe.price} zl), kramp (${shopItemById.pickaxe.price} zl) i čekić (${shopItemById.hammer.price} zl).`,
-        `Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva (+${CHOP.wood} drva, ${energy(CHOP.energy)} ⚡, ${secs(WORK_SECONDS.chop)}). Farmer zatim sam ide na sljedeće najbliže stablo dok ima snage i mjesta u torbi (Esc prekida). Jedno stablo daje drva jednom na dan, a stabala ima puno.`,
-        `Kamenolom je na jugu mape, uz šumu. S krampom klik na stijenu i farmer razbija kamen, ${QUARRY.stone} po udarcu (${energy(QUARRY.energy)} ⚡), dok ima snage ili do ${QUARRY.daily} na dan. Kamen se može i naručiti (vreća od 10).`,
+        `Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva (+${CHOP.wood} drva, ${energy(CHOP.energy)} ⚡, ${secs(WORK_SECONDS.chop)}). Farmer zatim sam ide na sljedeće najbliže stablo dok ima snage i mjesta u torbi (Esc prekida). Jedno stablo daje drva jednom na dan, a stabala ima puno. Drva se mogu i naručiti (Dostava → Građevinski materijal, snop od ${shopItemById.wood.n} za ${shopItemById.wood.price} zl).`,
+        `Kamenolom je na jugu mape, uz šumu. S krampom klik na stijenu i farmer razbija kamen, ${QUARRY.stone} po udarcu (${energy(QUARRY.energy)} ⚡), dok ima snage ili do ${QUARRY.daily} na dan. Kamen se može i naručiti (vreća od ${shopItemById.stone.n} za ${shopItemById.stone.price} zl).`,
         'Čavli i boja stižu samo Dostavom (Građevinski materijal). Grane i kamenje uz rub šume i dalje se skupljaju rukama.',
         `Za svaku gradnju (bunar, kokošinjac, obnova kuće) treba čekić. Kokošinjac traži i ${BUILDINGS.coop.nails} čavala. Na radnom stolu se od drva i čavala rade ograda i klupa (klupa treba i boju).`,
       ],
@@ -340,7 +340,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
           return `${r.name} (${materialCost}): ${r.desc}`;
         }) },
         'Izrađene izume dalje razvijaš u ladici Nadogradnje.',
-        'Svaka kartica ima sličicu onoga što se radi i oznake za sve što treba: zeleno ✔ znači da to već imaš, crveno pokazuje koliko imaš od potrebnog (npr. 4/6 drva) i koliko novca fali. Ispod piše gdje se nabavlja ono što fali (drva i kamen uz rub šume, željezo i plastika u Dostavi ili među odbačenim dijelovima u šumi).',
+        'Svaka kartica ima sličicu onoga što se radi i oznake za sve što treba: zeleno ✔ znači da to već imaš, crveno pokazuje koliko imaš od potrebnog (npr. 4/6 drva) i koliko novca fali. Ispod piše gdje se nabavlja ono što fali (drva i kamen uz rub šume ili u Dostavi, željezo i plastika u Dostavi ili među odbačenim dijelovima u šumi).',
       ],
     },
     {

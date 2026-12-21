@@ -2379,3 +2379,114 @@ export function roomPet(kind, sleeping) {
   return { sprite: pet(kind, lying ? 0 : 2), x: sleeping && !lying ? 32 : 54,
     y: sleeping && !lying ? 57 : 91, height: lying ? 11 : 18 };
 }
+
+// Close-up of the moka pot pouring into a cup. t runs 0..1 over the whole animation:
+// gurgle on the stove, lift and tilt over the cup, pour while the cup fills, set back down, steam.
+export const COFFEE_SCENE = { w: 112, h: 64 };
+const POT = (() => {
+  const p = new Pix(19, 26), ink = '#2b2024', alu = ['#7b8996', '#aebcc7', '#dce6ec'];
+  const body = (y, a, b) => { for (let x = a; x <= b; x++) p.set(x, y, alu[x - a < (b - a) / 3 ? 2 : x - a < (b - a) * 0.7 ? 1 : 0]); };
+  for (let y = 4; y <= 11; y++) body(y, 4 + Math.floor((y - 4) / 3), 15 - Math.floor((y - 4) / 3));
+  for (let x = 6; x <= 13; x++) { p.set(x, 12, '#5d6b78'); p.set(x, 13, '#5d6b78'); }
+  for (let y = 14; y <= 23; y++) body(y, 6 - Math.floor((y - 14) / 3), 13 + Math.floor((y - 14) / 3));
+  for (let x = 3; x <= 16; x++) p.set(x, 24, '#5d6b78');
+  for (let x = 5; x <= 14; x++) { p.set(x, 3, alu[2]); p.set(x, 2, alu[1]); }
+  for (let x = 8; x <= 11; x++) { p.set(x, 0, ink); p.set(x, 1, ink); }
+  for (const [x, y] of [[16, 4], [16, 5], [17, 3], [16, 3], [18, 2]]) p.set(x, y, alu[1]);
+  p.set(13, 18, '#ffce61');
+  for (const [x, y] of [[0, 5], [1, 5], [2, 5], [3, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [1, 11], [2, 11], [3, 11], [1, 6], [1, 10]]) p.set(x, y, '#3a3036');
+  const out = new Uint8ClampedArray(p.d);
+  for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+    if (p.alpha(x, y)) continue;
+    if ([[0, 1], [1, 0], [-1, 0], [0, -1]].some(([dx, dy]) => p.alpha(x + dx, y + dy) > 200)) {
+      const i = (y * p.w + x) * 4; out[i] = 0x2b; out[i + 1] = 0x20; out[i + 2] = 0x24; out[i + 3] = 255;
+    }
+  }
+  p.d = out;
+  return p;
+})();
+const POT_PIVOT = [9.5, 13], POT_SPOUT = [18.5, 2.5];
+
+export function coffeeScene(t, level = 0) {
+  const { w, h } = COFFEE_SCENE, p = new Pix(w, h);
+  const clamp = v => Math.max(0, Math.min(1, v)), ease = v => v * v * (3 - 2 * v);
+  const span = (a, b) => ease(clamp((t - a) / (b - a)));
+  // Kitchen wall tiles, counter and cupboards.
+  for (let y = 0; y < 40; y++) for (let x = 0; x < w; x++)
+    p.set(x, y, x % 9 === 0 || y % 9 === 0 ? '#d9c39b' : (x + y) % 23 ? '#f4e4c1' : '#fbf0d6');
+  p.rect(0, 40, w, 2, '#d19b6a');
+  p.rect(0, 42, w, 2, '#865634');
+  p.rect(0, 44, w, 20, '#6b4429');
+  for (const x of [2, 40, 76]) { p.rect(x, 46, 34, 16, '#52331f'); p.rect(x + 1, 47, 32, 14, '#865634'); p.rect(x + 15, 53, 4, 1, '#ffce61'); }
+  // Stove with one burner.
+  p.rect(10, 37, 34, 4, '#434554');
+  p.rect(10, 37, 34, 1, '#6c6f78');
+  p.rect(18, 36, 18, 1, '#2c3036');
+  // Pot path: on the stove, up over the cup, tilted, then back.
+  const home = [27, 21], pour = [60, 15], tilt = 52 * Math.PI / 180;
+  const go = span(0.2, 0.36), back = span(0.8, 0.95);
+  const along = go * (1 - back);
+  const lift = Math.sin(Math.PI * Math.min(1, go + back)) * 6;
+  let cx = home[0] + (pour[0] - home[0]) * along, cy = home[1] + (pour[1] - home[1]) * along - lift;
+  const angle = tilt * span(0.28, 0.4) * (1 - span(0.76, 0.86));
+  const onStove = t < 0.2;
+  if (t < 0.2 && Math.floor(t * 40) % 2) cy -= 1; // gurgling
+  if (onStove) for (let x = 16; x < 39; x++) {
+    const f = hash01(x, Math.floor(t * 30)), tall = x % 3 === 0 ? 2 + Math.round(f * 2) : 1 + Math.round(f);
+    for (let k = 0; k < tall; k++) p.set(x, 35 - k, k ? (k > 1 ? '#ffe586' : '#ffb347') : '#3d7fe0');
+  }
+  // Cup on a saucer, filling between 0.42 and 0.8.
+  const fill = span(0.42, 0.8), cupX = 70, cupTop = 27;
+  p.ellipse(80, 40, 15, 2.2, '#2b2024');
+  p.ellipse(80, 39.6, 14, 1.6, '#fff7ea');
+  for (let y = cupTop; y < 39; y++) {
+    const round = y > 35 ? y - 35 : 0;
+    for (let x = cupX + round; x <= cupX + 18 - round; x++) {
+      const edge = x === cupX + round || x === cupX + 18 - round || y === 38;
+      p.set(x, y, edge ? '#6d3422' : x > cupX + 13 ? '#e6d3bb' : x < cupX + 4 ? '#ffffff' : '#fff4e3');
+    }
+  }
+  for (let y = 29; y <= 34; y++) { p.set(cupX + 19, y, '#6d3422'); p.set(cupX + 21, y, '#6d3422'); }
+  p.rect(cupX + 20, 29, 1, 1, '#6d3422'); p.rect(cupX + 20, 34, 1, 1, '#6d3422');
+  if (level === 2) for (const [x, y] of [[8, 31], [10, 31], [7, 32], [8, 32], [9, 32], [10, 32], [11, 32], [8, 33], [9, 33], [10, 33], [9, 34]]) p.set(cupX + x, y, '#ee5464');
+  if (level === 3) { p.rect(cupX + 1, 30, 17, 1, '#407dd6'); p.rect(cupX + 1, 33, 17, 1, '#407dd6'); }
+  const rimX = cupX + 9, surface = 30 - fill * 6;
+  p.ellipse(rimX, cupTop, 9.5, 3.2, '#6d3422');
+  p.ellipse(rimX, cupTop, 8.5, 2.4, (nx, ny, x, y) => {
+    if (fill > 0 && y >= surface) return fill > 0.85 && nx * nx + ny * ny > 0.45 ? '#9a6035' : fill > 0.85 && hash01(x, y) > 0.86 ? '#b47a45' : '#4a2614';
+    return y < cupTop ? '#c9b49a' : '#e6d3bb';
+  });
+  if (level === 0) { p.set(rimX - 5, cupTop - 3, '#f4e4c1'); p.set(rimX - 4, cupTop - 3, '#f4e4c1'); p.set(rimX - 4, cupTop - 2, '#6d3422'); } // chipped old cup
+  // Rotated pot, nearest neighbour so pixels stay crisp.
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  for (let y = -6; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+    const sx = Math.floor(POT_PIVOT[0] + dx * cos + dy * sin), sy = Math.floor(POT_PIVOT[1] - dx * sin + dy * cos);
+    const c = POT.get(sx, sy);
+    if (c && c[3]) p.set(x, y, c);
+  }
+  // Spout tip in scene space; the stream falls from it while the pot is tilted far enough.
+  const tx = cx + (POT_SPOUT[0] - POT_PIVOT[0]) * cos - (POT_SPOUT[1] - POT_PIVOT[1]) * sin;
+  const ty = cy + (POT_SPOUT[0] - POT_PIVOT[0]) * sin + (POT_SPOUT[1] - POT_PIVOT[1]) * cos;
+  const land = fill > 0 ? surface : 30;
+  if (angle > tilt * 0.8) {
+    const sx0 = Math.round(tx), sy0 = Math.round(ty) + 1, frame = Math.floor(t * 50);
+    for (let y = sy0; y < land; y++) {
+      const x = sx0 + (y - sy0 < 2 ? 0 : 1), thin = y - sy0 > 5 && (y + frame) % 7 === 0;
+      p.set(x, y, '#3a1c0e');
+      if (!thin) p.set(x - 1, y, (y + frame) % 5 ? '#6b3a1f' : '#8a5530');
+    }
+    for (let i = 0; i < 3; i++) if (hash01(i, frame) > 0.4) p.set(sx0 + 1 + (i - 1) * 2 + Math.round(hash01(frame, i)), land - 1 - (i % 2), '#7a4a28');
+  } else if (t > 0.86 && t < 0.92) p.set(Math.round(tx), Math.round(ty) + 1 + Math.floor((t - 0.86) * 300), '#4a2614');
+  // Steam: puffs from the spout while it gurgles, wisps from the full cup at the end.
+  const puff = (x, y, k) => { for (const [ox, oy] of [[0, 0], [1, 0], [2, 0], [0, -1], [1, -1], [2, -1], [1, -2], [1, 1]]) p.set(x + ox, y + oy, withAlpha('#9aa7b0', 0.75 * k)); };
+  if (t < 0.22) for (let i = 0; i < 3; i++) {
+    const a = (t * 9 + i / 3) % 1;
+    puff(Math.round(tx + 1 + Math.sin(a * 6 + i) * 1.5), Math.round(ty - 2 - a * 12), 1 - a);
+  }
+  if (t > 0.84) for (let i = 0; i < 3; i++) {
+    const a = (t * 4 + i / 3) % 1, k = span(0.84, 0.95) * (1 - a);
+    for (let j = 0; j < 4; j++) p.set(Math.round(rimX - 4 + i * 4 + Math.sin(a * 7 + j + i) * 1.4), Math.round(cupTop - 3 - a * 14 - j), withAlpha('#9aa7b0', 0.7 * k));
+  }
+  return p;
+}

@@ -646,6 +646,15 @@ test('iron and plastic: ordered on the phone, delivered to the chest, sold back,
   assert.equal(matsText({ iron: 4, plastic: 3, price: 9 }), '4 željeza, 3 plastike');
 });
 
+test('wood can be ordered as building material: a bundle of 10 in the chest next morning', () => {
+  const s = createState();
+  s.money = zl(20);
+  assert.ok(orderItem(s, 'wood').ok);
+  nextDay(s);
+  assert.equal(countWhere(s.chest, (id) => id === 'wood'), 10);
+  assert.ok(buybackList(s).some((b) => b.id === 'wood'));
+});
+
 test('the big watering can grows with upgrades', () => {
   const s = createState();
   s.money = zl(500);
@@ -1620,7 +1629,7 @@ test('otkup: parts, fertilizer and decorations sell back for half, from the ches
   assert.equal(s.chest.filter(Boolean).length, 0, 'the chest went first');
   assert.ok(sellBack(s, 'hose').ok);
   assert.equal(matCount(s, 'hose'), 15, 'hose sells 10 m at a time');
-  assert.equal(sellBack(s, 'wood').reason, 'nobuyback');
+  assert.equal(sellBack(s, 'mushroom').reason, 'nobuyback');
 });
 
 test('bees and decorations go on the grass, never closing off the farm; hives fill with honey', () => {

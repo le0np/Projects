@@ -102,3 +102,13 @@ test('only adopted pets join bedtime and only first pat gives energy', () => {
     assert.equal(s.energy,energy);
   }
 });
+
+test('coffee close-up fills the cup and keeps the house level decoration', async () => {
+  const { coffeeScene, COFFEE_SCENE } = await import('../src/art.js');
+  const coffeePixels = pix => { let n = 0; for (let i = 0; i < pix.d.length; i += 4) if (pix.d[i] === 0x4a && pix.d[i+1] === 0x26 && pix.d[i+2] === 0x14) n++; return n; };
+  const start = coffeeScene(0,0), mid = coffeeScene(0.6,0), end = coffeeScene(1,0);
+  for (const p of [start,mid,end]) assert.deepEqual([p.w,p.h],[COFFEE_SCENE.w,COFFEE_SCENE.h]);
+  assert.equal(coffeePixels(start),0);
+  assert.ok(coffeePixels(mid) > 0 && coffeePixels(end) > coffeePixels(mid));
+  assert.notDeepEqual(coffeeScene(1,2).d,coffeeScene(1,3).d);
+});

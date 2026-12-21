@@ -1482,7 +1482,7 @@ export function createUI(cb) {
       };
       group('Vrt', ['fertilizer', 'mulch', 'jar']);
       group('Alati', ['axe', 'pickaxe', 'hammer']);
-      group('Građevinski materijal', ['nails', 'paint', 'stone']);
+      group('Građevinski materijal', ['wood', 'stone', 'nails', 'paint']);
       group('Materijal za strojeve', ['iron', 'plastic']);
       group('Navodnjavanje', ['pump', 'hose', 'sprinkler']);
       group('Kokošinjac', ['hen']);
