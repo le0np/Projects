@@ -114,7 +114,7 @@ export const MATERIALS = {
 };
 // Where each material is found, shown on the workbench next to what is missing.
 export const MATERIAL_SOURCE = {
-  wood: 'grane uz rub šume ili sjekirom u šumi',
+  wood: 'grane uz rub šume, sjekirom u šumi ili Dostava',
   stone: 'kamenje uz rub šume, kamenolom (čekić) ili Dostava',
   iron: 'Dostava ili odbačeni dijelovi u šumi',
   plastic: 'Dostava ili odbačeni dijelovi u šumi',
@@ -152,6 +152,7 @@ export const SHOP_ITEMS = [
   { id: 'jar', name: 'Tegle za med', n: 10, unit: 'kom', price: 3 }, // honey needs a jar per kg
   { id: 'nails', name: 'Čavli', n: 20, unit: 'kom', price: 3 },
   { id: 'paint', name: 'Boja (kanta)', n: 1, unit: 'kom', price: 6 },
+  { id: 'wood', name: 'Drva (snop)', n: 10, unit: 'kom', price: 8 },
   { id: 'stone', name: 'Kamen (vreća)', n: 10, unit: 'kom', price: 6 },
   // tools: owned once delivered (s.upgrades.axe / hammer), not things in the bag
   { id: 'axe', name: 'Sjekira', n: 1, unit: 'kom', price: 12, tool: true },
