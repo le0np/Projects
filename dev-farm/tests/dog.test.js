@@ -41,15 +41,17 @@ test('three separate training days per level, a single pat bonus and one treat p
   assert.ok(!trainDog(s).ok);
 });
 
-test('cats cannot train, and only eggs or one-star farm crops are treats', () => {
+test('cats cannot train; eggs and farm crops of any quality are treats, the plainest first', () => {
   assert.ok(!trainDog(farm('cat')).ok);
   const s = farm();
-  s.bag[0] = { id:'crop:carrot:2', n:1 };
-  assert.ok(!trainDog(s).ok);
-  s.bag[0].id = 'crop:carrot:1';
+  s.bag[0] = { id:'crop:honey:2', n:1 };
+  assert.ok(!trainDog(s).ok, 'honey is not a crop');
+  s.bag[0] = { id:'crop:carrot:3', n:1 };
+  s.bag[1] = { id:'crop:carrot:2', n:1 };
   s.energy = 25;
-  assert.ok(trainDog(s).ok);
-  assert.equal(s.bag[0],null);
+  assert.ok(trainDog(s).ok, 'a ★★ carrot will do');
+  assert.equal(s.bag[0].id,'crop:carrot:3', 'the ★★★ one stays for the fair');
+  assert.equal(s.bag[1],null);
   assert.equal(s.energy,25 + PETS.pat);
 });
 

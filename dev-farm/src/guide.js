@@ -320,9 +320,9 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'materials', icon: '🪓', title: 'Alati i građevinski materijal (drva, kamen, čavli, boja)',
       body: [
-        `Alati se kupuju jednom, na mobitelu (Dostava → Alati), i stižu sutra ujutro: sjekira (${shopItemById.axe.price} zl) i čekić (${shopItemById.hammer.price} zl).`,
-        `Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva (+${CHOP.wood} drva, ${energy(CHOP.energy)} ⚡, ${secs(WORK_SECONDS.chop)}). Jedno stablo daje drva jednom na dan, a stabala ima puno. Drva se mogu i naručiti (Dostava → Građevinski materijal, snop od ${shopItemById.wood.n} za ${shopItemById.wood.price} zl).`,
-        `Kamenolom je na jugu mape, uz šumu. S čekićem klik na stijenu daje ${QUARRY.stone} kamena (${energy(QUARRY.energy)} ⚡), najviše ${QUARRY.daily} na dan. Kamen se može i naručiti (vreća od ${shopItemById.stone.n} za ${shopItemById.stone.price} zl).`,
+        `Alati se kupuju jednom, na mobitelu (Dostava → Alati), i stižu sutra ujutro: sjekira (${shopItemById.axe.price} zl), kramp (${shopItemById.pickaxe.price} zl) i čekić (${shopItemById.hammer.price} zl).`,
+        `Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva (+${CHOP.wood} drva, ${energy(CHOP.energy)} ⚡, ${secs(WORK_SECONDS.chop)}). Farmer zatim sam ide na sljedeće najbliže stablo dok ima snage i mjesta u torbi (Esc prekida). Jedno stablo daje drva jednom na dan, a stabala ima puno. Drva se mogu i naručiti (Dostava → Građevinski materijal, snop od ${shopItemById.wood.n} za ${shopItemById.wood.price} zl).`,
+        `Kamenolom je na jugu mape, uz šumu. S krampom klik na stijenu i farmer razbija kamen, ${QUARRY.stone} po udarcu (${energy(QUARRY.energy)} ⚡), dok ima snage ili do ${QUARRY.daily} na dan. Kamen se može i naručiti (vreća od ${shopItemById.stone.n} za ${shopItemById.stone.price} zl).`,
         'Čavli i boja stižu samo Dostavom (Građevinski materijal). Grane i kamenje uz rub šume i dalje se skupljaju rukama.',
         `Za svaku gradnju (bunar, kokošinjac, obnova kuće) treba čekić. Kokošinjac traži i ${BUILDINGS.coop.nails} čavala. Na radnom stolu se od drva i čavala rade ograda i klupa (klupa treba i boju).`,
       ],
@@ -407,7 +407,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       body: [
         `Mobitel → Dostava → Ljubimac: udomi psa (${PETS.dog.name}) ili mačku (${PETS.cat.name}) iz skloništa za ${zl(PETS.adopt)}.`,
         `Ljubimac prati farmera po farmi i sjedne kad farmer stane. Klik na njega: maženje, a jednom na dan i +${PETS.pat} ⚡.`,
-        `Dostava → Ljubimac → Dresura. Klikom maziš psa i daješ mu prvu prikladnu poslasticu iz torbe, jaje ili 1 kg usjeva ★. Vježbajte jednom dnevno. Nakon ${DOG.days} dana pas ujutro donosi do ${DOG.limits[0]} komada drva ili kamena. Nakon još ${DOG.days} dana donosi do ${DOG.limits[1]} komada i ponekad gljivu.`,
+        `Dostava → Ljubimac → Dresura. Klikom maziš psa i daješ mu poslasticu iz torbe: jaje ili 1 kg bilo kojeg usjeva, bilo koje kvalitete (prvo ide najslabiji, pa ★★★ za sajam ostaje). Vježbajte jednom dnevno. Nakon ${DOG.days} dana pas ujutro donosi do ${DOG.limits[0]} komada drva ili kamena. Nakon još ${DOG.days} dana donosi do ${DOG.limits[1]} komada i ponekad gljivu.`,
         'Ako na rubu šume nema prikladnog nalaza ili u škrinji nema mjesta, pas se vraća praznih šapa. Radi i dok je farmer na tržnici.',
         'Ime ljubimca biraš: Dostava → Ljubimac → „Promijeni ime“.',
         `Od ${PESTS.from}. dana neka jutra u 6 h slete vrane na ${PESTS.crows.plots[0]}–${PESTS.crows.plots[1]} biljke koje rastu i kljucaju do 9 h: svaka izgubi do ${PESTS.crows.points} bodova kvalitete. Priđi im i odletjet će, pa šteta stane. Strašilo (Dostava → Uređenje ili radni stol) ih drži dalje od parcela do ${SCARECROW.reach} polja oko sebe; dva, po jedno sa svake strane polja, čuvaju cijelo polje. Neke noći miševi u škrinji pojedu ${PESTS.mice.kg[0]}–${PESTS.mice.kg[1]} kg ploda. **Pas tjera vrane, mačka lovi miševe**, pa izbor ljubimca nešto znači.`.replace(/\*\*/g, ''),

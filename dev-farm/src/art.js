@@ -1798,6 +1798,15 @@ export function icon(name) {
       p.rect(6, 2, 9, 4, (x, y) => pick(RAMP.metal, 0.85 - (y - 2) * 0.15, x, y));
       p.rect(5, 3, 1, 2, RAMP.metal[2]);
       break;
+    case 'pickaxe':
+      // a long wooden handle and a curved steel head, pointed at both ends
+      p.line(4, 14, 9, 5, (x, y, t) => pick(RAMP.wood, 0.75 - t * 0.2, x, y));
+      p.line(5, 14, 10, 5, RAMP.wood[2]);
+      p.line(2, 6, 8, 3, (x, y, t) => pick(RAMP.metal, 0.6 + t * 0.3, x, y));
+      p.line(8, 3, 14, 6, (x, y, t) => pick(RAMP.metal, 0.9 - t * 0.35, x, y));
+      p.rect(7, 3, 4, 2, (x, y) => pick(RAMP.metal, 0.85 - (y - 3) * 0.2, x, y));
+      p.set(2, 7, RAMP.metal[2]); p.set(14, 7, RAMP.metal[2]);
+      break;
     case 'nails':
       // three nails
       for (const [x0, y0] of [[3, 3], [7, 2], [11, 4]]) {
