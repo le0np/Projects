@@ -14,14 +14,14 @@ import {
   createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
   countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, fillTank, orderItem, feedHens, acceptGig, sprinklerAt,
   goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
-  placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
+  placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, clickPet, parseItem, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
   buildOnline, packOrder, goToPost, channelById, TOOL_JOB, tilesBetween, dragTargets, startJobOn, sortSlots, dropItem, setFertTier, renamePet, hirePacker, buyPlot, costNeeds,
 } from './sim.js';
 import { ONLINE } from './data.js';
 import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS, QUARRY } from './data.js';
 import { SAVE_KEY, OLDER_KEYS, PREVIOUS_KEY, readBackup, replaceFarm, serialize, deserialize } from './save.js';
 import { jobTargets } from './sim.js';
-import { HOUSE_SEEDS } from './data.js';
+import { HOUSE_SEEDS, DOG } from './data.js';
 import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
 import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
 import { createRenderer } from './render.js';
@@ -63,7 +63,6 @@ const ui = createUI({
     save();
   },
   onNotice: () => sound.play('notice'),
-  onTrainDog: () => act(ev => trainDog(state, ev)),
   onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
@@ -287,8 +286,19 @@ function report(events) {
         ui.say(`${e.name}! ${e.kind === 'dog' ? 'Mahne repom.' : 'Zamijauče.'}`, 'happy');
         break;
       case 'patted':
-        ui.say(e.gain ? `${e.kind === 'dog' ? 'Dobar pas' : 'Dobra maca'}, ${e.name}! +${e.gain} ⚡` : `${e.kind === 'dog' ? 'Vau!' : 'Mjau.'} 💛`, 'happy');
+        ui.say((e.gain ? `${e.kind === 'dog' ? 'Dobar pas' : 'Dobra maca'}, ${e.name}! +${e.gain} ⚡` : `${e.kind === 'dog' ? 'Vau!' : 'Mjau.'} 💛`)
+          + (e.notreat ? ' Za dresuru mi treba poslastica u torbi: jaje ili 1 kg bilo kojeg usjeva.' : ''), 'happy');
         break;
+      case 'trained': {
+        const t = parseItem(e.treat);
+        const snack = t.crop === 'egg' ? 'jaje' : `1 kg ${cropById[t.crop].gen} ${stars(t.tier)}`;
+        const left = DOG.days - (e.lessons % DOG.days);
+        const next = e.level >= DOG.limits.length && e.lessons % DOG.days === 0 ? 'Dresura je završena!'
+          : e.lessons % DOG.days === 0 ? `Nova razina ${e.level}: ujutro donosi do ${DOG.limits[e.level - 1]} komada u škrinju.`
+            : `Dresura: još ${left} ${left === 1 ? 'dan' : 'dana'} do sljedeće razine.`;
+        ui.say(`Dobar pas, ${e.name}! Pojeo je ${snack}.${e.gain ? ` +${e.gain} ⚡.` : ''} ${next}`, 'happy');
+        break;
+      }
       case 'standempty':
         ui.notify('🏪 Štand je prazan. Kupci nemaju što kupiti.', 'err');
         browserNote('🏪 Štand je prazan', 'Kupci nemaju što kupiti.');
@@ -1072,7 +1082,7 @@ canvas.addEventListener('click', (e) => {
     return;
   }
   if (state.pet && renderer.petHit(e.clientX, e.clientY)) {
-    act((ev) => patPet(state, ev));
+    act((ev) => clickPet(state, ev));
     return;
   }
   if (ui.state.placing) {

@@ -2326,11 +2326,28 @@ export function trainDog(s, events = []) {
   const treat = dogTreat(s);
   if (!treat) return { ok: false };
   takeWhere(s.bag, id => id === treat, 1);
-  if (dog.patted !== s.day) patPet(s, events);
+  const gain = dog.patted !== s.day ? PETS.pat : 0;
+  if (gain) {
+    dog.patted = s.day;
+    s.energy = Math.min(MAX_ENERGY, s.energy + gain);
+  }
   dog.trainedDay = s.day;
   dog.lessons = (dog.lessons ?? 0) + 1;
-  events.push({ type: 'trained', name: dog.name, lessons: dog.lessons });
+  events.push({ type: 'trained', name: dog.name, lessons: dog.lessons, treat, gain, level: dogLevel(s) });
   return { ok: true };
+}
+
+// Could the dog have today's lesson (not trained yet today, training not finished)?
+export const dogWantsLesson = (s) => s.pet?.kind === 'dog' && s.pet.trainedDay !== s.day && dogLevel(s) < DOG.limits.length;
+
+// A click on the pet on the farm: the dog gets today's treat from the bag if it can still learn
+// (that is the training); otherwise, and for the cat, a pat.
+export function clickPet(s, events = []) {
+  if (!s.pet) return { ok: false };
+  if (dogWantsLesson(s) && dogTreat(s)) return trainDog(s, events);
+  const r = patPet(s, events);
+  if (dogWantsLesson(s)) events.at(-1).notreat = true;
+  return r;
 }
 
 // One whole pickup, credited atomically before the morning autosave.

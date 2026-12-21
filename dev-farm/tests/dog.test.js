@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, adoptPet, patPet, trainDog, dogLevel, fetchForage, sleep, countWhere } from '../src/sim.js';
+import { createState, adoptPet, patPet, trainDog, clickPet, dogLevel, fetchForage, sleep, countWhere } from '../src/sim.js';
 import { serialize, deserialize, readBackup } from '../src/save.js';
 import { DOG, PETS, STACK_MAX, SLEEP_FROM } from '../src/data.js';
 import { OBJECTS } from '../src/world.js';
@@ -112,4 +112,36 @@ test('v20 dogs start untrained and v21 preserves progress and both daily guards'
   const events = [];
   fetchForage(copy,events);
   assert.deepEqual(events,[]);
+});
+
+test('a click on the dog on the farm gives the treat and is the lesson; then it is just a pat', () => {
+  const s = farm();
+  s.energy = 20;
+  let ev = [];
+  assert.ok(clickPet(s,ev).ok);
+  const lesson = ev.find(e => e.type === 'trained');
+  assert.equal(lesson.treat,'crop:egg:2');
+  assert.equal(lesson.gain,PETS.pat);
+  assert.equal(s.pet.lessons,1);
+  assert.equal(s.bag[0].n,9);
+  assert.equal(s.energy,20 + PETS.pat);
+  ev = [];
+  clickPet(s,ev);
+  assert.equal(s.pet.lessons,1,'once a day');
+  assert.equal(s.bag[0].n,9,'no second treat');
+  assert.deepEqual(ev.map(e => e.type),['patted']);
+  assert.equal(ev[0].gain,0);
+  // no treat in the bag: a pat, with a hint
+  const t = farm();
+  t.bag[0] = null;
+  ev = [];
+  clickPet(t,ev);
+  assert.equal(t.pet.lessons,0);
+  assert.ok(ev[0].type === 'patted' && ev[0].notreat);
+  // the cat is only patted, and never eats from the bag
+  const c = farm('cat');
+  ev = [];
+  clickPet(c,ev);
+  assert.equal(c.bag[0].n,10);
+  assert.ok(ev[0].type === 'patted' && !ev[0].notreat);
 });
