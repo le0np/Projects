@@ -1014,7 +1014,7 @@ export function createRenderer(canvas) {
 
     // floating texts
     fx.floats = fx.floats.filter((f) => now - f.t0 < 1300);
-    ctx.font = 'bold 10px ui-monospace, Menlo, Consolas, monospace';
+    ctx.font = 'bold 10px Terminal, monospace';
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
@@ -1043,7 +1043,7 @@ export function createRenderer(canvas) {
     fx.notes = fx.notes.filter((n) => now - n.t0 < NOTE_MS);
     if (!fx.notes.length) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.font = '600 14px Pixelify, monospace';
+    ctx.font = '600 14px Terminal, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const stack = {};

@@ -197,7 +197,7 @@ function diagram(key) {
     if (edge(c,tone(x-1,y))) ctx.fillRect(32+x*6,6+y*6,2,8);
     if (edge(c,tone(x,y-1))) ctx.fillRect(32+x*6,6+y*6,8,2);
   }
-  ctx.font = '11px monospace';
+  ctx.font = '11px Terminal, monospace';
   ctx.fillRect(32,111,97,1);
   for (const x of [32,128]) ctx.fillRect(x,107,1,9);
   ctx.fillText('16 px',64,124);

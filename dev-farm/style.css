@@ -9,7 +9,7 @@
   --yellow: #e8c35a;
   --blue: #6fb3ff;
   --red: #f07178;
-  --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  --mono: Terminal, "DejaVu Sans Mono", ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
   color-scheme: dark;
   scrollbar-color: #4a4d53 transparent;
 }
