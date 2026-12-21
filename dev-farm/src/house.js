@@ -1,6 +1,6 @@
 import { BUILDINGS, RENOVATIONS, COFFEE, MAX_ENERGY, GAME_MIN_PER_SEC, SLEEP_FROM, zl } from './data.js';
 import { coffeeEnergy, houseLevel } from './sim.js';
-import { houseRoom, roomPet, farmerLook, person } from './art.js';
+import { houseRoom, roomPet, farmerLook, person, coffeeScene, COFFEE_SCENE } from './art.js';
 import { toCanvas } from './render.js';
 
 const furniture = [
@@ -74,15 +74,30 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
       if (s.energy <= before) return;
       if (coffeeDay !== s.day) { coffeeDay = s.day; cups = 0; }
       const box = el('section','brew');
-      const cup = el('div','mug', ['','', '✿','❖'][houseLevel(s)]);
+      const level = houseLevel(s), pour = document.createElement('canvas');
+      pour.className = 'pour';
+      pour.width = COFFEE_SCENE.w;
+      pour.height = COFFEE_SCENE.h;
+      const ctx = pour.getContext('2d');
+      const paint = t => { const pix = coffeeScene(t,level); ctx.putImageData(new ImageData(pix.d,pix.w,pix.h),0,0); };
       const bar = el('progress','');
       bar.max = MAX_ENERGY;
       bar.value = before;
-      box.append(el('div','moka'),cup,el('strong','', '+' + (s.energy-before) + ' ⚡'),bar);
+      box.append(pour,el('strong','', '+' + (s.energy-before) + ' ⚡'),bar);
       if (++cups % 5 === 0) box.append(el('p','','Ruke ti se tresu kao na produkcijskom deployu petkom.'));
       show('coffee',box);
-      requestAnimationFrame(() => { bar.value = s.energy; });
-      timer = setTimeout(back,reduced.matches ? 400 : 1950);
+      const length = reduced.matches ? 0 : 2100, start = performance.now();
+      paint(length ? 0 : 1);
+      const frame = now => {
+        if (mode !== 'coffee' || !pour.isConnected) return;
+        const t = Math.min(1,(now - start) / length);
+        paint(t);
+        bar.value = t < 0.42 ? before : s.energy; // energy arrives with the first sip
+        if (t < 1) requestAnimationFrame(frame);
+      };
+      if (length) requestAnimationFrame(frame);
+      else bar.value = s.energy;
+      timer = setTimeout(back,length ? length + 500 : 600);
     } else if (id === 'laptop') {
       const stale = s.day - (lastLaptop ?? 1) > 2 && s.day % 2 === 0;
       lastLaptop = s.day;

@@ -48,16 +48,11 @@
 #home[data-mode=sleep] .cat { animation:jump .5s ease-out }
 #home[data-mode=sleep] .dog { animation:lie .45s }
 #scene .dream { box-shadow:none; margin-left:34%; background:#11132bc9 }
-.brew { position:relative; width:24em; text-align:center }
+.brew { position:relative; width:min(40em,80%); text-align:center }
+.brew .pour { display:block; width:100%; aspect-ratio:112/64; image-rendering:pixelated; border:3px solid #79452c; margin-bottom:.6em }
+#home[data-mode=coffee] #room > canvas { transform-origin:90% 45% }
 .brew progress { display:block; width:100%; accent-color:#54933c }
 .brew progress::-webkit-progress-value { transition:width 1.1s }
-.moka { width:4em; height:5em; background:linear-gradient(90deg,#778797 30%,#c5d5de 30% 65%,#697785 65%); margin:3em auto 0 4em; position:relative; border:4px solid #322629; animation:pour 1.8s forwards }
-.moka { box-shadow:-.85em .1em 0 -.35em #392413, .65em -1.1em 0 -.38em #64636a }
-.moka:before { content:"♨"; position:absolute; top:-1.5em; color:#98613d; font-size:2em; animation:steam .65s infinite }
-.moka:after { content:""; position:absolute; top:0; left:100%; height:.4em; width:6.8em; background:#602e14; transform:rotate(16deg); transform-origin:left; animation:stream 1.8s forwards }
-.mug { margin:-1.3em 0 1em 12em; width:4em; height:3em; line-height:3em; background:white; color:#c54445; border:3px solid #6d3422; border-radius:0 0 1em 1em; box-shadow:1em 0 0 -.5em #a76537 }
-.mug:empty { clip-path:polygon(0 0,20% 0,32% 23%,44% 0,100% 0,100% 100%,0 100%) }
-#home[data-mode=coffee] #room > canvas { transform-origin:90% 45% }
 #home[data-mode=plan] #room > canvas { transform-origin:67% 20% }
 #home:is([data-mode=boot],[data-mode=laptop]) #room > canvas { transform-origin:62% 48% }
 #home:is([data-mode=coffee],[data-mode=plan],[data-mode=boot],[data-mode=laptop]) #room > canvas { transform:scale(1.65); transition:transform .32s }
@@ -65,13 +60,9 @@
 @keyframes jump { from { transform:translate(50%,200%) } 65% { transform:translateY(-55%) } }
 @keyframes lie { from { transform:scaleY(1.6); transform-origin:bottom } }
 @keyframes unroll { from { transform:scaleY(.1) } }
-@keyframes steam { to { transform:translateY(-1em); opacity:0 } }
-@keyframes pour { 15%,25% { transform:translateY(-3px) } 20% { transform:translateY(3px) } 40%,82% { transform:rotate(30deg) } }
-@keyframes stream { 0%,39%,84%,100% { opacity:0 } 40%,82% { opacity:1 } }
 @media(prefers-reduced-motion:reduce) {
   #home *,#home *::before,#home *::after { animation:none!important; transition:none!important; transform:none!important }
   #room .sleeper { transform:rotate(-90deg)!important }
-  .moka:after { display:none }
 }
 #scene .farm-os { border-bottom-width:1.6em; box-shadow:0 5px 0 #080e15,0 12px 0 4px #b7bcc0,0 16px 0 4px #252633 }
 .farm-os .pipeline .fruit-row:not(:last-of-type)::before { content:'↓'; color:#397038 }
