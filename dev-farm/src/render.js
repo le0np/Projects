@@ -355,7 +355,7 @@ export function createRenderer(canvas) {
     const pose = workPose(e) || phone;
     const dir = phone ? 'down' : e.dir;
     const moving = e.path?.length > 0 || (Boolean(e.busy) && e.busy.what !== 'fish' && !pose);
-    const frame = pose === 'scroll' ? Math.floor(now / IDLE.thumbMs) % 3
+    const frame = pose === 'wave' ? Math.floor(now/160)%2 : pose === 'scroll' ? Math.floor(now / IDLE.thumbMs) % 3
       : pose === 'bend' ? Math.floor(now / 300) % 2 : moving ? Math.floor(now / 120) % 4 : 0;
     const pic = kind === 'farmer' ? farmerImage(e, dir, frame, pose)
       : personImage(kind, look, e.dir, frame, pose);
@@ -432,7 +432,11 @@ export function createRenderer(canvas) {
       props = buildProps(s.upgrades.field2, s.upgrades.well, s.coop.built, s.upgrades.pump, s.upgrades.coldroom, hasTap(s), s.upgrades, appearance);
       builtFor = key;
     }
-    updateCamera(s, dt);
+    if (opts.flight) {
+      view = opts.flight.zoom;
+      cam.x = opts.flight.x;
+      cam.y = opts.flight.y;
+    } else updateCamera(s, dt);
     const u = view * dpr;
     const cx = Math.round(cam.x * u) / u;
     const cy = Math.round(cam.y * u) / u;
@@ -519,7 +523,7 @@ export function createRenderer(canvas) {
     // sprinklers stand on plot crossings: (x, y) is a grid corner
     // the ones the pump can't drive stand there faded
     s.sprinklers.forEach((sp, k) => {
-      const spraying = fx.sprays.some((f) => f.x === sp.x && f.y === sp.y);
+      const spraying = opts.flight || fx.sprays.some((f) => f.x === sp.x && f.y === sp.y);
       const frame = spraying ? Math.floor(now / 80) % 4 : 0;
       if (k >= pumpCapacity(s)) ctx.globalAlpha = 0.45;
       img(art(`sprinkler${frame}`, () => A.sprinkler(frame)), sp.x * TS - 16, sp.y * TS - 26);
@@ -582,7 +586,7 @@ export function createRenderer(canvas) {
     for (const person of people) items.push({ base: person.e.y * TS + 29, person });
     for (const h of hens(s, now)) items.push({ base: h.y + 11, hen: h });
     for (const p of placedProps(s)) items.push({ base: p.base, p });
-    const petPose = updatePet(s, opts.sleeping ? 0 : dt, inside);
+    const petPose = updatePet(s, opts.sleeping ? 0 : dt, inside || opts.flight);
     if (petPose) items.push({ base: petPose.y * TS + 29, pet: petPose });
     const van = vanPose(s);
     if (van) items.push({ base: van.base, p: van });

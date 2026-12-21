@@ -45,6 +45,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
   const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
   return [
     { id: 'pause', icon: '⏸', title: 'Pauza', body: [
+      'Glavni izbornik sprema farmu i vraća sanduke. Odaberi Nastavi za povratak u igru. Nova igra nakon potvrde zamjenjuje prethodnu sigurnosnu kopiju.',
       'Na karti klikni ⏸ uz sat ili pritisni razmaknicu. Radi i tipka Pause ako je nisi dodijelio drugoj radnji. Nastavi gumbom ili istom tipkom. Prečac promijeni u Postavke → Alatna traka i tipke.',
       'Dok sat stoji, pregledaj torbu, mobitel ili nacrte na radnom stolu. Esc zatvara prozore. Prelazak na drugu karticu ne prekida ručnu pauzu. Nakon učitavanja igra teče.',
     ] },

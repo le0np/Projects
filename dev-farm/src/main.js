@@ -1,3 +1,4 @@
+import { launch } from './intro.js';
 import { answerStory, storyShift } from './sim.js';
 import { createAudio, soundFor, volume } from './audio.js';
 import { adjusted, lowerDifficulty, idleSession, scrollPhone } from './sim.js';
@@ -72,8 +73,9 @@ const ui = createUI({
   onTrack(id) { state.trackedPlan = id; save(); refresh(); },
 });
 
+let opening = !new URLSearchParams(location.search).has('nointro');
 let creating = false;
-const save = () => !creating && storage.set(SAVE_KEY, serialize(state));
+const save = () => !opening && !creating && storage.set(SAVE_KEY, serialize(state));
 
 // ------------------------------------------------------------------ what the farmer says
 
@@ -841,6 +843,7 @@ function onSetting(key, value) {
 
 let lastReal = Date.now();
 function catchUp() {
+  if (opening) return;
   if (isPaused(state) || editing()) { lastReal = Date.now(); return; }
   const now = Date.now();
   const gap = (now - lastReal) / 1000;
@@ -983,14 +986,14 @@ function onZoom(dir) {
 document.querySelector('#export-farm').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([serialize(state)], { type: 'application/json' }));
-  link.download = 'dev-farm-dan-' + state.day + '.json';
+  link.download = 'offline-opg-dan-' + state.day + '.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 
 function importFarm(raw) {
   const next = readBackup(raw);
-  if (!next) return window.alert('Neispravna ili nepodržana kopija farme. Odaberi JSON iz Dev Farma od verzije spremanja 15.');
+  if (!next) return window.alert('Neispravna ili nepodržana kopija farme. Odaberi JSON iz igre Offline OPG od verzije spremanja 15.');
   const preview = [next.farmer.name, 'Dan ' + next.day, DIFFICULTY[next.difficulty].label].join(' · ');
   if (!window.confirm(preview + '\nZamijeniti trenutnu farmu? Sačuvat će se samo posljednja farma prije uvoza.')) return;
   if (!replaceFarm(storage, state, next)) return window.alert('Spremanje nije uspjelo. Trenutna farma ostaje aktivna.');
@@ -1141,7 +1144,7 @@ function pauseLabel() {
   pauseButton.setAttribute('aria-pressed', String(paused));
 }
 function togglePause() {
-  if (editing() || creating || state.roadmap.pending) return;
+  if (opening || editing() || creating || state.roadmap.pending) return;
   const paused = !isPaused(state);
   setPaused(state, paused);
   lastReal = Date.now();
@@ -1181,6 +1184,7 @@ document.addEventListener('click', e => {
 }, true);
 
 window.addEventListener('keydown', (e) => {
+  if (opening) return;
   if (actionFor(keys, e.key) === 'mute' && !e.ctrlKey && !e.metaKey && !e.altKey &&
       (!e.target.matches?.('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable]'))) {
     if (!e.repeat) toggleMute();
@@ -1365,6 +1369,7 @@ function fairFrame(now, dt) {
 }
 
 function frame(now) {
+  if (opening) return;
   // time only runs while the tab is visible; long gaps (sleeping laptop) are capped
   const elapsed = Math.max(0, (now - lastFrame) / 1000);
   const dt = Math.min(0.1, elapsed);
@@ -1406,21 +1411,49 @@ document.addEventListener('visibilitychange', () => {
 setInterval(() => { if (document.hidden) catchUp(); }, 5000);
 window.addEventListener('pagehide', save);
 
-if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan " + state.roadmap.fairDay + ".", "info");
-if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
-else customize(true);
-if (state.posterNotice) {
-  ui.notify('📞 Za nove narudžbe na štandu izradi Reklame i plakate na radnom stolu. Postojeće narudžbe vrijede do roka.', 'info');
-  state.posterNotice = false;
-  save();
+let closeOpening;
+function enterFarm(fresh) {
+  if (fresh && loaded.restored) {
+    if (!confirm('Pokrenuti novu igru? Stara farma ostat će kao prethodna kopija.')) return;
+    if (!storage.set(PREVIOUS_KEY,serialize(state))) return alert('Kopija nije spremljena.');
+    restoreFarm.hidden = false;
+    state = createState(Date.now() % 2147483646 + 1);
+  }
+  closeOpening?.();
+  opening = false;
+  lastReal = Date.now();
+  lastFrame = performance.now();
+  if (fresh) customize(true);
+  else resumeFarm();
+  phoneTitle();
+  displayLevel();
+  refresh();
+  renderer.draw(state, performance.now(), { environment: settings.environment });
+  requestAnimationFrame(frame);
 }
-phoneTitle();
-displayLevel();
+
+function resumeFarm() {
+  if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan " + state.roadmap.fairDay + ".", "info");
+  if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
+
+  if (state.posterNotice) {
+    ui.notify('📞 Za nove narudžbe na štandu izradi Reklame i plakate na radnom stolu. Postojeće narudžbe vrijede do roka.', 'info');
+    state.posterNotice = false;
+    save();
+  }
+}
 ui.setSettings(settings);
 ui.setLayout({ order: toolOrder(settings.toolOrder), keys });
-refresh();
-renderer.draw(state, performance.now(), { environment: settings.environment });
-requestAnimationFrame(frame);
+displayLevel();
+document.getElementById('main-menu').onclick = () => {
+  togglePause();
+  if (save()) location.assign(location.pathname);
+  else { togglePause(); alert('Spremanje nije uspjelo.'); }
+};
+if (opening) {
+  closeOpening = launch(loaded.restored ? state : null, settings.introSeen, sound,
+    () => onSetting('introSeen', true), enterFarm);
+} else enterFarm(!loaded.restored);
 
 // for poking around in the browser console: devFarm.state, devFarm.redraw(), devFarm.skip(30)
 window.devFarm = {
@@ -1431,6 +1464,7 @@ window.devFarm = {
   say: (t) => ui.say(t),
   // fast-forward the game by `seconds` of real time (1 s = 2 game minutes), with messages
   skip(seconds) {
+    if (opening) enterFarm(!loaded.restored);
     interruptScroll();
     // Explicit console fast-forward also starts a fresh farm using the displayed choices.
     if (creating) document.getElementById('farmer-form').requestSubmit();

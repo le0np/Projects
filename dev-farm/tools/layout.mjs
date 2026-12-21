@@ -9,7 +9,7 @@ export async function checkLayout(browser, url) {
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.setDefaultTimeout(15000);
     try {
-      await page.goto(url);
+      await page.goto(url + '?nointro');
       await page.waitForSelector('#farmer-name');
       await page.evaluate(() => document.fonts.ready);
       async function visible(selector) {
