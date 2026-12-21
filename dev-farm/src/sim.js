@@ -14,7 +14,7 @@ import {
   PUMP_INSTALL_SECONDS, SHOP_ITEMS, BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, COFFEE_BONUS,
   GOODS, FORAGE, FORAGE_START, FORAGE_DAILY, FORAGE_MAX, COOP, GIGS, GIG_OFFERS, GIG_ENERGY_PER_HOUR, MARKET, FISH, FISHING,
   FERT_BONUS, TIER_AT, MAX_TIER, FERT_DOSES, COMPOST_KG, fertId,
-  MATERIALS, MATERIAL_SOURCE, ONLINE, RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, PETS, DOG, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, HAND_TOOLS, CHOP, QUARRY, BUYBACK, DAY_NAMES, DAY_NAMES_GEN,
+  MATERIALS, MATERIAL_SOURCE, ONLINE, RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, SCARECROW, PETS, DOG, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, HAND_TOOLS, CHOP, QUARRY, BUYBACK, DAY_NAMES, DAY_NAMES_GEN,
 } from './data.js';
 import {
   idx, xy, charAt, isWalkable, isPlotTile, objectAt, OBJECTS, PLOTS_A, PLOTS_B, inFieldA, PLOT_ORDER, PLOT_RANK, fieldOf,
@@ -1297,7 +1297,7 @@ export function extractSeeds(s, slot, events = []) {
   const n = lo + Math.floor(rand(s) * (hi - lo + 1));
   s.seeds[p.crop] += n;
   finishPlan(s, 'seeds');
-  events.push({ type: 'extracted', crop: p.crop, n });
+  events.push({ type: 'extracted', crop: p.crop, n, total: s.seeds[p.crop] });
   return { ok: true, n };
 }
 
@@ -2310,6 +2310,37 @@ export function patPet(s, events = []) {
 // ---------------------------------------------------------------- chest and cold room
 
 // Produce in the chest loses a class now and then, unless the chest is a cold room.
+// Is a plot within reach of a scarecrow (crows don't land there)?
+export function scarecrowNear(s, i) {
+  const [x, y] = xy(i);
+  return s.decor.some((d) => d.kind === 'scarecrow' && Math.max(Math.abs(d.x - x), Math.abs(d.y - y)) <= SCARECROW.reach);
+}
+
+// The crows that landed this morning keep pecking until PESTS.crows.until, up to PESTS.crows.points
+// a plot. When the farmer walks near, the crows close by fly off; a plot harvested or dug sends them off too.
+function crowStep(s, events) {
+  const c = s.crows;
+  if (!c || c.day !== s.day || s.clock >= PESTS.crows.until + 1) return;
+  const { first, points, until, scare } = PESTS.crows;
+  const f = s.farmer;
+  const sitting = c.at.filter((i) => c.fled[i] == null);
+  if (!sitting.length) return;
+  const scared = [];
+  for (const i of sitting) {
+    const p = s.plots[i];
+    const [x, y] = xy(i);
+    if (!p.crop || p.progress >= 1) { c.fled[i] = s.clock; continue; }
+    if (s.clock >= until) continue; // they leave on their own at 9 h; what they pecked stays
+    if (Math.hypot(f.x - x, f.y - y) <= scare) { c.fled[i] = s.clock; scared.push(i); continue; }
+    const t = Math.min(1, (s.clock - DAY_START) / (until - DAY_START));
+    p.pecked = Math.max(p.pecked ?? 0, Math.min(points, Math.round(first + (points - first) * t)));
+  }
+  if (scared.length) {
+    const left = c.at.filter((i) => c.fled[i] == null).length;
+    events.push({ type: 'crowsfled', n: scared.length, left, at: xy(scared[0]), pecked: scared.reduce((a, i) => a + (s.plots[i].pecked ?? 0), 0) });
+  }
+}
+
 // Crows in the morning and mice overnight (see PESTS); the pet deals with its own kind.
 function pests(s, events) {
   if (s.day < PESTS.from) return;
@@ -2319,14 +2350,17 @@ function pests(s, events) {
       const p = s.plots[i];
       return p.crop && !p.rotten && p.progress < 1 && !p.pecked && plotUnlocked(s, i);
     });
-    if (growing.length) {
+    // a scarecrow keeps them off the plots around it
+    const open = growing.filter((i) => !scarecrowNear(s, i));
+    if (growing.length && !open.length) events.push({ type: 'crows', n: 0, scarecrow: true });
+    else if (open.length) {
       if (s.pet?.kind === 'dog') events.push({ type: 'crows', n: 0, chased: true, name: s.pet.name });
       else {
         const hit = [];
-        for (let k = between(PESTS.crows.plots); k > 0 && growing.length; k--) hit.push(...growing.splice(Math.floor(rand(s) * growing.length), 1));
-        for (const i of hit) s.plots[i].pecked = PESTS.crows.points;
-        s.crows = { day: s.day, at: hit };
-        events.push({ type: 'crows', n: hit.length, at: hit.map(xy) });
+        for (let k = between(PESTS.crows.plots); k > 0 && open.length; k--) hit.push(...open.splice(Math.floor(rand(s) * open.length), 1));
+        for (const i of hit) s.plots[i].pecked = PESTS.crows.first;
+        s.crows = { day: s.day, at: hit, fled: {} };
+        events.push({ type: 'crows', n: hit.length, at: hit.map(xy), guarded: growing.length - open.length - hit.length > 0 });
       }
     }
   }
@@ -2673,6 +2707,7 @@ export function tick(s, dt, events = []) {
   if (s.farmer.busy) build(s, dt, events);
   else if (!s.market.trips.farmer) moveFarmer(s, dt, events);
   worldStep(s, dt, events);
+  crowStep(s, events);
   runTrips(s, dt, events);
   runCustomers(s, dt, events);
   if (events.length !== before) checkRoadmap(s, events);

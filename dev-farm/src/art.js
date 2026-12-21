@@ -1761,6 +1761,14 @@ export function icon(name) {
       p.ellipse(8, 10, 3, 2.5, '#eef1f4');
       p.rect(5, 11, 6, 3, RAMP.denim[3]);
       break;
+    case 'deco:scarecrow':
+      p.rect(7, 4, 2, 12, RAMP.wood[3]);
+      p.rect(1, 7, 14, 2, RAMP.wood[4]);
+      p.rect(4, 7, 8, 5, (x, y) => ((x + y) % 2 ? RAMP.redShirt[3] : RAMP.redShirt[1]));
+      p.ellipse(8, 4, 2.5, 2.2, RAMP.burlap[3]);
+      p.rect(4, 1, 8, 1, RAMP.straw[4]); p.rect(6, 0, 4, 1, RAMP.straw[3]);
+      p.set(1, 9, RAMP.straw[4]); p.set(14, 9, RAMP.straw[4]);
+      break;
     case 'deco:lamp':
       p.rect(7, 7, 2, 8, RAMP.metal[2]);
       p.rect(5, 2, 6, 6, (x, y) => (x === 5 || x === 10 || y === 2 || y === 7 ? RAMP.metal[1] : RAMP.gold[4]));
@@ -2040,6 +2048,31 @@ export function gnome() {
   return p.outline(0.42);
 }
 
+// A scarecrow: a checked shirt on a wooden cross, a sack for a head, a straw hat (26 × 42).
+export function scarecrow() {
+  const p = new Pix(26, 42);
+  p.rect(12, 10, 2, 31, (x, y) => pick(RAMP.wood, x === 12 ? 0.65 : 0.4, x, y)); // the post
+  p.rect(1, 16, 24, 2, (x, y) => pick(RAMP.wood, y === 16 ? 0.75 : 0.5, x, y)); // the crossbar
+  // the shirt, red and checked, arms along the bar
+  p.rect(7, 15, 12, 13, (x, y) => pick(RAMP.redShirt, ((x >> 1) + (y >> 1)) % 2 ? 0.75 : 0.35, x, y));
+  p.rect(2, 15, 22, 4, (x, y) => pick(RAMP.redShirt, ((x >> 1) + (y >> 1)) % 2 ? 0.7 : 0.3, x, y));
+  p.rect(12, 16, 2, 11, RAMP.redShirt[0]); // buttons line
+  for (const y of [18, 21, 24]) p.set(13, y, '#e8dcbf');
+  // straw out of the sleeves and the hem
+  for (const [x, y, dx, dy] of [[1, 15, -1, -1], [1, 18, -1, 1], [24, 15, 1, -1], [24, 18, 1, 1], [8, 28, -1, 2], [11, 28, 0, 3], [15, 28, 0, 2], [18, 28, 1, 2]]) {
+    p.line(x, y, x + dx, y + dy, (px, py, k) => pick(RAMP.straw, 0.75 - k * 0.3, px, py));
+  }
+  // a sack head with stitched eyes and mouth
+  p.ellipse(13, 10, 4.5, 4.2, (nx, ny, x, y) => pick(RAMP.burlap, 0.3 + sphere(nx, ny) * 0.6, x, y));
+  for (const [x, y] of [[11, 9], [12, 10], [12, 9], [11, 10], [15, 9], [16, 10], [16, 9], [15, 10]]) p.set(x, y, (x + y) % 2 ? '#2a1a10' : null);
+  p.line(10, 12, 16, 12, '#4a3220');
+  // the straw hat
+  p.rect(5, 6, 16, 2, (x, y) => pick(RAMP.straw, y === 6 ? 0.8 : 0.5, x, y));
+  p.rect(9, 1, 8, 5, (x, y) => pick(RAMP.straw, 0.75 - (x - 9) * 0.05, x, y));
+  p.rect(9, 4, 8, 1, RAMP.redShirt[2]);
+  return p.outline(0.42);
+}
+
 export function lamp() {
   const p = new Pix(14, 40);
   p.rect(6, 12, 2, 26, (x, y) => pick(RAMP.metal, x === 6 ? 0.6 : 0.3, x, y));
@@ -2176,10 +2209,20 @@ export function wildPlot(variant) {
   return p;
 }
 
-// A crow pecking at a plot (frame 0: head up, 1: head down).
+// A crow pecking at a plot (frame 0: head up, 1: head down) or flying off (2: wings up, 3: wings down).
 export function crow(frame = 0) {
   const p = new Pix(14, 12);
   const ink = ['#0e1014', '#1a1d24', '#262b35', '#3a4150'];
+  if (frame >= 2) {
+    p.ellipse(7, 7, 4.5, 2.4, (nx, ny) => ink[ny < 0 ? 2 : 1]);
+    p.rect(10, 6, 3, 2, ink[1]);
+    p.ellipse(3.5, 6, 2, 1.8, ink[1]);
+    p.set(3, 5, '#d9dde4');
+    p.set(1, 6, '#6b6f78'); p.set(0, 6, '#6b6f78');
+    if (frame === 2) for (let k = 0; k < 4; k++) p.line(6 + k, 6, 8 + k * 1.2, 1 + k * 0.3, ink[k < 2 ? 1 : 2]);
+    else for (let k = 0; k < 4; k++) p.line(6 + k, 8, 8 + k * 1.2, 11 - k * 0.3, ink[k < 2 ? 0 : 1]);
+    return p.outline(0.35);
+  }
   p.ellipse(7, 7, 4.5, 3.2, (nx, ny, x, y) => ink[ny < -0.2 ? 2 : ny < 0.4 ? 1 : 0]);
   p.rect(10, 6, 3, 2, ink[1]); // tail
   p.set(12, 5, ink[0]);

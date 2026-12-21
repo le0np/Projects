@@ -19,7 +19,7 @@ import {
 import { findPath } from '../src/path.js';
 import {
   BAG_SIZE, DAY_START, PASS_OUT, SHOP_OPEN, MAX_ENERGY, CAN_SIZE, UPGRADES, CROPS, START_FINDS, HOUSE_SEEDS,
-  RECIPES, zl, ROT_DAY, MATERIAL_SOURCE, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, CHOP, QUARRY, WALK_SPEED, NPC_SPEED, FORAGE_START, FORAGE_MAX, MARKET, FISHING, CHEST_SIZE, COOP, POLLEN_BONUS, ONLINE, GIG_ENERGY_PER_HOUR, REQUESTS,
+  RECIPES, zl, ROT_DAY, MATERIAL_SOURCE, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, SCARECROW, CHOP, QUARRY, WALK_SPEED, NPC_SPEED, FORAGE_START, FORAGE_MAX, MARKET, FISHING, CHEST_SIZE, COOP, POLLEN_BONUS, ONLINE, GIG_ENERGY_PER_HOUR, REQUESTS,
 } from '../src/data.js';
 
 // Most tests work on the whole first field, as it was before plots were bought one by one;
@@ -2510,7 +2510,7 @@ test('pests: crows peck growing plots, mice nibble in the chest; a dog chases cr
         const hit = PLOTS_A.slice(0, 10).filter((i) => s.plots[i].pecked);
         const e = ev.find((x) => x.type === 'crows');
         assert.equal(hit.length, e ? e.n : 0);
-        for (const i of hit) assert.equal(s.plots[i].pecked, PESTS.crows.points);
+        for (const i of hit) assert.equal(s.plots[i].pecked, PESTS.crows.first, 'a first peck as they land');
         const m = ev.find((x) => x.type === 'mice');
         assert.equal(s.chest[0].n, 20 - (m ? m.n : 0));
       }
@@ -2539,6 +2539,87 @@ test('pests: crows peck growing plots, mice nibble in the chest; a dog chases cr
   grow(early);
   early.chest[0] = { id: cropItem('carrot', 3), n: 20 };
   for (let d = 0; d < PESTS.from - 1; d++) assert.ok(!nextDay(early).some((e) => e.type === 'crows' || e.type === 'mice'));
+});
+
+// a morning with crows on the field (the luck is tried until they come)
+function crowMorning(prepare = () => {}) {
+  for (let seed = 1; seed < 200; seed++) {
+    const s = createState(seed);
+    s.day = PESTS.from + 1;
+    for (const i of PLOTS_A) s.plots[i] = { ...makePlot(), crop: 'pumpkin', progress: 0.1, growDays: 1, wetDays: 1 };
+    prepare(s);
+    const ev = nextDay(s);
+    const e = ev.find((x) => x.type === 'crows');
+    if (e) return { s, e };
+  }
+  throw new Error('no crows in 200 mornings');
+}
+
+test('crows: they keep pecking until 9 h, unless the farmer comes near', () => {
+  // left alone: from the first peck up to the full damage by 9 h, then they leave
+  const { s, e } = crowMorning();
+  assert.ok(e.n > 0);
+  const hit = s.crows.at;
+  for (const i of hit) assert.equal(s.plots[i].pecked, PESTS.crows.first);
+  s.farmer.path = [];
+  advance(s, ((PESTS.crows.until - DAY_START) / 2) / 2); // halfway, in real seconds (1 s = 2 game minutes)
+  for (const i of hit) assert.ok(s.plots[i].pecked > PESTS.crows.first && s.plots[i].pecked < PESTS.crows.points);
+  advance(s, 60);
+  for (const i of hit) assert.equal(s.plots[i].pecked, PESTS.crows.points);
+  advance(s, 30);
+  for (const i of hit) assert.equal(s.plots[i].pecked, PESTS.crows.points, 'no more after they left');
+
+  // the farmer walks up: the crows close by fly off and the damage stops there
+  const near = crowMorning();
+  const t = near.s;
+  const [x, y] = xy(t.crows.at[0]);
+  advance(t, 10);
+  t.farmer.path = [];
+  t.farmer.x = x;
+  t.farmer.y = y - 1;
+  const ev = advance(t, 1);
+  const fled = ev.find((k) => k.type === 'crowsfled');
+  assert.ok(fled && fled.n >= 1);
+  assert.ok(t.crows.fled[t.crows.at[0]] != null);
+  const was = t.plots[t.crows.at[0]].pecked;
+  assert.ok(was < PESTS.crows.points);
+  advance(t, 120);
+  assert.equal(t.plots[t.crows.at[0]].pecked, was, 'gone for the day');
+});
+
+test('crows: a scarecrow keeps them off the plots around it; it is sold and made at the bench', () => {
+  // one on each side of the first field keeps all of it
+  const ys = PLOTS_A.map((i) => xy(i)[1]);
+  const xs = PLOTS_A.map((i) => xy(i)[0]);
+  const midY = Math.round((Math.min(...ys) + Math.max(...ys)) / 2);
+  const guard = (s) => {
+    s.decor.push({ x: Math.min(...xs) - 2, y: midY, kind: 'scarecrow' }, { x: Math.max(...xs) + 2, y: midY, kind: 'scarecrow' });
+  };
+  let landed = 0; let scared = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = createState(seed);
+    s.day = PESTS.from + 1;
+    for (const i of PLOTS_A) s.plots[i] = { ...makePlot(), crop: 'pumpkin', progress: 0.1, growDays: 1, wetDays: 1 };
+    guard(s);
+    for (const e of nextDay(s)) if (e.type === 'crows') { if (e.scarecrow) scared++; else landed += e.n; }
+    assert.ok(PLOTS_A.every((i) => !s.plots[i].pecked));
+  }
+  assert.equal(landed, 0);
+  assert.ok(scared > 0, 'they come and turn back');
+  assert.ok(SCARECROW.reach >= 4);
+  // without one, the plots out of reach can still be pecked: one scarecrow keeps only its side
+  const half = crowMorning((s) => s.decor.push({ x: Math.min(...xs) - 2, y: midY, kind: 'scarecrow' }));
+  for (const i of half.s.crows.at) assert.ok(xy(i)[0] - (Math.min(...xs) - 2) > SCARECROW.reach);
+  // a decoration like the others: bought on the phone or made from wood and nails
+  const r = RECIPES.find((k) => k.id === 'scarecrowKit');
+  assert.equal(r.gives, 'deco:scarecrow');
+  const s = createState();
+  addItem(s.bag, 'wood', 3);
+  addItem(s.bag, 'nails', 2);
+  assert.ok(craft(s, 'scarecrowKit').ok);
+  assert.ok(placeItem(s, 30, 9, 'deco:scarecrow').ok);
+  assert.equal(walkFn(s)(30, 9), false, 'it stands in the way like a bench');
+  assert.deepEqual(deserialize(serialize(s)).state.decor, [{ x: 30, y: 9, kind: 'scarecrow' }]);
 });
 
 test('tools: the axe and the hammer are bought once and arrive in the morning', () => {

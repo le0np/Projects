@@ -340,6 +340,7 @@ function report(events) {
       case 'open':
         ui.state.panel = e.panel;
         ui.state.selected = -1;
+        ui.state.extracted = null; // a fresh bench shows no old seed result
         break;
       case 'found':
         ui.say(e.what === 'ladica u kući'
@@ -382,7 +383,16 @@ function report(events) {
         break;
       case 'crows':
         if (e.chased) mapNote([23, 9], `🐕 ${e.name} je otjerao vrane s polja`, 'ok');
-        else ui.notify(`🐦‍⬛ Vrane su jutros kljucale ${e.n} ${plots(e.n)} (−${PESTS.crows.points} bodova kvalitete).${state.pet ? '' : ' Pas bi ih tjerao (Dostava → Ljubimac).'}`, 'err');
+        else if (e.scarecrow) mapNote([23, 9], '🐦‍⬛ Vrane kruže, ali strašilo ih plaši', 'ok');
+        else {
+          const tips = [state.decor.some((d) => d.kind === 'scarecrow') ? '' : ' Strašilo ih drži podalje (Dostava → Uređenje ili radni stol).', state.pet ? '' : ' Pas bi ih tjerao (Dostava → Ljubimac).'].join('');
+          ui.notify(`🐦‍⬛ Vrane su sletjele na ${e.n} ${plots(e.n)} i kljucaju! Priđi im pa će odletjeti, inače do 9 h odnesu do −${PESTS.crows.points} bodova kvalitete po parceli.${tips}`, 'err');
+          mapNote(e.at[0], '🐦‍⬛ Vrane kljucaju!', 'err');
+        }
+        break;
+      case 'crowsfled':
+        ui.say(e.left ? `Šu! Šu! Ima ih još ${e.left}.` : 'Šu! Šu! Marš s moje kode... ovaj, zemlje.', 'happy');
+        mapNote(e.at, '🐦‍⬛ Odletjele!', 'ok');
         break;
       case 'mice':
         if (e.caught) mapNote('chest', `🐈 ${e.name} je ulovila miša`, 'ok');
@@ -432,6 +442,8 @@ function report(events) {
         break;
       case 'extracted':
         ui.say(`${e.n} ${e.n < 5 ? 'sjemenke' : 'sjemenki'} (${name(e.crop)}).`, e.n >= 7 ? 'happy' : '');
+        mapNote('farmer', `🌱 +${e.n} sjemena · ${name(e.crop)}`, 'ok');
+        ui.state.extracted = { crop: e.crop, n: e.n, total: e.total, t: performance.now() };
         break;
       case 'jobstart':
         jobTally = e.kind === 'harvest' || e.kind === 'series' ? {} : null;
