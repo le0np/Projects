@@ -1528,9 +1528,8 @@ export function createUI(cb) {
           if (level) out.push(el('p', 'small', 'Ujutro donosi do ' + DOG.limits[level-1] + ' komada u škrinju.'));
           if (!done) {
             out.push(el('p', 'small', today ? 'Danas ste već vježbali. Nastavite sutra.' :
-              'Jednom dnevno pomazi psa i daj mu jaje ili 1 kg usjeva iz torbe, bilo koje kvalitete.'));
-            out.push(button('Dresura · pomazi i daj ' + snack,
-              cb.onTrainDog, { disabled: today || !treat }));
+              treat ? 'Klikni psa na farmi i dobit će poslasticu iz torbe: ' + snack + '.'
+                : 'Za dresuru stavi u torbu jaje ili 1 kg bilo kojeg usjeva, pa klikni psa na farmi.'));
           }
         }
         out.push(button('✏️ Promijeni ime', () => {
