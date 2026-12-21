@@ -328,6 +328,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .gig.active { color: var(--yellow); }
 .gig .btn { padding: 4px 8px; }
 .fruit-row .small { flex: 1; }
+.seed-result { margin: 6px 0; padding: 4px 8px; border: 1px dashed currentColor; color: var(--green); font-weight: 700; }
 
 .footer {
   display: flex;

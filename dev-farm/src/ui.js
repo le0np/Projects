@@ -176,7 +176,7 @@ function needChips(s, cost, label = '', quantities = false) {
 const SKETCH = {
   coopPlan: 'coop', wellPlan: 'well', rod: 'rod', mulch: 'mulch', hive: 'hive', coldroom: 'coldroom', bigCan: 'can',
   drone: 'drone', replant: 'script', ads: 'poster', field2: 'field', well: 'well', coop: 'coop', field: 'field',
-  fenceKit: 'deco:fence', benchKit: 'deco:bench',
+  fenceKit: 'deco:fence', benchKit: 'deco:bench', scarecrowKit: 'deco:scarecrow',
 };
 // Trace each boundary once, using the original 16 × 16 sprite as the plan.
 function diagram(key) {
@@ -1048,11 +1048,17 @@ export function createUI(cb) {
         el('p', 'small', `Kompost: ${COMPOST_KG} kg ploda → vreća gnojiva (${FERT_DOSES} doza) iste kvalitete, najviše ★★★.`),
         el('p', 'small', 'Samo ★★★ gnojivo daje plod ★★★★★.'),
       );
+      // the last extraction, so the result is seen even with the bench open over the farmer (owner, 21. 12.)
+      const got = ui.extracted;
+      if (got && cropById[got.crop]) {
+        const word = got.n < 5 ? 'sjemenke' : 'sjemenki';
+        detail.append(el('p', 'seed-result', `🌱 Izvađeno: ${got.n} ${word} (${cropById[got.crop].name.toLowerCase()}). U vrećici sad: ${got.total}.`));
+      }
       if (!fruits.length) detail.append(el('p', 'small muted', 'Nemaš plodova u torbi. Neprodani plod je najbolji izvor sjemena i komposta.'));
       for (const [it, i] of fruits) {
         const row = el('div', 'row fruit-row');
         const ct = Math.min(3, parseItem(it.id).tier);
-        row.append(icon(parseItem(it.id).crop), el('span', 'small', `${itemName(it.id)} × ${it.n}`), button('Sjeme', () => cb.onExtract(i), { title: `1 plod → ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki` }),
+        row.append(icon(parseItem(it.id).crop), el('span', 'small', `${itemName(it.id)} × ${it.n} · sjeme: ${s.seeds[parseItem(it.id).crop] ?? 0}`), button('Sjeme', () => cb.onExtract(i), { title: `1 plod → ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki` }),
           button(`Kompost ${stars(ct)}`, () => cb.onCompost(i), { disabled: it.n < COMPOST_KG, title: it.n < COMPOST_KG ? `Za kompost treba ${COMPOST_KG} kg` : `${COMPOST_KG} kg → vreća gnojiva ${stars(ct)} (${FERT_DOSES} doza)` }));
         detail.append(row);
       }

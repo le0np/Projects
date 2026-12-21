@@ -230,16 +230,23 @@ export const DECOR = {
   bench: { name: 'Klupa', n: 1, price: 12, block: true },
   gnome: { name: 'Vrtni patuljak', n: 1, price: 8, block: false },
   lamp: { name: 'Lampion', n: 1, price: 10, block: false },
+  scarecrow: { name: 'Strašilo', n: 1, price: 20, block: true },
 };
+// Crows don't land on plots this many tiles (in a square) from a scarecrow: two by a field, one on each
+// side, keep the whole field.
+export const SCARECROW = { reach: 5 };
 
 SHOP_ITEMS.push(...decorShopItems(DECOR));
 
 // Pests (owner, 19. 11.: the pet gets a useful habit). From day `from`, some mornings crows land on the
-// field and peck a few growing plots (−points quality each); some nights mice nibble a stack of produce in
-// the chest. A dog chases the crows off, a cat catches the mice.
+// field and peck a few growing plots; some nights mice nibble a stack of produce in the chest. A dog chases
+// the crows off, a cat catches the mice.
+// Crows (owner, 21. 12.): they land at 6 h with a first peck (`first` quality points) and keep pecking
+// until `until` (game minutes), up to `points`. The farmer walking within `scare` tiles sends them off.
+// A scarecrow keeps them off the plots within `SCARECROW.reach` tiles of it.
 export const PESTS = {
   from: 4,
-  crows: { chance: 0.3, plots: [1, 3], points: 10 },
+  crows: { chance: 0.3, plots: [1, 3], points: 10, first: 2, until: 9 * 60, scare: 2 },
   mice: { chance: 0.25, kg: [1, 2] },
 };
 
@@ -402,6 +409,10 @@ export const RECIPES = [
   {
     id: 'benchKit', name: 'Klupa', gives: 'deco:bench', price: 0, mats: { wood: 4, nails: 6, paint: 1 },
     desc: 'Obojena klupa od drva i čavala. Postavlja se iz torbe na travu.',
+  },
+  {
+    id: 'scarecrowKit', name: 'Strašilo', gives: 'deco:scarecrow', price: 0, mats: { wood: 3, nails: 2 },
+    desc: `Stara karirana košulja na drvenom križu. Vrane ne slijeću na parcele do ${SCARECROW.reach} polja od njega.`,
   },
   {
     id: 'coldroom', name: 'Hladnjača', once: 'coldroom', price: 350, mats: { iron: 6, plastic: 4 },

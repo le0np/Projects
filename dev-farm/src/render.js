@@ -4,7 +4,7 @@ import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE, SWALLOWS } from "./data.js";
 // Art comes from art.js (generated once and cached as canvases); game state from sim.js.
 
 import { W, H, MAP, HOUSE, STAND, COOP_AREA, LOT, POND_CENTER, HOUSE_DOOR, TAP, FIELD_A, FIELD_B, xy, inFieldA, QUARRY_AREA } from './world.js';
-import { MARKET, GAME_MIN_PER_SEC, DECOR } from './data.js';
+import { MARKET, GAME_MIN_PER_SEC, DECOR, PESTS } from './data.js';
 import { plotUnlocked, parseItem, sprinklerReach, sprinklerAt, placeProblem, decorAt, pumpCapacity, hasTap, levelValue } from './sim.js';
 import { Pix, hash01, withAlpha } from './pixel.js';
 import * as A from './art.js';
@@ -479,12 +479,24 @@ export function createRenderer(canvas) {
         else if (s.plots[i] && (inFieldA(i) || s.upgrades.field2)) img(art(`wild${(x * 5 + y * 3) % 4}`, () => A.wildPlot((x * 5 + y * 3) % 4)), x * TS, y * TS);
       }
     }
-    // crows on the plots they pecked this morning, until about 9 h (the dog chases them off before they land)
-    if (s.crows?.day === s.day && s.clock < 9 * 60) {
+    // crows on the plots they peck this morning; they fly off when the farmer comes near, or at 9 h
+    if (s.crows?.day === s.day) {
+      const FLY = 6; // game minutes to fly out of sight
       s.crows.at.forEach((i, k) => {
         const [x, y] = xy(i);
-        const frame = Math.floor(now / 260 + k * 1.7) % 3 === 0 ? 1 : 0;
-        img(art(`crow${frame}`, () => A.crow(frame)), x * TS + 10 + (k % 2) * 4, y * TS + 3);
+        const gone = s.crows.fled?.[i] ?? (s.clock >= PESTS.crows.until ? PESTS.crows.until : null);
+        const bx = x * TS + 10 + (k % 2) * 4;
+        const by = y * TS + 3;
+        if (gone == null) {
+          const frame = Math.floor(now / 260 + k * 1.7) % 3 === 0 ? 1 : 0;
+          img(art(`crow${frame}`, () => A.crow(frame)), bx, by);
+          return;
+        }
+        const t = (s.clock - gone) / FLY;
+        if (t < 0 || t >= 1) return;
+        const frame = 2 + (Math.floor(now / 110 + k) % 2);
+        const away = t * t * 160 + t * 40;
+        img(art(`crow${frame}`, () => A.crow(frame)), Math.round(bx + away * (k % 2 ? 0.8 : -0.6)), Math.round(by - away * 0.9));
       });
     }
     // the greenhouse: glass panes on a light frame over the fields
@@ -770,6 +782,7 @@ export function createRenderer(canvas) {
       } else if (d.kind === 'flowers') out.push({ img: art('flowerBed', A.flowerBed), x, y: y + 4, base: y + 26 });
       else if (d.kind === 'bench') out.push({ img: art('bench', A.bench), x, y: y + 4, base: y + 28 });
       else if (d.kind === 'gnome') out.push({ img: art('gnome', A.gnome), x: x + 8, y: y + 4, base: y + 28 });
+      else if (d.kind === 'scarecrow') out.push({ img: art('scarecrow', A.scarecrow), x: x + 3, y: y - 12, base: y + 30 });
       else if (d.kind === 'lamp') out.push({ img: art('lamp', A.lamp), x: x + 9, y: y - 12, base: y + 28 });
     }
     return out;
