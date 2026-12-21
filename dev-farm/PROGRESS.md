@@ -627,7 +627,14 @@ v82 (#101) Bilješke se prelamaju i ostaju najviše tri, uz uklanjanje najstarij
 
 v83 Pixelify Sans zamijenjen je fontom DejaVu Sans Mono (zadani font Linux terminala) jer je dvojka izgledala kao obrnuto S. Font je lokalni woff2 podskup (latinica, hrvatski znakovi, strelice, okviri), ima licencu u `fonts/DejaVu-LICENSE.txt` i `size-adjust: 90%` kako bi stao u postojeće papiriće. Isti font koriste HUD, paneli, kuća i natpisi na karti. [Usporedba](docs/font/usporedba.png).
 
+## Točenje kave 21. prosinca 2026.
+
+(#106) Stara CSS animacija kave (nagnuti sivi pravokutnik, mlaz pokraj šalice, šalica se ne puni) zamijenjena je pixel art krupnim planom `coffeeScene(t, level)` u `src/art.js`: moka grgolji na plamenu, nagne se iznad šalice, šalica se puni i dobije pjenu, moka se vrati, iz šalice se diže para (~2,1 s, klik preskače, uz smanjeno kretanje odmah puna šalica). Šalica prati razinu obnove (okrhnuta, srce, plave pruge). Energija u traci raste kad kava počne teći. [Animacija](docs/kava/tocenje-kave.gif).
+
 ## Zadnja automatizirana provjera
+
+#106 · 221 test prošao, dev-farm CI zelen. Chromium na 1400 × 860: kuća → Skuhaj kavu bez JS grešaka.
+
 
 v82 · 218 testova prošlo. Playwright u tools/layout.mjs provjerava 1024 × 768 i 1400 × 860, punu torbu, pet narudžbi, naslove i gumbe, rubove oblačića, razmak bilješki te kalendar i sajam 60. dana. Obje veličine prošle su lokalno u Chromiumu bez JS grešaka. Istu provjeru poziva dev-farm CI.
 
