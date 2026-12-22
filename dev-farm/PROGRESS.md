@@ -637,7 +637,7 @@ v83 Pixelify Sans zamijenjen je fontom DejaVu Sans Mono (zadani font Linux termi
 
 ## Zadnja automatizirana provjera
 
-#109 · 227 testova, Chromium 1024 × 768 i 1400 × 860, let, postavke, nova igra, pauza i kopija.
+#109 · 227 testova, Chromium 1024 × 768 i 1400 × 860, let, postavke, nova igra, pauza i kopija. Nakon PM pregleda dodan je okvir AD1 samo u izborniku i zaseban komentar s imenom i danom na sanduku Nastavi.
 
 #106 · 221 test prošao, dev-farm CI zelen. Chromium na 1400 × 860: kuća → Skuhaj kavu bez JS grešaka.
 

@@ -76,7 +76,12 @@ export function launch(saved, seen, sound, remember, enter) {
   const buttons = ids.map((id,i) => {
     const btn = document.createElement('button');
     btn.innerHTML = '<code>farmer@opg:~$<br>'+'<em>'+cmds[id]+'</em></code>'+id+' '+names[id];
-    if (id===1) btn.querySelector('code').append(document.createElement('br'),saved.farmer.name);
+    if (id===1) {
+      const comment = document.createElement('span');
+      comment.textContent = '# ' + saved.farmer.name + ' · dan ' + saved.day;
+      comment.title = comment.textContent;
+      btn.querySelector('code').append(comment);
+    }
     btn.onpointerenter = btn.onfocus = () => select(i);
     btn.onclick = e => {
       if (id===4) e.stopPropagation(); // outside clicks dismiss settings
