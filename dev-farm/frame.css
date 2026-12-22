@@ -181,7 +181,7 @@ body:has(dialog[open]) :is(#bubble, #toasts) { visibility:hidden; }
 #opening.landing header,#opening.ready header { transform:translateX(-50%); animation:bob 3s ease-in-out infinite }
 #opening.landing header { transition:transform .85s ease-out }
 @keyframes bob { 50% { translate:0 7px } }
-#opening nav { display:none; position:absolute; bottom:6%; width:100%; justify-content:center; gap:1vw }
+#opening nav { display:none; position:absolute; bottom:6%; inset-inline:0; margin-inline:auto; width:fit-content; justify-content:center; gap:1vw }
 #opening.ready nav { display:flex }
 #opening nav button { width:18vw; padding:.8vw; font:700 1.45vw Terminal,monospace; border-radius:0 }
 #opening code { display:block; background:#12231e; color:#8bf4a5; border:3px solid #452f20; padding:.45vw; height:5.4vw; font:1.1vw/1.28 Terminal,monospace; overflow:hidden; text-align:left; text-shadow:none; margin-bottom:.6vw }

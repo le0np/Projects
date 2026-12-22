@@ -24,7 +24,7 @@ export function toCanvas(pix) {
 
 export function farmerImage(f, dir, frame, pose) {
   const d = dir === 'left' || dir === 'right' ? 'side' : dir;
-  const key = ['farmer', f.hair, f.hairColor, f.hat, f.outfit, d, frame, pose].join(':');
+  const key = ['farmer', f.body, f.beard, f.hair, f.hairColor, f.hat, f.outfit, d, frame, pose].join(':');
   return art(key, () => A.person({ ...A.farmerLook(f), dir: d, frame, pose }));
 }
 

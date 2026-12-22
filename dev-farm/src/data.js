@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 export const LEDGER_DAYS = 7;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
@@ -590,10 +590,11 @@ export const FARMER_OPTIONS = {
   hair: ['Kratka', 'Duga', 'Punđa', 'Na nulu', 'Raščupana'],
   hairColor: ['Smeđa', 'Crna', 'Plava', 'Riđa', 'Sijeda', 'Zelena'],
   outfit: ['Klasični farmer', 'Dev hoodie', 'Radni kombinezon', 'Majica OK'],
+  beard: ['Bez', 'Brkovi', 'Brada'],
   hat: ['Bez šešira', 'Slamnjača'],
 };
 export const FARMER_NAMES = ['Ivo', 'Ana', 'Marko', 'Petra', 'Luka', 'Maja', 'Dev', 'Kodek'];
-export const DEFAULT_FARMER = { name: 'Dev', hair: 0, hairColor: 0, outfit: 0, hat: true };
+export const DEFAULT_FARMER = { body: 'm', beard: 0, name: 'Dev', hair: 0, hairColor: 0, outfit: 0, hat: true };
 export const NAME_LIMIT = 16;
 
 export const IDLE = {

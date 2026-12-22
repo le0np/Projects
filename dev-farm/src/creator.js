@@ -1,7 +1,7 @@
 import { DIFFICULTY, FARMER_NAMES, FARMER_OPTIONS, NAME_LIMIT } from './data.js';
 import { farmerImage } from './render.js';
 
-const labels = { hair: 'Frizura', hairColor: 'Boja kose', outfit: 'Odjeća', hat: 'Šešir' };
+const labels = { beard: 'Brada', hair: 'Frizura', hairColor: 'Boja kose', outfit: 'Odjeća', hat: 'Šešir' };
 export const editing = () => document.getElementById('creator').open;
 
 // A browser may force a close after a second Escape, bypassing cancel.
@@ -33,7 +33,7 @@ export function bindCreator(dialog, form, fresh, commit, cleanup) {
 export function editFarmer(farmer, fresh, apply) {
   const get = id => document.getElementById(id);
   const dialog = get('creator');
-  const draft = {};
+  const draft = { body: farmer.body };
   const options = get('level-options');
   get('levels').hidden = !fresh;
   options.replaceChildren();
@@ -63,13 +63,17 @@ export function editFarmer(farmer, fresh, apply) {
   };
   get('creator-title').textContent = fresh ? 'Novi farmer' : 'Izgled farmera';
   get('start-farm').textContent = fresh ? 'Kreni na farmu' : 'Spremi';
-  get('cancel-look').hidden = fresh;
-  get('cancel-look').onclick = () => dialog.close();
+  get('cancel-look').textContent = fresh ? '◀ Natrag' : 'Odustani';
+  get('cancel-look').onclick = () => {
+    if (fresh) location.assign(location.pathname);
+    else dialog.close();
+  };
   const choices = get('choices');
   choices.replaceChildren();
   const randomize = [];
   for (const [key, values] of Object.entries(FARMER_OPTIONS)) {
     const row = document.createElement('div');
+    row.dataset.option = key;
     const value = document.createElement('output');
     function select(i) {
       const n = (i + values.length) % values.length;
@@ -89,7 +93,16 @@ export function editFarmer(farmer, fresh, apply) {
     select(Number(farmer[key]));
     randomize.push(() => select(Math.floor(Math.random() * values.length)));
   }
+  const cards = [...get('body-options').querySelectorAll('button')];
+  function selectBody(body) {
+    draft.body = body;
+    choices.querySelector('[data-option="beard"]').hidden = body !== 'm';
+    for (const card of cards) card.setAttribute('aria-pressed', card.dataset.body === body);
+  }
+  for (const card of cards) card.onclick = () => selectBody(card.dataset.body);
+  selectBody(farmer.body);
   get('shuffle').onclick = () => {
+    selectBody(Math.random() < 0.5 ? 'm' : 'f');
     randomize.forEach(pick => pick());
     if (!keepName) {
       const names = FARMER_NAMES.filter(name => name !== input.value);
@@ -97,23 +110,20 @@ export function editFarmer(farmer, fresh, apply) {
       input.setCustomValidity('');
     }
   };
-  const ctx = dialog.querySelector('canvas').getContext('2d');
   let step = 0;
+  function draw(canvas, body, frame) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 24, 32);
+    ctx.drawImage(farmerImage({ ...draft, body }, 'down', frame), 0, 0);
+  }
   function preview() {
-    ctx.clearRect(0, 0, 96, 32);
-    ['down', 'right', 'up', 'left'].forEach((dir, i) => {
-      ctx.save();
-      ctx.translate(24 * i, 0);
-      if (dir === 'left') { ctx.translate(24, 0); ctx.scale(-1, 1); }
-      ctx.drawImage(farmerImage(draft, dir, step % 4), 0, 0);
-      ctx.restore();
-    });
-    step++;
+    draw(dialog.querySelector('.portrait canvas'), draft.body, step++ % 4);
+    for (const card of cards) draw(card.querySelector('canvas'), card.dataset.body, 0);
   }
   preview();
   const timer = setInterval(preview, 150);
   bindCreator(dialog, get('farmer-form'), fresh, () => {
-    apply({ ...draft, name: input.value.trim() }, options.querySelector(':checked').value);
+    apply({ ...draft, beard: draft.body === 'm' ? draft.beard : 0, name: input.value.trim() }, options.querySelector(':checked').value);
   }, () => clearInterval(timer));
   dialog.showModal();
 }

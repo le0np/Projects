@@ -172,7 +172,13 @@
   <dialog id="creator" aria-labelledby="creator-title">
     <form id="farmer-form">
       <h2 id="creator-title">Novi farmer</h2>
-      <div class="portrait"><canvas width="96" height="32" aria-label="Hod farmera iz četiri smjera"></canvas></div>
+      <div class="look-preview">
+        <div class="portrait"><canvas width="24" height="32" aria-label="Pregled lika"></canvas></div>
+        <fieldset id="body-options"><legend>Lik</legend>
+          <button type="button" data-body="m"><canvas width="24" height="32"></canvas>Muško</button>
+          <button type="button" data-body="f"><canvas width="24" height="32"></canvas>Žensko</button>
+        </fieldset>
+      </div>
       <label>Ime <input id="farmer-name" required autocomplete="off"></label>
       <div id="choices"></div>
       <fieldset id="levels"><legend>Težina</legend><div id="level-options"></div><p id="level-note" aria-live="polite"></p></fieldset>
