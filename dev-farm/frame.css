@@ -159,6 +159,7 @@ body { overflow:hidden; }
 
 /* A modal stops the map's speech animation. Keep messages in the phone feed. */
 body:has(dialog[open]) :is(#bubble, #toasts) { visibility:hidden; }
+body:has(#panel[data-place=market]:not([hidden])) #bubble { visibility:hidden; }
 #bubble { width:max-content; overflow-wrap:anywhere; }
 #toasts { width:min(380px,39%); grid-template-columns:minmax(0,1fr); }
 #toasts .toast { min-width:0; font-size:15px; }

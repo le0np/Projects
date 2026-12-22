@@ -647,7 +647,7 @@ Put u grad koristi isti panel i postojeće akcije. Stupci Tržnica, Paketi i Kom
 
 ## Zadnja automatizirana provjera
 
-#111 · 234 testa. Chromium na 1024 × 768 i 1400 × 860 provjerava karticu stajališta na četiri razine zumiranja, pet narudžbi, punu torbu i tri stupca bez skrolanja. Ručno kroz Playwright provjereni su zakup, kupnja, utovar, zapošljavanje i otpuštanje, pakiranje te slanje kombija. [Snimke](docs/hover-town/).
+#111 · 234 testa. Chromium na 1024 × 768 i 1400 × 860 provjerava karticu stajališta na četiri razine zumiranja, pet narudžbi, punu torbu i tri stupca bez skrolanja. Ručno kroz Playwright provjereni su zakup, kupnja, utovar, zapošljavanje i otpuštanje, pakiranje te slanje kombija. [Snimke](docs/hover-town/). Nakon PM pregleda oblačić farmera skriva se dok je otvoren Put u grad. Provjera rasporeda sada pokriva i taj slučaj.
 
 #110 · 230 testova. [Kreator i oba lika u četiri smjera i pet poza](docs/farmer-body/). Chromium provjerava povratak, uređivanje u postavkama i odabir brade. Nakon PM pregleda pojačane su razlike silueta i lica, kartice koriste zadane frizure, a Chromium na 1024 px potvrđuje da odbrojavanje do sajma stane u jedan red.
 

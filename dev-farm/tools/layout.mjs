@@ -105,6 +105,8 @@ export async function checkLayout(browser, url) {
           devFarm.redraw();
         },place);
         if (place==='market') {
+          await page.evaluate(()=>devFarm.say('Paketi su spremni.'));
+          assert.equal(await page.locator('#bubble').evaluate(n=>getComputedStyle(n).visibility),'hidden');
           assert.equal(await page.locator('.town .web-stock').count(),5);
           assert.equal(await page.locator('.town section').count(),3);
           await visible('#panel .close');
