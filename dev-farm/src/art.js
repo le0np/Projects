@@ -1146,13 +1146,13 @@ const WALK = { legLift: [0, 1, 0, 1], side: [0, 1, 0, -1] };
 export function farmerLook(f) {
   const colors = [HAIR[0], ['#0e101a','#151823','#202536','#333849','#505569'],
     HAIR[1], HAIR[2], HAIR[3], ['#10352e','#146046','#239860','#54c472','#a1ec88']];
-  return { farmer: true, hat: f.hat, outfit: f.outfit, hair: colors[f.hairColor],
+  return { farmer: true, body: f.body, beard: f.beard, hat: f.hat, outfit: f.outfit, hair: colors[f.hairColor],
     style: ['short', 'long', 'bun', 'bald', 'messy'][f.hair],
     shirt: [RAMP.redShirt, SHIRTS[1], SHIRTS[2], SHIRTS[3]][f.outfit],
     pants: [RAMP.denim, HAIR[3], SHIRTS[0], RAMP.boot][f.outfit] };
 }
 
-export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer = false, hair = HAIR[0], shirt = RAMP.redShirt, pants = RAMP.denim, style = 'short', pose }) {
+export function person({ body = 'm', beard = 0, hat = true, outfit = 0, dir = 'down', frame = 0, farmer = false, hair = HAIR[0], shirt = RAMP.redShirt, pants = RAMP.denim, style = 'short', pose }) {
   const base = new Pix(24, 32);
   let p = base;
   const S = RAMP.skin;
@@ -1184,10 +1184,14 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
   p = new Pix(24, 32);
 
   // body
+  const slim = farmer && body === 'f';
   const x0 = side ? 8 : 7;
   const x1 = side ? 15 : 16;
   for (let y = 14; y <= 24; y++) {
-    for (let x = x0; x <= x1; x++) {
+    const waist = slim && y >= 19 && y <= 22;
+    const shoulder = farmer && !slim && y >= 15 && y <= 18;
+    const inset = waist ? 2 : shoulder ? -2 : 0;
+    for (let x = x0 + inset; x <= x1 - inset; x++) {
       const t = 0.72 - ((x - x0) / (x1 - x0)) * 0.42 + (y === 14 ? 0.12 : 0) - (y > 22 ? 0.1 : 0);
       p.set(x, y, pick(shirt, t, x, y));
     }
@@ -1205,7 +1209,7 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
   } else if (farmer) {
     // overalls bib and straps
     const bx0 = side ? 10 : 9;
-    const bx1 = side ? 15 : 14;
+    const bx1 = side && !slim ? 15 : 14;
     for (let y = 17; y <= 24; y++) for (let x = bx0; x <= bx1; x++) p.set(x, y, pick(pants, 0.68 - (x - bx0) * 0.08, x, y));
     if (dir !== 'up') {
       for (let y = 14; y < 17; y++) { p.set(bx0, y, pants[3]); if (!side) p.set(bx1, y, pants[2]); }
@@ -1236,8 +1240,9 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
     else { arm(5, 0); arm(17, -2, 0.15); }
   } else if (side) arm(11 + swing, 0);
   else {
-    arm(5, -swing);
-    arm(17, swing, 0.15);
+    const reach = !farmer ? 0 : slim ? -1 : 2;
+    arm(5 - reach, -swing);
+    if (pose !== 'wave') arm(17 + reach, swing, 0.15);
   }
 
   // head
@@ -1310,7 +1315,37 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
     p.ellipse(side ? 11.8 : 11.5, 3.6, 4.9, 3.4, (nx, ny, x, y) => (y > 6 ? null : straw(nx, ny, x, y)));
     for (let x = 7; x <= 16; x++) if (p.alpha(x, 5)) p.set(x, 5, pick(RAMP.redShirt, 0.55 - (x - 7) * 0.04, x, 5));
   }
-  if (scroll) {
+  if (farmer && dir !== 'up') {
+    for (const x of side ? [15] : [9, 14]) {
+      if (slim) {
+        p.set(x, 8, '#291622');
+        p.set(x + (x < 12 ? -1 : 1), 9, '#291622');
+      } else {
+        p.rect(x - 1, 8, 3, 1, '#311e19');
+        p.rect(x - 1, 7, 2, 1, '#523429');
+      }
+    }
+    if (slim) p.rect(side ? 16 : 11, 13, 2, 1, '#c63c31');
+    else if (beard) {
+      p.rect(side ? 15 : 9, 12, side ? 3 : 6, 1, hair[1]);
+      if (beard === 2) {
+        p.rect(side ? 12 : 8, 12, 2, 3, hair[1]);
+        if (!side) p.rect(14, 12, 2, 3, hair[0]);
+        p.rect(side ? 13 : 9, 14, side ? 4 : 6, 2, hair[1]);
+        p.rect(side ? 14 : 10, 15, 3, 1, hair[2]);
+      }
+    }
+  }
+  if (scroll && side) {
+    p.rect(12, 18, 7, 3, shirt[2]);
+    p.rect(19, 13, 3, 8, '#142132');
+    p.rect(19, 14, 1, 5, '#abfaff');
+    p.rect(17, 18 - frame, 3, 3, S[3]);
+  } else if (scroll && dir === 'up') {
+    // The phone and hands are in front of the torso.
+    p.rect(6, 18, 2, 4, shirt[2]);
+    p.rect(16, 18, 2, 4, shirt[1]);
+  } else if (scroll) {
     // Screen, folded sleeves and a thumb tracking up the glass.
     p.rect(6, 19, 4, 3, shirt[2]);
     p.rect(14, 19, 4, 3, shirt[1]);
@@ -1321,12 +1356,14 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
     p.rect(14, 18, 2, 4, S[2]);
     p.rect(13, 20 - frame, 2, 2, S[4]);
   } else if (pose === 'wave') {
-    p.rect(17,16,5,4,shirt[2]);
+    p.rect(15,16,7,4,shirt[2]);
     p.rect(20,11,3,7,S[2]);
     p.rect(19+frame,8,4,5,S[3]);
     p.rect(18+frame,10,1,2,S[2]);
-    p.rect(8,12,2,2,'#382b21');
-    p.rect(14,12,2,2,'#382b21');
+    if (dir === 'down' && !beard) {
+      p.set(10, 12, S[1]);
+      p.set(13, 12, S[1]);
+    }
   } else if (pose === 'pocket') {
     p.rect(14, 21, 4, 4, '#192739');
     p.rect(14, 20, 3, 2, S[3]);

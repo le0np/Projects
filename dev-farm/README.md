@@ -1,5 +1,7 @@
 # Offline OPG
 
+U kreatoru odaberi Muško ili Žensko. Frizura, boja kose, odjeća i šešir dostupni su za oba lika. Muški lik može imati brkove ili bradu. Izgled se kasnije mijenja u Postavke → Izgled farmera. Spremanja prije v24 zadržavaju napredak i počinju s muškim likom bez brade. [Kreator i prikaz poza](docs/farmer-body/)
+
 **Od laptopa do motike.** Prvi let drona prikazuje zasebnu farmu 59. dana. Klik ili tipka preskače let. Odaberi sanduk mišem, strelicama i Enterom ili brojem od 1 do 5. Nastavi se prikazuje samo uz spremljenu farmu. Nova igra čuva prethodnu farmu u istom mjestu za kopiju koje koristi uvoz. Esc → Glavni izbornik sprema igru i vraća izbornik. Za izravno pokretanje bez uvoda dodaj `?nointro` adresi igre. [Snimke](docs/intro/)
 
 2D farma za browser za ITjevce koji sanjaju o selu. Vodiš farmera po imanju klikovima miša: sadiš, zalijevaš, gnojiš i bereš, a kvalitetnu robu prodaješ na štandu uz cestu i na tržnici u gradu. Navečer ideš spavati, čime se igra sprema. Kako farma raste, developer u tebi gradi izume koji preuzimaju dio posla: prskalice, dron, skripte.

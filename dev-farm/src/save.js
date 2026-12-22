@@ -62,7 +62,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -197,6 +197,10 @@ export function deserialize(raw) {
     }
     for (const key of ['hair', 'hairColor', 'outfit']) {
       if (Number.isInteger(f[key]) && FARMER_OPTIONS[key][f[key]]) s.farmer[key] = f[key];
+    }
+    if (d.version >= 24) {
+      if (f.body === 'f') s.farmer.body = 'f';
+      else if (Number.isInteger(f.beard) && FARMER_OPTIONS.beard[f.beard]) s.farmer.beard = f.beard;
     }
     if (typeof f.hat === 'boolean') s.farmer.hat = f.hat;
   }

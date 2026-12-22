@@ -67,3 +67,16 @@
 #road-dialog .fair-row small { color:#543820; font-size:13px; }
 #road-dialog td,#road-dialog th { border-bottom:1px solid #be9866; }
 #road-dialog[data-fair] p { font-size:14px; }
+
+#creator { width:min(94vw,620px); font:500 16px Terminal,monospace }
+#creator .look-preview { display:grid; grid-template-columns:32% 1fr; gap:14px }
+#creator .portrait { display:grid; place-items:center; border:3px solid var(--ink); border-radius:0; margin:0; padding:0 }
+#creator .portrait canvas { width:min(24vw,144px); height:auto }
+#creator #body-options { display:flex; gap:12px; padding:10px; margin:0; min-width:0 }
+#creator #body-options button { flex:1; background:#e6cc96; color:var(--ink); font-size:17px; padding:4px }
+#creator #body-options canvas { display:block; width:min(16vw,96px); margin:0 auto 6px; image-rendering:pixelated }
+#creator #body-options [aria-pressed=true] { background:#bdd47c; box-shadow:inset 0 0 0 4px #ffda42 }
+#creator #choices button { padding:3px; color:var(--ink); background:#e5c787 }
+#creator #choices output { background:#fff6dc; border:2px solid #93653d; padding:3px }
+#creator #choices>div { margin:4px 0 }
+#creator .creator-actions button { padding:9px 3px }

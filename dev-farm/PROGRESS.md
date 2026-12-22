@@ -635,7 +635,13 @@ v83 Pixelify Sans zamijenjen je fontom DejaVu Sans Mono (zadani font Linux termi
 
 [Let i izbornik](docs/intro/) koriste zasebno platno i demo stanje, bez simulacije i automatskog spremanja prave farme. S1 terminali zamjenjuju ikone M3. Povratak iz pauze ponovno učitava spremljenu igru kako bi se očistili otvoreni paneli. Ključevi su isti.
 
+## Kreator lika · 22. prosinca 2026. (#110)
+
+Papirnati kreator nudi dvije kartice lika i povećani pregled. Oba lika dijele odjeću i frizure. Brada se pamti samo za muški lik. Tijelo i brada dio su ključa predmemorije sprajtova. Spremanje v24 starijim farmama dodaje muški lik bez brade. Povratak iz nove igre otvara izbornik bez spremanja nacrta. Sanduci bez spremanja centrirani su kao skupina.
+
 ## Zadnja automatizirana provjera
+
+#110 · 230 testova. [Kreator i oba lika u četiri smjera i pet poza](docs/farmer-body/). Chromium provjerava povratak, uređivanje u postavkama i odabir brade. Nakon PM pregleda pojačane su razlike silueta i lica, kartice koriste zadane frizure, a Chromium na 1024 px potvrđuje da odbrojavanje do sajma stane u jedan red.
 
 #109 · 227 testova, Chromium 1024 × 768 i 1400 × 860, let, postavke, nova igra, pauza i kopija. Nakon PM pregleda dodan je okvir AD1 samo u izborniku i zaseban komentar s imenom i danom na sanduku Nastavi.
 
@@ -747,6 +753,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#110 · Izbornik prije učitavanja prikazuje demo lik. Odabrani izgled vidi se na vlastitoj farmi.
+
 #109 · Preglednik može blokirati zvuk uvoda do prve interakcije.
 
 #101 Automatska provjera mjeri položaj elemenata u Chromiumu na dvije veličine prozora. Ne uspoređuje boje ni izgled piksela.
@@ -854,7 +862,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-PM pregled #109, zatim #110 i #111.
+PM pregled #110, zatim #111.
 
 Prema PM komentaru na #100 pričekati Leonovo igranje prije daljnjih prijedloga.
 
