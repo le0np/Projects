@@ -63,7 +63,7 @@ export const HOUSE_SEEDS = { crop: 'radish', n: 6 }; // found in a drawer on the
 export const START_FINDS = [
   { x: 24, y: 7, crop: 'radish', n: 3, what: 'stara rotkvica' },
   { x: 5, y: 14, crop: 'carrot', n: 4, what: 'divlja mrkva' },
-  { x: 39, y: 15, crop: 'potato', n: 2, what: 'divlji krumpir' },
+  { x: 38, y: 16, crop: 'potato', n: 2, what: 'divlji krumpir' },
 ];
 export const DAILY_FIND_CHANCE = 0.6;
 // Fertilizer: one bag is 10 doses, one dose fertilizes one plot. It has a quality (★–★★★):

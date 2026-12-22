@@ -12,7 +12,7 @@ import {
   SHOP_ITEMS, CROPS, SAVE_VERSION, LEDGER_DAYS, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
   REQUESTS, HIVES, DECOR, PETS, DOG, ONLINE, REPUTATION,
 } from './data.js';
-import { W, H, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER } from './world.js';
+import { W, H, LOT, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER } from './world.js';
 
 
 export const SAVE_KEY = 'dev-farm/save-v4';
@@ -110,7 +110,7 @@ export function deserialize(raw) {
   for (const k of Object.keys(s.seeds)) s.seeds[k] = int(d.seeds?.[k], 0, 99999, 0);
   s.found.house = d.found?.house === true;
   if (Array.isArray(d.finds)) {
-    s.finds = d.finds.slice(0, 20).filter((f) => f && cropById[f.crop] && isWalkable(f.x, f.y))
+    s.finds = d.finds.slice(0, 20).map(f => f?.x === 39 && f.y === 15 ? { ...f, x:38, y:16 } : f).filter((f) => f && cropById[f.crop] && isWalkable(f.x, f.y))
       .map((f) => ({ x: f.x, y: f.y, crop: f.crop, n: int(f.n, 1, 99, 1), what: typeof f.what === 'string' ? f.what.slice(0, 40) : 'sjeme' }));
   }
   if (Array.isArray(d.orders)) {
@@ -207,6 +207,7 @@ export function deserialize(raw) {
   const fx = int(d.farmer?.x, 0, W - 1, s.farmer.x);
   const fy = int(d.farmer?.y, 0, H - 1, s.farmer.y);
   if (isWalkable(fx, fy)) Object.assign(s.farmer, { x: fx, y: fy });
+  else if (charAt(fx,fy)==='V') [s.farmer.x,s.farmer.y]=OBJECTS.market.access[0];
   if (['up', 'down', 'left', 'right'].includes(d.farmer?.dir)) s.farmer.dir = d.farmer.dir;
   const atPond = OBJECTS.pond.access.some(([x, y]) => x === s.farmer.x && y === s.farmer.y);
   if (d.farmer?.busy?.what === 'fish' && s.upgrades.rod && atPond) {
@@ -292,10 +293,25 @@ export function deserialize(raw) {
   }
   const freeGrass = (x, y, taken) => ['.', '*'].includes(charAt(x, y)) && !taken.has(`${x},${y}`);
   const taken = new Set();
+  // Earlier farms could place items on the new shelter footprint.
+  const reserved = new Set([d.decor, d.hives].flatMap(list =>
+    Array.isArray(list) ? list.map(o => o?.x + ',' + o?.y) : []));
+  for (const item of [...s.finds,...s.forage,s.farmer]) reserved.add(item.x+','+item.y);
+  for (const [x,y] of OBJECTS.market.access) reserved.add(x+','+y);
+  function restoreSpot(o) {
+    const x = int(o?.x, 0, W - 1, -1), y = int(o?.y, 0, H - 1, -1);
+    if (x >= LOT.x && x < LOT.x + 2 && charAt(x,y) === 'V') {
+      for (let r=1; r<W; r++) {
+        for (let i=x-r; i<=x+r; i++) for (let j=y-r; j<=y+r; j++) {
+          if (freeGrass(i,j,taken) && !reserved.has(i+','+j)) return [i,j];
+        }
+      }
+    }
+    return [x,y];
+  }
   if (Array.isArray(d.hives)) {
     for (const h of d.hives.slice(0, HIVES.max)) {
-      const x = int(h?.x, 0, W - 1, -1);
-      const y = int(h?.y, 0, H - 1, -1);
+      const [x,y] = restoreSpot(h);
       if (!freeGrass(x, y, taken)) continue;
       taken.add(`${x},${y}`);
       s.hives.push({ x, y, honey: int(h.honey, 0, hiveCap(s), 0), days: int(h.days, 0, 1e6, 0) });
@@ -303,8 +319,7 @@ export function deserialize(raw) {
   }
   if (Array.isArray(d.decor)) {
     for (const o of d.decor.slice(0, 500)) {
-      const x = int(o?.x, 0, W - 1, -1);
-      const y = int(o?.y, 0, H - 1, -1);
+      const [x,y] = restoreSpot(o);
       if (!DECOR[o?.kind] || !freeGrass(x, y, taken)) continue;
       taken.add(`${x},${y}`);
       s.decor.push({ x, y, kind: o.kind });

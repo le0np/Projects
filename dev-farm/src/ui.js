@@ -19,9 +19,9 @@ import {
   upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, fertDoses, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
   buybackList, hiveAt, decorAt, farmerTripProblem, vanTripProblem, pumpStatus, orderPack, shopItemById,
   owns, recipeAmount, hensMax, feederCap, hiveCap, chestSize, cropDays, hasTap,
-  onlineProblem, parcelsReady, postTripProblem, hasWebshop, TOOL_JOB, rottenCount, costNeeds, vanPlan, usableFert, nextPlot, plotPrice, marketBoost, chopProblem, quarryToday,
+  onlineProblem, parcelsReady, postTripProblem, hasWebshop, TOOL_JOB, rottenCount, costNeeds, vanPlan, usableFert, nextPlot, plotPrice, marketBoost, hasMats, quarryProblem, chopProblem, quarryToday,
 } from './sim.js';
-import { idx, objectAt, isPlotTile, OBJECTS, TAP, PLOT_ORDER, inFieldA, charAt } from './world.js';
+import { HOUSE, STAND, LOT, COOP_AREA, QUARRY_AREA, idx, objectAt, isPlotTile, OBJECTS, TAP, PLOT_ORDER, inFieldA, charAt } from './world.js';
 import { iconUrl } from './render.js';
 import { guideTopics, searchGuide } from './guide.js';
 import { ACTIONS, TOOL_ORDER, DEFAULT_KEYS, bindKey, canBind, keyLabel, moveTool } from './keys.js';
@@ -353,6 +353,85 @@ function updateFirstDay(s) {
   card.querySelector('#first-dismiss').textContent = next < 0 ? 'Zatvori' : 'Preskoči';
 }
 
+// Bounds are in map pixels, before camera zoom and translation.
+export function inspectTile(s, tile, corner) {
+  if (!tile) return null;
+  const [x,y] = tile;
+  const i = idx(x,y);
+  const p = s.plots[i];
+  const obj = objectAt(x,y) ?? (hasTap(s) && x===TAP[0] && y===TAP[1] ? 'tap' : null);
+  const bounds = [x*32,y*32,32,32];
+  const box = (a,dx,dy,w,h) => [a.x*32+dx,a.y*32+dy,w,h];
+  const card = (name,status,detail,action,rect=bounds,tone='green',reason='sad ništa',progress=null) =>
+    ({name,status,detail,action,rect,tone,reason,progress});
+  if (corner?.near) {
+    const k=s.sprinklers.findIndex(v=>v.x===corner.x && v.y===corner.y);
+    if (k>=0) {
+      const running=s.upgrades.pump && k<pumpCapacity(s);
+      return card('Prskalica',running?'radi':'ne radi',running?'4 parcele · '+Math.round(levelValue(s,'nozzles')*100)+' % vode':'Provjeri pumpu i kapacitet','pokupi s crijevom',box(corner,-16,-26,32,32),running?'green':'red');
+    }
+  }
+  const hive=s.hives[hiveAt(s,x,y)], decor=s.decor[decorAt(s,x,y)];
+  if (hive) {
+    const jars=countWhere(s.bag,id=>id==='jar');
+    return card('Košnica',hive.honey?'med':'radi',hive.honey+'/'+hiveCap(s)+' kg · tegle '+jars,hive.honey && jars?'skupi med':null,bounds,hive.honey?'gold':'green',hive.honey?'trebaju tegle':'pričekaj med');
+  }
+  if (decor) return card(DECOR[decor.kind].name,'ukras','Dostava → Ukloni',null);
+  const forage=s.forage[forageAt(s,x,y)], find=s.finds[findAt(s,x,y)];
+  if (forage) return card(forageById[forage.type].name,'nalaz','Na rubu šume','uberi',bounds,'gold');
+  if (find) return card(find.what,'nalaz','Samoniklo sjeme','pokupi sjeme',bounds,'gold');
+  if (obj==='quarry' || charAt(x,y)==='t') {
+    const tree=!obj, why=tree?chopProblem(s,x,y):quarryProblem(s);
+    const reason={noaxe:'treba sjekira',chopped:'sutra opet',tired:'nema energije',bagfull:'torba je puna',nopickaxe:'treba kramp',quarrydone:'sutra opet'}[why];
+    return card(tree?'Stablo':'Kamenolom',why?'nedostupno':'spremno',
+      tree?'+'+CHOP.wood+' drva':'Danas još '+(QUARRY.daily-quarryToday(s)),
+      why?null:tree?(s.tool==='axe'?'sijeci':null):'iskopaj kamen',
+      tree?box({x,y},-10,-30,52,66):box(QUARRY_AREA,0,-10,128,74),why?'red':'gold',reason || 'odaberi sjekiru');
+  }
+  if (obj==='market') return card('Stajalište','bus','Put u grad · tržnica','idi u grad',box(LOT,0,0,s.market.van || x>=LOT.x+2?128:64,64),'blue');
+  if (obj==='house') return card('Kuća','dom',s.found.house?'San · kava · laptop':'Pretraži ladice','uđi',box(HOUSE,-8,-32,208,192));
+  if (obj==='stand') return card('Štand',shopOpen(s.clock)?'otvoreno':'zatvoreno','Prodaja uz cestu','otvori štand',box(STAND,-4,-8,72,72));
+  if (obj==='workbench') return card('Radni stol','izrada','Planovi · sjeme · izumi','otvori nacrte',box({x,y},-6,-8,44,40));
+  if (obj==='chest') return card('Škrinja','zalihe','Spremi višak iz torbe','otvori');
+  if (obj==='coop' || obj==='well') {
+    const coop=obj==='coop', b=BUILDINGS[obj];
+    const rect=coop?box(COOP_AREA,-4,-8,72,72):box({x,y},-4,-20,s.upgrades.pump?68:40,52);
+    if (coop?!s.coop.built:!s.upgrades.well) {
+      const price=zl(adjusted(s,'cost',b.price));
+      const reason=!s.upgrades[b.plan]?'prvo nacrtaj plan':b.tool && !s.upgrades[b.tool]?'treba čekić':
+        s.money<price?'nedostaje novac':!hasMats(s,b)?'nedostaje materijal':s.energy<adjusted(s,'energy',b.energy)?'nema energije':null;
+      return card(OBJECTS[obj].name,coop?'ruševina':'gradilište',formatMoney(price)+' · '+matsText(b),reason?null:coop?'popravi':'sagradi',rect,'red',reason);
+    }
+    if (coop) return card('Kokošinjac','radi',s.coop.hens+' kokoši · '+s.coop.eggs+' jaja · '+kgText(s.coop.feed)+' kg hrane','otvori i pokupi jaja',rect);
+    return card('Bunar','radi','Izvor za navodnjavanje',!s.upgrades.pump && countWhere(s.bag,id=>id==='pump')?'ugradi pumpu':'napuni kantu',rect);
+  }
+  if (obj==='tap') return card('Slavina','voda','Uz polje','napuni kantu',box({x,y},6,-16,24,48));
+  if (obj==='pond') return card('Ribnjak','voda','Ulov danas: '+s.pond.caught,s.tool==='rod' && s.upgrades.rod?'pecaj':'napuni kantu',[1024,544,192,192]);
+  if (!p) return null;
+  if (!plotUnlocked(s,i)) {
+    const field=inFieldA(i)?'a':'b';
+    return card('Parcela','zarasla',nextPlot(s,field)===i?formatMoney(plotPrice(s,field)):'Radni stol → Polje',null,bounds,'red','prvo otključaj');
+  }
+  if (!p.crop) return card('Parcela','prazna',cropById[s.seed].name+' · '+s.seeds[s.seed]+' sjemena',
+    s.tool==='seed' && s.seeds[s.seed]?'posadi':null,bounds,'gold',s.seeds[s.seed]?'odaberi sjeme':'nema sjemena');
+  const name=cropById[p.crop].name;
+  if (p.rotten) return card(name,'trulo','Očisti parcelu','očisti',bounds,'red');
+  if (p.progress>=1) return card(name,'zrelo',stars(tierOf(qualityScore(p)))+' · trune za '+days(ROT_DAY-p.ripeDays),'uberi',bounds,'gold');
+  const action={can:!p.wet && s.water && 'zalij',fert:!p.fert && usableFert(s) && 'pognoji',mulch:!p.mulch && countWhere(s.bag,id=>id==='mulch') && 'malčiraj'}[s.tool];
+  const care=[p.wet?'zaliveno':'suho',p.fert?'gnojivo '+stars(p.fert===true?2:p.fert):'bez gnojiva',p.mulch && 'malč',p.pecked && 'vrane'].filter(Boolean);
+  return card(name,'raste','Još '+days(daysLeft(p,s))+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress);
+}
+
+export function cardPosition(r,w,h,width,height) {
+  const clamp=(n,max)=>Math.max(6,Math.min(n,max-6));
+  const left=clamp(r.x+(r.w-w)/2,width-w);
+  const top=clamp(r.y+(r.h-h)/2,height-h);
+  if (r.y>=h+16) return {left,top:r.y-h-10,side:'above'};
+  if (r.y+r.h+h+16<=height) return {left,top:r.y+r.h+10,side:'below'};
+  if (r.x>=w+16) return {left:r.x-w-10,top,side:'left'};
+  return {left:clamp(r.x+r.w+10,width-w),top,side:'right'};
+}
+
 export function createUI(cb) {
   onDropItem = cb.onDrop;
   const sortButton = (which) => button('Sortiraj', () => cb.onSort(which), { cls: 'btn sort-btn' });
@@ -360,7 +439,7 @@ export function createUI(cb) {
   const els = {
     day: $('hud-day'), clock: $('hud-clock'), shop: $('hud-shop'), money: $('hud-money'), gold: $('hud-gold'), silver: $('hud-silver'),
     energyBar: $('hud-energy-bar'), energy: $('hud-energy'), hotbar: $('hotbar'), seeds: $('seeds'),
-    panel: $('panel'), bag: $('bag'), bagInfo: $('bag-info'), inspect: $('inspect'),
+    panel: $('panel'), bag: $('bag'), bagInfo: $('bag-info'),
     bubble: $('bubble'), feed: $('phone-feed'), shopTab: $('phone-shop'), phoneTime: $('phone-time'),
     badge: $('phone-badge'), zoomIn: $('zoom-in'), zoomOut: $('zoom-out'), gigsTab: $('phone-gigs'), gigBadge: $('gig-badge'),
     trip: $('hud-trip'),
@@ -705,11 +784,14 @@ export function createUI(cb) {
     }
     if (running && !menu.hidden) closeMenu();
     const active = tools.find(t => t.id === s.tool);
-    if (active) setText($('tool-caption'), active.name + ' · ' + toolEls.get(active.id).sub.textContent);
     if (!['seed','fert'].includes(s.tool)) els.seeds.hidden = true;
-    const empty = !totalSeeds(s);
-    setText($('tool-tip'), empty ? 'Nema sjemena. Potraži ga na imanju ili naruči dostavu.' :
-      ['seed','fert'].includes(s.tool) ? 'Klikni sanduk za odabir vrste.' : 'Strelica ▾ pokreće skupne poslove.');
+    const hint = ui.placing===true ? 'Prskalica · klikni križanje parcela · Esc za kraj' :
+      ui.placing==='remove' ? 'Klikni košnicu ili ukras · Esc za kraj' :
+      ui.placing ? 'Klikni travu · zeleno može, crveno ne · Esc za kraj' :
+      !totalSeeds(s) && s.tool==='seed' ? 'Nema sjemena · nalazi ili dostava' :
+      ['seed','fert'].includes(s.tool) ? 'Klikni sanduk za vrstu' : '▾ skupni poslovi';
+    const label=active && !ui.placing ? active.name+' · '+toolEls.get(active.id).sub.textContent+' · ' : '';
+    setText($('tool-caption'),label+hint);
   }
 
   // the fertilizer tool: how many doses, and the best quality (it is used first)
@@ -821,6 +903,7 @@ export function createUI(cb) {
       if (ui.panel === 'stand') return [amount(), el('p', 'muted', 'Klik na plod u torbi stavi ga na štand.')];
       if (ui.panel === 'coop') return [amount(), el('p', 'muted', 'Klik na plod u torbi stavi ga u hranilicu. Najbolje za to je škart (★).')];
       if (loading) return [amount(), el('p', 'muted', 'Klik na plod u torbi utovari ga u kombi.')];
+      if (ui.panel==='market') return [el('p','muted','Roba za tržnicu i pakete ide iz torbe.')];
       if (!it) return [el('p', 'muted', 'Klikni stvar u torbi za detalje.')];
       const p = parseItem(it.id);
       const unit = unitOf(it.id);
@@ -1104,7 +1187,7 @@ export function createUI(cb) {
   function laptop(s) {
     const out = [el('strong', '', 'prodaja-online')];
     out.push(el('p', 'small muted', hasWebshop(s)
-      ? `Online narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda. Pakiraju se u kutiju za pakete na parkiralištu, a farmer ih nosi na poštu u grad.`
+      ? `Online narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda. Pakiraju se u kutiju za pakete na stajalištu, a farmer ih nosi na poštu u grad.`
       : `Farmer sam napravi web shop farme (radi za laptopom, bez plaće). Zatim stižu online narudžbe koje plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda.`));
     for (const c of ONLINE.channels) {
       const row = el('div', 'row fruit-row');
@@ -1127,42 +1210,6 @@ export function createUI(cb) {
   }
 
   // Online orders at the parcel box: pack from the bag, then take the parcels to the post office.
-  function parcelBox(s, plan) {
-    const out = [el('p', 'small catalog-head', '📦 Kutija za pakete (web shop)')];
-    if (!hasWebshop(s)) {
-      out.push(el('p', 'small muted', 'Ovdje se pakiraju online narudžbe. Web shop se radi na laptopu u kući.'));
-      return out;
-    }
-    if (!s.online.orders.length) out.push(el('p', 'small muted', 'Nema online narudžbi. Nove stižu ujutro.'));
-    for (const o of s.online.orders) {
-      const card = el('div', 'recipe');
-      const when = webDeadline(s,o);
-      const unit = goodById[o.crop].unit;
-      const have = requestHave(s, o);
-      card.append(
-        el('div', 'small', `${o.who}: ${o.kg} ${unit} ${goodById[o.crop].gen ?? goodById[o.crop].name.toLowerCase()}${o.tier > 2 || cropById[o.crop] ? ` ${stars(o.tier)} ili bolje` : ''}, poslati ${when}`),
-        el('div', 'small muted', o.packed ? `Plaća ${formatMoney(o.pay)} (vrijednost paketa +${Math.round(ONLINE.markup * 100)} %).`
-          : `Plaća vrijednost robe +${Math.round(ONLINE.markup * 100)} %, najmanje ${formatMoney(o.pay)}. U torbi: ${have} ${unit}${have >= o.kg ? ` → ${formatMoney(orderPay({ ...o, items: orderPick(s, o) }, s))}` : ''}.`),
-        ...(plan[o.id] ? [el('div','small web-stock',webStock(o,plan[o.id]))] : []),
-        o.packed ? el('p', 'small ok', o.carried === 'van' ? `🚐 ${MARKET.worker} ga vozi na poštu` : '✔ Spakirano, čeka poštu')
-          : button(have >= o.kg ? `Spakiraj iz torbe · ${adjusted(s, 'energy', ONLINE.packEnergy)} ⚡` : `Fali još ${o.kg - have} ${unit}`, () => cb.onPack(o.id), { disabled: have < o.kg }),
-      );
-      out.push(card);
-    }
-    // Kata packs the morning orders from the chest
-    const k = ONLINE.packer;
-    out.push(el('p', 'small', s.online.packer
-      ? `📦 ${k.name} svako jutro u 6 h spakira nove narudžbe iz škrinje (najslabiju dovoljno dobru robu). Dnevnica ${formatMoney(zl(adjusted(s, 'wage', k.wage)))}, samo na dane kad pakira.`
-      : `📦 ${k.name} može svako jutro sama pakirati narudžbe iz škrinje, za ${formatMoney(zl(adjusted(s, 'wage', k.wage)))} na dan kad pakira.`));
-    out.push(button(s.online.packer ? `Otpusti: ${k.name}` : `Zaposli: ${k.name}`, () => cb.onHirePacker(!s.online.packer), { cls: 'btn small-btn' }));
-    const pp = postTripProblem(s);
-    const why = { noparcels: 'Nema spakiranih paketa', intown: 'Farmer je u gradu', posttoolate: `Prekasno: pošta radi do ${formatClock(ONLINE.postClose)}` }[pp];
-    out.push(el('p', 'small', `Pošta je u gradu (pješice ${MARKET.walk / 60} h, radi do ${formatClock(ONLINE.postClose)}). Pakete nosi i kad ide na tržnicu.${
-      s.market.worker ? ` ${MARKET.worker} ih ujutro u 6 h sam odveze na poštu prije tržnice (+${formatMoney(zl(adjusted(s, 'wage', MARKET.postWage)))} na dnevnicu).` : ''}`));
-    out.push(button(why ?? `Odnesi ${parcelsReady(s)} ${parcelsReady(s) === 1 ? 'paket' : parcelsReady(s) < 5 ? 'paketa' : 'paketa'} na poštu`, cb.onGoPost, { cls: 'btn primary', disabled: Boolean(pp) }));
-    return out;
-  }
-
   // Customers' orders: what, by when, the extra pay, and a button to hand it over from the bag.
   function requestCards(s) {
     if (!s.requests.length) return [el('p', 'small muted', s.upgrades.ads ?
@@ -1183,78 +1230,99 @@ export function createUI(cb) {
     return out;
   }
 
-  // the parking lot by the road: the stall at the town market, the van and the hired hand
-  function marketPanel(s, head) {
-    const m = s.market;
-    const tv = m.trips.van;
-    const fp = farmerTripProblem(s);
-    const vp = vanTripProblem(s);
-    const goods = countWhere(s.bag, isSellable);
-    const plan = vanPlan(s);
-    const planStock = onlinePlan(s).orders;
-    const sig = JSON.stringify(['market', planStock, s.day, s.money, s.difficulty, s.roadmap.tasks.drone, s.roadmap.sprints.length, Math.round(m.rep), m.stall, m.van, m.worker, tv && [tv.phase, tv.kg, tv.pcs, tv.money, tv.post], s.cargo, fp, vp, goods, plan,
-      s.money >= zl(adjusted(s, 'cost', MARKET.van)), s.money >= zl(adjusted(s, 'cost', MARKET.stall)), s.online, s.online.orders.map((o) => requestHave(s, o)), postTripProblem(s), s.day]);
-    renderIfChanged(els.panel, sig, () => {
-      const out = [head(), ...parcelBox(s, planStock), el('p', 'muted', `Cesta na sjever vodi u grad: pješice ${MARKET.walk / 60} h, kombijem ${MARKET.drive} min. Tržnica radi ${formatClock(MARKET.open)}–${formatClock(MARKET.close)}: kupaca je puno više nego na štandu uz cestu i uzimaju po ${MARKET.kg[0]}–${MARKET.kg[1]} kg i plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu.`)];
-      out.push(el('p', 'small catalog-head', '🧺 Klupa na tržnici'));
-      if (m.stall) {
-        // reputation: a meter and what it gives
-        const rep = Math.round(m.rep);
-        const box = el('div', 'upgrade');
-        const headRow = el('div', 'upgrade-head');
-        const meter = el('span', 'meter');
-        meter.style.gridTemplateColumns = 'repeat(10, 1fr)';
-        for (let k = 1; k <= 10; k++) meter.append(el('span', k * 10 <= rep ? 'on' : ''));
-        headRow.append(el('span', 'upgrade-name', `⭐ Ugled ${rep}/${REPUTATION.max}`), meter);
-        box.append(headRow, el('p', 'small muted', `+${Math.round((marketBoost(s) - 1) * 100)} % kupaca. Raste kad kupci dobiju dobru robu (★★★ i bolje), pada od škarta (★) i kad dan prođe bez prodaje na tržnici.`));
-        out.push(box);
-      }
-      if (!m.stall) {
-        out.push(el('p', 'small', 'Klupa se zakupljuje jednom, za cijelu sezonu.'));
-        out.push(button(`Zakupi klupu · ${formatMoney(zl(adjusted(s, 'cost', MARKET.stall)))}`, cb.onRentStall, { cls: 'btn primary', disabled: s.money < zl(adjusted(s, 'cost', MARKET.stall)) }));
-      } else {
-        const why = {
-          nothingtosell: 'U torbi nema ničega za prodaju', intown: 'Farmer je na tržnici',
-          toolate: `Prekasno: tržnica se zatvara u ${formatClock(MARKET.close)}`,
-        }[fp];
-        out.push(el('p', 'small', `Farmer nosi robu iz torbe (sad ${goods} za prodaju). Prodaje do zatvaranja ili dok sve ne proda, pa se vraća. Za to vrijeme farma radi bez njega.`));
-        out.push(button(why ?? 'Idi na tržnicu s torbom', cb.onGoMarket, { cls: 'btn primary', disabled: Boolean(fp) }));
+  function marketPanel(s,head) {
+    const m=s.market, tv=m.trips.van, plan=vanPlan(s);
+    const fp=farmerTripProblem(s), vp=vanTripProblem(s), pp=postTripProblem(s);
+    const stock=onlinePlan(s).orders;
+    const open=s.clock>=MARKET.open && s.clock<MARKET.close;
+    const sig=JSON.stringify(['market',s.day,s.money,s.energy,s.difficulty,s.bag,s.cargo,s.online,m.stall,m.worker,m.van,
+      tv && [tv.phase,tv.post,tv.kg,tv.pcs,tv.money],Math.round(m.rep),open,fp,vp,pp,plan,stock]);
+    renderIfChanged(els.panel,sig,()=>{
+      const title=head();
+      title.querySelector('h2').textContent='PUT U GRAD';
+      title.querySelector('button').textContent='✕ Esc';
+      title.querySelector('h2').after(el('span','','pješice '+MARKET.walk/60+' h · kombijem '+MARKET.drive+' min'));
+      const columns=el('div','town');
+      const column=(name,status)=>{
+        const section=el('section','');
+        const h=el('h3','',name);
+        h.append(el('small','',status));
+        section.append(h);
+        columns.append(section);
+        return section;
+      };
+      const money=(value,type='cost')=>zl(adjusted(s,type,value));
+      const row=(label,value)=> {
+        const line=el('div','town-line',label);
+        line.append(el('strong','',value));
+        return line;
+      };
+      const primary=(label,fn,disabled=false)=>button(label,fn,{cls:'btn primary',disabled});
+      const purchase=(label,value,fn)=>primary(label+' · '+formatMoney(money(value)),fn,s.money<money(value));
+      const load=slots=>soldText(countWhere(slots,id=>isSellable(id) && unitOf(id)==='kg'),
+        countWhere(slots,id=>isSellable(id) && unitOf(id)!=='kg'));
+      const market=column('🧺 Tržnica',!m.stall?'nema klupe':open?'otvoreno':'zatvoreno');
+      const meter=el('progress');
+      meter.max=REPUTATION.max;
+      meter.value=m.rep;
+      market.append(row('Radi',formatClock(MARKET.open)+'–'+formatClock(MARKET.close)),
+        row('Ugled '+Math.round(m.rep), '+'+Math.round((marketBoost(s)-1)*100)+' % kupaca'),meter,
+        row('U torbi',load(s.bag)),row('Cijena','+'+Math.round(MARKET.markup*100)+' % od štanda'));
+      const why={nothingtosell:'Nema robe u torbi',intown:'Već u gradu',toolate:'Danas je prekasno'}[fp];
+      market.append(m.stall?primary(why || 'Idi na tržnicu s torbom',cb.onGoMarket,!!fp):purchase('Zakupi klupu',MARKET.stall,cb.onRentStall));
+
+      const shop=hasWebshop(s);
+      const packages=column('📦 Paketi',shop?s.online.orders.length+' čeka':'');
+      if (!shop) packages.append(el('p','muted','Otvori web shop na laptopu u kući.'));
+      else {
+        for (const o of s.online.orders) {
+          const good=goodById[o.crop], have=requestHave(s,o);
+          const pay=!o.packed && have>=o.kg?orderPay({...o,items:orderPick(s,o)},s):o.pay;
+          const line=el('div','parcel');
+          const order=el('span','web-stock',o.who+' · '+o.kg+' '+good.unit+' '+(good.gen || good.name)+' '+stars(o.tier));
+          order.title=order.textContent+' · '+webDeadline(s,o)+(stock[o.id]?' · '+webStock(o,stock[o.id]):'');
+          line.append(order,el('strong','',formatMoney(pay)),o.packed?
+            el('b','',o.carried==='van'?'🚐 na putu':'✔ spakirano'):
+            button(have>=o.kg?'Spakiraj · '+adjusted(s,'energy',ONLINE.packEnergy)+'⚡':'Fali '+(o.kg-have)+' '+good.unit,
+              ()=>cb.onPack(o.id),{disabled:have<o.kg,title:order.title}));
+          packages.append(line);
+        }
+        const kata=button(s.online.packer?'Otpusti Katu':'Zaposli Katu',()=>cb.onHirePacker(!s.online.packer),
+          {title:'Dnevnica '+formatMoney(money(ONLINE.packer.wage,'wage'))});
+        packages.append(el('small','muted','Kata pakira iz škrinje. Na poštu ideš ti ili Joža.'),kata);
+        const reason={noparcels:'Nema spakiranih paketa',intown:'Već u gradu',posttoolate:'Pošta se zatvara'}[pp];
+        const n=parcelsReady(s);
+        packages.append(primary(reason || 'Odnesi '+n+(n===1?' paket':' paketa')+' na poštu',cb.onGoPost,!!pp));
       }
 
-      out.push(el('p', 'small catalog-head', '🚐 Kombi i zaposlenik'));
+      const van=column('🚐 Kombi',m.worker?MARKET.worker:m.van?'bez vozača':'');
+      van.append(row('Polazak',m.worker?MARKET.worker+' · 06:00':'06:00'),
+        row('Dnevnica',formatMoney(money(MARKET.wage,'wage'))));
       if (!m.van) {
-        out.push(el('p', 'small', `S kombijem i zaposlenikom roba sama ide na tržnicu: ${MARKET.worker} svako jutro u 6 h odveze ono što je utovareno i vrati se oko ${formatClock(MARKET.close + MARKET.drive)} s novcem.`));
-        out.push(purchaseNote(s, zl(adjusted(s, 'cost', MARKET.van)), true));
-        out.push(button(`Kupi rabljeni kombi · ${formatMoney(zl(adjusted(s, 'cost', MARKET.van)))}`, cb.onBuyVan, { disabled: s.money < zl(adjusted(s, 'cost', MARKET.van)) }));
-        return out;
-      }
-      if (tv) {
-        const where = tv.post ? { go: 'vozi pakete na poštu', sell: 'je na pošti', back: 'se vraća s pošte' }[tv.phase]
-          : { go: 'je na putu u grad', sell: 'je na tržnici', back: 'se vraća' }[tv.phase];
-        out.push(el('p', '', `🚐 ${MARKET.worker} ${where}${tv.post ? '' : ` · prodano ${soldText(tv.kg, tv.pcs)} · ${formatMoney(tv.money)}`}`));
+        const buy=purchase('Kupi rabljeni kombi',MARKET.van,cb.onBuyVan);
+        buy.title=purchaseNote(s,money(MARKET.van),true).textContent;
+        van.append(buy);
       } else {
-        const grid = el('div', 'slots');
-        s.cargo.forEach((it, i) => grid.append(slotButton(it, it ? () => cb.onMove('cargo', i, 'bag') : null, { from: 'cargo', slot: i })));
-        out.push(el('p', 'small muted', 'U kombiju (klik vraća u torbu):'), sortButton('cargo'), grid);
-      }
-      if (!m.worker) {
-        out.push(el('p', 'small', `Dnevnica je ${formatMoney(zl(adjusted(s, 'wage', MARKET.wage)))} i plaća se samo na dane kad vozi.`));
-        out.push(button(`Zaposli: ${MARKET.worker}`, () => cb.onHire(true), { cls: 'btn primary' }));
-      } else {
-        out.push(el('p', 'small', `${MARKET.worker} vozi svako jutro u 6 h ako u kombiju ima robe ili u kutiji spakiranih paketa. Dnevnica ${formatMoney(zl(adjusted(s, 'wage', MARKET.wage)))}, samo na dane kad vozi na tržnicu; pakete prvo odnese na poštu (tržnica se ionako otvara tek u ${formatClock(MARKET.open)}) za još ${formatMoney(zl(adjusted(s, 'wage', MARKET.postWage)))}. Ako nema robe, vozi samo pakete.${m.stall ? '' : ' Za tržnicu treba zakupiti klupu.'}`));
-        const row = el('div', 'row');
-        if (!tv) {
-          const why = { nothingtosell: 'Kombi je prazan', toolate: 'Danas je prekasno', coins: 'Nema novca za dnevnicu', nostall: 'Nema klupe', posttoolate: 'Prekasno i za poštu' }[vp];
-          const where = plan.market && plan.parcels ? 'pošta i tržnica' : plan.parcels ? 'samo pošta' : '';
-          row.append(button(why ?? `Pošalji sad${where ? ` (${where})` : ''} · ${formatMoney(plan.wage)}`, cb.onSendVan, { disabled: Boolean(vp) }));
+        if (tv) {
+          const where={go:'Put u grad',sell:tv.post?'Pošta':'Tržnica',back:'Povratak'}[tv.phase];
+          van.append(row(where,formatMoney(tv.money)),row('Prodano',soldText(tv.kg,tv.pcs)));
+        } else {
+          const grid=el('div','slots');
+          s.cargo.forEach((it,i)=>grid.append(slotButton(it,it?()=>cb.onMove('cargo',i,'bag'):null,{from:'cargo',slot:i})));
+          const cargo=row('Teret',load(s.cargo));
+          cargo.append(sortButton('cargo'));
+          van.append(cargo,grid);
         }
-        row.append(button('Otpusti', () => cb.onHire(false)));
-        out.push(row);
+        if (!m.worker) van.append(primary('Zaposli Jožu',()=>cb.onHire(true)));
+        else {
+          van.append(button('Otpusti',()=>cb.onHire(false)));
+          const reason={nothingtosell:'Kombi je prazan',toolate:'Danas je prekasno',coins:'Nedostaje dnevnica',nostall:'Nema klupe',posttoolate:'Prekasno za poštu'}[vp];
+          if (!tv) van.append(primary(reason || 'Pošalji sad · '+formatMoney(plan.wage),cb.onSendVan,!!vp));
+        }
       }
-      return out;
+      return [title,columns];
     });
   }
-
 
   // Buying plots one by one, for each field that is there (radni stol → Polje)
   function plotRows(s) {
@@ -1589,7 +1657,7 @@ export function createUI(cb) {
         out.push(row);
       }
       if (hasWebshop(s)) {
-        out.push(el('p', 'small catalog-head', 'Online narudžbe (pakiraju se kod kutije na parkiralištu)'));
+        out.push(el('p', 'small catalog-head', 'Online narudžbe (pakiraju se kod kutije na stajalištu)'));
         if (!s.online.orders.length) out.push(el('p', 'small muted', 'Trenutno nema online narudžbi.'));
         for (const o of s.online.orders) {
           const row = el('div', 'gig');
@@ -1702,83 +1770,39 @@ export function createUI(cb) {
     if (document.title !== t) document.title = t;
   }
 
-  function inspect(s, tile, corner) {
-    let text = '';
-    if (ui.placing === true) {
-      const missing = irrigationMissing(s);
-      text = missing === 'nopump' || missing === 'nowell' ? 'Prskalica se postavlja tek kad je pumpa na bunaru.'
-        : 'Postavljanje prskalice: klikni križanje gdje se dodiruju četiri parcele (Esc za odustajanje).';
-    } else if (ui.placing === 'remove') {
-      text = 'Uklanjanje: klikni košnicu ili ukras i vratit će se u torbu (Esc za kraj).';
-    } else if (ui.placing && ui.placing !== true) {
-      text = `Postavljanje: ${itemName(ui.placing)} (imaš ${countWhere(s.bag, (k) => k === ui.placing)}). Klikni travu; zeleno može, crveno ne. Esc za kraj.`;
-    } else if (corner?.near && s.sprinklers.some((p) => p.x === corner.x && p.y === corner.y)) {
-      const k = s.sprinklers.findIndex((p) => p.x === corner.x && p.y === corner.y);
-      const why = !s.upgrades.pump ? ' (kad pumpa bude na bunaru)' : k >= pumpCapacity(s) ? ` · ne radi: pumpa pogoni samo ${pumpCapacity(s)}, nadogradi je na radnom stolu` : '';
-      text = `Prskalica: svako jutro zalije 4 parcele oko sebe, ${Math.round(levelValue(s, 'nozzles') * 100)} % ručnog zalijevanja${why}. Klik: farmer je pokupi s crijevom.`;
-    } else if (tile) {
-      const [x, y] = tile;
-      const obj = objectAt(x, y) ?? (hasTap(s) && x === TAP[0] && y === TAP[1] ? 'tap' : null);
-      const i = idx(x, y);
-      const p = s.plots[i];
-      const f = s.finds[findAt(s, x, y)];
-      const fo = s.forage[forageAt(s, x, y)];
-      const hv = s.hives[hiveAt(s, x, y)];
-      const dc = s.decor[decorAt(s, x, y)];
-      if (hv) {
-        const jars = countWhere(s.bag, (id) => id === 'jar');
-        text = `Košnica: ${hv.honey}/${hiveCap(s)} kg meda${!hv.honey ? '. Pčele rade, med je za dan-dva.' : jars ? `. Klik: farmer ga skupi u tegle (u torbi ${jars}).` : '. Za med trebaju tegle u torbi (Dostava → Tegle za med).'}`;
-      } else if (dc && dc.kind !== 'path') {
-        text = `${DECOR[dc.kind].name}. Ukloniti se može na mobitelu (Dostava → Uređenje → Ukloni).`;
-      } else if (obj === 'quarry') {
-        text = s.upgrades.pickaxe ? `Kamenolom: klik i farmer krampom razbija kamen, ${QUARRY.stone} po udarcu (${adjusted(s, 'energy', QUARRY.energy)} ⚡), dok ima snage. Danas još ${QUARRY.daily - quarryToday(s)}.`
-          : 'Kamenolom. Za kamen treba kramp (Dostava → Alati).';
-      } else if (s.tool === 'axe' && charAt(x, y) === 't') {
-        const why = chopProblem(s, x, y);
-        text = why === 'chopped' ? 'Ovo stablo je danas već sječeno. Sutra opet.' : `Stablo: klik i farmer siječe redom najbliža stabla (+${CHOP.wood} drva i ${adjusted(s, 'energy', CHOP.energy)} ⚡ po stablu) dok ima snage i mjesta u torbi.`;
-      } else if (fo) {
-        text = `U šumi: ${forageById[fo.type].name}. Klik: farmer ode ubrati.`;
-      } else if (f) {
-        text = `Ovdje nešto raste samo od sebe (${f.what}). Klik: farmer ode po sjeme.`;
-      } else if (obj) {
-        text = {
-          house: s.found.house ? 'Kuća: spavanje (spremanje igre), kava i honorarci za laptopom.' : 'Kuća. Tko zna što je ostalo u ladicama?',
-          coop: s.coop.built ? `Kokošinjac: ${s.coop.hens} kokoši, ${s.coop.eggs} jaja čeka, ${kgText(s.coop.feed)} kg u hranilici.`
-            : s.upgrades.coopPlan ? `Stari kokošinjac. Klik: farmer ga popravlja (${formatMoney(zl(adjusted(s, 'cost', BUILDINGS.coop.price)))}, ${matsText(BUILDINGS.coop)}).`
-              : 'Stari kokošinjac. Plan popravka skicira se na radnom stolu.',
-          chest: 'Škrinja: spremi višak iz torbe. Ovamo dron nosi urod.',
-          stand: 'Štand: stavi plodove, kupci dolaze cestom.',
-          well: s.upgrades.well ? 'Bunar: napuni kantu. Izvor za navodnjavanje.'
-            : s.upgrades.wellPlan ? `Gradilište bunara. Klik: farmer ga zida (${formatMoney(zl(adjusted(s, 'cost', WELL_BUILD.price)))}, ${matsText(WELL_BUILD)}, ${adjusted(s, 'energy', WELL_BUILD.energy)} ⚡).`
-              : 'Ovdje će biti bunar. Prvo treba skicirati plan na radnom stolu.',
-          workbench: 'Radni stol: sjeme iz plodova, gnojivo, bunar, prskalice i ostali izumi.',
-          pond: !s.upgrades.rod ? 'Ribnjak: ovdje se puni kanta. S pecaljkom (radni stol) ovdje se i peca.'
-            : s.tool === 'rod' ? `Ribnjak: klik i farmer peca sam do mraka (sporo troši energiju). Klik drugdje ga zove natrag. Ulov danas: ${s.pond.caught}.`
-              : 'Ribnjak: ovdje se puni kanta. Za pecanje uzmi pecaljku (5).',
-          tap: 'Slavina uz polje: klik napuni kantu.',
-          market: s.market.van ? 'Parkiralište: kombi, utovar robe i put u grad na tržnicu.' : 'Put u grad: tržnica (zakup klupe), kasnije kombi i zaposlenik.',
-        }[obj];
-      } else if (isPlotTile(x, y) && !plotUnlocked(s, i)) {
-        const f = inFieldA(i) ? 'a' : 'b';
-        text = f === 'b' && !s.upgrades.field2 ? 'Zaraslo polje. Otključava se na radnom stolu: git clone polje.'
-          : nextPlot(s, f) === i ? `Zarasla parcela, sljedeća za kupnju: ${formatMoney(plotPrice(s, f))} (radni stol → Polje).`
-            : 'Zarasla parcela. Parcele se kupuju na radnom stolu (Polje), redom od ulaza u polje.';
-      } else if (p && !p.crop) {
-        text = s.tool === 'seed' ? `Prazna parcela: klik posadi ${cropById[s.seed].name} (imaš ${s.seeds[s.seed]}).`
-          : 'Prazna parcela. Uzmi sjeme (2) za sadnju.';
-      } else if (p?.rotten) {
-        text = `${cropById[p.crop].name} je istrunula. Klik očisti parcelu.`;
-      } else if (p && p.progress >= 1) {
-        const tier = tierOf(qualityScore(p));
-        const late = p.ripeDays > 0;
-        text = `${cropById[p.crop].name} je zrela: sad bi bila ${stars(tier)} (${TIER_NAMES[tier]})${late ? ' i gubi kvalitetu' : ''}. Istrune za ${days(ROT_DAY - p.ripeDays)}.`;
-      } else if (p) {
-        const care = [p.wet ? (p.wetLeft > 1 ? 'vlažna još sutra (malč)' : 'danas zalivena') : 'danas suha 💧', p.fert ? `pognojena (${stars(p.fert === true ? 2 : p.fert)})` : 'bez gnojiva', ...(p.mulch ? ['malč'] : []), ...(p.pecked ? [`vrane kljucale (−${p.pecked})`] : [])].join(', ');
-        const left = daysLeft(p, s);
-        text = `${cropById[p.crop].name}: još ${days(left)} uz zalijevanje · ${care}`;
+  function inspect(s,tile,corner) {
+    const card=$('hover-card'), frame=$('hover-frame'), world=$('world');
+    const info=!ui.panel && !ui.placing && !ui.phoneOpen && !ui.bagOpen && !document.querySelector('dialog[open],body.paused') && inspectTile(s,tile,corner);
+    card.hidden=frame.hidden=!info;
+    world.style.cursor=info?.action?'pointer':ui.placing?'crosshair':'default';
+    if (!info) return;
+    const [x,y,w,h]=info.rect;
+    const a=cb.project(x,y), b=cb.project(x+w,y+h);
+    const rect={x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y};
+    Object.assign(frame.style,{left:a.x+'px',top:a.y+'px',width:rect.w+'px',height:rect.h+'px'});
+    renderIfChanged(card,JSON.stringify(info),()=>{
+      const head=el('header','',info.name);
+      head.append(el('b',info.tone,info.status));
+      const foot=el('footer',info.action?'':'inactive');
+      foot.append(el('b','','KLIK'),info.action || info.reason);
+      const nodes=[head,el('div','',info.detail)];
+      if (info.progress!==null) {
+        const bar=el('progress');
+        bar.value=info.progress;
+        nodes.push(bar);
       }
-    }
-    setText(els.inspect, text || 'Prijeđi mišem preko parcele za detalje.');
+      return [...nodes,foot];
+    });
+    // At maximum zoom a large house or pond can leave only a narrow side strip.
+    const gap=Math.max(a.x,world.clientWidth-b.x)-18;
+    card.style.width='';
+    if (a.y<card.offsetHeight+16 && world.clientHeight-b.y<card.offsetHeight+16 && gap<268)
+      card.style.width=Math.max(150,gap)+'px';
+    const pos=cardPosition(rect,card.offsetWidth,card.offsetHeight,world.clientWidth,world.clientHeight);
+    card.dataset.side=pos.side;
+    card.style.left=pos.left+'px';
+    card.style.top=pos.top+'px';
+    card.style.setProperty('--arrow',Math.max(12,Math.min(card.offsetWidth-16,a.x+rect.w/2-pos.left))+'px');
   }
 
   return {

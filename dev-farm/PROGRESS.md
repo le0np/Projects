@@ -639,7 +639,15 @@ v83 Pixelify Sans zamijenjen je fontom DejaVu Sans Mono (zadani font Linux termi
 
 Papirnati kreator nudi dvije kartice lika i povećani pregled. Oba lika dijele odjeću i frizure. Brada se pamti samo za muški lik. Tijelo i brada dio su ključa predmemorije sprajtova. Spremanje v24 starijim farmama dodaje muški lik bez brade. Povratak iz nove igre otvara izbornik bez spremanja nacrta. Sanduci bez spremanja centrirani su kao skupina.
 
+## Kartice i Put u grad · 22. prosinca 2026. (#111)
+
+Umjesto fiksnog papirića, uz objekt se prikazuju stanje, radnja i razlog kad radnja nije dostupna. Upute za alat i postavljanje su iznad trake. Stajalište je dva polja zapadnije, s parkirnim mjestom na starom položaju. Divlji krumpir pomaknut je na (38, 16). Pri učitavanju se predmeti sa zauzete trave sele na slobodnu travu, a farmer s mjesta nadstrešnice na prilaz.
+
+Put u grad koristi isti panel i postojeće akcije. Stupci Tržnica, Paketi i Kombi iznad torbe dopuštaju utovar bez prekrivanja. Rok i zalihe prikazuju se na zadržavanje miša nad narudžbom. Pravila su u Priručniku.
+
 ## Zadnja automatizirana provjera
+
+#111 · 234 testa. Chromium na 1024 × 768 i 1400 × 860 provjerava karticu stajališta na četiri razine zumiranja, pet narudžbi, punu torbu i tri stupca bez skrolanja. Ručno kroz Playwright provjereni su zakup, kupnja, utovar, zapošljavanje i otpuštanje, pakiranje te slanje kombija. [Snimke](docs/hover-town/). Nakon PM pregleda oblačić farmera skriva se dok je otvoren Put u grad. Provjera rasporeda sada pokriva i taj slučaj.
 
 #110 · 230 testova. [Kreator i oba lika u četiri smjera i pet poza](docs/farmer-body/). Chromium provjerava povratak, uređivanje u postavkama i odabir brade. Nakon PM pregleda pojačane su razlike silueta i lica, kartice koriste zadane frizure, a Chromium na 1024 px potvrđuje da odbrojavanje do sajma stane u jedan red.
 
@@ -753,6 +761,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#111 · Duga imena naručitelja i sadržaj narudžbe mogu se skratiti u retku. Cijeli tekst dostupan je prelaskom miša.
+
 #110 · Izbornik prije učitavanja prikazuje demo lik. Odabrani izgled vidi se na vlastitoj farmi.
 
 #109 · Preglednik može blokirati zvuk uvoda do prve interakcije.
@@ -862,7 +872,7 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
-PM pregled #110, zatim #111.
+PM pregled #111.
 
 Prema PM komentaru na #100 pričekati Leonovo igranje prije daljnjih prijedloga.
 
