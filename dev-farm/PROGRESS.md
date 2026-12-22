@@ -631,7 +631,13 @@ v83 Pixelify Sans zamijenjen je fontom DejaVu Sans Mono (zadani font Linux termi
 
 (#106) Stara CSS animacija kave (nagnuti sivi pravokutnik, mlaz pokraj šalice, šalica se ne puni) zamijenjena je pixel art krupnim planom `coffeeScene(t, level)` u `src/art.js`: moka grgolji na plamenu, nagne se iznad šalice, šalica se puni i dobije pjenu, moka se vrati, iz šalice se diže para (~2,1 s, klik preskače, uz smanjeno kretanje odmah puna šalica). Šalica prati razinu obnove (okrhnuta, srce, plave pruge). Energija u traci raste kad kava počne teći. [Animacija](docs/kava/tocenje-kave.gif).
 
+## Offline OPG · 22. prosinca 2026. (#109)
+
+[Let i izbornik](docs/intro/) koriste zasebno platno i demo stanje, bez simulacije i automatskog spremanja prave farme. S1 terminali zamjenjuju ikone M3. Povratak iz pauze ponovno učitava spremljenu igru kako bi se očistili otvoreni paneli. Ključevi su isti.
+
 ## Zadnja automatizirana provjera
+
+#109 · 227 testova, Chromium 1024 × 768 i 1400 × 860, let, postavke, nova igra, pauza i kopija. Nakon PM pregleda dodan je okvir AD1 samo u izborniku i zaseban komentar s imenom i danom na sanduku Nastavi.
 
 #106 · 221 test prošao, dev-farm CI zelen. Chromium na 1400 × 860: kuća → Skuhaj kavu bez JS grešaka.
 
@@ -741,6 +747,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#109 · Preglednik može blokirati zvuk uvoda do prve interakcije.
+
 #101 Automatska provjera mjeri položaj elemenata u Chromiumu na dvije veličine prozora. Ne uspoređuje boje ni izgled piksela.
 
 Na niskim prozorima sadržaj tržnice i torbe može zahtijevati zasebno pomicanje.
@@ -845,6 +853,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 - `pixel-runner` nije pokretan na ovom računalu (nema Pygame).
 
 ## Sljedeći koraci
+
+PM pregled #109, zatim #110 i #111.
 
 Prema PM komentaru na #100 pričekati Leonovo igranje prije daljnjih prijedloga.
 

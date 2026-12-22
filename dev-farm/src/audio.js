@@ -121,9 +121,13 @@ export function createAudio(settings) {
     source.start();
     bed = { kind, source, level };
   }
-  function update(s, fair) {
+  function update(s, fair, opening = false) {
     if (!ctx || hidden || ctx.state !== 'running') return;
     const now = ctx.currentTime;
+    if (opening && now >= (update.rotor ?? 0)) {
+      note('effects', 82, 0, .16, .035, 'sawtooth', 66);
+      update.rotor = now + .09;
+    }
     const scene = soundScene(s.clock, s.weather, settings.environment !== false, fair);
     backdrop(settings.muted || !volume(settings, 'ambient') ? null : scene.bed);
     if (settings.muted) return;
@@ -144,7 +148,7 @@ export function createAudio(settings) {
     const pitch = notes[index++];
     if (pitch) {
       const hz = 440 * 2 ** ((pitch - 69) / 12);
-      note('music', hz, 0, beat * 1.5, 0.14);
+      note('music', hz, 0, beat * 1.5, opening ? .055 : .14);
       if (index % 4 === 1) note('music', hz / 2, 0, beat * 2, 0.035, 'square');
     }
     next = now + beat;

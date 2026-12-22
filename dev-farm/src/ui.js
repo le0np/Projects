@@ -1698,7 +1698,7 @@ export function createUI(cb) {
   // ---- tab title, zoom buttons and inspector
   function title(s) {
     const ripe = ripeCount(s);
-    const t = ripe ? `🌾 ${ripe} za berbu · dev-farm` : `dev-farm · Dan ${s.day} ${formatClock(s.clock)}`;
+    const t = ripe ? `🌾 ${ripe} za berbu · Offline OPG` : `Offline OPG · Dan ${s.day} ${formatClock(s.clock)}`;
     if (document.title !== t) document.title = t;
   }
 

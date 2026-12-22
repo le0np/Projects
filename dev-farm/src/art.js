@@ -1320,6 +1320,13 @@ export function person({ hat = true, outfit = 0, dir = 'down', frame = 0, farmer
     p.rect(10, 16 + frame, 3, 1, '#3997cf');
     p.rect(14, 18, 2, 4, S[2]);
     p.rect(13, 20 - frame, 2, 2, S[4]);
+  } else if (pose === 'wave') {
+    p.rect(17,16,5,4,shirt[2]);
+    p.rect(20,11,3,7,S[2]);
+    p.rect(19+frame,8,4,5,S[3]);
+    p.rect(18+frame,10,1,2,S[2]);
+    p.rect(8,12,2,2,'#382b21');
+    p.rect(14,12,2,2,'#382b21');
   } else if (pose === 'pocket') {
     p.rect(14, 21, 4, 4, '#192739');
     p.rect(14, 20, 3, 2, S[3]);
