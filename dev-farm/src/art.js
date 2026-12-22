@@ -964,6 +964,9 @@ export function workbench() {
 
 // tiny 3×5 font for carved signs
 const GLYPHS = {
+  B: ['110','101','110','101','110'],
+  U: ['101','101','101','101','111'],
+  S: ['111','100','111','001','111'],
   g: ['111', '101', '111', '001', '111'],
   i: ['010', '000', '010', '010', '010'],
   t: ['010', '111', '010', '010', '011'],
@@ -984,13 +987,42 @@ function carve(p, text, x0, y0, color) {
   }
 }
 
-// The road sign at the parking lot: "^ GRAD", the way to town (32 × 40).
+// Two tiles for the shelter and timetable. The other two are for the van.
 export function townSign() {
-  const p = new Pix(32, 40);
-  p.rect(14, 14, 4, 25, (x, y) => pick(RAMP.metal, 0.75 - (x - 14) * 0.18, x, y));
-  p.rect(2, 4, 28, 12, (x, y) => (x === 2 || x === 29 || y === 4 || y === 15 ? '#e9ecef' : pick(['#1f5a33', '#256b3c', '#2d7a45'], 0.6 - (y - 4) * 0.03, x, y)));
-  carve(p, '^', 5, 7, '#f4f6f8');
-  carve(p, 'GRAD', 11, 7, '#f4f6f8');
+  const p = new Pix(64,64);
+  const ink = '#34271e';
+  p.rect(4,58,56,4,'#776651');
+  p.rect(4,23,38,31,'#457783');
+  p.rect(6,24,34,28,'#9fcaca');
+  for (let x=8; x<=28; x+=9) p.line(x,39,x+7,25,'#d5ebe3');
+  p.rect(22,24,2,30,'#44505a');
+  p.rect(26,27,11,15,'#fff1b6');
+  p.rect(27,28,9,5,'#c94727');
+  p.rect(28,36,7,3,'#438344');
+  for (const x of [4,40,51]) {
+    p.rect(x,22,3,38,'#34444b');
+    p.rect(x,22,1,36,'#cedad2');
+  }
+  for (const x of [10,32]) p.rect(x,47,3,12,ink);
+  for (const y of [43,47,51]) {
+    p.rect(8,y,29,4,'#75422d');
+    p.rect(8,y,29,2,'#e59a4d');
+  }
+  p.rect(1,17,45,7,ink);
+  p.rect(2,16,43,5,'#315462');
+  p.rect(3,16,40,2,'#71a4ac');
+  for (let x=5;x<43;x+=6) p.rect(x,16,1,5,'#1e414b');
+  p.rect(43,17,20,15,ink);
+  p.rect(44,18,18,13,'#ffce42');
+  carve(p,'BUS',47,22,ink);
+  p.rect(46,34,14,16,ink);
+  p.rect(47,35,12,14,'#fffde5');
+  for (let y=37;y<48;y+=3) p.rect(49,y,8,1,y===37?'#c45632':'#567485');
+  p.rect(3,1,41,12,ink);
+  p.rect(4,2,39,10,'#ffebbb');
+  p.rect(22,13,2,3,ink);
+  carve(p,'U GRAD',15,4,ink);
+  for(let i=0;i<4;i++) p.rect(10-i,5+i,1+2*i,1,ink);
   return p.outline(0.42);
 }
 

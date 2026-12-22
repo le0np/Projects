@@ -120,7 +120,7 @@ function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap, upgrades, ap
   list.push({ img: art('workbench', A.workbench), x: 3 * TS - 6, y: 8 * TS - 8, base: 8 * TS + 30 });
   list.push({ img: art('quarry', A.quarry), x: QUARRY_AREA.x * TS, y: QUARRY_AREA.y * TS - 10, base: (QUARRY_AREA.y + QUARRY_AREA.h) * TS - 1 });
   if (!field2) list.push({ img: art('sign', A.sign), x: 21 * TS, y: 13 * TS - 8, base: 13 * TS + 30 });
-  list.push({ img: art('townSign', A.townSign), x: LOT.x * TS - 12, y: LOT.y * TS - 30, base: LOT.y * TS + 8 });
+  list.push({ img: art('townSign', A.townSign), x: LOT.x * TS, y: LOT.y * TS, base: (LOT.y + 2) * TS - 1 });
   list.push({
     img: art(`coop${coopBuilt ? 1 : 0}`, () => A.coop(!coopBuilt)),
     x: COOP_AREA.x * TS + A.COOP_SPRITE.dx, y: COOP_AREA.y * TS + A.COOP_SPRITE.dy, base: (COOP_AREA.y + COOP_AREA.h) * TS - 1,
@@ -691,7 +691,7 @@ export function createRenderer(canvas) {
       ctx.fillRect(0, 0, W * TS, H * TS);
       ctx.restore();
     }
-    if (!s.roadmap.pending) drawMarkers(s, now);
+    if (!s.roadmap.pending) drawMarkers(s, now, opts);
     drawNight(s, now, cx, cy, u, opts.idlePose);
     drawNotes(s, now, cx, cy);
   }
@@ -907,7 +907,7 @@ export function createRenderer(canvas) {
     if (!s.market.van) return null;
     const t = s.market.trips.van;
     const travel = MARKET.drive / GAME_MIN_PER_SEC;
-    const park = (LOT.x + 1) * TS;
+    const park = (LOT.x + LOT.w - 1) * TS;
     const ground = (LOT.y + LOT.h) * TS - 4;
     const north = 44 * TS + 16; // northbound lane
     const south = 43 * TS + 16;
@@ -1125,14 +1125,14 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawMarkers(s, now) {
+  function drawMarkers(s, now, opts) {
     const f = s.farmer;
     if (f.path.length) {
       const [tx, ty] = f.path[f.path.length - 1];
       const pulse = Math.floor(now / 200) % 2;
       corners(tx * TS + 6 - pulse, ty * TS + 6 - pulse, 20 + pulse * 2, 20 + pulse * 2, 4, 'rgba(255,240,180,.85)');
     }
-    if (fx.hover) corners(fx.hover[0] * TS + 1, fx.hover[1] * TS + 1, TS - 2, TS - 2, 6, 'rgba(255,255,255,.85)');
+    if (fx.hover && opts.placing) corners(fx.hover[0] * TS + 1, fx.hover[1] * TS + 1, TS - 2, TS - 2, 6, 'rgba(255,255,255,.85)');
     // plots marked by dragging the mouse over the field
     if (fx.drag?.length) {
       ctx.strokeStyle = 'rgba(255, 214, 90, .95)';

@@ -37,11 +37,40 @@ export async function checkLayout(browser, url) {
       await panel('#creator','#creator-title','#start-farm');
       await page.click('#start-farm');
       await page.click('#first-dismiss');
+      // The shelter, its frame and the non-interactive tooltip must fit together.
+      for (const zoom of [1,2,3,4]) {
+        const point=await page.evaluate(async z=>{
+          const {LOT}=await import('/src/world.js');
+          const r=devFarm.renderer;
+          Object.assign(devFarm.state.farmer,{x:LOT.x,y:LOT.y-1});
+          r.setZoom(z);
+          r.resize();
+          devFarm.redraw();
+          const a=r.worldToCanvas(LOT.x*32+16,LOT.y*32+16);
+          const canvas=document.querySelector('#world').getBoundingClientRect();
+          return [canvas.left+a.x,canvas.top+a.y];
+        },zoom);
+        await page.mouse.move(...point);
+        await page.waitForFunction(z=>{
+          const card=document.querySelector('#hover-card');
+          const frame=document.querySelector('#hover-frame').getBoundingClientRect();
+          return !card.hidden && card.textContent.includes('Stajalište') && frame.width===64*z;
+        },zoom);
+        assert.ok(await page.evaluate(()=>{
+          const [map,card,frame]=['#world','#hover-card','#hover-frame'].map(q=>document.querySelector(q).getBoundingClientRect());
+          return [card,frame].every(r=>r.left>=map.left && r.right<=map.right && r.top>=map.top && r.bottom<=map.bottom) &&
+            (card.bottom<=frame.top || card.top>=frame.bottom || card.left>=frame.right || card.right<=frame.left) &&
+            getComputedStyle(document.querySelector('#world')).cursor==='pointer';
+        }),width+' bus stop at zoom '+zoom);
+      }
+      await page.mouse.move(1,1);
+      await page.evaluate(()=>{devFarm.renderer.setZoom(1);devFarm.renderer.resize();});
+
       await page.evaluate(() => {
         const s = devFarm.state;
         s.day=20;
         s.roadmap.hintDay=20;
-        s.market.stall=true;
+        s.market.van=s.market.worker=s.market.stall=true;
         s.coop.built=true;
         s.coop.hens=3;
         s.online.channels.webshop=true;
@@ -75,10 +104,19 @@ export async function checkLayout(browser, url) {
           devFarm.ui.panel=k==='bag'?null:k;
           devFarm.redraw();
         },place);
-        if (place !== 'bag') {
-          if (place==='market') assert.equal(await page.locator('#panel .web-stock').count(),5);
-          await panel('#panel','#panel > .panel-head h2','#panel button:visible');
-        }
+        if (place==='market') {
+          assert.equal(await page.locator('.town .web-stock').count(),5);
+          assert.equal(await page.locator('.town section').count(),3);
+          await visible('#panel .close');
+          for (let i=1;i<=3;i++) await visible('.town section:nth-child('+i+') .primary');
+          assert.ok(await page.evaluate(()=>{
+            const get=q=>document.querySelector(q);
+            return ['.overlays','#panel','.town','#bag-card'].every(q=>{
+              const n=get(q);
+              return n.scrollHeight<=n.clientHeight+1 && n.scrollWidth<=n.clientWidth+1;
+            }) && get('#panel').getBoundingClientRect().bottom<=get('#bag-card').getBoundingClientRect().top;
+          }),width+' town columns and bag');
+        } else if (place!=='bag') await panel('#panel','#panel > .panel-head h2','#panel button:visible');
         await panel('#bag-card','#bag-card .card-title','#bag-card button:visible');
       }
       await page.evaluate(() => {

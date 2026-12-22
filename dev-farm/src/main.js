@@ -39,6 +39,7 @@ const storage = {
 
 const loaded = deserialize([SAVE_KEY, ...OLDER_KEYS].map((k) => storage.get(k)).find((v) => v) ?? null);
 let state = loaded.state;
+let hoverPoint = null;
 let hoverTile = null;
 let hoverCorner = null;
 
@@ -59,6 +60,7 @@ document.addEventListener('click', e => {
 }, true);
 
 const ui = createUI({
+  project: (x,y) => renderer.worldToCanvas(x,y),
   onStory(action) {
     act(events => action === 'work' ? storyShift(state, events) : answerStory(state, action === 'accept', events));
     save();
@@ -168,7 +170,7 @@ function farmerSays(e) {
     case 'nostall': return 'Prvo moram zakupiti klupu na tržnici.';
     case 'nothingtosell': return 'Nemam ništa za prodaju u torbi.';
     case 'toolate': return 'Prekasno je za tržnicu, dok stignem bit će zatvorena.';
-    case 'noparcels': return 'Nemam spakiranih paketa. Pakiraju se kod kutije na parkiralištu.';
+    case 'noparcels': return 'Nemam spakiranih paketa. Pakiraju se kod kutije na stajalištu.';
     case 'posttoolate': return 'Prekasno je za poštu, dok stignem bit će zatvorena. Sutra ujutro.';
     case 'nowebshop': return 'Prvo trebam napraviti web shop.';
     case 'packed': return 'To je već spakirano.';
@@ -386,12 +388,12 @@ function report(events) {
         const c = channelById[e.channel];
         ui.say(`${c.name} je gotov! 🌐`, 'happy');
         ui.notify(e.channel === 'webshop'
-          ? `🌐 Web shop farme je online. Narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više; pakiraju se u kutiju na parkiralištu i nose na poštu u grad.`
+          ? `🌐 Web shop farme je online. Narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više; pakiraju se u kutiju na stajalištu i nose na poštu u grad.`
           : `🌐 ${c.name} je gotov: online narudžbi će biti više.`, 'ok');
         break;
       }
       case 'onlineorder':
-        ui.notify(`🌐 Online narudžba: ${e.who} želi ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}${cropById[e.crop] ? ` ${stars(e.tier)} ili bolje` : ''}, poslati do ${dayNameGen(e.due)} · ${formatMoney(e.pay)}. Pakira se kod kutije na parkiralištu.`, 'info');
+        ui.notify(`🌐 Online narudžba: ${e.who} želi ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}${cropById[e.crop] ? ` ${stars(e.tier)} ili bolje` : ''}, poslati do ${dayNameGen(e.due)} · ${formatMoney(e.pay)}. Pakira se kod kutije na stajalištu.`, 'info');
         browserNote('🌐 Online narudžba', `${e.who}: ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}`);
         break;
       case 'onlinemissed':
@@ -1107,7 +1109,8 @@ canvas.addEventListener('click', (e) => {
 });
 
 canvas.addEventListener('mousemove', (e) => {
-  hoverTile = renderer.tileFromClient(e.clientX, e.clientY);
+  hoverPoint = [e.clientX,e.clientY];
+  hoverTile = renderer.tileFromClient(...hoverPoint);
   if (drag && hoverTile && (hoverTile[0] !== drag.last[0] || hoverTile[1] !== drag.last[1])) {
     drag.tiles.push(...tilesBetween(drag.last, hoverTile).slice(1));
     drag.last = hoverTile;
@@ -1120,6 +1123,7 @@ canvas.addEventListener('mousemove', (e) => {
 });
 canvas.addEventListener('mouseleave', () => {
   endDrag(true);
+  hoverPoint = null;
   hoverTile = null;
   hoverCorner = null;
   renderer.setHover(null);
@@ -1292,6 +1296,13 @@ function refresh() {
   if (ui.state.phoneOpen && !phoneWasOpen) sound.play('phone');
   phoneWasOpen = ui.state.phoneOpen;
   updateHint();
+  // The camera can move underneath a stationary pointer.
+  if (hoverPoint) {
+    hoverTile = renderer.tileFromClient(...hoverPoint);
+    hoverCorner = renderer.cornerFromClient(...hoverPoint);
+    renderer.setHover(hoverTile);
+    renderer.setCorner(hoverCorner);
+  }
   ui.update(state, hoverTile, { canIn: renderer.canZoom(1), canOut: renderer.canZoom(-1) }, hoverCorner);
 }
 

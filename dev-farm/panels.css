@@ -80,3 +80,43 @@
 #creator #choices output { background:#fff6dc; border:2px solid #93653d; padding:3px }
 #creator #choices>div { margin:4px 0 }
 #creator .creator-actions button { padding:9px 3px }
+
+/* Town and the eight bag slots share one centred stack. */
+.overlays:has(> #panel[data-place=market]:not([hidden])) {
+  inset:0; margin:auto; width:min(1120px,95%); height:fit-content; max-height:98%; padding:10px;
+  z-index:10; gap:12px;
+}
+#panel[data-place=market], #panel[data-place=market] + #bag-card {
+  flex:none; min-height:0; max-height:none; scrollbar-gutter:auto; padding:0 10px 10px;
+}
+#panel[data-place=market] > .panel-head {
+  background:#60351f; color:#ffefc3; margin:0 -10px; padding:6px 12px; gap:14px;
+  font:500 14px Terminal,monospace;
+}
+#panel[data-place=market] h2 { color:inherit; flex:none }
+#panel[data-place=market] .close { width:auto; margin-left:auto }
+.town { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+.town section {
+  display:flex; flex-direction:column; gap:7px; padding:10px; border:2px solid #8f623b;
+  background:#fff2cf; font:500 14px/1.25 Terminal,monospace; min-width:0;
+}
+.town h3,.town-line { display:flex; align-items:center; justify-content:space-between; margin:0 }
+.town h3 { border-bottom:2px solid #ad8152; padding-bottom:7px; font-size:18px }
+.town h3 small:not(:empty) { font-size:12px; color:#fff8de; background:#416339; padding:3px 6px }
+.town progress { width:100%; accent-color:#47733c }
+.town .slots { grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px }
+.town .slot img { max-width:80%; height:auto }
+#panel .town button:not(.primary,.slot) { font-size:12px; width:fit-content; padding:4px 7px }
+#panel .town .primary { margin-top:auto; padding:9px 4px }
+.parcel { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:13px; border-bottom:1px dashed #b59465; padding-bottom:3px }
+.parcel .web-stock { grid-column:1/-1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+#panel[data-place=market] + #bag-card { display:grid; grid-template-columns:420px 1fr; gap:4px 18px; align-items:center }
+#panel[data-place=market] + #bag-card .panel-head { grid-column:1/-1; padding:3px 10px; margin:0 -10px 3px; min-height:0 }
+#panel[data-place=market] + #bag-card #bag { grid-template-columns:repeat(8,1fr) }
+#panel[data-place=market] + #bag-card #bag-info { margin:0; padding:0; grid-column:2; grid-row:2 }
+#panel[data-place=market] + #bag-card #tracked-plan { grid-column:1/-1 }
+#panel[data-place=market] + #bag-card p { margin:3px 0 }
+@media (max-height:800px) {
+  .town section { gap:4px; padding:8px }
+  .parcel { padding-bottom:1px }
+}
