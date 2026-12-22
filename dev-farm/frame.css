@@ -110,6 +110,7 @@ body { overflow:hidden; }
 @media(max-width:1200px) {
   .advice,.recent { width:21vw; font-size:13px; padding:9px; }
   .calendar { width:94px; }
+  #fair-day { font-size:12px; white-space:nowrap; }
   #hud-day { font-size:37px; }
 }
 @media(max-width:1600px) {

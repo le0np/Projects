@@ -1190,7 +1190,7 @@ export function person({ body = 'm', beard = 0, hat = true, outfit = 0, dir = 'd
   for (let y = 14; y <= 24; y++) {
     const waist = slim && y >= 19 && y <= 22;
     const shoulder = farmer && !slim && y >= 15 && y <= 18;
-    const inset = waist ? 1 : shoulder ? -1 : 0;
+    const inset = waist ? 2 : shoulder ? -2 : 0;
     for (let x = x0 + inset; x <= x1 - inset; x++) {
       const t = 0.72 - ((x - x0) / (x1 - x0)) * 0.42 + (y === 14 ? 0.12 : 0) - (y > 22 ? 0.1 : 0);
       p.set(x, y, pick(shirt, t, x, y));
@@ -1209,7 +1209,7 @@ export function person({ body = 'm', beard = 0, hat = true, outfit = 0, dir = 'd
   } else if (farmer) {
     // overalls bib and straps
     const bx0 = side ? 10 : 9;
-    const bx1 = side ? 15 : 14;
+    const bx1 = side && !slim ? 15 : 14;
     for (let y = 17; y <= 24; y++) for (let x = bx0; x <= bx1; x++) p.set(x, y, pick(pants, 0.68 - (x - bx0) * 0.08, x, y));
     if (dir !== 'up') {
       for (let y = 14; y < 17; y++) { p.set(bx0, y, pants[3]); if (!side) p.set(bx1, y, pants[2]); }
@@ -1240,7 +1240,7 @@ export function person({ body = 'm', beard = 0, hat = true, outfit = 0, dir = 'd
     else { arm(5, 0); arm(17, -2, 0.15); }
   } else if (side) arm(11 + swing, 0);
   else {
-    const reach = !farmer ? 0 : slim ? -1 : 1;
+    const reach = !farmer ? 0 : slim ? -1 : 2;
     arm(5 - reach, -swing);
     if (pose !== 'wave') arm(17 + reach, swing, 0.15);
   }
@@ -1317,10 +1317,15 @@ export function person({ body = 'm', beard = 0, hat = true, outfit = 0, dir = 'd
   }
   if (farmer && dir !== 'up') {
     for (const x of side ? [15] : [9, 14]) {
-      if (slim) p.set(x + (x < 12 ? -1 : 1), 9, '#391f25');
-      else p.rect(x - 1, 8, 3, 1, hair[0]);
+      if (slim) {
+        p.set(x, 8, '#291622');
+        p.set(x + (x < 12 ? -1 : 1), 9, '#291622');
+      } else {
+        p.rect(x - 1, 8, 3, 1, '#311e19');
+        p.rect(x - 1, 7, 2, 1, '#523429');
+      }
     }
-    if (slim) p.rect(side ? 16 : 11, 13, 2, 1, '#ac5044');
+    if (slim) p.rect(side ? 16 : 11, 13, 2, 1, '#c63c31');
     else if (beard) {
       p.rect(side ? 15 : 9, 12, side ? 3 : 6, 1, hair[1]);
       if (beard === 2) {

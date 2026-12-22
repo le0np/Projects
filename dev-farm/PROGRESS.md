@@ -641,7 +641,7 @@ Papirnati kreator nudi dvije kartice lika i povećani pregled. Oba lika dijele o
 
 ## Zadnja automatizirana provjera
 
-#110 · 230 testova. [Kreator i oba lika u četiri smjera i pet poza](docs/farmer-body/). Chromium provjerava povratak, uređivanje u postavkama i odabir brade.
+#110 · 230 testova. [Kreator i oba lika u četiri smjera i pet poza](docs/farmer-body/). Chromium provjerava povratak, uređivanje u postavkama i odabir brade. Nakon PM pregleda pojačane su razlike silueta i lica, kartice koriste zadane frizure, a Chromium na 1024 px potvrđuje da odbrojavanje do sajma stane u jedan red.
 
 #109 · 227 testova, Chromium 1024 × 768 i 1400 × 860, let, postavke, nova igra, pauza i kopija. Nakon PM pregleda dodan je okvir AD1 samo u izborniku i zaseban komentar s imenom i danom na sanduku Nastavi.
 

@@ -111,14 +111,17 @@ export function editFarmer(farmer, fresh, apply) {
     }
   };
   let step = 0;
-  function draw(canvas, body, frame) {
+  function draw(canvas, body, frame, hair = draft.hair) {
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, 24, 32);
-    ctx.drawImage(farmerImage({ ...draft, body }, 'down', frame), 0, 0);
+    ctx.drawImage(farmerImage({ ...draft, body, hair }, 'down', frame), 0, 0);
   }
   function preview() {
     draw(dialog.querySelector('.portrait canvas'), draft.body, step++ % 4);
-    for (const card of cards) draw(card.querySelector('canvas'), card.dataset.body, 0);
+    for (const card of cards) {
+      const body = card.dataset.body;
+      draw(card.querySelector('canvas'), body, 0, body === 'm' ? 0 : 1);
+    }
   }
   preview();
   const timer = setInterval(preview, 150);
