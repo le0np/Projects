@@ -988,7 +988,7 @@ function carve(p, text, x0, y0, color) {
 }
 
 // The farm's own parking by the road (two tiles; the van parks on the other two): a blue "P"
-// sign with the farm's plate, a wooden fingerpost to town and wheel stops. No bus ever comes here.
+// sign with the farm's plate and wheel stops. The hover card says it is also the way to town.
 export function townSign() {
   const p = new Pix(64,64);
   const ink = '#34271e';
@@ -999,13 +999,6 @@ export function townSign() {
     p.rect(x+1,55,16,3,'#c7c0ad');
     p.rect(x+1,55,16,1,'#ece7d8');
   }
-  // wooden fingerpost: "^ U GRAD", pointing north along the road
-  p.rect(9,12,4,44,(x, y) => pick(RAMP.wood, 0.7 - (x - 9) * 0.2 + (vnoise(x, y / 3, 3) - 0.5) * 0.2, x, y));
-  p.rect(1,3,34,11,ink);
-  p.rect(2,4,32,9,'#b97a45');
-  p.rect(2,4,32,2,'#d9995a');
-  carve(p,'^',4,6,'#fff1cf');
-  carve(p,'U GRAD',10,6,'#fff1cf');
   // blue parking sign on a metal pole, with the farm's plate under it
   p.rect(48,20,3,38,'#34444b');
   p.rect(48,20,1,36,'#cedad2');

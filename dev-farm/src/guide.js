@@ -279,7 +279,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       body: [
         "Prijeđi mišem preko objekta za opis i radnju. Na parkingu su Tržnica, Paketi i Kombi. Klik na plod u torbi utovaruje ga u parkirani kombi, a klik na teret vraća ga u torbu. Za rok i zalihe zadrži miš nad narudžbom.",
         "Na opisu gumba za kupnju kombija vidiš potreban dnevni promet do sajma i prosjek punih obračuna u zadnjih sedam dana. Promet je prije troškova. Ako sprint traži dron, vidiš koliko bi ti još nedostajalo nakon kupnje.",
-        `Privatni parking farme uz cestu (znak P i putokaz „▲ U GRAD“). Ondje se jednom zakupi klupa na tržnici (${cost(MARKET.stall)}).`,
+        `Privatni parking farme uz cestu (plavi znak P) je ujedno i put u grad. Ondje se jednom zakupi klupa na tržnici (${cost(MARKET.stall)}).`,
         `Ugled na tržnici (0–${REPUTATION.max}) donosi više kupaca, do +${Math.round(REPUTATION.bonus * 100)} % kad je pun. Raste svaki put kad kupac dobije robu ★★★ ili bolju (★★★★★ najviše), pada od škarta (★), a svako jutro nakon dana bez prodaje na tržnici malo padne. Piše na parkingu, uz klupu.`,
         `Tržnica radi ${hour(MARKET.open)}–${hour(MARKET.close)}, do grada je pješice ${MARKET.walk / 60} h, a kombijem ${MARKET.drive} min. Kupaca je puno više nego na štandu i uzimaju ${MARKET.kg[0]}–${MARKET.kg[1]} kg, a plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu (klupa, put i dnevnica koštaju).`,
         { list: [
