@@ -15,7 +15,7 @@ import {
 } from './data.js';
 import {
   adjusted, parseItem, isUnlocked, pickupTasks, canSize, countWhere, canCraft, salePrice, isSellable, cropById,
-  plotUnlocked, qualityScore, tierOf, ripeCount, shopOpen, packPrice, findAt, jobTargets,
+  plotUnlocked, qualityScore, qualityParts, plotStars, tierOf, ripeCount, shopOpen, packPrice, findAt, jobTargets,
   totalSeeds, daysLeft, goodById, forageAt, forageById, matCount,
   upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, fertDoses, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
   buybackList, hiveAt, decorAt, farmerTripProblem, vanTripProblem, pumpStatus, orderPack, shopItemById,
@@ -434,11 +434,13 @@ export function inspectTile(s, tile, corner) {
     s.tool==='seed' && s.seeds[s.seed]?'posadi':null,bounds,'gold',s.seeds[s.seed]?'odaberi sjeme':'nema sjemena');
   const name=cropById[p.crop].name;
   if (p.rotten) return card(name,'trulo','Očisti parcelu','očisti',bounds,'red');
-  if (p.progress>=1) return card(name,'zrelo',stars(tierOf(qualityScore(p)))+' · trune za '+days(ROT_DAY-p.ripeDays),'uberi',bounds,'gold');
+  // owner, 23. 12.: the stars are a plain sum, shown as such: "voda 2★ + pčele 1★ = 3★"
+  const sum=qualityParts(p).map(([l,n],k)=>(k?(n<0?' − ':' + '):'')+l+' '+Math.abs(n)+'★').join('')+' = '+plotStars(p)+'★';
+  if (p.progress>=1) return card(name,'zrelo',sum+' · trune za '+days(ROT_DAY-p.ripeDays),'uberi',bounds,'gold');
   const action={can:!p.wet && s.water && 'zalij',fert:!p.fert && usableFert(s) && 'pognoji',mulch:!p.mulch && countWhere(s.bag,id=>id==='mulch') && 'malčiraj'}[s.tool];
   const glass=cropDays(s,p.crop)<cropById[p.crop].days; // owner, 23. 12.: show that the greenhouse helps
-  const care=[p.wet?'zaliveno':'suho',glass && 'staklenik −1 d',p.pollen && '🐝 oprašeno',p.fert?'gnojivo '+stars(p.fert===true?2:p.fert):'bez gnojiva',p.mulch && 'malč',p.pecked && 'vrane'].filter(Boolean);
-  return card(name,'raste','Još '+days(daysLeft(p,s))+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress);
+  const care=[p.wet?'danas zaliveno':'danas suho',glass && 'staklenik −1 d',p.mulch && 'malč'].filter(Boolean);
+  return card(name,'raste','Još '+days(daysLeft(p,s))+' · '+sum+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress);
 }
 
 export function cardPosition(r,w,h,width,height) {

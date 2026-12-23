@@ -74,16 +74,16 @@ test('map: correct size, every place is reachable from the house door', () => {
 test('money is kept in srebrenjaci (1 zl = 100 sr); prices follow the market per kg', () => {
   const s = createState();
   assert.equal(s.money, 3000);
-  assert.equal(salePrice('potato', 2), 100);
-  assert.equal(salePrice('carrot', 2), 90);
-  assert.equal(salePrice('radish', 2), 350);
-  assert.equal(salePrice('cabbage', 2), 125);
-  assert.equal(salePrice('pumpkin', 2), 160);
-  assert.equal(salePrice('sweetpotato', 2), 330);
-  assert.equal(salePrice('chard', 2), 390);
+  assert.equal(salePrice('potato', 2), 130); // ★★ = watered, paid 1.3 × the market price
+  assert.equal(salePrice('carrot', 2), 117);
+  assert.equal(salePrice('radish', 2), 455);
+  assert.equal(salePrice('cabbage', 2), 163);
+  assert.equal(salePrice('pumpkin', 2), 208);
+  assert.equal(salePrice('sweetpotato', 2), 429);
+  assert.equal(salePrice('chard', 2), 507);
   assert.equal(salePrice('carrot', 1), 45, '★ goes for half');
-  assert.equal(salePrice('carrot', 3), 117);
-  assert.equal(salePrice('carrot', 4), 144);
+  assert.equal(salePrice('carrot', 3), 135);
+  assert.equal(salePrice('carrot', 4), 153);
 });
 
 test('a new farm has no seeds; the house drawer and finds on the map give some', () => {
@@ -274,15 +274,20 @@ test('the soil dries overnight, so watering is once a day', () => {
   assert.ok(plotAction(s, AX, AY).ok);
 });
 
-test('quality: watering, fertilizer and harvesting on time decide the tier', () => {
-  assert.equal(tierOf(qualityScore(ripePlot('radish', { wetDays: 0 }))), 1);
-  assert.equal(tierOf(qualityScore(ripePlot('radish'))), 3, 'watered, no fertilizer: I. klasa');
-  assert.equal(tierOf(qualityScore(ripePlot('radish', { fert: 1 }))), 4, '★ fertilizer: ekstra');
-  assert.equal(tierOf(qualityScore(ripePlot('radish', { fert: 2 }))), 4, '★★ fertilizer: still ekstra');
-  assert.equal(tierOf(qualityScore(ripePlot('radish', { fert: 3 }))), 5, 'only ★★★ fertilizer gives za sajam');
-  assert.equal(tierOf(qualityScore(ripePlot('radish', { fert: 3, ripeDays: 1 }))), 4, 'a day late: no longer for the fair');
-  assert.equal(tierOf(qualityScore(ripePlot('radish', { fert: 3, wetDays: 2 }))), 4, 'one dry day: no longer for the fair');
-  assert.equal(tierOf(qualityScore(ripePlot('radish', { fert: true }))), 4, 'old saves: fertilized = ★★');
+test('quality: stars add up — watered 2★, fertilizer +1–3★, bees +1★, late or crows −★', () => {
+  const t = (o) => tierOf(qualityScore(ripePlot('radish', o)));
+  assert.equal(t({ wetDays: 0 }), 1, 'not watered: škart');
+  assert.equal(t({}), 2, 'watered every day: ★★');
+  assert.equal(t({ fert: 1 }), 3, '★ fertilizer +1');
+  assert.equal(t({ fert: 2 }), 4, '★★ fertilizer +2');
+  assert.equal(t({ fert: 3 }), 5, '★★★ fertilizer +3');
+  assert.equal(t({ fert: 2, pollen: true }), 5, 'bees +1');
+  assert.equal(t({ pollen: true }), 3);
+  assert.equal(t({ fert: 3, ripeDays: 1 }), 4, 'a day late −1');
+  assert.equal(t({ fert: 3, ripeDays: 3 }), 3, 'three days late −2');
+  assert.equal(t({ fert: 3, wetDays: 2 }), 4, 'one dry day: only 1★ from water');
+  assert.equal(t({ fert: 1, pecked: 4 }), 2, 'crows −1');
+  assert.equal(t({ fert: true }), 4, 'old saves: fertilized = ★★');
 });
 
 test('a ripe crop waits a few days, then rots', () => {
@@ -534,7 +539,7 @@ test('a harvest brings in kilograms and needs room for all of them', () => {
   const s = createState();
   s.plots[idx(AX, AY)] = ripePlot('pumpkin');
   for (let i = 0; i < BAG_SIZE - 1; i++) s.bag[i] = { id: 'sprinkler', n: 99 };
-  s.bag[BAG_SIZE - 1] = { id: cropItem('pumpkin', 3), n: 95 };
+  s.bag[BAG_SIZE - 1] = { id: cropItem('pumpkin', 2), n: 95 };
   assert.equal(plotAction(s, AX, AY).reason, 'bagfull', '9 kg do not fit in 4 kg of space');
   s.bag[BAG_SIZE - 1].n = 90;
   assert.ok(plotAction(s, AX, AY).ok);
@@ -574,7 +579,7 @@ test('harvest-drone picks only what its camera allows, leaves the best for the f
   assert.ok(craft(s, 'drone').ok);
   assert.equal(matCount(s, 'iron') + matCount(s, 'plastic'), 0);
   assert.equal(craft(s, 'drone').reason, 'owned');
-  const two = { wetDays: 1 }; // 35 + 15 = 50 → ★★
+  const two = {}; // watered every day → ★★
   s.plots[idx(AX, AY)] = ripePlot('carrot', { fert: 3 }); // ★★★★★
   s.plots[idx(AX + 1, AY)] = ripePlot('carrot', two);
   s.plots[idx(AX + 2, AY)] = ripePlot('carrot', two);
@@ -957,8 +962,8 @@ test('the woods: things to pick along the forest edge, new ones every morning', 
 
 test('forage food sells at the stand; wood and stone do not', () => {
   assert.ok(isSellable(cropItem('mushroom', 2)));
-  assert.equal(salePrice('mushroom', 2), 600);
-  assert.equal(salePrice('egg', 2), 40);
+  assert.equal(salePrice('mushroom', 2), 780);
+  assert.equal(salePrice('egg', 2), 52);
   assert.ok(!isSellable('wood'));
   const s = createState();
   addItem(s.bag, cropItem('mushroom', 2), 1);
@@ -1818,9 +1823,7 @@ test('hive upgrades: a bigger hive, honey every day, and bees that pollinate the
   const plain = grow(1);
   const bees = grow(2);
   assert.ok(!plain.pollen && bees.pollen);
-  assert.equal(qualityScore(bees), Math.min(100, qualityScore(plain) + POLLEN_BONUS));
-  assert.equal(tierOf(qualityScore(plain)), 4);
-  assert.equal(tierOf(qualityScore(bees)), 5);
+  assert.equal(tierOf(qualityScore(bees)), Math.min(5, tierOf(qualityScore(plain)) + 1), 'bees +1★');
   const far = createState();
   far.hives.push({ x: 17, y: 6, honey: 0, days: 0 });
   far.levels.hivePollen = 2;
@@ -2546,7 +2549,7 @@ test('pests: crows peck growing plots, mice nibble in the chest; a dog chases cr
   assert.ok(cat.pecked > 0);
   // pecking costs quality; a new crop starts clean; it is kept in the save
   const p = { ...makePlot(), crop: 'carrot', progress: 1, growDays: 1, wetDays: 1 };
-  assert.equal(qualityScore({ ...p, pecked: PESTS.crows.points }), qualityScore(p) - PESTS.crows.points);
+  assert.equal(tierOf(qualityScore({ ...p, pecked: PESTS.crows.points })), tierOf(qualityScore(p)) - 1, 'crows −1★');
   assert.equal(makePlot().pecked, 0);
   const s = createState();
   s.plots[PLOTS_A[0]] = { ...p, progress: 0.5, pecked: 10 };
@@ -2827,7 +2830,7 @@ for (const [id, days, kg] of [['wheat', 3, 50], ['corn', 4, 72]]) {
     assert.equal(harvest.kg, kg);
     assert.equal(harvest.crop, id);
     const net = (kg * salePrice(id, 2) - packPrice(id) / 5) / days;
-    assert.ok(net >= zl(3) && net <= zl(4));
+    assert.ok(net >= zl(3) && net <= zl(5.2));
     assert.ok(extractSeeds(s, 0).ok);
     assert.ok(makeCompost(s, 0).ok);
   });

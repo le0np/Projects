@@ -9,7 +9,7 @@ import {
   WALK_SPEED, NPC_SPEED, DRONE_COOLDOWN, DRY_RATE,
   CAN_SIZE, UPGRADES, TANK_SIZE, ENERGY_COST, WORK_SECONDS, COFFEE, EAT_ENERGY,
   TIER_PRICE, CUSTOMER_INTERVAL, CUSTOMER_KG, POLLEN_BONUS,
-  CROPS, RECIPES, RIPE_PENALTY, ROT_DAY, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, START_FINDS,
+  CROPS, RECIPES, RIPE_PENALTY, STAR_FERT, STAR_LATE, ROT_DAY, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, START_FINDS,
   DAILY_FIND_CHANCE, FERTILIZER_PRICE, WELL_BUILD, HOSE_PER_SPRINKLER,
   PUMP_INSTALL_SECONDS, SHOP_ITEMS, BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, COFFEE_BONUS,
   GOODS, FORAGE, FORAGE_START, FORAGE_DAILY, FORAGE_MAX, COOP, GIGS, GIG_OFFERS, GIG_ENERGY_PER_HOUR, MARKET, FISH, FISHING,
@@ -310,12 +310,21 @@ function takeWhere(slots, pred, n) {
 
 // ---------------------------------------------------------------- quality
 
-export function qualityScore(p) {
-  const waterFrac = p.growDays > 0 ? Math.min(1, p.wetDays / p.growDays) : 0;
-  const care = 35 + 45 * waterFrac + FERT_BONUS[fertTier(p)];
-  const penalty = RIPE_PENALTY[Math.min(RIPE_PENALTY.length - 1, p.ripeDays)] - (p.pollen ? POLLEN_BONUS : 0) + (p.pecked ?? 0);
-  return Math.max(0, Math.min(100, Math.round(care - penalty)));
+// The stars a plot gives and where they come from: [[label, ±stars], …] (see STAR_FERT).
+export function qualityParts(p) {
+  const waterFrac = p.growDays > 0 ? Math.min(1, p.wetDays / p.growDays) : p.wet ? 1 : 0;
+  const parts = [waterFrac >= 1 - EPS ? ['voda', 2] : ['malo vode', 1]];
+  const fert = fertTier(p);
+  if (fert) parts.push(['gnojivo', STAR_FERT[fert]]);
+  if (p.pollen) parts.push(['pčele', 1]);
+  const late = STAR_LATE[Math.min(STAR_LATE.length - 1, p.ripeDays ?? 0)];
+  if (late) parts.push(['prezrelo', -late]);
+  if (p.pecked) parts.push(['vrane', -1]);
+  return parts;
 }
+export const plotStars = (p) => Math.max(1, Math.min(MAX_TIER, qualityParts(p).reduce((a, [, n]) => a + n, 0)));
+// kept for callers that want a number: the lowest score of the plot's tier
+export const qualityScore = (p) => TIER_AT[plotStars(p)];
 
 // whole days still needed if watered every day (pass the state to count the greenhouse)
 export const daysLeft = (p, s = null) => Math.max(0, Math.ceil((1 - p.progress) * cropDays(s, p.crop) - EPS));

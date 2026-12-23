@@ -6,9 +6,9 @@ import { serialize, deserialize } from '../src/save.js';
 import { FAIR, MARKET, BUILDINGS, zl } from '../src/data.js';
 
 for (const [id, money, sale, can, wage, energy, risk, gold] of [
-  ['lagano', 50, 392, 13.5, 0.8, 0.9, 0.5, 75],
-  ['srednje', 30, 350, 15, 1, 1, 1, 85],
-  ['teško', 20, 319, 17.25, 1.2, 1.1, 1.5, 100],
+  ['lagano', 50, 510, 13.5, 0.8, 0.9, 0.5, 75],
+  ['srednje', 30, 455, 15, 1, 1, 1, 85],
+  ['teško', 20, 414, 17.25, 1.2, 1.1, 1.5, 100],
 ]) {
   test(id + ' applies to starting funds, transactions and work', () => {
     const s = createState(42,id);

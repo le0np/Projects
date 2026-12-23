@@ -174,7 +174,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       // Turn bulky, cheap harvests into high-grade fertilizer at the bench.
       if (stock('fertilizer:3') < 12 && visit(3,8)) {
         const slot = s.bag.findIndex(it => it && it.n >= COMPOST_KG &&
-          ['carrot','potato','cabbage'].includes(sim.parseItem(it.id)?.crop) && sim.parseItem(it.id).tier >= 3);
+          ['carrot','potato','cabbage'].includes(sim.parseItem(it.id)?.crop) && sim.parseItem(it.id).tier >= 2); // watered (★★ since 23. 12.)
         if (slot >= 0) action(null,sim.makeCompost,slot);
       }
     }

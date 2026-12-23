@@ -47,12 +47,16 @@ export const EAT_ENERGY = [0, 6, 10, 15, 20, 25]; // per kg eaten, by quality ti
 // 5 za sajam (the kind that wins at the village fair). The ★★ price is the market price;
 // customers only take škart (at half price) when there is nothing better on the stand.
 export const TIER_NAMES = ['', 'škart', 'II. klasa', 'I. klasa', 'ekstra', 'za sajam'];
-export const TIER_PRICE = [0, 0.5, 1, 1.3, 1.6, 2];
+export const TIER_PRICE = [0, 0.5, 1.3, 1.5, 1.7, 1.9]; // owner, 23. 12.: watered is now ★★, so it is paid what ★★★ was
 export const MAX_TIER = 5;
 // Quality points: 35 base + up to 45 for watering every day + the fertilizer's bonus
 // (by its quality ★–★★★) − waiting ripe. Tier thresholds: ★★ 40, ★★★ 65, ★★★★ 85, ★★★★★ 98,
 // so ★★★★★ needs ★★★ fertilizer (a perfect plot with ★★ fertilizer reaches 94).
-export const FERT_BONUS = [0, 8, 14, 22];
+export const FERT_BONUS = [0, 8, 14, 22]; // old points, kept only for reference
+// owner, 23. 12.: quality is counted in stars, not points: watered every day 2★ (otherwise 1★), + the fertilizer's own ★ (★ +1, ★★ +2, ★★★ +3), bees +1★; a day or two left
+// ripe −1★, three days −2★; crows −1★; always between 1★ and 5★.
+export const STAR_FERT = [0, 1, 2, 3];
+export const STAR_LATE = [0, 1, 1, 2];
 export const TIER_AT = [0, 0, 40, 65, 85, 98];
 
 
@@ -190,7 +194,8 @@ export const MARKET = {
 // Reputation at the market (owner, 19. 11.: it brings more customers). 0–100: every customer who buys
 // moves it by gain[tier] (good produce up, škart down); a morning after a day with no sales there it
 // slips by `decay`. At the top, customers come `bonus` × more often (+50 %).
-export const REPUTATION = { max: 100, gain: [0, -1.5, 0, 0.2, 0.35, 0.5], decay: 2, bonus: 0.5 };
+export const REPUTATION = { max: 100, gain: [0, -1.5, 0.2, 0.35, 0.5, 0.5], // owner, 23. 12.: one ★ lower, watered is now ★★
+  decay: 2, bonus: 0.5 };
 
 // Weather: some days it rains and the rain waters everything planted (counts like watering by
 // hand). Tomorrow's weather is known a day ahead (the forecast on the phone).
@@ -211,7 +216,7 @@ export const CHEST_DECAY = 0.4;
 // Delivery (Joža taking parcels to the post) costs only his wage; the customer pays just the online price.
 export const REQUESTS = {
   // Each of the first three ad levels adds a slot. Later levels still increase foot traffic.
-  max: 3, chance: 0.5, kg: [3, 8], days: [2, 4], minTier: [2, 3, 3, 4], bonus: 0.05,
+  max: 3, chance: 0.5, kg: [3, 8], days: [2, 4], minTier: [2, 2, 2, 3], bonus: 0.05, // owner, 23. 12.: one ★ lower, watered is now ★★
   who: ['gospođa Ana', 'susjed Ivo', 'kuharica iz škole', 'restoran Kod Mate', 'baka Milka', 'pekar Stjepan', 'teta iz vrtića'],
 };
 export const DAY_NAMES = ['ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota', 'nedjelja'];
@@ -366,7 +371,7 @@ export const ONLINE = {
   max: 5, // open online orders at once
   kg: [2, 6], // per order, kg of produce (eggs: twice as many pieces; honey: 1–3 kg)
   days: [2, 4], // days to post it
-  minTier: [2, 2, 3, 3, 4],
+  minTier: [2, 2, 2, 2, 3], // owner, 23. 12.: one ★ lower, watered is now ★★
   markup: 0.3, // online buyers pay 30 % more than the stand
   packEnergy: 1,
   postClose: 17 * 60, // the post office in town takes parcels until 17 h

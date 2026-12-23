@@ -96,7 +96,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
           `Mobitel → Dostava → Gnojivo: ${zl(FERTILIZER_PRICE)} za vreću (${FERT_DOSES} doza) gnojiva ${stars(BOUGHT_FERT_TIER)}. Stiže sutra ujutro u škrinju, a odande ga prebaci u torbu.`,
         ] },
         `Gnoji se biljka koja još raste (ne zrela). Uzmi gnojivo u ruku (tipka 4) i klikni biljku, ili ▾ uz gnojivo (tipka G) pognoji sve redom, koliko ima doza u torbi. Jedna doza = jedna biljka, ${energy(ENERGY_COST.fertilize)} ⚡. Prvo se troši najbolje gnojivo iz torbe, osim ako u izborniku sanduka (dok je gnojivo u ruci) odabereš jedno: tada se troši samo ono, a ostalo čuvaš, npr. ★★★ za skuplje usjeve.`,
-        `Što je gnojivo bolje, to bolji plod: ★ gnojivo +${FERT_BONUS[1]}, ★★ +${FERT_BONUS[2]}, ★★★ +${FERT_BONUS[3]} bodova kvalitete. Plod ★★★★★ (${TIER_NAMES[5]}) može dati samo ★★★ gnojivo, uz zalijevanje svaki dan i berbu isti dan kad sazri.`,
+        `Gnojivo dodaje svoje zvjezdice plodu: ★ gnojivo +1★, ★★ +2★, ★★★ +3★. Zaliven plod (★★) s ★★★ gnojivom je ★★★★★ (${TIER_NAMES[5]}), a s ★★ gnojivom i pčelama također.`,
       ],
     },
     {
@@ -125,19 +125,15 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'quality', icon: '⭐', title: 'Kvaliteta i cijena',
       body: [
-        `Kvaliteta ploda ima pet klasa: ${tierList}. Ovisi o tri stvari:`,
+        `Kvaliteta ploda ima pet klasa: ${tierList}. Zvjezdice se zbrajaju (najmanje ★, najviše ★★★★★):`,
         { list: [
-          'koliko je dana rasta biljka bila zalivena (ručno vrijedi više od prskalice)',
-          'je li pognojena i kojim gnojivom (★ do ★★★)',
-          'je li ubrana isti dan kad je sazrela',
+          'zaliveno svaki dan rasta: ★★ (inače ★)',
+          'gnojivo: ★ +1★, ★★ +2★, ★★★ +3★',
+          'pčele (košnica s Rojem u blizini): +1★',
+          'zrelo čeka dan ili dva: −1★, tri dana: −2★; vrane: −1★',
         ] },
-        { list: [
-          'zaliveno svaki dan, bez gnojiva: ★★★ I. klasa',
-          '+ ★ ili ★★ gnojivo: ★★★★ ekstra',
-          `+ ★★★ gnojivo: ★★★★★ ${TIER_NAMES[5]}`,
-          'svaki dan čekanja zrelog ploda ili dan bez vode spušta klasu',
-        ] },
-        `Cijena prema kvaliteti: ★ ${Math.round(TIER_PRICE[1] * 100)} %, ★★ tržišna cijena, ${[3, 4, 5].map((t) => `${stars(t)} +${Math.round((TIER_PRICE[t] - 1) * 100)} %`).join(', ')}. Kupci škart uzimaju samo kad nema boljeg.`,
+        'Kartica parcele pokazuje zbroj, npr. „voda 2★ + pčele 1★ = 3★”.',
+        `Cijena prema kvaliteti (u odnosu na tržišnu): ${[1, 2, 3, 4, 5].map((t) => `${stars(t)} ${Math.round(TIER_PRICE[t] * 100)} %`).join(', ')}. Kupci škart uzimaju samo kad nema boljeg.`,
         `Dron bere samo plodove do razine svoje kamere (${stars(UPGRADES.droneTier.values[0])} na početku, nadogradnjama do ${stars(UPGRADES.droneTier.values.at(-1))}); bolje ostavlja tebi za ručnu berbu. Voda iz prskalice vrijedi ${Math.round(UPGRADES.nozzles.values[0] * 100)} % ručnog zalijevanja dok se mlaznice ne nadograde.`,
         `Škart nije bačen: od njega je ★ gnojivo (${COMPOST_KG} kg = 1 vreća) ili hrana za kokoši.`,
       ],
@@ -281,7 +277,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         "Prijeđi mišem preko objekta za opis i radnju. Na parkingu su Tržnica, Paketi i Kombi. Klik na plod u torbi utovaruje ga u parkirani kombi, a klik na teret vraća ga u torbu. Za rok i zalihe zadrži miš nad narudžbom.",
         "Na opisu gumba za kupnju kombija vidiš potreban dnevni promet do sajma i prosjek punih obračuna u zadnjih sedam dana. Promet je prije troškova. Ako sprint traži dron, vidiš koliko bi ti još nedostajalo nakon kupnje.",
         `Privatni parking farme uz cestu (plavi znak P) je ujedno i put u grad. Ondje se jednom zakupi klupa na tržnici (${cost(MARKET.stall)}).`,
-        `Ugled na tržnici (0–${REPUTATION.max}) donosi više kupaca, do +${Math.round(REPUTATION.bonus * 100)} % kad je pun. Raste svaki put kad kupac dobije robu ★★★ ili bolju (★★★★★ najviše), pada od škarta (★), a svako jutro nakon dana bez prodaje na tržnici malo padne. Piše na parkingu, uz klupu.`,
+        `Ugled na tržnici (0–${REPUTATION.max}) donosi više kupaca, do +${Math.round(REPUTATION.bonus * 100)} % kad je pun. Raste svaki put kad kupac dobije robu ★★ ili bolju (★★★★ i ★★★★★ najviše), pada od škarta (★), a svako jutro nakon dana bez prodaje na tržnici malo padne. Piše na parkingu, uz klupu.`,
         `Tržnica radi ${hour(MARKET.open)}–${hour(MARKET.close)}, do grada je pješice ${MARKET.walk / 60} h, a kombijem ${MARKET.drive} min. Kupaca je puno više nego na štandu i uzimaju ${MARKET.kg[0]}–${MARKET.kg[1]} kg, a plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu (klupa, put i dnevnica koštaju).`,
         { list: [
           'Sam: napuni torbu robom i na parkingu klikni „Idi na tržnicu s torbom“. Farmer se vraća kad sve proda ili kad se tržnica zatvori. Klik na 🧺 na papiriću sa satom vraća ga ranije.',
