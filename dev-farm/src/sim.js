@@ -626,6 +626,8 @@ function doTask(s, t, events) {
   else if (t.type === 'jobseries') continueJob(s, jobSeries(s, t, events), events);
   else if (t.type === 'jobchop') continueJob(s, jobChop(s, t.x, t.y, events), events);
   else if (t.type === 'jobquarry') continueJob(s, jobQuarry(s, events), events);
+  else if (t.type === 'jobhoney') continueJob(s, jobHoney(s, t.x, t.y, events), events);
+  else if (t.type === 'jobeggs') continueJob(s, jobEggs(s, events), events);
   else if (t.type === 'jobrefill') {
     s.water = canSize(s);
     events.push({ type: 'refill', water: s.water });
@@ -733,6 +735,29 @@ function jobMulch(s, x, y, events) {
   return mulchPlot(s, i, events);
 }
 
+// owner, 23. 12.: "harvest everything" also takes the honey (into jars from the bag) and the eggs
+export function pickupTasks(s) {
+  const out = [];
+  if (countWhere(s.bag, (id) => id === 'jar')) for (const h of s.hives) if (h.honey) out.push({ type: 'jobhoney', x: h.x, y: h.y });
+  if (s.coop.built && s.coop.eggs) out.push({ type: 'jobeggs' });
+  return out;
+}
+
+function jobHoney(s, x, y, events) {
+  const h = s.hives[hiveAt(s, x, y)];
+  if (!h || !h.honey || !countWhere(s.bag, (id) => id === 'jar')) return { ok: false, reason: 'skip' };
+  const r = collectHoney(s, x, y, events);
+  return r.ok ? r : { ok: false, reason: r.reason === 'bagfull' ? 'bagfull' : 'skip' };
+}
+
+function jobEggs(s, events) {
+  if (!s.coop.built || !s.coop.eggs) return { ok: false, reason: 'skip' };
+  const n = addItem(s.bag, 'crop:egg:2', s.coop.eggs);
+  s.coop.eggs -= n;
+  if (n) events.push({ type: 'eggs', n });
+  return n ? { ok: true } : { ok: false, reason: 'bagfull' };
+}
+
 export function startJob(s, kind, crop = null, events = []) {
   const f = s.farmer;
   if (s.market.trips.farmer) return fail(events, 'intown');
@@ -747,8 +772,18 @@ export function startJob(s, kind, crop = null, events = []) {
     if (kind === 'fertilize' && !usableFert(s)) return fail(events, 'nofert', { tier: s.fertTier });
     if (kind === 'mulch' && !countWhere(s.bag, (id) => id === 'mulch')) return fail(events, 'nomulch');
     targets = jobTargets(s, kind, crop);
-    if (!targets.length) return fail(events, { water: 'nothingdry', fertilize: 'nothingtofert', mulch: 'nothingtomulch' }[kind] ?? 'nothingripe');
+    const extra = kind === 'harvest' && !crop ? pickupTasks(s) : [];
+    if (!targets.length && !extra.length) return fail(events, { water: 'nothingdry', fertilize: 'nothingtofert', mulch: 'nothingtomulch' }[kind] ?? 'nothingripe');
     targets = route(s, targets);
+    if (extra.length) {
+      f.busy = null;
+      f.queue = [...targets.map(([x, y]) => jobTask(kind, x, y, crop)), ...extra];
+      f.job = { kind, crop, done: 0, total: f.queue.length };
+      f.task = null;
+      events.push({ type: 'jobstart', kind, total: f.queue.length });
+      continueJob(s, null, events);
+      return { ok: true, total: f.queue.length };
+    }
   }
   f.busy = null;
   f.queue = targets.map(([x, y]) => jobTask(kind, x, y, crop));
@@ -871,6 +906,8 @@ function continueJob(s, result, events) {
   while (f.queue.length) {
     const next = f.queue.shift();
     const goals = next.type === 'jobrefill' ? waterSources(s) : next.type === 'jobquarry' ? OBJECTS.quarry.access
+      : next.type === 'jobeggs' ? OBJECTS.coop.access
+      : next.type === 'jobhoney' ? [[next.x + 1, next.y], [next.x - 1, next.y], [next.x, next.y + 1], [next.x, next.y - 1]].filter(([tx, ty]) => walkFn(s)(tx, ty))
       : next.type === 'jobchop' ? [[next.x + 1, next.y], [next.x - 1, next.y], [next.x, next.y + 1], [next.x, next.y - 1]].filter(([tx, ty]) => walkFn(s)(tx, ty))
         : [[next.x, next.y]];
     const path = findPath([Math.round(f.x), Math.round(f.y)], goals, walkFn(s));

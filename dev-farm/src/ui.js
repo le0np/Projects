@@ -14,7 +14,7 @@ import {
   COMPOST_KG, FERT_DOSES, DECOR, PETS, DOG, REQUESTS, HIVES, UPGRADES, TANK_SIZE, MATERIALS, ONLINE, GIG_ENERGY_PER_HOUR, REPUTATION, HAND_TOOLS, CHOP, QUARRY,
 } from './data.js';
 import {
-  adjusted, parseItem, isUnlocked, canSize, countWhere, canCraft, salePrice, isSellable, cropById,
+  adjusted, parseItem, isUnlocked, pickupTasks, canSize, countWhere, canCraft, salePrice, isSellable, cropById,
   plotUnlocked, qualityScore, tierOf, ripeCount, shopOpen, packPrice, findAt, jobTargets,
   totalSeeds, daysLeft, goodById, forageAt, forageById, matCount,
   upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, fertDoses, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
@@ -617,7 +617,9 @@ export function createUI(cb) {
     if (menu.dataset.kind === kind && !menu.hidden) { closeMenu(); return; }
     const j = jobs.find((x) => x.kind === kind);
     const count = (crop) => jobTargets(s, kind, crop).length;
-    const options = [{ crop: null, label: j.all, n: count(null) }];
+    const pick = kind === 'harvest' ? pickupTasks(s) : [];
+    const extras = [pick.some(t => t.type === 'jobhoney') && 'med', pick.some(t => t.type === 'jobeggs') && 'jaja'].filter(Boolean);
+    const options = [{ crop: null, label: j.all + (extras.length ? ' + ' + extras.join(' i ') : ''), n: count(null) + pick.length, unit: pick.length ? 'mjesta' : null }];
     for (const c of CROPS) {
       const n = count(c.id);
       if (n > 0 || (kind === 'plant' && s.seeds[c.id] > 0)) options.push({ crop: c.id, label: c.name, n });
@@ -626,7 +628,7 @@ export function createUI(cb) {
     const item = (o, job) => {
       const b = button('', () => { closeMenu(); cb.onJob(job, o.crop); }, { cls: 'job-option', disabled: o.n === 0 });
       if (o.crop) b.append(icon(o.crop, 'px-icon small-icon'));
-      b.append(el('span', 'grow', o.label), el('span', 'muted', `${o.n} ${unit}`));
+      b.append(el('span', 'grow', o.label), el('span', 'muted', `${o.n} ${o.unit ?? unit}`));
       b.setAttribute('role', 'menuitem');
       return b;
     };
@@ -795,7 +797,7 @@ export function createUI(cb) {
     const running = s.farmer.job;
     for (const [kind, { b, j, tool }] of jobEls) {
       const mine = jobOf(running) === kind;
-      const n = jobTargets(s, kind).length;
+      const n = jobTargets(s, kind).length + (kind === 'harvest' ? pickupTasks(s).length : 0);
       b.classList.toggle('running', mine);
       b.disabled = !mine && (Boolean(running) || n === 0);
       {
@@ -962,7 +964,7 @@ export function createUI(cb) {
         row.append(button('Uzmi u ruku (6)', () => cb.onTool('mulch')));
       } else if (p.kind === 'hive' || p.kind === 'deco') {
         const d = p.kind === 'deco' ? DECOR[p.deco] : null;
-        out.push(el('p', 'muted', p.kind === 'hive' ? `Ide na travu. ${UPGRADES.hiveRate.text(levelValue(s, 'hiveRate'))} (najviše ${hiveCap(s)} kg), najviše ${HIVES.max} košnica (iznad ${HIVES.full} pčele dijele livadu, pa svaka daje manje). Med se skuplja u tegle (Dostava).` : d.block ? 'Ide na travu i zaprečuje prolaz (ne smije zatvoriti put).' : 'Ide na travu; preko njega se može hodati.'));
+        out.push(el('p', 'muted', p.kind === 'hive' ? `Ide na travu. ${UPGRADES.hiveRate.text(levelValue(s, 'hiveRate'))} (najviše ${hiveCap(s)} kg), najviše ${HIVES.max} košnica. Med se skuplja u tegle (Dostava).` : d.block ? 'Ide na travu i zaprečuje prolaz (ne smije zatvoriti put).' : 'Ide na travu; preko njega se može hodati.'));
         row.append(button('Postavi na travu', () => cb.onPlaceItem(it.id)));
       } else if (p.kind === 'jar') {
         out.push(el('p', 'muted', 'Za med: klik na košnicu napuni jednu teglu po kilogramu. Tegle moraju biti u torbi.'));

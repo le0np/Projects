@@ -332,7 +332,7 @@ export function deserialize(raw) {
     return [x,y];
   }
   if (Array.isArray(d.hives)) {
-    for (const h of d.hives.slice(0, HIVES.max)) {
+    for (const h of d.hives.slice(0, HIVES.keep)) {
       const [x,y] = restoreSpot(h);
       if (!freeGrass(x, y, taken)) continue;
       taken.add(`${x},${y}`);

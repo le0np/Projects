@@ -116,7 +116,7 @@ test('Kata waits for opening, sufficient wages and her stand switch',()=>{
   tick(s,1);
   assert.equal(s.kata.phase,'wait');
 });
-test('up to 10 hives; past 5 they share the meadow and each gives less honey',()=>{
+test('older farms keep up to 10 placed hives; past 5 they share the meadow',()=>{
   const honey=n=>{
     const s=createState(4);
     for (let i=0;i<n;i++) s.hives.push({x:i,y:0,honey:0,days:0,acc:0});
@@ -127,19 +127,32 @@ test('up to 10 hives; past 5 they share the meadow and each gives less honey',()
   assert.equal(honey(5),50);
   const ten=honey(10);
   assert.ok(ten>50 && ten<=72,'10 hives ≈ 7 hives');
-  const {state}=deserialize(serialize(Object.assign(createState(4),{hives:Array.from({length:12},(_,i)=>({x:2+i,y:20,honey:0,days:1}))})));
-  assert.ok(state.hives.length<=10);
+  const {state}=deserialize(serialize(Object.assign(createState(4),{hives:[28,29,30,32,33,34,36,37,38,28,29,30].map((x,i)=>({x,y:i<9?8:6,honey:0,days:1}))})));
+  assert.ok(state.hives.length>5 && state.hives.length<=10,'nothing placed is lost');
 });
-test('no more than 10 hives in all; the extra ones can be sold back',async()=>{
+test('no more than 5 hives in all; the extra ones can be sold back',async()=>{
   const sim=await import('../src/sim.js');
   const s=createState(4);
-  s.money=100000; s.chest[0]={id:'wood',n:99};
-  for (let i=0;i<8;i++) s.hives.push({x:i,y:0,honey:0,days:0,acc:0});
+  for (let i=0;i<3;i++) s.hives.push({x:i,y:0,honey:0,days:0,acc:0});
   s.bag[0]={id:'hive',n:2};
   assert.equal(sim.canCraft(s,'hive'),'hivemax');
   s.bag[0]={id:'hive',n:3}; // an older farm with too many keeps them
   assert.ok(sim.sellBack(s,'hive').ok);
-  assert.equal(sim.hivesOwned(s),10);
+  assert.equal(sim.hivesOwned(s),5);
   assert.ok(sim.sellBack(s,'hive').ok);
   assert.notEqual(sim.canCraft(s,'hive'),'hivemax');
+});
+test('harvest everything also takes the honey and the eggs',async()=>{
+  const sim=await import('../src/sim.js');
+  const s=createState(4);
+  s.coop.built=true; s.coop.eggs=6;
+  s.hives.push({x:30,y:8,honey:3,days:0,acc:0});
+  s.bag[0]={id:'jar',n:10};
+  const ev=[];
+  assert.ok(sim.startJob(s,'harvest',null,ev).ok);
+  for (let i=0;i<4000 && s.farmer.job;i++) tick(s,0.1,ev);
+  assert.equal(s.hives[0].honey,0);
+  assert.equal(s.coop.eggs,0);
+  assert.equal(sim.countWhere(s.bag,id=>id==='crop:honey:2'),3);
+  assert.equal(sim.countWhere(s.bag,id=>id==='crop:egg:2'),6);
 });

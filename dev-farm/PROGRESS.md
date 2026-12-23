@@ -703,6 +703,12 @@ Leon: limit od 5 košnica je premalen, neka bude 10, ali med ne smije postati pr
 
 Limit od 10 vrijedi za sve košnice zajedno: postavljene, one u torbi i one u škrinji (`hivesOwned`). Kad ih ima 10, radni stol ne radi novu (`hivemax`). Stari save s viškom ništa ne gubi, a višak se može prodati u Otkupu (Dostava) za pola cijene, 5 zl po košnici.
 
+## Košnice natrag na 5, „Poberi sve” skuplja i med i jaja · 23. prosinca 2026.
+
+Leon je vidio da tri dobro postavljene košnice dosežu sve parcele (skica `screens/obavijesti/pcele-domet.png` u project files), pa limit ostaje **5 košnica ukupno**, zajedno s onima u torbi i škrinji (`HIVES.max`). Stari save zadržava do 10 već postavljenih (`HIVES.keep`), a iznad 5 one dijele livadu (sqrt(5/n) meda). Višak iz torbe i škrinje se prodaje u Otkupu za 5 zl.
+
+„Poberi sve” (▾ uz ruke, opcija „Sve zrelo + med i jaja”) nakon parcela obiđe i košnice s medom (ako u torbi ima tegli) i kokošinjac s jajima (`pickupTasks`, `jobhoney`, `jobeggs`). Pun ruksak prekida posao. Serija i berba jedne vrste ostaju samo za parcele.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.
