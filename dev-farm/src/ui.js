@@ -1319,7 +1319,7 @@ export function createUI(cb) {
           const order=el('span','web-stock',o.who+' · '+o.kg+' '+good.unit+' '+(good.gen || good.name)+' '+stars(o.tier));
           order.title=order.textContent+' · '+webDeadline(s,o)+(stock[o.id]?' · '+webStock(o,stock[o.id]):'');
           line.append(order,el('strong','',formatMoney(pay)),o.packed?
-            el('b','',o.carried==='van'?'🚐 na putu':'✔ spakirano'):
+            el('b','',o.carried==='van'?'🚐 na putu':o.carried?'🚶 na putu':'✔ spakirano'):
             button(have>=o.kg?'Spakiraj · '+adjusted(s,'energy',ONLINE.packEnergy)+'⚡':'Fali '+(o.kg-have)+' '+good.unit,
               ()=>cb.onPack(o.id),{disabled:have<o.kg,title:order.title}));
           packages.append(line);
@@ -1698,7 +1698,7 @@ export function createUI(cb) {
         const title = el('strong','', (web?'🌐 Web':'🏪 Štand')+' · '+o.who);
         row.append(title,el('b',days?'deadline':'deadline urgent',due),
           el('div','',o.kg+' '+good.unit+' '+good.name+' '+stars(o.tier)+'+'),el('b','price',formatMoney(price)));
-        const status = o.carried?'U kombiju':o.packed?'📦 Spakirano':ready?'✓ Imaš u torbi':
+        const status = o.carried==='van'?'U kombiju':o.carried?'Nosiš na poštu':o.packed?'📦 Spakirano':ready?'✓ Imaš u torbi':
           have+'/'+o.kg+' '+good.unit+' u torbi · '+(web && plan[o.id]?webStock(o,plan[o.id]):'čeka berbu');
         row.append(el('small',ready || o.packed?'ready':'muted',status));
         if (o.packed && !post && !o.carried) row.append(button('Na poštu',()=>{ ui.phoneOpen=false; cb.onGoPost(); }));

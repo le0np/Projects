@@ -727,7 +727,7 @@ export function createRenderer(canvas) {
 
   // Packed parcels wait in a stack by the town sign until the farmer takes them to the post office.
   function drawParcels(s) {
-    const n = Math.min(5, s.online.orders.filter((o) => o.packed).length);
+    const n = Math.min(5, s.online.orders.filter((o) => o.packed && !o.carried).length);
     const spots = [[0, 0], [11, 0], [5, -7], [16, -7], [10, -14]];
     for (let k = 0; k < n; k++) {
       const x = LOT.x * TS - 26 + spots[k][0];

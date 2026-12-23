@@ -2319,7 +2319,7 @@ export const parcelsReady = (s) => s.online.orders.filter((o) => o.packed && !o.
 
 // At the post office: every parcel the farmer (from the box) or Joža (in the van) brought is sent and paid.
 function postParcels(s, events, who = 'farmer') {
-  const brought = (o) => o.packed && (who === 'van' ? o.carried === 'van' : !o.carried);
+  const brought = (o) => o.packed && o.carried === who;
   const sent = s.online.orders.filter(brought);
   if (!sent.length || s.clock >= ONLINE.postClose) return;
   s.online.orders = s.online.orders.filter((o) => !brought(o));
@@ -2866,6 +2866,8 @@ function leaveForTown(s, events, post = false) {
   const problem = post ? postTripProblem(s) : farmerTripProblem(s);
   if (problem) return fail(events, problem);
   s.market.trips.farmer = { ...newTrip('farmer'), ...(post ? { post: true } : {}) };
+  // owner, 23. 12.: the farmer takes the packed parcels along, none stay by the parking
+  for (const o of s.online.orders) if (o.packed && !o.carried) o.carried = 'farmer';
   events.push({ type: 'tripstart', who: 'farmer', post });
   return { ok: true };
 }
@@ -2896,7 +2898,7 @@ function endTrip(s, who, events) {
   const t = s.market.trips[who];
   s.market.trips[who] = null;
   // parcels that got to town after the post office closed come back to the box
-  if (who === 'van') for (const o of s.online.orders) delete o.carried;
+  for (const o of s.online.orders) if (o.carried === who) delete o.carried;
   const left = countWhere(tripSlots(s, who), isSellable);
   events.push({ type: 'tripdone', who, kg: t.kg, pcs: t.pcs ?? 0, money: t.money, left });
   if (who === 'farmer') {

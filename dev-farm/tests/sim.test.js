@@ -2294,6 +2294,8 @@ test('van: a parcel in the van survives a reload; one that misses the post goes 
   u.clock = 9 * 60;
   goToPost(u);
   for (let k = 0; k < 8000 && !u.market.trips.farmer; k++) tick(u, 0.1);
+  assert.equal(u.online.orders[0].carried, 'farmer', 'the farmer takes the parcel along');
+  assert.equal(parcelsReady(u), 0, 'nothing left by the parking');
   const { state: v } = deserialize(serialize(u));
   assert.ok(v.market.trips.farmer.post);
   // a van sent just before the post closes, with produce for... nothing: the market is closed too,

@@ -308,6 +308,7 @@ export function deserialize(raw) {
         order.pay = orderPay(order, s);
         // a parcel on its way to the post office in the van
         if (order.packed && o.carried === 'van' && s.market.trips.van?.parcels) order.carried = 'van';
+        if (order.packed && o.carried === 'farmer' && s.market.trips.farmer) order.carried = 'farmer';
         return order;
       });
     }
