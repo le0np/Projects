@@ -138,7 +138,7 @@ export const QUARRY = { stone: 2, energy: 5, daily: 12 };
 export const HOUSE_EXTRAS = [
   ['blueRoof', 'Plavi krov', 280], ['sageWall', 'Zelena fasada', 240],
   ['windowBox', 'Sanduci za cvijeće', 140], ['vane', 'Vjetrokaz', 180],
-  ['catHouse', 'Mačja kućica', 220], ['nameSign', 'Natpis s imenom', 160],
+  ['catHouse', 'Mačja kućica', 220], ['dogHouse', 'Pseća kućica', 220], ['nameSign', 'Natpis s imenom', 160],
 ].map(([id, name, price]) => ({ id, name, price, n: 1, unit: 'kom', cosmetic: true }));
 export const SHOP_ITEMS = [
   ...HOUSE_EXTRAS,
