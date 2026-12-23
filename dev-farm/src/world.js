@@ -25,6 +25,8 @@ export const FIELD_A = { x: 18, y: 4, w: 10, h: 8 }; // including the fence
 export const FIELD_B = { x: 18, y: 15, w: 10, h: 8 };
 // the tap on the field's fence (the well's upgrade): water for the can right by the plots
 export const TAP = [25, 11];
+// the water pump, mounted right of the well: the fertilizer tank is filled here
+export const PUMP = [16, 6];
 
 function build() {
   const g = Array.from({ length: H }, () => Array(W).fill('.'));
@@ -156,6 +158,7 @@ export const OBJECTS = {
   market: { name: 'Put u grad', access: [[LOT.x + 1, 13], [LOT.x + 2, 13], [LOT.x + 2, 16]] },
   quarry: { name: 'Kamenolom', access: [[21, 27], [22, 27], [20, 27], [23, 27]] },
   tap: { name: 'Slavina', access: [[TAP[0], TAP[1] + 1], [TAP[0], TAP[1] - 1]] }, // only once it is built
+  pump: { name: 'Pumpa', access: [[PUMP[0], PUMP[1] + 1], [PUMP[0] + 1, PUMP[1]], [15, 7]] }, // only once it is mounted
 };
 
 const CHAR_OBJECT = { H: 'house', S: 'stand', C: 'chest', W: 'well', B: 'workbench', K: 'coop', V: 'market', '~': 'pond', R: 'quarry' };

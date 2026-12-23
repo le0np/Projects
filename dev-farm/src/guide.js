@@ -186,7 +186,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         ] },
         'Nakon skice radni stol pokazuje popis s kvačicama: što imaš, a što još fali.',
         'Bunar je izvor vode blizu polja i treba ga navodnjavanje (pumpa ide na bunar).',
-        `Nadogradnja „${UPGRADES.tap.name}“ (radni stol → Bunar, ${cost(UPGRADES.tap.steps[0].price)}, ${matsText(UPGRADES.tap.steps[0])}): slavina na južnoj ogradi prvog polja. Kanta se puni ondje, s staze ili iz polja, pa farmer kod zalijevanja ne hoda do bunara.`,
+        `Nadogradnja „${UPGRADES.tap.name}“ (radni stol → Voda, ${cost(UPGRADES.tap.steps[0].price)}, ${matsText(UPGRADES.tap.steps[0])}): slavina na južnoj ogradi prvog polja. Kanta se puni ondje, s staze ili iz polja, pa farmer kod zalijevanja ne hoda do bunara.`,
       ],
     },
     {
@@ -201,7 +201,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         ] },
         'Klikni prskalicu u torbi → „Postavi na križanje“ i odaberi mjesto gdje se dodiruju četiri parcele. Klik na postavljenu prskalicu vraća nju i crijevo u torbu.',
         'Prskalica zalije četiri parcele oko križanja na kojem stoji, pa za cijelo polje od 48 parcela treba 12 prskalica.',
-        `Radni stol → Navodnjavanje ima dvije nadogradnje. Pumpa: koliko prskalica radi (${UPGRADES.pump.values.join(' → ')}). Mlaznice: koliko njihova voda vrijedi za kvalitetu (${UPGRADES.nozzles.values.slice(0, 3).map((v) => `${Math.round(v * 100)} %`).join(' → ')} ručnog zalijevanja), a 4. razina je fertigacija: u spremnik kod pumpe (${TANK_SIZE} doza) ulije se gnojivo iz torbe i prskalice svako jutro pognoje ono što raste.`,
+        `Radni stol → Voda ima dvije nadogradnje. Pumpa: koliko prskalica radi (${UPGRADES.pump.values.join(' → ')}). Mlaznice: koliko njihova voda vrijedi za kvalitetu (${UPGRADES.nozzles.values.slice(0, 3).map((v) => `${Math.round(v * 100)} %`).join(' → ')} ručnog zalijevanja), a 4. razina je fertigacija: kraj pumpe stoji spremnik (${TANK_SIZE} doza). Klikni pumpu i farmer u njega ulije gnojivo iz torbe (ako je uz alat Gnojivo odabrana jedna kvaliteta, samo nju), a prskalice svako jutro pognoje ono što raste.`,
       ],
     },
     {
@@ -331,7 +331,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'workbench', icon: '🔧', title: 'Radni stol: svi izumi',
       body: [
-        'Klikni stol i odaberi ladicu ili upiši ime nacrta. Žuta oznaka ROADMAP pokazuje što pomaže u ovom sprintu. „Samo dostupno“ prikazuje što sada možeš napraviti. Kod zgrada možeš besplatno skicirati plan prije nabave materijala.',
+        'Klikni stol i odaberi ladicu ili upiši ime nacrta. Ladice idu po dijelovima farme, a svaka drži izum zajedno s njegovim nadogradnjama. Broj uz ladicu kaže koliko toga sada možeš napraviti. Žuta oznaka ROADMAP pokazuje što pomaže u ovom sprintu. „Samo dostupno“ prikazuje što sada možeš napraviti. Kod zgrada možeš besplatno skicirati plan prije nabave materijala.',
         'Gumb Prati prikazuje jedan nacrt u torbi. Kad skupiš materijale, količine se osvježe. Odaberi Ukloni u torbi ili prati drugi nacrt. Praćenje zgrade završava nakon gradnje, a nadogradnje nakon jedne razine.',
         'Odaberi pločicu za detalje i izradu. Usporedi količine u stupcu „Imaš / treba“ pa pod „Gdje naći“ provjeri što možeš skupiti ili naručiti. Na užem ekranu detalji su ispod mreže. Torba je na vrhu, a Esc zatvara stol. Ladica i sortiranje pamte se u pregledniku.',
         `Na radnom stolu se izvadi sjeme iz plodova, od ${COMPOST_KG} kg ploda napravi vreća komposta (vidi „Gnojivo“) i izrađuje sve ovo:`,
@@ -340,7 +340,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
           const materialCost = b ? `plan besplatno, gradnja ${build(b)}` : [r.price ? cost(r.price) : 'besplatno', matsText(r.mats)].filter(Boolean).join(' + ');
           return `${r.name} (${materialCost}): ${r.desc}`;
         }) },
-        'Izrađene izume dalje razvijaš u ladici Nadogradnje.',
+        'Nadogradnje su u istoj ladici kao i izum, s oznakom razine (npr. RAZ. 1/3).',
         'Svaka kartica ima sličicu onoga što se radi i oznake za sve što treba: zeleno ✔ znači da to već imaš, crveno pokazuje koliko imaš od potrebnog (npr. 4/6 drva) i koliko novca fali. Ispod piše gdje se nabavlja ono što fali (drva i kamen uz rub šume ili u Dostavi, željezo i plastika u Dostavi ili među odbačenim dijelovima u šumi).',
       ],
     },
@@ -358,7 +358,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'storage', icon: '🎒', title: 'Torba, škrinja i dostava',
       body: [
-        `Ruksak na radnom stolu (Nadogradnje) daje ${up('backpack').join(' → ')} mjesta u torbi, škrinja kod kuće ${CHEST_SIZE}. Torba i mobitel su ikone desno na mapi (tipke T i M).`,
+        `Ruksak na radnom stolu (Kuća i zalihe) daje ${up('backpack').join(' → ')} mjesta u torbi, škrinja kod kuće ${CHEST_SIZE}. Torba i mobitel su ikone desno na mapi (tipke T i M).`,
         'Tipke u priručniku su zadane. Redoslijed alata na traci i sve tipke mijenjaju se u postavkama (⚙ → Alatna traka i tipke): ◀ ▶ pomiču alat, klik na tipku pa nova tipka je promijeni (ako je ta tipka već zauzeta, dvije se zamijene), „Vrati zadano“ vraća sve.',
         'Gumb „Sortiraj“ iznad torbe, škrinje, štanda i kombija spoji hrpe iste stvari i složi sve po količini (najviše prvo), bez praznih mjesta između. Predmet povuci mišem kamo hoćeš: na prazno mjesto, na isti predmet (spoje se) ili na drugi (zamijene mjesta); povučen iz torbe u škrinju (ili obrnuto) ide točno na mjesto gdje ga pustiš. Klik i „po 1 / po 5 / sve“ i dalje rade.',
         'Sve naručeno stiže sutra ujutro: sjeme u vrećicu, kokoši u kokošinjac, ostalo u škrinju. Svaki artikl ima cijenu i brojač − broj +: + naruči još jedan paket, − ga otkaže uz povrat novca (do jutra). Traka na vrhu Dostave pokazuje koliko stiže i koliko je plaćeno.',

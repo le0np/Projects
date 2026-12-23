@@ -885,6 +885,18 @@ export function pumpProp() {
   return p.outline(0.42);
 }
 
+// The fertilizer tank next to the pump (11 × 20); `fill` = quarters full (0–4), seen in the gauge.
+export function tankProp(fill) {
+  const p = new Pix(11, 20);
+  p.rect(1, 5, 9, 12, (x, y) => pick(['#1d4a2a', '#2c6b3a', '#3f8f4c', '#5cb163'], 0.9 - (x - 1) * 0.09, x, y));
+  p.rect(1, 8, 9, 1, '#1d4a2a');
+  p.rect(1, 14, 9, 1, '#1d4a2a');
+  p.rect(3, 3, 5, 2, (x, y) => pick(RAMP.metal, y === 3 ? 0.8 : 0.4, x, y));
+  for (let k = 0; k < 4; k++) p.rect(4, 15 - k * 2, 3, 2, k < fill ? '#f2cf63' : '#17301e');
+  p.rect(1, 17, 9, 2, (x, y) => pick(RAMP.stone, y === 17 ? 0.7 : 0.4, x, y));
+  return p.outline(0.42);
+}
+
 // Things that grow in the woods (24 × 24).
 export function forageSprite(type) {
   const p = new Pix(24, 24);

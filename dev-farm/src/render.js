@@ -4,8 +4,8 @@ import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE, SWALLOWS } from "./data.js";
 // Art comes from art.js (generated once and cached as canvases); game state from sim.js.
 
 import { W, H, MAP, HOUSE, STAND, COOP_AREA, LOT, POND_CENTER, HOUSE_DOOR, TAP, FIELD_A, FIELD_B, xy, inFieldA, QUARRY_AREA } from './world.js';
-import { MARKET, GAME_MIN_PER_SEC, DECOR, PESTS } from './data.js';
-import { plotUnlocked, parseItem, sprinklerReach, sprinklerAt, placeProblem, decorAt, pumpCapacity, hasTap, levelValue } from './sim.js';
+import { MARKET, GAME_MIN_PER_SEC, DECOR, PESTS, TANK_SIZE } from './data.js';
+import { plotUnlocked, parseItem, sprinklerReach, sprinklerAt, placeProblem, decorAt, pumpCapacity, hasTap, levelValue, fertigation, tankDoses } from './sim.js';
 import { Pix, hash01, withAlpha } from './pixel.js';
 import * as A from './art.js';
 
@@ -88,7 +88,7 @@ export function daylight(clock) {
 
 // ------------------------------------------------------------------ static props (y-sorted with people)
 
-function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap, upgrades, appearance) {
+function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap, upgrades, appearance, tank) {
   const list = [];
   const at = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? MAP[y][x] : '');
   for (let ty = 0; ty < H; ty++) {
@@ -116,6 +116,7 @@ function buildProps(field2, hasWell, coopBuilt, hasPump, cold, tap, upgrades, ap
     ? { img: art('well', A.well), x: 15 * TS - 4, y: 6 * TS - 20, base: 6 * TS + 30 }
     : { img: art('wellSite', A.wellSite), x: 15 * TS - 4, y: 6 * TS - 20, base: 6 * TS + 30 });
   if (hasPump) list.push({ img: art('pumpProp', A.pumpProp), x: 16 * TS + 2, y: 6 * TS + 8, base: 6 * TS + 28 });
+  if (tank !== null) list.push({ img: art('tankProp:' + tank, () => A.tankProp(tank)), x: 16 * TS + 21, y: 6 * TS + 9, base: 6 * TS + 29 });
   if (tap) list.push({ img: art('tap', A.tap), x: TAP[0] * TS + 6, y: TAP[1] * TS - 16, base: TAP[1] * TS + 31 });
   list.push({ img: art('workbench', A.workbench), x: 3 * TS - 6, y: 8 * TS - 8, base: 8 * TS + 30 });
   list.push({ img: art('quarry', A.quarry), x: QUARRY_AREA.x * TS, y: QUARRY_AREA.y * TS - 10, base: (QUARRY_AREA.y + QUARRY_AREA.h) * TS - 1 });
@@ -160,6 +161,7 @@ function noteAnchor(s, at) {
     chest: [11 * TS + 16, 8 * TS - 4],
     lot: [(LOT.x + 1) * TS, LOT.y * TS - 32],
     well: [15 * TS + 16, 6 * TS - 22],
+    pump: [16 * TS + 16, 6 * TS],
     house: [(HOUSE.x + HOUSE.w / 2) * TS, HOUSE.y * TS - 20],
   }[at] ?? [s.farmer.x * TS + 16, s.farmer.y * TS - 30];
 }
@@ -426,10 +428,12 @@ export function createRenderer(canvas) {
     const dt = fx.last ? Math.min(0.1, (now - fx.last) / 1000) : 0;
     fx.last = now;
     const appearance = houseKeys.map(id => Number(s.upgrades[id])).join('');
-    const key = `${s.upgrades.field2}|${s.upgrades.well}|${s.coop.built}|${s.upgrades.pump}|${s.upgrades.coldroom}|${hasTap(s)}|${appearance}`;
+    // the tank by the pump, in quarters: empty only when there is nothing in it
+    const tank = s.upgrades.pump && fertigation(s) ? Math.ceil(tankDoses(s) / TANK_SIZE * 4) : null;
+    const key = `${s.upgrades.field2}|${s.upgrades.well}|${s.coop.built}|${s.upgrades.pump}|${s.upgrades.coldroom}|${hasTap(s)}|${tank}|${appearance}`;
     if (builtFor !== key) {
       if (!ground || !builtFor || builtFor.split('|')[0] !== String(s.upgrades.field2)) ground = toCanvas(A.terrain(s.upgrades.field2));
-      props = buildProps(s.upgrades.field2, s.upgrades.well, s.coop.built, s.upgrades.pump, s.upgrades.coldroom, hasTap(s), s.upgrades, appearance);
+      props = buildProps(s.upgrades.field2, s.upgrades.well, s.coop.built, s.upgrades.pump, s.upgrades.coldroom, hasTap(s), s.upgrades, appearance, tank);
       builtFor = key;
     }
     if (opts.flight) {

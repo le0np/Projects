@@ -540,17 +540,23 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #desk aside,#desk-grid,#desk-detail { overflow:auto; min-width:0; scrollbar-color:#97c6eb #1d4a7e; }
 #desk aside { display:flex; flex-direction:column; gap:16px; }
 #desk-tabs { display:grid; gap:5px; }
-#desk .drawer { display:flex; align-items:center; gap:6px; border-color:transparent; text-align:left; }
+#desk .drawer { display:flex; align-items:center; gap:8px; padding:4px 7px; border-color:transparent; text-align:left; }
 #desk .drawer[aria-pressed=true] { border-color:white; }
+.drawer img { width:22px; height:22px; }
 .drawer span { margin-left:auto; }
-#desk-stock { margin-top:auto; display:grid; grid-template-columns:repeat(3,1fr); background:#14396088; padding:6px; gap:6px; }
-#desk-stock strong { grid-column:1/-1; color:#ffe276; }
-#desk-stock img { vertical-align:middle; margin-right:4px; }
+.drawer-head { white-space:nowrap; color:#cce5ff; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
+#desk-tabs .drawer-head { margin-top:7px; padding-bottom:2px; border-bottom:1px dashed #9dc6ee; }
+#desk-stock { margin-top:auto; display:grid; grid-template-columns:1fr auto; background:#14396088; padding:8px; gap:3px 6px; }
+#desk-stock strong { color:#ffe276; text-align:right; }
+#desk-stock span { grid-column:1/-1; display:flex; align-items:center; gap:6px; }
+#desk-stock b { margin-left:auto; }
+#desk-stock img { width:18px; height:18px; }
 #desk-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; align-content:start; padding:3px; }
 #desk .blueprint { display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; gap:3px; min-height:132px; overflow-wrap:anywhere; }
 .blueprint img { width:48px; height:48px; }
 .blueprint em { position:absolute; top:0; left:0; background:#ffdb60; color:#20334d; font:bold 10px var(--mono); padding:2px; }
 #desk .blueprint[aria-pressed=true] { outline:3px solid #ffe572; background:#366eac; }
+.blueprint i { position:absolute; top:0; right:0; padding:2px 3px; font:10px var(--mono); color:#d0eaff; }
 .blueprint:has(.locked) { opacity:.69; }
 .blueprint small { border:1px dashed; padding:1px 4px; }
 #desk .ready { color:#aaffe0; }
@@ -563,14 +569,27 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #desk-detail .need-where div { margin-top:3px; }
 #desk-detail > div:is(.ready,.missing) { display:flex; justify-content:space-between; gap:6px; margin:4px 0; }
 #desk-detail .upgrade,#desk-detail .recipe { background:#143c6a88; padding:6px; }
+.pump-steps { margin:4px 0 10px; padding-left:20px; font-size:12px; }
+.pump-steps li { margin:4px 0; }
 #desk-detail :is(.row,.upgrade-head) { flex-wrap:wrap; }
 #desk-detail button { width:100%; margin-top:8px; background:#ffdb65; color:#18304d; font-weight:bold; padding:11px 5px; white-space:normal; }
 #desk-detail button:disabled { opacity:1; background:#eedcb1; }
 #desk-bag { position:absolute; right:12px; top:12%; width:min(340px,90%); max-height:85%; overflow:auto; padding:8px; background:#122942; box-shadow:0 6px 20px #0b234b; }
 #desk-bag #bag-close { display:none; }
 @media(max-width:1190px) {
-  #desk[open] { grid-template-columns:155px minmax(0,1fr) 30%; font-size:12px; }
+  #desk[open] { grid-template-columns:174px minmax(0,1fr) 30%; font-size:12px; }
+  #desk .drawer { gap:6px; padding:4px 6px; }
   #desk-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+/* low windows: materials as icons with amounts, so the whole menu fits without scrolling */
+@media(max-height:850px) {
+  #desk aside { gap:9px; }
+  #desk-tabs { gap:4px; }
+  #desk-tabs .drawer-head { margin-top:3px; }
+  #desk-stock { grid-template-columns:repeat(3,1fr); }
+  #desk-stock strong { grid-column:span 2; }
+  #desk-stock span { grid-column:auto; font-size:0; gap:3px; }
+  #desk-stock b { margin:0; font-size:12px; }
 }
 @media(max-width:980px) {
   #desk-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -581,6 +600,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   #desk aside { grid-column:1/-1; gap:4px; }
   #desk-tabs { display:flex; flex-wrap:wrap; gap:2px; }
   #desk .drawer { padding:3px; gap:4px; }
+  #desk-tabs .drawer-head { display:none; }
   #desk-stock { display:flex; flex-wrap:wrap; padding:3px; gap:10px; }
   #desk-title { font-size:14px; letter-spacing:1px; }
   #desk header { gap:4px; padding-bottom:5px; }
