@@ -2933,7 +2933,7 @@ export function roadmapValues(s) {
     posted: r.posted, rep: m.rep, field: u.field2, cold: u.coldroom, hive: s.hives.some(h => h.honey),
     van: m.van && m.worker, best: r.best, fruit: r.box.filter(x => cropById[x]).length,
     food: r.box.includes('egg') || r.box.includes('honey'), income: s.totalEarned / zl(1),
-    appearance: Math.min(FAIR.appearance, houseLevel(s) + s.decor.length),
+    appearance: Math.min(FAIR.appearance, houseLevel(s) + s.decor.length + Number(!!s.upgrades.dogHouse) + Number(!!s.upgrades.catHouse)),
     attend: s.day >= r.fairDay,
   };
 }
