@@ -709,6 +709,10 @@ Leon je vidio da tri dobro postavljene košnice dosežu sve parcele (skica `scre
 
 „Poberi sve” (▾ uz ruke, opcija „Sve zrelo + med i jaja”) nakon parcela obiđe i košnice s medom (ako u torbi ima tegli) i kokošinjac s jajima (`pickupTasks`, `jobhoney`, `jobeggs`). Pun ruksak prekida posao. Serija i berba jedne vrste ostaju samo za parcele.
 
+## Pčele: +8 bodova kvalitete i prikaz · 23. prosinca 2026.
+
+Leon: zalivena parcela uz košnicu (s Rojem) imala je 3★, a s gnojivom 4★. Oprašivanje je davalo +4 boda: voda je 80 bodova, s pčelama 84, a 4★ počinju na 85. `POLLEN_BONUS` je sada 8, pa voda i pčele daju 88 (4★), kao voda i ★ gnojivo. 5★ i dalje traži ★★ gnojivo i pčele. Kartica parcele pokazuje „🐝 oprašeno”, a kartica košnice „oprašuje do 5 polja” ili „bez Roja ne oprašuje”.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.

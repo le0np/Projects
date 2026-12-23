@@ -224,7 +224,7 @@ export const DAY_NAMES_GEN = ['ponedjeljka', 'utorka', 'srijede', 'četvrtka', '
 // owner, 23. 12.: back to 5 hives in all (3 well placed already reach every plot). Older farms keep
 // up to `keep` placed ones, but past `full` the bees share the meadow: each gets sqrt(5 / n) of its honey.
 export const HIVES = { max: 5, full: 5, keep: 10, every: 2, cap: 6 };
-export const POLLEN_BONUS = 4;
+export const POLLEN_BONUS = 8; // owner, 23. 12.: water + bees = 4★ (88), like water + ★ fertilizer
 
 // Decorations from the phone (Dostava → Uređenje), put on grass. Fences and benches are in
 // the way like anything else; nothing may be put where it would close off the farm.

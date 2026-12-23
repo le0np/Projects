@@ -1818,7 +1818,7 @@ test('hive upgrades: a bigger hive, honey every day, and bees that pollinate the
   const plain = grow(1);
   const bees = grow(2);
   assert.ok(!plain.pollen && bees.pollen);
-  assert.equal(qualityScore(bees), qualityScore(plain) + POLLEN_BONUS);
+  assert.equal(qualityScore(bees), Math.min(100, qualityScore(plain) + POLLEN_BONUS));
   assert.equal(tierOf(qualityScore(plain)), 4);
   assert.equal(tierOf(qualityScore(bees)), 5);
   const far = createState();
