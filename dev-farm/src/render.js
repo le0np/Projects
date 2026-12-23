@@ -590,6 +590,7 @@ export function createRenderer(canvas) {
     if (petPose) items.push({ base: petPose.lying ? A.HOUSE_SPRITE.y + 193 : petPose.y * TS + 29, pet: petPose });
     const van = vanPose(s);
     if (van) items.push({ base: van.base, p: van });
+    if (s.kata && s.kata.phase!=='wait') items.push({kata:s.kata,base:(s.kata.y+1)*TS});
     items.sort((a, b) => a.base - b.base);
     for (const it of items) {
       if (it.p) {
@@ -597,11 +598,19 @@ export function createRenderer(canvas) {
         const tilt = environment && phase !== undefined ? wind[phase] : 0;
         img(bend(sprite, tilt), x, y);
         if (it.p.stand) {
-          if (s.online.packer && shopOpen(s.clock)) {
+          if (s.kata?.phase==='wait' && shopOpen(s.clock)) {
             const kata = art('kata', A.kata);
             ctx.drawImage(kata, 0, 0, 24, 23, x + 24, y + 21, 24, 23);
           }
           drawGoods(s);
+        }
+      } else if (it.kata) {
+        const {x,y,dir,phase}=it.kata;
+        const frame=Math.floor(now/170)%2;
+        img(art('kata:'+dir+frame,()=>A.kata(dir,frame)),x*TS+4,y*TS);
+        if (phase==='parking' || (phase==='return' && s.online.tote?.some(Boolean))) {
+          ctx.fillStyle='#965d33'; ctx.fillRect(x*TS+12,y*TS+17,13,9);
+          ctx.fillStyle='#efd49f'; ctx.fillRect(x*TS+17,y*TS+17,3,7);
         }
       } else if (it.hen) {
         const h = it.hen;

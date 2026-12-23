@@ -1049,3 +1049,9 @@ Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi
 ## Kata za pultom (#126)
 
 Zaposlena Kata vidi se za pultom od 8 do 19 h, s punđom i pregačom. Ovo pokriva prikaz prodavačice. Put do škrinje i punjenje nakon prodaje ostaju u #126.
+
+## 23. 12. 2026. · Katina smjena (#126)
+
+Kad se mjesto oslobodi, Kata prolazi stazama do škrinje, prvo predaje narudžbe kupaca i preostalu slobodnu robu nosi na štand. Zaliha koju nosi sprema se s igrom. Dnevnica se naplaćuje pri prvoj dopuni. Dok je na putu, kupci kupuju preostalu robu. Klik na Katu otvara štand. [Snimke na farmi](docs/staff/).
+
+Usporedba prihoda do sajma za istog automatizatora koji zapošljava Katu i ostavlja robu u škrinji, u zl prije i nakon promjene: seed 7 5277,38 → 5359,99, seed 42 5417,37 → 5724,42, seed 101 5491,93 → 5794,39. Slijedi PM pregled.

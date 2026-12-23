@@ -96,7 +96,7 @@ function baseState(seed, difficulty) {
     requests: [], // customers' orders at the stand
     orderHistory: [],
     // selling online: what is built on the laptop, and the orders (packed ones wait in the parcel box)
-    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, autoStand: false, standChosen: false, standPaidDay: 0 },
+    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, parcelDay: 0, tote: emptySlots(STAND_SIZE), autoStand: false, standChosen: false, standPaidDay: 0 },
     hives: [], // { x, y, honey, days }
     decor: [], // { x, y, kind }
     pet: null, // dogs also track lessons and the last training and fetch days
@@ -1516,7 +1516,8 @@ function morning(s, events) {
     if (countWhere(s.cargo, isSellable) || parcelsReady(s)) sendVan(s, events);
     else events.push({ type: 'vanidle' });
   }
-  restock(s, 'stand', events);
+  delete s.kata;
+  s.online.parcelDay=events.some(e=>e.type==='packerdone') ? s.day : 0;
   const waiting = [];
   for (const o of s.orders) {
     if (o.item === 'hen') {
@@ -2117,20 +2118,22 @@ export function packOrder(s, id, events = []) {
 // The packer (Kata): hired at the parking. She packs web orders (once the web shop is up)
 // and keeps the stand stocked from the chest.
 export function hirePacker(s, hire = true, events = []) {
+  if (!hire) { releaseTote(s); delete s.kata; }
   s.online.packer = hire;
   // owner, 23. 12.: hired, she also keeps the stand stocked unless that is switched off
   s.online.autoStand = hire;
   events.push({ type: hire ? 'packerhired' : 'packerfired' });
-  if (hire) restock(s, 'stand', events);
+
   return { ok: true };
 }
 
-// Switching Kata's stand duty on fills the stand straight away (in daytime).
+// The switch controls her next pickup and delivery.
 export function setAutoStand(s, on = !s.online.autoStand, events = []) {
   if (!s.online.packer) return fail(events, 'nopacker');
+  if (!on) releaseTote(s);
   s.online.autoStand = on;
   s.online.standChosen = true;
-  if (on) restock(s, 'stand', events);
+
   return { ok: true };
 }
 
@@ -2139,8 +2142,10 @@ export function setAutoStand(s, on = !s.online.autoStand, events = []) {
 function staffRequests(s, events) {
   let done = 0;
   for (const r of [...s.requests]) {
-    if (requestHave(s, r, s.chest) < r.kg) continue;
-    const items = orderPick(s, r, s.chest);
+    const reserved = onlinePlan(s).reserved;
+    const free = s.chest.map((it,i)=>it && {...it,n:it.n-reserved[i]});
+    if (requestHave(s,r,free)<r.kg) continue;
+    const items = orderPick(s,r,free);
     for (const it of items) takeWhere(s.chest, (x) => x === it.id, it.n);
     s.requests.splice(s.requests.indexOf(r), 1);
     rememberOrder(s, r, 'stand', true);
@@ -2171,29 +2176,99 @@ function requestReserve(s, reserved) {
 }
 
 function restock(s, target, events) {
-  const stand = target === 'stand';
-  if (stand && !(s.online.packer && s.online.autoStand)) return;
-  const wage = stand && s.online.standPaidDay !== s.day ? zl(adjusted(s, 'wage', ONLINE.packer.standWage)) : 0;
-  if (s.money < wage) return;
-  const filled = stand ? staffRequests(s, events) : 0;
+  const {kg,pcs} = collectFree(s,s[target]);
+  if (kg || pcs) events.push({type:'staffload',target,kg,pcs,wage:0});
+}
+
+function collectFree(s, destination) {
   const reserved = requestReserve(s, onlinePlan(s).reserved);
   const stock = s.chest.flatMap((it, i) => it && isSellable(it.id) && it.n > reserved[i]
     ? [{ it, i, ...parseItem(it.id) }] : []).sort((a,b) => b.tier - a.tier);
   let kg = 0, pcs = 0;
   for (const { it, i, crop, tier } of stock) {
     if (tier === 1 && stock[0].tier > 1) break;
-    const moved = addItem(s[target], it.id, it.n - reserved[i]);
+    const moved = addItem(destination, it.id, it.n - reserved[i]);
     if (goodById[crop].unit === 'kom') pcs += moved;
     else kg += moved;
     it.n -= moved;
     if (!it.n) s.chest[i] = null;
   }
-  if (!kg && !pcs && !filled) return;
-  if (wage) {
-    pay(s, wage);
-    s.online.standPaidDay = s.day;
+  return {kg,pcs};
+}
+
+// A full chest can accept only part of a return. Keep the remainder for her next shift.
+function releaseTote(s) {
+  s.online.tote.forEach((it,i)=>{
+    if (!it) return;
+    it.n-=addItem(s.chest,it.id,it.n);
+    if (!it.n) s.online.tote[i]=null;
+  });
+}
+
+const kataDesk = OBJECTS.stand.access[1];
+const kataGoals = { arrive:[kataDesk], chest:OBJECTS.chest.access, return:[kataDesk],
+  pack:OBJECTS.chest.access, parking:OBJECTS.market.access, leave:[SPAWNS[0]] };
+
+function walkKata(s, dt, events) {
+  if (!s.online.packer) { delete s.kata; return; }
+  const open = shopOpen(s.clock);
+  if (!s.kata) {
+    if (s.clock >= SHOP_CLOSE) return;
+    s.kata = {x:SPAWNS[0][0],y:SPAWNS[0][1],phase:s.clock<SHOP_OPEN && s.online.parcelDay===s.day?'pack':'arrive',path:[]};
   }
-  events.push({ type:'staffload', target, kg, pcs, wage, filled });
+  const k=s.kata;
+  const wage=s.online.standPaidDay===s.day ? 0 : zl(adjusted(s,'wage',ONLINE.packer.standWage));
+  const tote=s.online.tote ??= emptySlots(s.stand.length);
+  if (s.clock>=SHOP_CLOSE && k.phase!=='leave') { k.phase='leave'; k.path=[]; }
+  if (k.phase==='wait') {
+    if (!open || !s.online.autoStand || s.money<wage || !s.stand.includes(null)) return;
+    if (tote.some(Boolean)) k.phase='return';
+    else {
+      const reserved=requestReserve(s,onlinePlan(s).reserved);
+      if (!s.chest.some((it,i)=>it && isSellable(it.id) && it.n>reserved[i]) &&
+          !s.requests.some(r=>requestHave(s,r,s.chest)>=r.kg)) {
+        if (k.emptyDay!==s.day) { events.push({type:'kataempty'}); k.emptyDay=s.day; }
+        return;
+      }
+      k.phase='chest';
+    }
+  }
+  if (!k.path.length) {
+    const path=findPath([Math.round(k.x),Math.round(k.y)],kataGoals[k.phase],walkFn(s),npcCost);
+    if (!path) return;
+    k.path=path;
+  }
+  moveAlong(k,WALK_SPEED,dt);
+  if (k.path.length) return;
+  if (k.phase==='leave') { delete s.kata; return; }
+  if (k.phase==='pack') { k.phase='parking'; return; }
+  if (k.phase==='parking') { k.phase='arrive'; return; }
+  if (k.phase==='chest') {
+    if (open && s.online.autoStand && s.money>=wage) {
+      staffRequests(s,events);
+      const capacity=emptySlots(s.stand.filter(it=>!it).length);
+      collectFree(s,capacity);
+      for (const it of capacity) if(it) addItem(tote,it.id,it.n);
+    }
+    k.phase='return';
+    return;
+  }
+  if (k.phase==='return' && open && s.online.autoStand && s.money>=wage) {
+    let kg=0,pcs=0;
+    tote.forEach((it,i)=>{
+      if (!it) return;
+      const moved=addItem(s.stand,it.id,it.n);
+      if (goodById[parseItem(it.id).crop].unit==='kom') pcs+=moved; else kg+=moved;
+      it.n-=moved;
+      if (!it.n) tote[i]=null;
+    });
+    if (kg || pcs) {
+      if (wage) pay(s,wage);
+      s.online.standPaidDay=s.day;
+      events.push({type:'staffload',target:'stand',kg,pcs,wage});
+    }
+  }
+  k.phase='wait';
 }
 
 // Every morning she packs what she can from the chest; her wage is paid only if she packs something.
@@ -2878,7 +2953,7 @@ export function tick(s, dt, events = []) {
   const before = events.length;
   const prev = s.clock;
   s.clock += dt * GAME_MIN_PER_SEC;
-  if (prev < 720 && s.clock >= 720) restock(s, 'stand', events);
+
   if ((prev < STORY_JOB.slots[0] && s.clock >= STORY_JOB.slots[0]) ||
       (prev < STORY_JOB.slots[1] && s.clock >= STORY_JOB.slots[1])) deliverStory(s, events);
   if (prev < SHOP_OPEN && s.clock >= SHOP_OPEN) events.push({ type: 'shop', open: true });
@@ -2893,6 +2968,7 @@ export function tick(s, dt, events = []) {
   crowStep(s, events);
   runTrips(s, dt, events);
   runCustomers(s, dt, events);
+  walkKata(s, dt, events);
   if (events.length !== before) checkRoadmap(s, events);
   return events;
 }

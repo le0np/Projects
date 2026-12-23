@@ -355,6 +355,12 @@ function updateFirstDay(s) {
 }
 
 // Bounds are in map pixels, before camera zoom and translation.
+export function kataAt(s,tile) {
+  if (!s.kata || !tile) return false;
+  const waiting=s.kata.phase==='wait';
+  return tile[0]===(waiting?40:Math.round(s.kata.x)) && tile[1]===(waiting?10:Math.round(s.kata.y));
+}
+
 export function inspectTile(s, tile, corner) {
   if (!tile) return null;
   const [x,y] = tile;
@@ -365,6 +371,11 @@ export function inspectTile(s, tile, corner) {
   const box = (a,dx,dy,w,h) => [a.x*32+dx,a.y*32+dy,w,h];
   const card = (name,status,detail,action,rect=bounds,tone='green',reason='sad ništa',progress=null) =>
     ({name,status,detail,action,rect,tone,reason,progress});
+  if (kataAt(s,tile)) {
+    const load=(s.online.tote ?? []).filter(Boolean).map(it=>it.n+' '+goodById[parseItem(it.id).crop].unit+' '+goodById[parseItem(it.id).crop].name).join(', ');
+    const activity={wait:'Čeka kupce',arrive:'Ide na štand',chest:'Ide do škrinje',return:load?'Nosi '+load:'Vraća se na štand',leave:'Ide kući',pack:'Ide pakirati',parking:'Ide do parkinga'};
+    return card('Kata','radi na štandu',activity[s.kata.phase],'otvori štand');
+  }
   if (corner?.near) {
     const k=s.sprinklers.findIndex(v=>v.x===corner.x && v.y===corner.y);
     if (k>=0) {
@@ -1289,8 +1300,8 @@ export function createUI(cb) {
       const packages=column('📦 Paketi',shop?s.online.orders.length+' čeka':'');
       // Kata: packs web orders and keeps the stand stocked, customers' stand orders first
       const kata=()=>{
-        packages.append(el('small','muted',shop?'Kata pakira iz škrinje i puni štand (6 i 12 h), prvo narudžbe kupaca. Na poštu ideš ti ili Joža.'
-          :'Kata puni štand iz škrinje u 6 i 12 h, a prvo preda narudžbe kupaca.'),
+        packages.append(el('small','muted',shop?'Kata pakira iz škrinje i puni štand kad se oslobodi mjesto, prvo narudžbe kupaca. Na poštu ideš ti ili Joža.'
+          :'Kata puni štand iz škrinje kad se oslobodi mjesto, a prvo preda narudžbe kupaca.'),
           button(s.online.packer?'Otpusti Katu':'Zaposli Katu',()=>cb.onHirePacker(!s.online.packer),
             {title:'Dnevnica '+formatMoney(money(ONLINE.packer.wage,'wage'))+' za pakiranje, '+formatMoney(money(ONLINE.packer.standWage,'wage'))+' za štand'}));
         if (s.online.packer) packages.append(button('Kata puni štand: '+(s.online.autoStand?'DA':'NE')+

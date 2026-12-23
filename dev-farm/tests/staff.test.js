@@ -15,19 +15,22 @@ function setup() {
   s.chest[3] = {id:'wood',n:4};
   return s;
 }
-test('pack, load best free stock, stock stand, then refill free at noon',()=>{
+test('pack, load best free stock, stock stand, then refill during opening hours',()=>{
   const s=setup(), events=[];
   s.online.orders=[1,2].map(id=>({id,crop:'carrot',kg:5,tier:2,due:5,packed:false,items:[]}));
   s.cargo.length=1;
   sleep(s,events,true);
+  assert.equal(s.cargo[0].n,4);
+  assert.ok(s.stand.every(x=>!x));
+  s.clock=480;
+  for(let i=0;i<200 && !events.some(e=>e.target==='stand');i++) tick(s,0.5,events);
   assert.deepEqual(events.filter(e=>['packerdone','staffload'].includes(e.type)).map(e=>e.target||e.type),['packerdone','cargo','stand']);
   assert.equal(s.chest[0].n,3);
   assert.equal(s.chest[3].n,4);
-  assert.equal(s.cargo[0].n,4);
   assert.equal(s.stand[0].n,3);
   s.clock=719;
   s.chest[4]={id:cropItem('radish',3),n:1};
-  tick(s,1,events);
+  for(let i=0;i<120;i++) tick(s,0.5,events);
   const fees=events.filter(e=>e.target==='stand').map(e=>e.wage);
   assert.ok(fees[0]>0);
   assert.equal(fees[1],0);
@@ -57,6 +60,9 @@ test('customers\' stand orders come first: Kata hands them over, the van and sta
     {id:51,who:'susjed Ivo',crop:'radish',kg:8,tier:2,due:s.day+3},
   ];
   sleep(s,events,true);
+  assert.ok(s.stand.every(x=>!x));
+  s.clock=480;
+  for(let i=0;i<200 && !events.some(e=>e.target==='stand');i++) tick(s,0.5,events);
   // carrots: Kata hands over 5, the rest (3) is free
   assert.ok(events.some(e=>e.type==='requestdone' && e.id===50 && e.by==='packer'));
   assert.ok(!s.requests.some(r=>r.id===50));
@@ -65,13 +71,54 @@ test('customers\' stand orders come first: Kata hands them over, the van and sta
   assert.equal(radish,7);
   assert.ok(![...s.stand,...s.cargo].some(x=>x?.id?.startsWith('crop:radish')));
 });
-test('hiring Kata switches the stand on and fills it at once, also without a web shop',()=>{
+test('hiring Kata switches the stand on and walks to refill it, also without a web shop',()=>{
   const s=createState(3), events=[];
   s.money=1000; s.clock=9*60;
   s.chest[0]={id:cropItem('carrot',3),n:10};
   assert.ok(hirePacker(s,true,events).ok);
   assert.equal(s.online.autoStand,true);
+  assert.ok(s.stand.every(x=>!x));
+  for(let i=0;i<120 && !s.stand.some(Boolean);i++) tick(s,0.5,events);
   assert.ok(s.stand.some(x=>x && x.id===cropItem('carrot',3)));
   assert.ok(setAutoStand(s,false).ok);
   assert.equal(s.online.autoStand,false);
+});
+
+test('a newly cleared slot triggers a real round trip with saved cargo',()=>{
+  let s=setup();
+  s.clock=600;
+  s.kata={x:39,y:11,path:[],phase:'wait'};
+  s.stand.fill(null);
+  for(let i=0;i<s.stand.length;i++) s.stand[i]={id:cropItem('radish',1),n:99};
+  tick(s,.1);
+  assert.equal(s.kata.phase,'wait');
+  s.stand[0]=null;
+  tick(s,.1);
+  assert.equal(s.kata.phase,'chest');
+  while(s.kata.phase==='chest') tick(s,.2);
+  assert.ok(s.online.tote.some(Boolean));
+  assert.equal(s.stand[0],null);
+  s=deserialize(serialize(s)).state;
+  while(s.kata.phase==='return') tick(s,.2);
+  assert.ok(s.stand[0]);
+  s.clock=1140;
+  for(let i=0;i<100;i++) tick(s,.2);
+  assert.equal(s.kata,undefined);
+});
+
+test('Kata waits for opening, sufficient wages and her stand switch',()=>{
+  const s=setup();
+  s.clock=450;
+  s.kata={x:39,y:11,path:[],phase:'wait'};
+  tick(s,1);
+  assert.equal(s.kata.phase,'wait');
+  s.clock=540;
+  s.money=0;
+  tick(s,1);
+  assert.equal(s.kata.phase,'wait');
+  s.money=100000;
+  setAutoStand(s,false);
+  tick(s,1);
+  assert.equal(s.kata.phase,'wait');
+  assert.ok(s.stand.every(x=>!x));
 });

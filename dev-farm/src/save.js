@@ -285,6 +285,13 @@ export function deserialize(raw) {
     // (saves from before the switch was chosen get it on)
     s.online.standChosen = d.online.standChosen === true;
     s.online.autoStand = s.online.packer && (s.online.standChosen ? d.online.autoStand === true : true);
+    s.online.parcelDay=int(d.online.parcelDay,0,s.day,0);
+    s.online.tote=Array(s.stand.length).fill(null);
+    slots(d.online.tote,s.online.tote,isSellable);
+    if (d.kata && ['arrive','pack','parking','wait','leave','chest','return'].includes(d.kata.phase)
+        && Number.isFinite(d.kata.x) && Number.isFinite(d.kata.y) && isWalkable(Math.round(d.kata.x),Math.round(d.kata.y))) {
+      s.kata={phase:d.kata.phase,x:Math.round(d.kata.x),y:Math.round(d.kata.y),path:[],emptyDay:d.kata.emptyDay};
+    }
     s.online.standPaidDay = int(d.online.standPaidDay, 0, s.day, 0);
     if (!s.online.channels.webshop) for (const c of ONLINE.channels) s.online.channels[c.id] = false;
     if (Array.isArray(d.online.orders)) {
