@@ -138,7 +138,7 @@ export const QUARRY = { stone: 2, energy: 5, daily: 12 };
 export const HOUSE_EXTRAS = [
   ['blueRoof', 'Plavi krov', 280], ['sageWall', 'Zelena fasada', 240],
   ['windowBox', 'Sanduci za cvijeće', 140], ['vane', 'Vjetrokaz', 180],
-  ['catHouse', 'Mačja kućica', 220], ['nameSign', 'Natpis s imenom', 160],
+  ['catHouse', 'Mačja kućica', 220], ['dogHouse', 'Pseća kućica', 220], ['nameSign', 'Natpis s imenom', 160],
 ].map(([id, name, price]) => ({ id, name, price, n: 1, unit: 'kom', cosmetic: true }));
 export const SHOP_ITEMS = [
   ...HOUSE_EXTRAS,
@@ -520,6 +520,10 @@ export const UPGRADES = {
     of: 'hive', name: 'Roj', values: [0, 5],
     text: (v) => (v ? `pčele oprašuju parcele do ${v} polja od košnice (+${POLLEN_BONUS} boda kvalitete)` : 'mali roj: pčele ne stižu do polja'),
     steps: [{ price: 80 }],
+  },
+  backpack: {
+    of: 'bag', name: 'Ruksak', values: [BAG_SIZE, 12, 16], text: v => v + ' mjesta u torbi',
+    steps: [{ price: 60, wood: 4 }, { price: 160, iron: 2, plastic: 2 }],
   },
   coldSize: {
     of: 'coldroom', name: 'Police', values: [CHEST_SIZE, 36, 48], text: (v) => `${v} mjesta u hladnjači`,

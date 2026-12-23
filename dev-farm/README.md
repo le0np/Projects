@@ -48,7 +48,7 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 **Obnova kuće.** Na radnom stolu skiciraj plan. Nabavi čekić i u torbu stavi kamen i čavle pa na zidnom planu odaberi „Obnovi kuću“. Fasada i kapci, trijem s lampionima i zimski vrt na Srednjem koštaju redom 350, 750 i 1450 zl. Plaćaš po završetku radova. Svaka razina daje još 2 ⚡ uz kavu. Možeš graditi i nakon sajma.
 
-Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dovoljna su i tri dijela staze. U Dostavi pod „Kuća“ možeš naručiti plavi krov, zelenu fasadu, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom. Natpis koristi pikselna slova i podržava hrvatske dijakritičke znakove. Ti su dodaci trajni, stižu ujutro i služe samo za izgled.
+Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dovoljna su i tri dijela staze. U Dostavi pod „Kuća“ možeš naručiti plavi krov, zelenu fasadu, sanduke za cvijeće, vjetrokaz, mačju i pseću kućicu i natpis s imenom. Natpis koristi pikselna slova i podržava hrvatske dijakritičke znakove. Ti su dodaci trajni, stižu ujutro i samo kućice donose bodove za izgled.
 
 **Veće kupnje.** Za kombi i nacrte od 800 zl osnovne cijene prikazujemo dnevni promet potreban za povrat do sajma. Usporedba koristi pune obračune iz zadnjih sedam dana. Promet cijele farme ne jamči dobit od kupnje. Na Teškom se pojavljuje upozorenje ako je prosjek prenizak.
 
@@ -239,3 +239,7 @@ Bot uspoređuje saldo istog seeda sa i bez dodatne potrošnje. Za iduću fazu č
 [Prvi izvještaj](docs/balance/2026-12-15.md) sadrži dane dovršetka ciljeva, dnevna stanja i prihode i rashode po ciljanim fazama. Bot slijedi pravila igre za kretanje i rad, a odluke u izbornicima donosi odmah. Simulacija ne mjeri stvarno vrijeme razmišljanja igrača.
 
 **Joža i Kata.** Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi uključi „Kata puni štand” za dopunu nakon kombija i u podne. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.
+
+**Ruksak.** Radni stol → Nadogradnje → Ruksak proširuje torbu s 8 na 12 pa 16 mjesta bez premještanja sadržaja.
+
+**Pseća kućica.** U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom udomljenog psa. Od 19 h pas ondje spava. Obje kućice ulaze u postojeći limit od tri boda.

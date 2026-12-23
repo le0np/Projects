@@ -45,7 +45,7 @@ export function blueprints(s) {
   add('water', 'machines', 'Navodnjavanje', 'pump', {}, !s.upgrades.well ? 'requires' :
     canFill || !upgradeProblem(s,'pump') || !upgradeProblem(s,'nozzles') ? null : 'parts');
   for (const [line, u] of Object.entries(UPGRADES)) {
-    add('up-' + line, 'upgrades', u.name, u.of, nextStep(s, line) ?? {}, upgradeProblem(s, line), { line });
+    add('up-' + line, 'upgrades', u.name, line === 'backpack' ? line : u.of, nextStep(s, line) ?? {}, upgradeProblem(s, line), { line });
   }
   // Keep early objectives ahead of later unlocks within each drawer.
   const rank = i => {

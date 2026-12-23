@@ -1267,7 +1267,7 @@ export function costNeeds(s, cost) {
 // or anything made once.
 export const owns = (s, key) => {
   if (key === 'coop') return s.coop.built;
-  if (key === 'field') return true;
+  if (key === 'field' || key === 'bag') return true;
   if (recipeById[key] && !recipeById[key].once) return true;
   return Boolean(s.upgrades[key]);
 };
@@ -1330,6 +1330,7 @@ export function upgrade(s, line, events = []) {
   finishPlan(s, 'up-' + line);
   s.levels[line]++;
   if (line === 'can') s.water = canSize(s);
+  if (line === 'backpack') while (s.bag.length < levelValue(s, line)) s.bag.push(null);
   if (line === 'coldSize') while (s.chest.length < chestSize(s)) s.chest.push(null);
   events.push({ type: 'upgraded', line, level: s.levels[line], value: levelValue(s, line) });
   return { ok: true };
@@ -2963,7 +2964,7 @@ export function roadmapValues(s) {
     posted: r.posted, rep: m.rep, field: u.field2, cold: u.coldroom, hive: s.hives.some(h => h.honey),
     van: m.van && m.worker, best: r.best, fruit: r.box.filter(x => cropById[x]).length,
     food: r.box.includes('egg') || r.box.includes('honey'), income: s.totalEarned / zl(1),
-    appearance: Math.min(FAIR.appearance, houseLevel(s) + s.decor.length),
+    appearance: Math.min(FAIR.appearance, houseLevel(s) + s.decor.length + Number(!!s.upgrades.dogHouse) + Number(!!s.upgrades.catHouse)),
     attend: s.day >= r.fairDay,
   };
 }

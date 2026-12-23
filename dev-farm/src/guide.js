@@ -9,7 +9,7 @@ import {
   ENERGY_COST, TIER_PRICE, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, FERTILIZER_PRICE,
   TIER_NAMES, FERT_BONUS, FERT_DOSES, COMPOST_KG, BOUGHT_FERT_TIER,
   RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, SCARECROW, PETS, DOG, BUYBACK, REPUTATION, PESTS, CHOP, QUARRY,
-  HOSE_PER_SPRINKLER, ROT_DAY, SHOP_OPEN, SHOP_CLOSE, SLEEP_FROM, BAG_SIZE, CHEST_SIZE,
+  HOSE_PER_SPRINKLER, ROT_DAY, SHOP_OPEN, SHOP_CLOSE, SLEEP_FROM, CHEST_SIZE,
   STAND_SIZE, CUSTOMER_KG, AD_NAMES, ONLINE, POLLEN_BONUS, GIG_ENERGY_PER_HOUR, MAX_ENERGY, FISH, FISHING, GAME_MIN_PER_SEC,
   WORK_SECONDS, WALK_SPEED,
 } from './data.js';
@@ -31,6 +31,7 @@ const up = (line) => UPGRADES[line].values; // what an upgrade line gives, level
 const upText = (line) => up(line).map((v, k) => UPGRADES[line].text(v, k + 1)).join(' → ');
 // whose card an upgrade line is on at the workbench
 const OWNER = {
+  bag: 'Torba',
   drone: 'harvest-drone', replant: 'replant.py', bigCan: 'Velika kanta', pump: 'Navodnjavanje', rod: 'Pecaljka', mulch: 'Malč',
   hive: 'Košnica', coldroom: 'Hladnjača', coop: 'Kokošinjac', well: 'Bunar', field: 'Polje', ads: 'Reklame i plakati',
 };
@@ -76,14 +77,14 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Odaberi predmet u sobi ili karticu ispod nje. Moka kuha kavu, a krevet od 18 h nudi spavanje i spremanje. Pomazi ljubimca za energiju jednom dnevno. Klik ili Esc preskače prizor.',
       'Na laptopu nastavi posao ili izradi web shop i ostale kanale prodaje. Esc ili klik izvan laptopa vraća te u sobu. Za obnovu otvori plavi plan na zidu.',
       'Na radnom stolu skiciraj sljedeću razinu. S čekićem, kamenom i čavlima u torbi otvori kuću i odaberi Obnovi kuću. Plaćaš kad posao završi. Obnova ostaje dostupna i nakon sajma.',
-      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
+      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju i pseću kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Pas od 19 h leži pred svojom kućicom. Svaka kućica vrijedi jedan bod za izgled, i bez ljubimca.',
     ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
       "Roadmap prije sajma prikazuje procjenu za svih šest kategorija. Na sajmu vidiš konačne bodove i granicu svake kategorije. Sprintovi se ne boduju.",
       "Nakon tri dana bez završenog koraka aktivnog sprinta stiže najviše jedan savjet dnevno. Gumb vodi do mjesta ili uputa. Kasnije skriva savjet do sutra. Tijekom pauze nema savjeta.",
       "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
       `Za zadnji sprint ciljaj ukupnu zaradu od ${FAIR.income} zl. Kupnja opreme smanjuje saldo, ali sva dosadašnja zarada i dalje vrijedi za cilj.`,
-      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Kozmetika kuće ne daje bodove. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
+      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Od dodataka kući boduju se samo kućice za ljubimce. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
     ] },
     {
       id: 'fertilizer', icon: '🧪', title: 'Gnojivo',
@@ -360,7 +361,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'storage', icon: '🎒', title: 'Torba, škrinja i dostava',
       body: [
-        `Torba ima ${BAG_SIZE} mjesta, škrinja kod kuće ${CHEST_SIZE}. Torba i mobitel su ikone desno na mapi (tipke T i M).`,
+        `Ruksak na radnom stolu (Nadogradnje) daje ${up('backpack').join(' → ')} mjesta u torbi, škrinja kod kuće ${CHEST_SIZE}. Torba i mobitel su ikone desno na mapi (tipke T i M).`,
         'Tipke u priručniku su zadane. Redoslijed alata na traci i sve tipke mijenjaju se u postavkama (⚙ → Alatna traka i tipke): ◀ ▶ pomiču alat, klik na tipku pa nova tipka je promijeni (ako je ta tipka već zauzeta, dvije se zamijene), „Vrati zadano“ vraća sve.',
         'Gumb „Sortiraj“ iznad torbe, škrinje, štanda i kombija spoji hrpe iste stvari i složi sve po količini (najviše prvo), bez praznih mjesta između. Predmet povuci mišem kamo hoćeš: na prazno mjesto, na isti predmet (spoje se) ili na drugi (zamijene mjesta); povučen iz torbe u škrinju (ili obrnuto) ide točno na mjesto gdje ga pustiš. Klik i „po 1 / po 5 / sve“ i dalje rade.',
         'Sve naručeno stiže sutra ujutro: sjeme u vrećicu, kokoši u kokošinjac, ostalo u škrinju. Svaki artikl ima cijenu i brojač − broj +: + naruči još jedan paket, − ga otkaže uz povrat novca (do jutra). Traka na vrhu Dostave pokazuje koliko stiže i koliko je plaćeno.',

@@ -81,7 +81,8 @@ export async function checkLayout(browser, url) {
         s.online.orders=Array.from({length:5},(_,i)=>({
           id:100+i,who:'Obitelj iz Zagreba '+i,crop:'carrot',tier:3,kg:6,due:s.day,items:[],packed:false,pay:850
         }));
-        s.bag=Array.from(s.bag,(_,i)=>({id:'crop:carrot:'+(i%5+1),n:10}));
+        s.levels.backpack=3;
+        s.bag=Array.from({length:16},(_,i)=>({id:'crop:carrot:'+(i%5+1),n:10}));
         devFarm.redraw();
       });
       await page.click('#settings-btn');
@@ -98,9 +99,13 @@ export async function checkLayout(browser, url) {
       await page.click('#phone-close');
       await page.evaluate(()=>{devFarm.ui.panel='house';devFarm.redraw();});
       await panel('#home','#home header strong','#home-close');
+      await page.click('#home-toggle');
+      await visible('#home-bag #bag .slot:last-child');
       await page.click('#home-close');
       await page.evaluate(()=>{devFarm.ui.panel='workbench';devFarm.redraw();});
       await panel('#desk','#desk-title','#desk-close');
+      await page.click('#desk-toggle');
+      await visible('#desk-bag #bag .slot:last-child');
       await page.click('#desk-close');
       for (const place of ['market','chest','stand','coop','bag']) {
         await page.evaluate(k => {
@@ -123,6 +128,8 @@ export async function checkLayout(browser, url) {
             }) && get('#panel').getBoundingClientRect().bottom<=get('#bag-card').getBoundingClientRect().top;
           }),width+' town columns and bag');
         } else if (place!=='bag') await panel('#panel','#panel > .panel-head h2','#panel button:visible');
+        assert.equal(await page.locator('#bag .slot').count(),16);
+        assert.ok(await page.locator('#bag-card').evaluate(n=>n.scrollHeight<=n.clientHeight+1 && n.scrollWidth<=n.clientWidth+1),place+' full bag '+width);
         await panel('#bag-card','#bag-card .card-title','#bag-card button:visible');
       }
       await page.evaluate(() => {

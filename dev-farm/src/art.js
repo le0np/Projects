@@ -650,7 +650,7 @@ export function house(u = {}) {
     }
     p.rect(50, 99, 85, 4, '#ffdf99');
   }
-  if (u.windowBox) for (const x of [32, 144]) {
+  if (u.windowBox) for (const x of [u.dogHouse ? 40 : 32, 144]) {
     p.rect(x, 155, 34, 9, '#25636d');
     p.rect(x - 1, 155, 36, 2, '#95d3ca');
     for (let i = 0; i < 8; i++) flower(p, x + i * 4 + 2, 151 - i % 3, i % 2 ? '#ff7796' : '#fff6d6');
@@ -660,6 +660,19 @@ export function house(u = {}) {
     p.rect(52, 7, 28, 2, '#ffe067');
     for (let i = 0; i < 5; i++) p.rect(80 - i, 7 - i, 1, 2 * i + 1, '#ffcf42');
     p.rect(52, 4, 6, 8, '#ef6135');
+  }
+  if (u.dogHouse) {
+    // Left of the window box and clear of the front path.
+    p.rect(3, 158, 26, 32, '#572d22');
+    for (let x = 4; x < 28; x += 4) p.rect(x, 160, 3, 29, '#bf733b');
+    for (let i = 0; i < 10; i++) {
+      const w = Math.floor(i * 1.6);
+      p.rect(16 - w, 149 + i, 1 + 2*w, 4, '#463034');
+      p.rect(16 - w, 148 + i, 1 + 2*w, 2, i % 3 ? '#326375' : '#5895a1');
+    }
+    p.rect(2, 160, 28, 12, '#5e3020');
+    p.ellipse(16, 180, 7, 7, '#301c21');
+    p.rect(9, 180, 15, 10, '#301c21');
   }
   if (u.catHouse) {
     p.rect(157, 169, 26, 20, '#ffd98b');
@@ -1840,6 +1853,17 @@ export function icon(name) {
       p.rect(7, 7, 2, 8, RAMP.metal[2]);
       p.rect(5, 2, 6, 6, (x, y) => (x === 5 || x === 10 || y === 2 || y === 7 ? RAMP.metal[1] : RAMP.gold[4]));
       break;
+    case 'backpack':
+      p.rect(5, 0, 6, 4, '#633a26');
+      p.rect(6, 1, 4, 2, '#edbf80');
+      p.rect(1, 6, 14, 8, '#523122');
+      p.rect(3, 3, 10, 13, '#254541');
+      p.rect(4, 4, 8, 10, '#57977a');
+      p.rect(3, 3, 10, 4, '#89be8c');
+      p.rect(7, 6, 2, 3, '#ffce67');
+      p.rect(5, 10, 6, 4, '#a35b36');
+      p.rect(5, 10, 6, 1, '#ffc675');
+      break;
     case 'bag': {
       // a leather satchel with a flap and a strap
       const leather = ['#3e2414', '#5a3520', '#76482b', '#925c38', '#ad7347', '#c58c5c'];
@@ -1892,7 +1916,7 @@ export function icon(name) {
     // sketches on the workbench cards: what is being made
     case 'facade': case 'porch': case 'conservatory':
     case 'facadePlan': case 'porchPlan': case 'conservatoryPlan':
-    case 'blueRoof': case 'sageWall': case 'windowBox': case 'vane': case 'catHouse': case 'nameSign':
+    case 'blueRoof': case 'sageWall': case 'windowBox': case 'vane': case 'catHouse': case 'dogHouse': case 'nameSign':
       p.rect(3, 7, 10, 8, '#f8cb83');
       for (let i = 0; i < 7; i++) p.rect(8-i, 1+i, 1+i*2, 1, name === 'blueRoof' ? '#407899' : '#ac4228');
       p.rect(7, 10, 3, 5, '#66402c');
@@ -2185,6 +2209,17 @@ export function pet(kind, frame = 0) {
   const dog = kind === 'dog';
   const fur = dog ? ['#4a2e1a', '#6e4526', '#93613a', '#b7834f', '#d4a46c'] : ['#3a3a40', '#55555d', '#75757e', '#9a9aa3', '#c4c4cc'];
   const sit = frame === 2;
+  if (dog && frame === 3) {
+    p.ellipse(9, 12, 8, 4, fur[2]);
+    p.rect(0, 10, 4, 3, fur[1]);
+    p.rect(6, 15, 14, 2, fur[4]);
+    p.ellipse(15, 12, 5, 4, fur[3]);
+    p.ellipse(12, 12, 2, 4, fur[0]);
+    p.rect(16, 12, 3, 1, fur[0]);
+    p.rect(18, 14, 4, 2, fur[4]);
+    p.rect(20, 13, 2, 2, '#241512');
+    return p.outline(0.4);
+  }
   // body
   if (sit) p.ellipse(9, 11, 5, 5, (nx, ny, x, y) => pick(fur, 0.35 + sphere(nx, ny) * 0.6, x, y));
   else p.ellipse(10, 11, 7, 3.6, (nx, ny, x, y) => pick(fur, 0.35 + sphere(nx, ny) * 0.6, x, y));

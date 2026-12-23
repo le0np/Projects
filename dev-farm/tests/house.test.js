@@ -33,7 +33,7 @@ test('ordered renovations charge once at the door after work and survive reload'
   assert.equal(s.bag[1], null);
 });
 
-test('a pre-renovation farm keeps its funds and optional cosmetics grant no points', () => {
+test('a pre-renovation farm keeps its funds and only pet houses grant points among house extras', () => {
   const old = createState();
   old.money = zl(3000);
   old.version = 14;
@@ -49,7 +49,7 @@ test('a pre-renovation farm keeps its funds and optional cosmetics grant no poin
   for (const it of HOUSE_EXTRAS) assert.ok(loaded.upgrades[it.id]);
   loaded.day = FAIR.day;
   checkRoadmap(loaded);
-  assert.equal(loaded.roadmap.score,0);
+  assert.equal(loaded.roadmap.score,2);
 });
 
 test('house and placed decor share the appearance cap and fair totals 100', () => {
@@ -111,4 +111,20 @@ test('coffee close-up fills the cup and keeps the house level decoration', async
   assert.equal(coffeePixels(start),0);
   assert.ok(coffeePixels(mid) > 0 && coffeePixels(end) > coffeePixels(mid));
   assert.notDeepEqual(coffeeScene(1,2).d,coffeeScene(1,3).d);
+});
+
+test('dog house arrives next morning without adoption and adds one fair point',()=>{
+  const old=createState();
+  delete old.upgrades.dogHouse;
+  const s=deserialize(serialize(old)).state;
+  assert.equal(s.upgrades.dogHouse,false);
+  s.money=zl(500);
+  assert.ok(orderItem(s,'dogHouse').ok);
+  assert.equal(s.money,zl(280));
+  assert.equal(s.upgrades.dogHouse,false);
+  sleep(s,[],true);
+  assert.equal(s.upgrades.dogHouse,true);
+  s.day=FAIR.day;
+  checkRoadmap(s);
+  assert.equal(s.roadmap.score,1);
 });
