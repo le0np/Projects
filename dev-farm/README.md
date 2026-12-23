@@ -36,7 +36,7 @@ Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `i
 
 ## Kako se igra
 
-**Poruke 💬.** U 8 i 16 h na mobitel može stići po jedna poruka. Marko, Iva, mama, djed Stipe i Borna komentiraju napredak. Nakon trećeg sprinta Marko nudi 200 zl za dvije smjene po dva sata različitih dana. Prihvaćanjem krećeš prema laptopu ako si slobodan. Drugu smjenu pokreni iz Poruka idući dan ili kasnije. Prekinutu smjenu nastavi u UpWerku. Odbijanje vraća do 5 energije. Odgovor je dobrovoljan. Nakon povratka sa sajma nastavi igrati za završne poruke.
+**Poruke 💬.** U 8 i 16 h na mobitel može stići po jedna poruka. Marko, Iva, mama, djed Stipe i Borna komentiraju napredak. Nakon trećeg sprinta Marko nudi 200 zl za dvije smjene po 8 sati različitih dana (48 ⚡ po smjeni). Prihvaćanjem krećeš prema laptopu ako si slobodan. Drugu smjenu pokreni iz Poruka idući dan ili kasnije. Prekinutu smjenu nastavi u UpWerku. Odbijanje vraća do 5 energije. Odgovor je dobrovoljan. Nakon povratka sa sajma nastavi igrati za završne poruke.
 
 **Pauza za mobitel.** Nakon šest sekundi mirovanja farmer čita objave. Prvi oblačić stiže nakon deset sekundi skrolanja, a sljedeći svakih 25–40 sekundi. Klikom prekidaš skrolanje. Svaka minuta skrolanja daje 15 % šanse za dodatnu ponudu na UpWerku, najviše jednu dnevno. Prihvati je pod Mobitel → UpWerk i odradi sat vremena za 3 zl. Skrolanje možeš isključiti u postavkama.
 

@@ -1,3 +1,4 @@
+import { STORY_JOB } from '../src/data.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState, answerStory, advance, sleep, ledgerTotals } from '../src/sim.js';
@@ -25,7 +26,7 @@ test('v16 imports messages and remaining time of the active shift', () => {
   advance(s, 10);
   const next = readBackup(serialize(s));
   assert.deepEqual(next.story.inbox, s.story.inbox);
-  assert.equal(next.gigs.active.left, 50);
+  assert.equal(next.gigs.active.left, STORY_JOB.hours * 30 - 10); // 1 s = 2 game minutes
   assert.ok(next.gigs.active.story);
   assert.equal(next.tutorial, null);
 });

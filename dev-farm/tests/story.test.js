@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STORY, STORY_JOB, CONTACTS, ROADMAP, MAX_ENERGY } from '../src/data.js';
+import { STORY, STORY_JOB, CONTACTS, ROADMAP, MAX_ENERGY, GAME_MIN_PER_SEC } from '../src/data.js';
 import { createState, plotUnlocked, deliverStory, answerStory, storyShift, advance, goWork, sleep } from '../src/sim.js';
 import { serialize, deserialize } from '../src/save.js';
 import { icon } from '../src/art.js';
@@ -56,9 +56,16 @@ test('two shifts on different days cost energy and pay only once, even after rel
   assert.ok(answerStory(s,true).ok);
   advance(s,10);
   s = reload(s);
-  assert.equal(s.gigs.active.left,50);
+  const shift = STORY_JOB.hours * 60 / GAME_MIN_PER_SEC;
+  assert.equal(STORY_JOB.hours,8,'a shift is a full working day');
+  assert.equal(s.gigs.active.left,shift - 10);
   goWork(s);
-  advance(s,51);
+  const from = s.clock;
+  advance(s,shift - 12);
+  assert.equal(s.story.firstDay,0,'not done before the 8 hours are up');
+  advance(s,3);
+  assert.equal(s.story.firstDay,s.day);
+  assert.ok(s.clock - from >= 7.6 * 60);
   assert.equal(s.money,money);
   assert.equal(s.energy, MAX_ENERGY - STORY_JOB.energy);
   assert.ok(!storyShift(s).ok);
@@ -66,7 +73,7 @@ test('two shifts on different days cost energy and pay only once, even after rel
   sleep(s);
   s = reload(s);
   assert.ok(storyShift(s).ok);
-  advance(s,61);
+  advance(s,shift + 1);
   assert.equal(s.money,money+STORY_JOB.pay);
   assert.equal(s.story.choice,'paid');
   assert.ok(!storyShift(s).ok && !answerStory(s,false).ok);

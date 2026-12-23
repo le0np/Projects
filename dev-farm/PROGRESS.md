@@ -1098,6 +1098,10 @@ Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi
 
 Zaposlena Kata vidi se za pultom od 8 do 19 h, s punđom i pregačom. Ovo pokriva prikaz prodavačice. Put do škrinje i punjenje nakon prodaje ostaju u #126.
 
+## 24. 12. 2026. · Markova smjena traje 8 h
+
+Smjena u „Vikend s Markom“ traje 8 h i troši 48 ⚡ (prije 2 h i 12 ⚡), po istoj cijeni od 6 ⚡ na sat kao ostali poslovi. Plaća ostaje 200 zl. Odrađena prva smjena iz starog spremanja se priznaje. `tools/story-balance.js`: sprintovi se pomiču najviše 2 dana.
+
 ## 24. 12. 2026. · Ladice radnog stola i spremnik kod pumpe
 
 Ladice idu po dijelovima farme: Polje, Voda, Kokoši i pčele, Ribolov, Dron i skripte, Prodaja, Kuća i zalihe, Uređenje. Izum i njegove nadogradnje su u istoj ladici, a nadogradnja ima oznaku razine. Broj kaže koliko toga se sada može izraditi. Za novi recept ili zgradu dopuni `DRAWER` u `src/blueprints.js`.

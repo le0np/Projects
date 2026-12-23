@@ -674,7 +674,7 @@ export const SOUND = {
 };
 
 export const STORY_JOB = {
-  title: 'Vikend s Markom', pay: zl(200), hours: 2, energy: 12, rest: 5,
+  title: 'Vikend s Markom', pay: zl(200), hours: 8, energy: 48, rest: 5, // a full 8 h working day (owner, 24. 12.)
   slots: [8 * 60, 16 * 60], quiet: 20 * 60,
 };
 export const CONTACTS = {
