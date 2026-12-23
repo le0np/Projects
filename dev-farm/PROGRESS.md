@@ -1102,7 +1102,7 @@ Zaposlena Kata vidi se za pultom od 8 do 19 h, s punđom i pregačom. Ovo pokriv
 
 Ladice idu po dijelovima farme: Polje, Voda, Kokoši i pčele, Ribolov, Dron i skripte, Prodaja, Kuća i zalihe, Uređenje. Izum i njegove nadogradnje su u istoj ladici, a nadogradnja ima oznaku razine. Broj kaže koliko toga se sada može izraditi. Za novi recept ili zgradu dopuni `DRAWER` u `src/blueprints.js`.
 
-Gnojivo se u spremnik ulijeva klikom na pumpu (`PUMP` u `src/world.js`), a gumb na radnom stolu je uklonjen. Farmer ulije kvalitetu odabranu uz alat Gnojivo ili sve redom. Spremnik se crta kraj pumpe od 4. razine mlaznica i pokazuje popunjenost u četvrtinama. Spremanje se ne mijenja.
+Kartica Navodnjavanje (water.sh) ima korake „Kako se koristi pumpa“. Gnojivo se u spremnik ulijeva klikom na pumpu (`PUMP` u `src/world.js`), a gumb na radnom stolu je uklonjen. Farmer ulije kvalitetu odabranu uz alat Gnojivo ili sve redom. Spremnik se crta kraj pumpe od 4. razine mlaznica i pokazuje popunjenost u četvrtinama. Spremanje se ne mijenja.
 
 ## 23. 12. 2026. · Katina smjena (#126)
 

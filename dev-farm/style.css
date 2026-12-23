@@ -569,6 +569,8 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #desk-detail .need-where div { margin-top:3px; }
 #desk-detail > div:is(.ready,.missing) { display:flex; justify-content:space-between; gap:6px; margin:4px 0; }
 #desk-detail .upgrade,#desk-detail .recipe { background:#143c6a88; padding:6px; }
+.pump-steps { margin:4px 0 10px; padding-left:20px; font-size:12px; }
+.pump-steps li { margin:4px 0; }
 #desk-detail :is(.row,.upgrade-head) { flex-wrap:wrap; }
 #desk-detail button { width:100%; margin-top:8px; background:#ffdb65; color:#18304d; font-weight:bold; padding:11px 5px; white-space:normal; }
 #desk-detail button:disabled { opacity:1; background:#eedcb1; }

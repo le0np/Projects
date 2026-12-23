@@ -1466,13 +1466,21 @@ export function createUI(cb) {
       [matCount(s, 'sprinkler') > 0 || s.sprinklers.length > 0, `prskalice: ${matCount(s, 'sprinkler')} u torbi, ${s.sprinklers.length} od ${cap} postavljeno`],
     ]) parts.append(el('li', ok ? 'ok' : '', `${ok ? '✔' : '○'} ${text}`));
     const top = cardHead('sprinkler', 'Navodnjavanje · water.sh', s.upgrades.pump ? `${runningSprinklers(s).length} prskalica radi` : 'čeka pumpu');
-    card.append(top, el('p', 'small', 'Prskalica stoji na križanju četiri parcele i svako jutro zalije te četiri. Pumpa određuje koliko prskalica radi, a mlaznice koliko dobro zalijevaju (ručno zalijevanje je 100 %).'),
-      parts, upgradeLine(s, 'pump'), upgradeLine(s, 'nozzles'));
+    card.append(top, el('p', 'small', 'Prskalica svako jutro zalije četiri parcele oko sebe. Pumpa određuje koliko prskalica radi, a mlaznice koliko dobro zalijevaju.'),
+      parts);
+    // how the pump is used (owner, 24. 12.): shown from the start
+    const steps = el('ol', 'pump-steps');
+    for (const text of [
+      'S pumpom u torbi klikni bunar i farmer je montira.',
+      'Klikni prskalicu u torbi pa je postavi na križanje četiri parcele.',
+      'Uz mlaznice razine 4 kraj pumpe se pojavi spremnik za gnojivo.',
+      `S gnojivom u torbi klikni pumpu i farmer napuni spremnik (${TANK_SIZE} doza). Prskalice gnoje svako jutro.`,
+    ]) steps.append(el('li', '', text));
+    card.append(el('strong', '', 'Kako se koristi pumpa'), steps, upgradeLine(s, 'pump'), upgradeLine(s, 'nozzles'));
     if (s.levels.nozzles >= 4) {
       const tank = el('div', 'upgrade');
       const have = [3, 2, 1].filter((t) => s.tank[t]).map((t) => `${s.tank[t]} × ${stars(t)}`).join(', ');
-      tank.append(el('p', 'small', `🧪 Spremnik gnojiva: ${tankDoses(s)}/${TANK_SIZE} doza${have ? ` (${have})` : ''}. Prskalice svako jutro pognoje ono što raste a nije pognojeno, prvo najboljim.`),
-        el('p', 'small muted', 'Puni se na farmi: s gnojivom u torbi klikni pumpu kraj bunara.'));
+      tank.append(el('p', 'small', `🧪 Spremnik gnojiva: ${tankDoses(s)}/${TANK_SIZE} doza${have ? ` (${have})` : ''}. Prvo se troši najbolje.`));
       card.append(tank);
     }
     return card;
