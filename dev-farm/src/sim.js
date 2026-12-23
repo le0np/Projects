@@ -1267,7 +1267,7 @@ export function costNeeds(s, cost) {
 // or anything made once.
 export const owns = (s, key) => {
   if (key === 'coop') return s.coop.built;
-  if (key === 'field') return true;
+  if (key === 'field' || key === 'bag') return true;
   if (recipeById[key] && !recipeById[key].once) return true;
   return Boolean(s.upgrades[key]);
 };
@@ -1330,6 +1330,7 @@ export function upgrade(s, line, events = []) {
   finishPlan(s, 'up-' + line);
   s.levels[line]++;
   if (line === 'can') s.water = canSize(s);
+  if (line === 'backpack') while (s.bag.length < levelValue(s, line)) s.bag.push(null);
   if (line === 'coldSize') while (s.chest.length < chestSize(s)) s.chest.push(null);
   events.push({ type: 'upgraded', line, level: s.levels[line], value: levelValue(s, line) });
   return { ok: true };

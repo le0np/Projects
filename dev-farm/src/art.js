@@ -1840,6 +1840,17 @@ export function icon(name) {
       p.rect(7, 7, 2, 8, RAMP.metal[2]);
       p.rect(5, 2, 6, 6, (x, y) => (x === 5 || x === 10 || y === 2 || y === 7 ? RAMP.metal[1] : RAMP.gold[4]));
       break;
+    case 'backpack':
+      p.rect(5, 0, 6, 4, '#633a26');
+      p.rect(6, 1, 4, 2, '#edbf80');
+      p.rect(1, 6, 14, 8, '#523122');
+      p.rect(3, 3, 10, 13, '#254541');
+      p.rect(4, 4, 8, 10, '#57977a');
+      p.rect(3, 3, 10, 4, '#89be8c');
+      p.rect(7, 6, 2, 3, '#ffce67');
+      p.rect(5, 10, 6, 4, '#a35b36');
+      p.rect(5, 10, 6, 1, '#ffc675');
+      break;
     case 'bag': {
       // a leather satchel with a flap and a strap
       const leather = ['#3e2414', '#5a3520', '#76482b', '#925c38', '#ad7347', '#c58c5c'];
