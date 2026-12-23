@@ -775,13 +775,27 @@ export function createUI(cb) {
     const mulchDoses = countWhere(s.bag, (id) => id === 'mulch');
     const quantities = { hand: ripeCount(s), seed: s.seeds[s.seed], can: s.water, fert: usableFert(s),
       rod: s.pond.caught, mulch: mulchDoses, axe: matCount(s, 'wood') };
+    // owner, 24. 12.: slot 7 shows the tool in use: the pickaxe while breaking stone, else the axe
+    const f = s.farmer;
+    const quarrying = f.job?.kind === 'quarry' || f.busy?.act === 'quarry' || f.task?.type === 'jobquarry' || (f.task?.type === 'object' && f.task.id === 'quarry');
+    const pickaxe = s.upgrades.pickaxe && (quarrying || !s.upgrades.axe);
+    {
+      const { b } = toolEls.get('axe');
+      const want = pickaxe ? 'pickaxe' : 'axe';
+      if (b.dataset.shows !== want) {
+        b.dataset.shows = want;
+        b.querySelector('.tool-icon').src = iconUrl(want);
+        setText(b.querySelector('.tool-name'), pickaxe ? 'Kramp' : 'Sjekira');
+      }
+    }
+    quantities.axe = pickaxe ? matCount(s, 'stone') : matCount(s, 'wood');
     for (const t of tools) {
       const { b, sub } = toolEls.get(t.id);
       b.classList.toggle('selected', s.tool === t.id && !ui.placing);
-      const hide = (t.id === 'rod' && !s.upgrades.rod) || (t.id === 'mulch' && !mulchDoses && s.tool !== 'mulch') || (t.id === 'axe' && !s.upgrades.axe);
+      const hide = (t.id === 'rod' && !s.upgrades.rod) || (t.id === 'mulch' && !mulchDoses && s.tool !== 'mulch') || (t.id === 'axe' && !s.upgrades.axe && !s.upgrades.pickaxe);
       (b.parentElement.classList.contains('tool-split') ? b.parentElement : b).hidden = hide;
       const fishing = s.farmer.busy?.what === 'fish' ? s.farmer.busy : null;
-      const text = t.id === 'axe' ? `drva u torbi: ${matCount(s, 'wood')}`
+      const text = t.id === 'axe' ? (pickaxe ? `kamena u torbi: ${matCount(s, 'stone')}${quarrying ? ' · kopa' : ''}` : `drva u torbi: ${matCount(s, 'wood')}`)
         : t.id === 'rod' ? `${fishing ? 'peca… ' : ''}ulov danas: ${s.pond.caught}`
         : t.id === 'mulch' ? `${mulchDoses} doza`
         : t.id === 'seed' ? `${cropById[s.seed].name}${wanted(s,s.seed) ? " 📦" : ""} × ${s.seeds[s.seed]}`
@@ -794,7 +808,7 @@ export function createUI(cb) {
         badge.classList.add('ripe');
       }
       setText(badge, String(quantities[t.id]));
-      b.title = t.name + ' (' + toolEls.get(t.id).kbd.textContent + ') · ' + text;
+      b.title = (t.id === 'axe' && pickaxe ? 'Kramp' : t.name) + ' (' + toolEls.get(t.id).kbd.textContent + ') · ' + text;
     }
 
     lastState = s;

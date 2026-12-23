@@ -721,6 +721,10 @@ Leonu bodovi i pragovi nisu bili razumljivi (pčele +8 bodova nisu uvijek dizale
 
 Balans, jer je zaliven plod sada ★★ umjesto ★★★: `TIER_PRICE` je [0, 0.5, 1.3, 1.5, 1.7, 1.9] (zaliven ★★ plaća se kao prije ★★★), a traženi ★ u narudžbama s plakata i weba te ugled po klasi spušteni su za jednu ★. Bot (6 seedova, do 60. dana), staro → novo, zarađeno: roadmap 7441 → 7336 zl, automatizator 6181 → 6047, web 6885 → 6635, početnik 1998 → 1725 (početnik gubi jer djelomično zalijevanje sada daje škart). Balansni test koristi seed 13 umjesto 42: na seedu 42 web narudžbe padnu na pšenicu i kukuruz koje bot ne sadi, pa faza 3 kasni 5 dana.
 
+## Alat na mjestu 7 prati radnju · 24. prosinca 2026.
+
+Leon: na mjestu 7 uvijek je stajala sjekira, i dok farmer kopa kamen. Sada slot pokazuje kramp (ikona, ime „Kramp”, „kamena u torbi: N · kopa”) dok farmer radi u kamenolomu, a inače sjekiru. Ako igrač ima samo kramp, slot je vidljiv i pokazuje kramp. Na trakama napretka na karticama piše „rast N %” (parcele) ili „napredak N %”.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.
