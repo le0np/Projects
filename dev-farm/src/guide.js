@@ -57,7 +57,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     { id: 'story', icon: '💬', title: 'Poruke i Markova ponuda', body: [
       'U Poruke na mobitelu stižu do dvije poruke dnevno, u 8 i 16 h. Stare poruke možeš ponovno pročitati. Nakon sajma ostani na farmi još nekoliko dana za epilog.',
       `Nakon trećeg sprinta Marko nudi dvije smjene za laptopom. Svaka traje ${STORY_JOB.hours} h i troši ${energy(STORY_JOB.energy)} ⚡. Isplata od ${STORY_JOB.pay / 100} zl stiže nakon druge smjene. Ako odbiješ, vraćaš do ${STORY_JOB.rest} ⚡.`,
-      'Drugu smjenu pokreni u Porukama od sljedećeg dana. Ako te nešto prekine usred smjene, nastavi u Poslovima.',
+      'Drugu smjenu pokreni u Porukama od sljedećeg dana. Ako te nešto prekine usred smjene, nastavi u UpWerku.',
     ] },
     { id: 'audio', icon: '🎵', title: 'Zvuk i glazba', body: [
       'Zvuk počinje nakon prvog klika ili pritiska tipke. U Postavkama odvojeno namjesti glazbu, efekte i ambijent. Postavke ostaju u ovom pregledniku.',
@@ -292,7 +292,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'webshop', icon: '🌐', title: 'Web shop i online narudžbe',
       body: [
-        "Poslovi i kutija za pakete prikazuju rok, škrinju i očekivanu berbu do roka uz svakodnevno zalijevanje. Prednost ima bliži rok, zatim viša tražena klasa. Torba se računa zasebno pri pakiranju. 📦 označava traženo sjeme i zalihe u škrinji. Ručno premještanje ostaje dostupno.",
+        "Narudžbe i kutija za pakete prikazuju rok, škrinju i očekivanu berbu do roka uz svakodnevno zalijevanje. Prednost ima bliži rok, zatim viša tražena klasa. Torba se računa zasebno pri pakiranju. 📦 označava traženo sjeme i zalihe u škrinji. Ručno premještanje ostaje dostupno.",
         'Prodaja preko interneta radi se na laptopu u kući (klik na kuću). Farmer sve radi sam, kao honorarac bez plaće: troši vrijeme i energiju, a zauzvrat stižu online narudžbe.',
         { list: ONLINE.channels.map((c, k) => `${c.name} (${c.hours} h, ${energy(c.hours * GIG_ENERGY_PER_HOUR)} ⚡): ${c.desc}${k ? '' : '. Prvi korak, ostalo traži web shop'}; donosi novu narudžbu otprilike ${Math.round(c.chance * 100)} % jutara.`) },
         `Narudžbe stižu ujutro (najviše ${ONLINE.max} otvorenih) i plaćaju ono što je u paketu po cijeni na štandu, plus ${Math.round(ONLINE.markup * 100)} %. Bolja klasa od tražene plaća se po svojoj cijeni. Traže plodove iz kataloga, a kad imaš kokoši ili košnice, i jaja ili med.`,
@@ -302,21 +302,22 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         'Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi uključi „Kata puni štand” za dopunu nakon kombija i u podne. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.',
         `Pakericu ${ONLINE.packer.name} zaposliš kod kutije za pakete: svako jutro u 6 h spakira nove narudžbe iz škrinje (najslabiju dovoljno dobru robu), pa ih ${MARKET.worker} odmah odveze. Dnevnica ${wage(ONLINE.packer.wage)}, samo na dane kad nešto spakira. Roba za nju mora biti u škrinji (hladnjača čuva klasu).`,
         `Rok: narudžba se mora poslati do svog dana (${ONLINE.days[0]}–${ONLINE.days[1]} dana). Inače kupac odustane, a spakirani paket se vrati u škrinju.`,
-        'Popis online narudžbi je i na mobitelu (Poslovi).',
+        'Popis online narudžbi je i na mobitelu (Narudžbe).',
       ],
     },
     {
       id: 'requests', icon: '📝', title: 'Narudžbe kupaca',
       body: [
+        'Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.',
         `Kad izradiš Reklame i plakate na radnom stolu, kupac te može ujutro nazvati s narudžbom, npr. „${REQUESTS.kg[1]} kg mrkve ★★★ ili bolje do petka“. Plakat omogućuje jednu otvorenu narudžbu, letci dvije, a novine, radio i jumbo plakat do ${REQUESTS.max}.`,
         `Narudžba se predaje na štandu (gumb „Predaj iz torbe“), a kupac plaća predanu robu po cijeni na štandu, plus ${Math.round(REQUESTS.bonus * 100)} %. Bolja klasa od tražene također vrijedi i plaća se po svojoj cijeni; prvo se daje najslabija dovoljno dobra.`,
-        'Popis narudžbi je i na mobitelu (Poslovi). Ako se ne preda do roka, kupac odustane.',
+        'Popis narudžbi je i na mobitelu (Narudžbe). Ako se ne preda do roka, kupac odustane.',
       ],
     },
     {
       id: 'gigs', icon: '💼', title: 'Honorarci',
       body: [
-        `Mobitel → Poslovi: svako jutro stigne nekoliko ponuda. Prihvaćeni posao farmer radi kod kuće za laptopom (${Math.min(...GIGS.map((g) => g.hours))}–${Math.max(...GIGS.map((g) => g.hours))} h, ${energy(GIG_ENERGY_PER_HOUR)} ⚡ po satu) i odmah je plaćen (${zl(Math.min(...GIGS.map((g) => g.pay[0])))}–${zl(Math.max(...GIGS.map((g) => g.pay[1])))}).`,
+        `Mobitel → UpWerk: svako jutro stigne nekoliko ponuda. Prihvaćeni posao farmer radi kod kuće za laptopom (${Math.min(...GIGS.map((g) => g.hours))}–${Math.max(...GIGS.map((g) => g.hours))} h, ${energy(GIG_ENERGY_PER_HOUR)} ⚡ po satu) i odmah je plaćen (${zl(Math.min(...GIGS.map((g) => g.pay[0])))}–${zl(Math.max(...GIGS.map((g) => g.pay[1])))}).`,
         'Kad se dosađuje, farmer skrola. Prvi oblačić stiže nakon 10 sekundi skrolanja, ostali svakih 25–40 sekundi. Na UpWerku može pronaći još jedan posao dnevno. Skrolanje možeš isključiti u postavkama.',
         'Ako ga pozoveš van, napredak ostaje. Posao se nastavlja iz kuće ili s mobitela.',
       ],

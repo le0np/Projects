@@ -94,6 +94,16 @@ export async function checkLayout(browser, url) {
       await page.click('#road-dialog button:last-child');
       await page.evaluate(()=>{ document.querySelector('#settings').hidden=true; });
       await page.click('#phone-btn');
+      assert.equal(await page.locator('.phone-tabs button:visible').count(),8);
+      assert.ok(await page.evaluate(()=>['#phone','.overlays','#phone-home'].every(q=>{
+        const n=document.querySelector(q);
+        return n.scrollHeight<=n.clientHeight+1 && n.scrollWidth<=n.clientWidth+1;
+      })),width+' phone home without scroll');
+      await page.click('[data-tab=orders]');
+      assert.equal(await page.locator('.phone-order').count(),5);
+      assert.ok(await page.locator('#phone-orders').evaluate(n=>n.scrollWidth<=n.clientWidth+1 && n.scrollHeight>n.clientHeight));
+      await page.locator('.phone-order').last().scrollIntoViewIfNeeded();
+      await page.keyboard.press('Escape');
       await page.click('[data-tab=gigs]');
       await panel('#phone','.phone-title','#phone-close');
       await page.click('#phone-close');

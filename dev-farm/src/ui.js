@@ -1,3 +1,4 @@
+import { apps, counts, ordersFor, today } from './phone.js';
 import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
@@ -436,6 +437,17 @@ export function createUI(cb) {
   onDropItem = cb.onDrop;
   const sortButton = (which) => button('Sortiraj', () => cb.onSort(which), { cls: 'btn sort-btn' });
   const $ = (id) => document.getElementById(id);
+  for (const [tab, title] of Object.entries(apps)) {
+    const app = el('button','',title);
+    app.dataset.tab = tab;
+    const badge = el('span','badge');
+    badge.id = ({feed:'phone',gigs:'gig'}[tab] || tab) + '-badge';
+    badge.hidden = true;
+    app.prepend(icon('app:'+tab,'app-icon'));
+    app.append(badge);
+    document.querySelector('.phone-tabs').append(app);
+  }
+  $('phone-back').onclick = () => { ui.phoneTab = 'home'; cb.onChange(); };
   const els = {
     day: $('hud-day'), clock: $('hud-clock'), shop: $('hud-shop'), money: $('hud-money'), gold: $('hud-gold'), silver: $('hud-silver'),
     energyBar: $('hud-energy-bar'), energy: $('hud-energy'), hotbar: $('hotbar'), seeds: $('seeds'),
@@ -448,7 +460,7 @@ export function createUI(cb) {
   };
   els.trip.addEventListener('click', () => cb.onComeBack());
   const ui = {
-    panel: null, selected: -1, placing: false, phoneTab: 'feed', unread: 0, clock: 360, moveN: 1,
+    panel: null, selected: -1, placing: false, phoneTab: 'home', orderFilter:'all', unread: 0, clock: 360, moveN: 1,
     bagOpen: false, phoneOpen: false, // the bag and the phone float over the map when open
   };
   // buildings where the bag is needed next to the panel (moving things, seeds from fruit)
@@ -461,6 +473,7 @@ export function createUI(cb) {
       ui.panel = null;
     } else {
       ui[key] = open ?? !ui[key];
+      if (key === 'phoneOpen' && ui[key]) ui.phoneTab = 'home';
     }
     cb.onChange();
   }
@@ -696,6 +709,7 @@ export function createUI(cb) {
   for (const tab of document.querySelectorAll('.phone-tabs button')) {
     tab.addEventListener('click', () => {
       ui.phoneTab = tab.dataset.tab;
+      ui.orderFilter = 'all';
       cb.onChange();
     });
   }
@@ -1204,7 +1218,7 @@ export function createUI(cb) {
     }
     {
       const n = s.online.orders.length;
-      out.push(el('p', 'small', n ? `🌐 Otvorenih narudžbi: ${n}, spakirano ${parcelsReady(s)}. Popis je na mobitelu (Poslovi) i kod kutije za pakete.` : 'Otvorenih narudžbi: 0, spakirano 0.'));
+      out.push(el('p', 'small', n ? `🌐 Otvorenih narudžbi: ${n}, spakirano ${parcelsReady(s)}. Popis je na mobitelu (Narudžbe) i kod kutije za pakete.` : 'Otvorenih narudžbi: 0, spakirano 0.'));
     }
     return out;
   }
@@ -1423,7 +1437,7 @@ export function createUI(cb) {
           job.append(button('Prihvati', () => cb.onStory('accept')),
             button('Odbij · +' + STORY_JOB.rest + ' ⚡', () => cb.onStory('decline')));
         } else if (s.gigs.active?.story) {
-          job.append(el('p','', 'Smjena je u Poslovima. Ondje možeš nastaviti ako prekineš rad.'));
+          job.append(el('p','', 'Smjena je u UpWerku. Ondje možeš nastaviti ako prekineš rad.'));
         } else if (t.firstDay === s.day) job.append(el('p','', 'Prva smjena gotova. Vrati se sutra za drugu.'));
         else job.append(button(t.firstDay ? 'Počni drugu smjenu' : 'Počni prvu smjenu', () => cb.onStory('work'), {disabled:busy}),
           el('p','muted', busy ? 'Prvo završi trenutni posao.' : 'Farmer ide kući za laptop.'));
@@ -1480,13 +1494,26 @@ export function createUI(cb) {
     $('story-badge').hidden = !unread;
     $('phone-story').hidden = !reading;
     if (reading) messages(s);
-    setText(els.phoneBtnBadge, badgeText(ui.unread + unread));
-    els.phoneBtnBadge.hidden = !(ui.unread + unread);
+    const badges = counts(s,ui.unread);
+    setText(els.phoneBtnBadge, badgeText(badges.total));
+    els.phoneBtnBadge.hidden = !badges.total;
+    setText($('orders-badge'),badgeText(badges.orders));
+    $('orders-badge').hidden = !badges.orders;
     els.bagCard.hidden = !bagShown();
     els.bagBtn.classList.toggle('on', bagShown());
     if (!ui.phoneOpen) return;
     setText(els.phoneTime, formatClock(s.clock));
-    for (const tab of document.querySelectorAll('.phone-tabs button')) tab.classList.toggle('active', tab.dataset.tab === ui.phoneTab);
+    const home = ui.phoneTab === 'home';
+    $('phone-home').hidden = !home;
+    $('phone-back').hidden = home;
+    $('phone-time').hidden = !home;
+    setText(document.querySelector('.phone-title'),home ? 'Mobitel · '+s.farmer.name : apps[ui.phoneTab]);
+    if (home) {
+      const rows = today(s,formatMoney);
+      renderIfChanged($('today'),JSON.stringify(rows),()=>[el('strong','','Danas'),...rows.map(row=>el('div','',row))]);
+    }
+    $('phone-orders').hidden = ui.phoneTab !== 'orders';
+    if (ui.phoneTab === 'orders') ordersApp(s);
     $('phone-ledgers').hidden = ui.phoneTab !== 'ledgers';
     if (ui.phoneTab === 'ledgers') ledgerHistory(s);
     els.feed.hidden = ui.phoneTab !== 'feed';
@@ -1627,10 +1654,53 @@ export function createUI(cb) {
     });
   }
 
+  function ordersApp(s) {
+    const plan = onlinePlan(s).orders;
+    const post = postTripProblem(s);
+    const filter = ui.orderFilter;
+    const sig = JSON.stringify([filter,s.day,s.requests,s.online.orders,s.orderHistory,s.bag,plan,post,s.energy,s.difficulty]);
+    renderIfChanged($('phone-orders'),sig,()=>{
+      const filters = el('div','order-filters');
+      for (const [source,label] of [['all','Sve'],['stand','Štand'],['web','Web']]) {
+        const b = button(label+' '+ordersFor(s,source).length,()=>{
+          ui.orderFilter = source;
+          cb.onChange();
+        },{cls:source===filter?'btn on':'btn'});
+        b.setAttribute('aria-pressed',String(filter===source));
+        filters.append(b);
+      }
+      const out = [filters];
+      for (const o of ordersFor(s,filter)) {
+        const row = el('article','phone-order');
+        const web = o.source==='web', good = goodById[o.crop], days = o.due-s.day;
+        const have = requestHave(s,o), ready = have>=o.kg;
+        const due = days===0?'danas':days===1?'sutra':days+' d';
+        const price = web ? o.pay : requestPay(o,ready?orderPick(s,o):undefined,s);
+        const title = el('strong','', (web?'🌐 Web':'🏪 Štand')+' · '+o.who);
+        row.append(title,el('b',days?'deadline':'deadline urgent',due),
+          el('div','',o.kg+' '+good.unit+' '+good.name+' '+stars(o.tier)+'+'),el('b','price',formatMoney(price)));
+        const status = o.carried?'U kombiju':o.packed?'📦 Spakirano':ready?'✓ Imaš u torbi':
+          have+'/'+o.kg+' '+good.unit+' u torbi · '+(web && plan[o.id]?webStock(o,plan[o.id]):'čeka berbu');
+        row.append(el('small',ready || o.packed?'ready':'muted',status));
+        if (o.packed && !post && !o.carried) row.append(button('Na poštu',()=>{ ui.phoneOpen=false; cb.onGoPost(); }));
+        else if (!o.packed && ready) row.append(web ?
+          button('Spakiraj',()=>cb.onPack(o.id),{disabled:s.energy<adjusted(s,'energy',ONLINE.packEnergy)}) :
+          button('Idi na štand',()=>cb.onDeliver(o.id)));
+        out.push(row);
+      }
+      if (out.length===1) out.push(el('p','muted','Nema otvorenih narudžbi. Izradi Reklame i plakate na radnom stolu ili pokreni web shop na laptopu.'));
+      const history = s.orderHistory.filter(o=>filter==='all'||o.source===filter);
+      if (history.length) out.push(el('h3','muted','Gotovo'));
+      for (const o of history) out.push(el('p','muted',(o.day===s.day?'Danas':'Jučer')+' · '+
+        (o.source==='web'?'Web':'Štand')+' · '+o.who+' · '+o.kg+' '+goodById[o.crop].unit+' '+goodById[o.crop].name+
+        (o.delivered?' · predano':' · propalo')));
+      return out;
+    });
+  }
+
   function gigsTab(s) {
     const g = s.gigs.active;
-    const plan = onlinePlan(s).orders;
-    const sig = JSON.stringify(['gigs', plan, s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= adjusted(s, 'energy', g?.energy ?? 0), s.requests, requestLimit(s), s.day, s.online.orders]);
+    const sig = JSON.stringify(['gigs', s.gigs.offers, g && [g.title, Math.round(g.left)], s.farmer.busy?.what, s.energy >= adjusted(s, 'energy', g?.energy ?? 0)]);
     renderIfChanged(els.gigsTab, sig, () => {
       const out = [el('p', 'small muted', 'Honorarci za susjede i lokalne firme. Farmer ih radi kod kuće za laptopom: troše vrijeme i energiju, a plaćaju odmah.')];
       if (g) {
@@ -1648,29 +1718,6 @@ export function createUI(cb) {
         info.append(el('span', '', o.title), el('span', 'muted small', ` · ${o.hours} h · ${adjusted(s, 'energy', o.energy)} ⚡`));
         row.append(info, button(`${formatMoney(o.pay)}`, () => cb.onAcceptGig(o.id), { disabled: Boolean(g), title: g ? 'Prvo dovrši posao koji radiš' : 'Prihvati posao' }));
         out.push(row);
-      }
-      // customers' orders are handed over at the stand; here is the list to plan by
-      out.push(el('p', 'small catalog-head', 'Narudžbe kupaca (predaju se na štandu)'));
-      out.push(el('p', 'small muted', s.upgrades.ads ? 'Najviše otvorenih narudžbi: ' + requestLimit(s)
-        : 'Za nove narudžbe izradi Reklame i plakate na radnom stolu.'));
-      for (const r of s.requests) {
-        const row = el('div', 'gig');
-        const when = r.due === s.day ? 'danas' : `do ${dayNameGen(r.due)}`;
-        row.append(icon(r.crop, 'px-icon small-icon'), el('span', 'grow', `${r.who}: ${r.kg} kg ${stars(r.tier)}+ · ${when}`), el('span', 'muted', formatMoney(requestPay(r, undefined, s))));
-        out.push(row);
-      }
-      if (hasWebshop(s)) {
-        out.push(el('p', 'small catalog-head', 'Online narudžbe (pakiraju se kod kutije na parkingu)'));
-        if (!s.online.orders.length) out.push(el('p', 'small muted', 'Trenutno nema online narudžbi.'));
-        for (const o of s.online.orders) {
-          const row = el('div', 'gig');
-          const good = goodById[o.crop];
-          const info = el('span','grow',`${o.who} · ${good.name} · ${o.kg} ${good.unit} ${stars(o.tier)}+ · ${webDeadline(s,o)}`);
-          if (plan[o.id]) info.append(el('span','small web-stock',webStock(o,plan[o.id])));
-          if (o.packed) info.append(' · 📦 Spakirano');
-          row.append(icon(o.crop,'px-icon small-icon'), info, el('span','muted',formatMoney(o.pay)));
-          out.push(row);
-        }
       }
       return out;
     });

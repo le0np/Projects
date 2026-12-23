@@ -669,7 +669,13 @@ Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi
 
 U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom udomljenog psa. Od 19 h pas ondje spava. Obje kućice ulaze u postojeći limit od tri boda.
 
+## 23. 12. 2026. · #119 · Mobitel
+
+Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.
+
 ## Zadnja automatizirana provjera
+
+#119 · 240 testova, snimke docs/phone i oba Chromium rasporeda.
 
 #117 · 237 testova i snimka docs/kennel/evening.png.
 
@@ -793,6 +799,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#119 · Gotovo prati događaje tek od ove verzije.
+
 #117 · Dostava psa ima prednost pred odmorom.
 
 #116 · Bot drugu kupnju planira od 25. dana.
@@ -910,6 +918,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+#119 · PM pregled aplikacija i narudžbi.
+
 #117 · Provjeriti čitljivost dugih imena na maloj pločici.
 
 #116 · Provjeriti dojam cijene u prvom sprintu.
@@ -943,6 +953,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#119 · PM pregled aplikacija i narudžbi.
 
 #117 · Provjeriti čitljivost dugih imena na maloj pločici.
 
