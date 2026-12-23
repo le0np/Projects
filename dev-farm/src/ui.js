@@ -1663,7 +1663,7 @@ export function createUI(cb) {
       // selling back what is no longer needed: half the price, from the chest first
       out.push(el('p', 'small catalog-head', 'Otkup (prodaja viška)'));
       const extra = buybackList(s);
-      if (!extra.length) out.push(el('p', 'small muted', 'Nemaš ništa za otkup. Otkupljuju se dijelovi, gnojivo, malč i ukrasi iz škrinje i torbe, za pola cijene.'));
+      if (!extra.length) out.push(el('p', 'small muted', 'Nemaš ništa za otkup. Otkupljuju se dijelovi, gnojivo, malč, ukrasi i košnice iz škrinje i torbe, za pola cijene.'));
       for (const b of extra) {
         const row = el('div', 'catalog-row');
         row.append(icon(iconName(parseItem(b.id))), el('span', 'grow', `${itemName(b.id)} · imaš ${b.n} ${unitOf(b.id)}`),

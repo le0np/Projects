@@ -130,3 +130,16 @@ test('up to 10 hives; past 5 they share the meadow and each gives less honey',()
   const {state}=deserialize(serialize(Object.assign(createState(4),{hives:Array.from({length:12},(_,i)=>({x:2+i,y:20,honey:0,days:1}))})));
   assert.ok(state.hives.length<=10);
 });
+test('no more than 10 hives in all; the extra ones can be sold back',async()=>{
+  const sim=await import('../src/sim.js');
+  const s=createState(4);
+  s.money=100000; s.chest[0]={id:'wood',n:99};
+  for (let i=0;i<8;i++) s.hives.push({x:i,y:0,honey:0,days:0,acc:0});
+  s.bag[0]={id:'hive',n:2};
+  assert.equal(sim.canCraft(s,'hive'),'hivemax');
+  s.bag[0]={id:'hive',n:3}; // an older farm with too many keeps them
+  assert.ok(sim.sellBack(s,'hive').ok);
+  assert.equal(sim.hivesOwned(s),10);
+  assert.ok(sim.sellBack(s,'hive').ok);
+  assert.notEqual(sim.canCraft(s,'hive'),'hivemax');
+});

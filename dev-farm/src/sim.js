@@ -1279,11 +1279,15 @@ export const owns = (s, key) => {
 // how much one craft of a recipe gives (mulch: as much as the shredder makes)
 export const recipeAmount = (s, r) => (r.nLine ? levelValue(s, r.nLine) : r.n ?? 1);
 
+export const hivesOwned = (s) => s.hives.length + countWhere(s.bag, (id) => id === 'hive') + countWhere(s.chest, (id) => id === 'hive');
+
 export function canCraft(s, id) {
   const r = recipeById[id];
   if (!r) return 'unknown';
   if (r.once && owns(s, r.once)) return 'owned';
   if (r.requires && !owns(s, r.requires)) return 'requires';
+  // owner, 23. 12.: no more than 10 hives in all, placed ones and those in the bag or chest
+  if (r.gives === 'hive' && hivesOwned(s) >= HIVES.max) return 'hivemax';
   if (r.mats && !hasMats(s, r.mats)) return 'nomats';
   if (s.money < zl(adjusted(s, 'cost', r.price))) return 'coins';
   if (r.gives && spaceFor(s.bag, r.gives) < recipeAmount(s, r)) return 'bagfull';
@@ -2745,6 +2749,7 @@ export function buybackPrice(id) {
   if (!p) return null;
   if (p.kind === 'fertilizer') return Math.round((zl(shopItemById.fertilizer.price) / shopItemById.fertilizer.n) * BUYBACK);
   if (p.kind === 'deco') return Math.round((zl(DECOR[p.deco].price) / DECOR[p.deco].n) * BUYBACK);
+  if (id === 'hive') return Math.round(zl(recipeById.hive.price) * BUYBACK); // the extra hives: half the price back
   const it = shopItemById[p.kind];
   return it && it.id !== 'hen' ? Math.round((zl(it.price) / it.n) * BUYBACK) : null;
 }

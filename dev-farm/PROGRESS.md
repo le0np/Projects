@@ -701,6 +701,8 @@ Leon: paketi ne smiju ostati kod parkinga. Kad farmer krene u grad (na tržnicu 
 
 Leon: limit od 5 košnica je premalen, neka bude 10, ali med ne smije postati prelak izvor novca. Sada se može postaviti do 10 košnica, ali iznad 5 pčele dijele livadu: svaka košnica daje sqrt(5/n) meda (`hiveShare`, med se skuplja u `h.acc`). Mjereno u 30 dana s maticom: 5 košnica 150 kg (~1800 zl), 8 košnica 184 kg, 10 košnica 210 kg (~2520 zl, dakle +40 % meda za dvostruko više košnica i 30 drva više). Kartica košnice pokazuje postotak kad pčele dijele livadu.
 
+Limit od 10 vrijedi za sve košnice zajedno: postavljene, one u torbi i one u škrinji (`hivesOwned`). Kad ih ima 10, radni stol ne radi novu (`hivemax`). Stari save s viškom ništa ne gubi, a višak se može prodati u Otkupu (Dostava) za pola cijene, 5 zl po košnici.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.
