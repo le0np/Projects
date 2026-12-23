@@ -206,6 +206,14 @@ async function onNotifySetting(on) {
 // ------------------------------------------------------------------ routing events
 
 let lastAwayNote = -1e9;
+// The empty-stand warning leaves the pinned note as soon as anything is back on the stand.
+let standEmptyNote = false;
+function clearSolvedNotes() {
+  if (standEmptyNote && state.stand.some(Boolean)) {
+    ui.retract('standempty');
+    standEmptyNote = false;
+  }
+}
 // Routine news goes on the map, above the place it is about (the stand, the drone, the coop…);
 // the phone only gets what needs the player: a problem, a missed order, something to refill.
 const mapNote = (at, text, tone = 'info') => renderer.note(at, text, tone);
@@ -304,7 +312,8 @@ function report(events) {
         break;
       }
       case 'standempty':
-        ui.notify('🏪 Štand je prazan. Kupci nemaju što kupiti.', 'err');
+        ui.notify('🏪 Štand je prazan. Kupci nemaju što kupiti.', 'err', 'standempty');
+        standEmptyNote = true;
         browserNote('🏪 Štand je prazan', 'Kupci nemaju što kupiti.');
         break;
       case 'cast':
@@ -1406,6 +1415,7 @@ function frame(now) {
   ui.placeBubble(head.x, head.y, now);
   if (now - lastUi > 120) {
     lastUi = now;
+    clearSolvedNotes();
     refresh();
   }
   requestAnimationFrame(frame);

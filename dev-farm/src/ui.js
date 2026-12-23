@@ -1673,7 +1673,9 @@ export function createUI(cb) {
     });
   }
 
-  function notify(text, kind = '') {
+  // key: a notice about a state that can end (an empty stand); retract(key) takes it off the
+  // pinned note and the map once the problem is gone. The phone feed keeps it as history.
+  function notify(text, kind = '', key = '') {
     cb.onNotice?.();
     const atBottom = els.feed.scrollHeight - els.feed.scrollTop - els.feed.clientHeight < 24;
     const line = el('div', `note ${kind}`);
@@ -1682,17 +1684,23 @@ export function createUI(cb) {
     els.feed.append(line);
     const entry = el('div', '', text);
     entry.title = text;
+    if (key) entry.dataset.key = key;
     $('recent').append(entry);
     while ($('recent').childElementCount > 2) $('recent').firstElementChild.remove();
     while (els.feed.childElementCount > 120) els.feed.firstElementChild.remove();
     if (atBottom) els.feed.scrollTop = els.feed.scrollHeight;
     if (!ui.phoneOpen || ui.phoneTab !== 'feed') ui.unread++;
-    if (!ui.phoneOpen && kind === 'err') toast(text, kind);
+    if (!ui.phoneOpen && kind === 'err') toast(text, kind, key);
+  }
+
+  function retract(key) {
+    for (const n of [...$('recent').children, ...els.toasts.children]) if (n.dataset.key === key) n.remove();
   }
 
   // While the phone is closed, new messages pop up briefly in the corner of the map.
-  function toast(text, kind) {
+  function toast(text, kind, key = '') {
     const t = el('div', `toast paper ${kind}`, text);
+    if (key) t.dataset.key = key;
     coinify(t);
     els.toasts.append(t);
     // Older notices remain in the phone. Leave room for the HUD and tool notes.
@@ -1825,6 +1833,7 @@ export function createUI(cb) {
       els.zoomOut.disabled = !zoom.canOut;
     },
     notify,
+    retract,
     say,
     dismissPost,
     canPost: () => els.bubble.hidden && !bubbleQueue.length,
