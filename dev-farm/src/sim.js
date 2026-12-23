@@ -95,7 +95,7 @@ function baseState(seed, difficulty) {
     posterNotice: false,
     requests: [], // customers' orders at the stand
     // selling online: what is built on the laptop, and the orders (packed ones wait in the parcel box)
-    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false },
+    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, autoStand: false, standPaidDay: 0 },
     hives: [], // { x, y, honey, days }
     decor: [], // { x, y, kind }
     pet: null, // dogs also track lessons and the last training and fetch days
@@ -1504,11 +1504,15 @@ function morning(s, events) {
   s.pond.fish = rollPondLuck(s, levelValue(s, 'rodNet'));
   s.pond.caught = 0;
   if (s.market.van && s.market.worker) {
+    const cost = zl(adjusted(s, 'wage', MARKET.wage)) +
+      (parcelsReady(s) ? zl(adjusted(s, 'wage', MARKET.postWage)) : 0);
+    if (s.market.stall && !s.market.trips.van && s.money >= cost) restock(s, 'cargo', events);
     // the hired hand drives whatever is loaded to the market; an empty van stays home (no wage)
     // and takes the packed parcels to the post office on the way (or just them)
     if (countWhere(s.cargo, isSellable) || parcelsReady(s)) sendVan(s, events);
     else events.push({ type: 'vanidle' });
   }
+  restock(s, 'stand', events);
   const waiting = [];
   for (const o of s.orders) {
     if (o.item === 'hen') {
@@ -2103,8 +2107,34 @@ export function packOrder(s, id, events = []) {
 export function hirePacker(s, hire = true, events = []) {
   if (hire && !hasWebshop(s)) return fail(events, 'nowebshop');
   s.online.packer = hire;
+  if (!hire) s.online.autoStand = false;
   events.push({ type: hire ? 'packerhired' : 'packerfired' });
   return { ok: true };
+}
+
+function restock(s, target, events) {
+  const stand = target === 'stand';
+  if (stand && !(s.online.packer && s.online.autoStand)) return;
+  const wage = stand && s.online.standPaidDay !== s.day ? zl(adjusted(s, 'wage', ONLINE.packer.standWage)) : 0;
+  if (s.money < wage) return;
+  const { reserved } = onlinePlan(s);
+  const stock = s.chest.flatMap((it, i) => it && isSellable(it.id) && it.n > reserved[i]
+    ? [{ it, i, ...parseItem(it.id) }] : []).sort((a,b) => b.tier - a.tier);
+  let kg = 0, pcs = 0;
+  for (const { it, i, crop, tier } of stock) {
+    if (tier === 1 && stock[0].tier > 1) break;
+    const moved = addItem(s[target], it.id, it.n - reserved[i]);
+    if (goodById[crop].unit === 'kom') pcs += moved;
+    else kg += moved;
+    it.n -= moved;
+    if (!it.n) s.chest[i] = null;
+  }
+  if (!kg && !pcs) return;
+  if (wage) {
+    pay(s, wage);
+    s.online.standPaidDay = s.day;
+  }
+  events.push({ type:'staffload', target, kg, pcs, wage });
 }
 
 // Every morning she packs what she can from the chest; her wage is paid only if she packs something.
@@ -2786,6 +2816,7 @@ export function tick(s, dt, events = []) {
   const before = events.length;
   const prev = s.clock;
   s.clock += dt * GAME_MIN_PER_SEC;
+  if (prev < 720 && s.clock >= 720) restock(s, 'stand', events);
   if ((prev < STORY_JOB.slots[0] && s.clock >= STORY_JOB.slots[0]) ||
       (prev < STORY_JOB.slots[1] && s.clock >= STORY_JOB.slots[1])) deliverStory(s, events);
   if (prev < SHOP_OPEN && s.clock >= SHOP_OPEN) events.push({ type: 'shop', open: true });

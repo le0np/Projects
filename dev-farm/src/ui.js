@@ -1290,6 +1290,8 @@ export function createUI(cb) {
         const kata=button(s.online.packer?'Otpusti Katu':'Zaposli Katu',()=>cb.onHirePacker(!s.online.packer),
           {title:'Dnevnica '+formatMoney(money(ONLINE.packer.wage,'wage'))});
         packages.append(el('small','muted','Kata pakira iz škrinje. Na poštu ideš ti ili Joža.'),kata);
+        if (s.online.packer) packages.append(button('Kata puni štand: '+(s.online.autoStand?'DA':'NE')+
+          ' · '+formatMoney(money(ONLINE.packer.standWage,'wage')),cb.onAutoStand));
         const reason={noparcels:'Nema spakiranih paketa',intown:'Već u gradu',posttoolate:'Pošta se zatvara'}[pp];
         const n=parcelsReady(s);
         packages.append(primary(reason || 'Odnesi '+n+(n===1?' paket':' paketa')+' na poštu',cb.onGoPost,!!pp));
@@ -1315,6 +1317,7 @@ export function createUI(cb) {
         }
         if (!m.worker) van.append(primary('Zaposli Jožu',()=>cb.onHire(true)));
         else {
+          van.append(el('small','muted','Joža ujutro sam utovari robu iz škrinje.'));
           van.append(button('Otpusti',()=>cb.onHire(false)));
           const reason={nothingtosell:'Kombi je prazan',toolate:'Danas je prekasno',coins:'Nedostaje dnevnica',nostall:'Nema klupe',posttoolate:'Prekasno za poštu'}[vp];
           if (!tv) van.append(primary(reason || 'Pošalji sad · '+formatMoney(plan.wage),cb.onSendVan,!!vp));

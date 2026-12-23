@@ -370,7 +370,7 @@ export const ONLINE = {
   postClose: 17 * 60, // the post office in town takes parcels until 17 h
   // hired at the parcel box: every morning she packs the new orders from the chest (worst good-enough
   // produce first), so Joža can take them to the post at 6 h; paid only on days she packs something
-  packer: { name: 'Kata', wage: 15 }, // owner, 19. 11.: 6 zl was too little
+  packer: { name: 'Kata', wage: 15, standWage: 10 }, // owner, 19. 11.: 6 zl was too little
   who: ['Marina iz Zagreba', 'obitelj Kovač', 'bistro Zrno', 'Petra (Instagram)', 'g. Babić', 'vrtić Sunce', 'Luka iz Splita', 'Eko-kutija d.o.o.'],
 };
 

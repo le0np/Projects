@@ -2363,6 +2363,7 @@ test('pet: gets a name of the player\'s choosing, kept in the save', () => {
 
 test('packer: hired at the parcel box, packs the morning orders from the chest before Joža leaves', () => {
   const s = withVan();
+  s.market.stall = false; // isolate post-only wages from automatic market loading
   assert.equal(hirePacker(createState()).reason, 'nowebshop');
   assert.ok(hirePacker(s).ok);
   assert.ok(s.online.packer);

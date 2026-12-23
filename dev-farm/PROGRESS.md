@@ -657,7 +657,13 @@ Leon ne želi autobusno stajalište jer izgleda kao da će autobus nekad doći, 
 
 Po Leonovoj želji uklonjen je žuti okvir objekta pod mišem. Kartica i pokazivač ostaju. Provjera rasporeda koristi koordinate mape.
 
+## 23. 12. 2026. · #118 · Joža i Kata
+
+Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi uključi „Kata puni štand” za dopunu nakon kombija i u podne. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.
+
 ## Zadnja automatizirana provjera
+
+#118 · 237 testova, balance i oba rasporeda prošli.
 
 Parking · 235 testova, Chromium raspored na 1024 × 768 i 1400 × 860 prošao (kartica „Parking” na četiri razine zumiranja).
 
@@ -775,6 +781,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#118 · Standardni bot ne uključuje Katinu dopunu, pokriva je test podneva.
+
 #111 · Duga imena naručitelja i sadržaj narudžbe mogu se skratiti u retku. Cijeli tekst dostupan je prelaskom miša.
 
 #110 · Izbornik prije učitavanja prikazuje demo lik. Odabrani izgled vidi se na vlastitoj farmi.
@@ -886,6 +894,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+#118 · PM pregled redoslijeda i dnevnica.
+
 PM pregled #111.
 
 Prema PM komentaru na #100 pričekati Leonovo igranje prije daljnjih prijedloga.
@@ -913,6 +923,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#118 · PM pregled redoslijeda i dnevnica.
 
 #101 checkLayout prima otvoreni preglednik i URL servera iz postojećeg Playwright testa. PM je odgodio daljnju analizu isteka web narudžbi.
 

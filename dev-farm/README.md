@@ -237,3 +237,5 @@ Bot uspoređuje saldo istog seeda sa i bez dodatne potrošnje. Za iduću fazu č
 [Usporedba triju strategija](docs/balance/2026-12-16.md) prati saldo, udio neiskorištenog novca i prosječan dnevni prihod po fazi. Strategija `roadmap` ulaže u svih pet sprintova. Za Betu otvori 17 parcela, za Scale pošalji 8 paketa, a za zadnji sprint zaradi ukupno 6000 zl. Sajam se održava neovisno o ispunjenju tih ciljeva.
 
 [Prvi izvještaj](docs/balance/2026-12-15.md) sadrži dane dovršetka ciljeva, dnevna stanja i prihode i rashode po ciljanim fazama. Bot slijedi pravila igre za kretanje i rad, a odluke u izbornicima donosi odmah. Simulacija ne mjeri stvarno vrijeme razmišljanja igrača.
+
+**Joža i Kata.** Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi uključi „Kata puni štand” za dopunu nakon kombija i u podne. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.
