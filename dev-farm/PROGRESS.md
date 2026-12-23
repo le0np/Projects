@@ -651,7 +651,7 @@ Put u grad koristi isti panel i postojeće akcije. Stupci Tržnica, Paketi i Kom
 
 ## Privatni parking umjesto stajališta · 23. prosinca 2026.
 
-Leon ne želi autobusno stajalište jer izgleda kao da će autobus nekad doći, a nikad ne dolazi. Nadstrešnicu je zamijenio privatni parking farme: plavi znak P s pločicom OPG, dva graničnika za kotače i bijela crta parkirnog mjesta. Kartica pod mišem sada glasi „Parking · put u grad”, a u tekstovima, Priručniku i README-u „stajalište” je postalo „parking”. Mjesto i akcije su isti. U stupcu Kombi vrijednost (npr. teret) više se ne lijepi uz naziv retka (`gap` u `.town-line`).
+Leon ne želi autobusno stajalište jer izgleda kao da će autobus nekad doći, a nikad ne dolazi. Nadstrešnicu je zamijenio privatni parking farme: plavi znak P s pločicom OPG, bez ičega drugog (Leon je tražio da ostane samo tabla). Kartica pod mišem sada glasi „Parking · put u grad”, a u tekstovima, Priručniku i README-u „stajalište” je postalo „parking”. Mjesto i akcije su isti. U stupcu Kombi vrijednost (npr. teret) više se ne lijepi uz naziv retka (`gap` u `.town-line`).
 
 ## Zadnja automatizirana provjera
 

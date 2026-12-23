@@ -988,17 +988,10 @@ function carve(p, text, x0, y0, color) {
 }
 
 // The farm's own parking by the road (two tiles; the van parks on the other two): a blue "P"
-// sign with the farm's plate and wheel stops. The hover card says it is also the way to town.
+// sign with the farm's plate, nothing else. The hover card says it is also the way to town.
 export function townSign() {
   const p = new Pix(64,64);
   const ink = '#34271e';
-  // painted bay line and two wheel stops on the gravel
-  p.rect(60,30,3,32,'#e9e4d2');
-  for (const x of [8,30]) {
-    p.rect(x,55,18,5,ink);
-    p.rect(x+1,55,16,3,'#c7c0ad');
-    p.rect(x+1,55,16,1,'#ece7d8');
-  }
   // blue parking sign on a metal pole, with the farm's plate under it
   p.rect(48,20,3,38,'#34444b');
   p.rect(48,20,1,36,'#cedad2');
