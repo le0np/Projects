@@ -145,7 +145,7 @@ body { overflow:hidden; }
 #pause-screen small { margin-top:4px; font-size:14px }
 .paused :is(#bubble,#first-day,.job-menu,#seeds) { display:none }
 .paused .toolbar { opacity:.55 }
-.paused :is(#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#tracked-plan button) { opacity:.5; cursor:not-allowed }
+.paused :is(#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#phone-orders button,#tracked-plan button) { opacity:.5; cursor:not-allowed }
 
 #sprint-hint {
   position:absolute; top:135px; left:22px; width:min(300px,34vw); z-index:3;
@@ -208,8 +208,7 @@ body:has(#panel[data-place=market]:not([hidden])) #bubble { visibility:hidden; }
 #opening.ready::before { z-index:1; pointer-events:none }
 #opening code span { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; color:#add0bb }
 
-#hover-frame,#hover-card { position:absolute; pointer-events:none; z-index:12; box-sizing:border-box }
-#hover-frame { border:3px solid #ffdb65; box-shadow:0 0 0 2px #382315,inset 0 0 0 1px #382315 }
+#hover-card { position:absolute; pointer-events:none; z-index:12; box-sizing:border-box }
 #hover-card { z-index:13; width:268px; border:3px solid var(--ink); background:var(--sheet); color:var(--ink); box-shadow:3px 4px #28160766; font:500 14px/1.25 Terminal,monospace }
 #hover-card header,#hover-card footer { display:flex; gap:7px; align-items:center; padding:6px 9px }
 #hover-card header { justify-content:space-between; font-weight:bold; text-transform:uppercase; background:#59301b; color:#fff3cc }

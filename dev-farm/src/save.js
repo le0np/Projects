@@ -238,6 +238,7 @@ export function deserialize(raw) {
     }
   }
 
+  while (s.bag.length < UPGRADES.backpack.values[s.levels.backpack - 1]) s.bag.push(null);
   slots(d.bag, s.bag);
   slots(d.chest, s.chest);
   slots(d.stand, s.stand, isSellable);
@@ -264,6 +265,12 @@ export function deserialize(raw) {
   for (const k of ['weather', 'tomorrow']) if (d[k] === 'rain' || d[k] === 'sun') s[k] = d[k];
   // Never trim old commitments to the new, lower advertising limit.
   s.posterNotice = !s.upgrades.ads && (d.version < 22 || d.posterNotice === true);
+  if (Array.isArray(d.orderHistory)) {
+    s.orderHistory = d.orderHistory.slice(0, 4 * (REQUESTS.max + ONLINE.max))
+      .filter(o => o && goodById[o.crop] && [s.day, s.day-1].includes(o.day))
+      .map(o => ({ day:o.day, source:o.source==='web'?'web':'stand', delivered:o.delivered===true,
+        who:String(o.who ?? 'Kupac').slice(0,40), crop:o.crop, kg:int(o.kg,1,99,1), tier:int(o.tier,1,5,1) }));
+  }
   if (Array.isArray(d.requests)) {
     s.requests = d.requests.slice(0, REQUESTS.max).filter((r) => r && cropById[r.crop]).map((r) => ({
       id: int(r.id, 1, big, 1), who: typeof r.who === 'string' ? r.who.slice(0, 40) : 'kupac', crop: r.crop,
@@ -274,6 +281,8 @@ export function deserialize(raw) {
   if (d.online && typeof d.online === 'object') {
     for (const c of ONLINE.channels) s.online.channels[c.id] = d.online.channels?.[c.id] === true;
     s.online.packer = d.online.packer === true;
+    s.online.autoStand = s.online.packer && d.online.autoStand === true;
+    s.online.standPaidDay = int(d.online.standPaidDay, 0, s.day, 0);
     if (!s.online.channels.webshop) for (const c of ONLINE.channels) s.online.channels[c.id] = false;
     if (Array.isArray(d.online.orders)) {
       s.online.orders = d.online.orders.slice(0, ONLINE.max).filter((o) => o && goodById[o.crop]).map((o) => {

@@ -94,8 +94,9 @@ function baseState(seed, difficulty) {
     tomorrow: 'sun', // the forecast
     posterNotice: false,
     requests: [], // customers' orders at the stand
+    orderHistory: [],
     // selling online: what is built on the laptop, and the orders (packed ones wait in the parcel box)
-    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false },
+    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, autoStand: false, standPaidDay: 0 },
     hives: [], // { x, y, honey, days }
     decor: [], // { x, y, kind }
     pet: null, // dogs also track lessons and the last training and fetch days
@@ -447,6 +448,7 @@ export function command(s, x, y, mode = 'auto', events = [], itemId = null) {
     goals = around();
   } else if (obj) {
     task = { type: 'object', id: obj };
+    if (obj === 'stand' && mode === 'deliver') task.requestId = itemId;
     goals = OBJECTS[obj].access;
   } else if (isPlotTile(x, y)) {
     task = { type: 'plot', x, y };
@@ -602,6 +604,7 @@ function arrive(s, events) {
 
 function doTask(s, t, events) {
   if (t.type === 'plot') plotAction(s, t.x, t.y, events);
+  else if (t.type === 'object' && t.id === 'stand' && t.requestId) fulfillRequest(s, t.requestId, events);
   else if (t.type === 'object') objectAction(s, t.id, events);
   else if (t.type === 'chop') chopTree(s, t.x, t.y, events);
   else if (t.type === 'place') placeSprinkler(s, t.x, t.y, events);
@@ -1267,7 +1270,7 @@ export function costNeeds(s, cost) {
 // or anything made once.
 export const owns = (s, key) => {
   if (key === 'coop') return s.coop.built;
-  if (key === 'field') return true;
+  if (key === 'field' || key === 'bag') return true;
   if (recipeById[key] && !recipeById[key].once) return true;
   return Boolean(s.upgrades[key]);
 };
@@ -1330,6 +1333,7 @@ export function upgrade(s, line, events = []) {
   finishPlan(s, 'up-' + line);
   s.levels[line]++;
   if (line === 'can') s.water = canSize(s);
+  if (line === 'backpack') while (s.bag.length < levelValue(s, line)) s.bag.push(null);
   if (line === 'coldSize') while (s.chest.length < chestSize(s)) s.chest.push(null);
   events.push({ type: 'upgraded', line, level: s.levels[line], value: levelValue(s, line) });
   return { ok: true };
@@ -1504,11 +1508,15 @@ function morning(s, events) {
   s.pond.fish = rollPondLuck(s, levelValue(s, 'rodNet'));
   s.pond.caught = 0;
   if (s.market.van && s.market.worker) {
+    const cost = zl(adjusted(s, 'wage', MARKET.wage)) +
+      (parcelsReady(s) ? zl(adjusted(s, 'wage', MARKET.postWage)) : 0);
+    if (s.market.stall && !s.market.trips.van && s.money >= cost) restock(s, 'cargo', events);
     // the hired hand drives whatever is loaded to the market; an empty van stays home (no wage)
     // and takes the packed parcels to the post office on the way (or just them)
     if (countWhere(s.cargo, isSellable) || parcelsReady(s)) sendVan(s, events);
     else events.push({ type: 'vanidle' });
   }
+  restock(s, 'stand', events);
   const waiting = [];
   for (const o of s.orders) {
     if (o.item === 'hen') {
@@ -2058,13 +2066,20 @@ export function onlinePlan(s) {
 // before packing, the least it can pay (everything in the class asked for).
 export const orderPay = (o, s) => goodsPay(o.crop, o.items?.length ? o.items : [{ id: cropItem(o.crop, o.tier), n: o.kg }], ONLINE.markup, s);
 
+function rememberOrder(s, order, source, delivered) {
+  const { who, crop, kg, tier } = order;
+  s.orderHistory.unshift({ day:s.day, source, who, crop, kg, tier, delivered });
+}
+
 // Every morning: orders not posted in time are lost (a packed parcel goes back to the chest),
 // then every channel built may bring a new order.
 function onlineOrders(s, events) {
+  s.orderHistory = s.orderHistory.filter(o => o.day >= s.day - 1);
   const missed = s.online.orders.filter((o) => o.due < s.day);
   s.online.orders = s.online.orders.filter((o) => o.due >= s.day);
   for (const o of missed) {
     for (const it of o.items ?? []) addItem(s.chest, it.id, it.n);
+    rememberOrder(s, o, 'web', false);
     events.push({ type: 'onlinemissed', ...o });
   }
   if (!hasWebshop(s)) return;
@@ -2103,8 +2118,34 @@ export function packOrder(s, id, events = []) {
 export function hirePacker(s, hire = true, events = []) {
   if (hire && !hasWebshop(s)) return fail(events, 'nowebshop');
   s.online.packer = hire;
+  if (!hire) s.online.autoStand = false;
   events.push({ type: hire ? 'packerhired' : 'packerfired' });
   return { ok: true };
+}
+
+function restock(s, target, events) {
+  const stand = target === 'stand';
+  if (stand && !(s.online.packer && s.online.autoStand)) return;
+  const wage = stand && s.online.standPaidDay !== s.day ? zl(adjusted(s, 'wage', ONLINE.packer.standWage)) : 0;
+  if (s.money < wage) return;
+  const { reserved } = onlinePlan(s);
+  const stock = s.chest.flatMap((it, i) => it && isSellable(it.id) && it.n > reserved[i]
+    ? [{ it, i, ...parseItem(it.id) }] : []).sort((a,b) => b.tier - a.tier);
+  let kg = 0, pcs = 0;
+  for (const { it, i, crop, tier } of stock) {
+    if (tier === 1 && stock[0].tier > 1) break;
+    const moved = addItem(s[target], it.id, it.n - reserved[i]);
+    if (goodById[crop].unit === 'kom') pcs += moved;
+    else kg += moved;
+    it.n -= moved;
+    if (!it.n) s.chest[i] = null;
+  }
+  if (!kg && !pcs) return;
+  if (wage) {
+    pay(s, wage);
+    s.online.standPaidDay = s.day;
+  }
+  events.push({ type:'staffload', target, kg, pcs, wage });
 }
 
 // Every morning she packs what she can from the chest; her wage is paid only if she packs something.
@@ -2138,6 +2179,7 @@ function postParcels(s, events, who = 'farmer') {
   const sent = s.online.orders.filter(brought);
   if (!sent.length || s.clock >= ONLINE.postClose) return;
   s.online.orders = s.online.orders.filter((o) => !brought(o));
+  for (const o of sent) rememberOrder(s, o, 'web', true);
   s.roadmap.posted += sent.length;
   const money = sent.reduce((a, o) => a + o.pay, 0);
   addMoney(s, money, events, 'online');
@@ -2497,6 +2539,7 @@ export const requestLimit = s => s.upgrades.ads ? Math.min(s.levels.ads, REQUEST
 function customerRequests(s, events) {
   const missed = s.requests.filter((r) => r.due < s.day);
   s.requests = s.requests.filter((r) => r.due >= s.day);
+  for (const r of missed) rememberOrder(s, r, 'stand', false);
   for (const r of missed) events.push({ type: 'requestmissed', ...r });
   if (s.requests.length >= requestLimit(s) || rand(s) >= REQUESTS.chance) return;
   const crops = CROPS.filter((c) => isUnlocked(s, c.id));
@@ -2540,6 +2583,7 @@ export function fulfillRequest(s, id, events = []) {
   const items = orderPick(s, r);
   for (const it of items) takeWhere(s.bag, (x) => x === it.id, it.n);
   s.requests.splice(k, 1);
+  rememberOrder(s, r, 'stand', true);
   const pay = requestPay(r, items, s);
   addMoney(s, pay, events, 'requests');
   events.push({ type: 'requestdone', ...r, pay });
@@ -2786,6 +2830,7 @@ export function tick(s, dt, events = []) {
   const before = events.length;
   const prev = s.clock;
   s.clock += dt * GAME_MIN_PER_SEC;
+  if (prev < 720 && s.clock >= 720) restock(s, 'stand', events);
   if ((prev < STORY_JOB.slots[0] && s.clock >= STORY_JOB.slots[0]) ||
       (prev < STORY_JOB.slots[1] && s.clock >= STORY_JOB.slots[1])) deliverStory(s, events);
   if (prev < SHOP_OPEN && s.clock >= SHOP_OPEN) events.push({ type: 'shop', open: true });
@@ -2932,7 +2977,7 @@ export function roadmapValues(s) {
     posted: r.posted, rep: m.rep, field: u.field2, cold: u.coldroom, hive: s.hives.some(h => h.honey),
     van: m.van && m.worker, best: r.best, fruit: r.box.filter(x => cropById[x]).length,
     food: r.box.includes('egg') || r.box.includes('honey'), income: s.totalEarned / zl(1),
-    appearance: Math.min(FAIR.appearance, houseLevel(s) + s.decor.length),
+    appearance: Math.min(FAIR.appearance, houseLevel(s) + s.decor.length + Number(!!s.upgrades.dogHouse) + Number(!!s.upgrades.catHouse)),
     attend: s.day >= r.fairDay,
   };
 }

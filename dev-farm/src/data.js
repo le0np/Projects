@@ -138,7 +138,7 @@ export const QUARRY = { stone: 2, energy: 5, daily: 12 };
 export const HOUSE_EXTRAS = [
   ['blueRoof', 'Plavi krov', 280], ['sageWall', 'Zelena fasada', 240],
   ['windowBox', 'Sanduci za cvijeće', 140], ['vane', 'Vjetrokaz', 180],
-  ['catHouse', 'Mačja kućica', 220], ['nameSign', 'Natpis s imenom', 160],
+  ['catHouse', 'Mačja kućica', 220], ['dogHouse', 'Pseća kućica', 220], ['nameSign', 'Natpis s imenom', 160],
 ].map(([id, name, price]) => ({ id, name, price, n: 1, unit: 'kom', cosmetic: true }));
 export const SHOP_ITEMS = [
   ...HOUSE_EXTRAS,
@@ -370,7 +370,7 @@ export const ONLINE = {
   postClose: 17 * 60, // the post office in town takes parcels until 17 h
   // hired at the parcel box: every morning she packs the new orders from the chest (worst good-enough
   // produce first), so Joža can take them to the post at 6 h; paid only on days she packs something
-  packer: { name: 'Kata', wage: 15 }, // owner, 19. 11.: 6 zl was too little
+  packer: { name: 'Kata', wage: 15, standWage: 10 }, // owner, 19. 11.: 6 zl was too little
   who: ['Marina iz Zagreba', 'obitelj Kovač', 'bistro Zrno', 'Petra (Instagram)', 'g. Babić', 'vrtić Sunce', 'Luka iz Splita', 'Eko-kutija d.o.o.'],
 };
 
@@ -520,6 +520,10 @@ export const UPGRADES = {
     of: 'hive', name: 'Roj', values: [0, 5],
     text: (v) => (v ? `pčele oprašuju parcele do ${v} polja od košnice (+${POLLEN_BONUS} boda kvalitete)` : 'mali roj: pčele ne stižu do polja'),
     steps: [{ price: 80 }],
+  },
+  backpack: {
+    of: 'bag', name: 'Ruksak', values: [BAG_SIZE, 12, 16], text: v => v + ' mjesta u torbi',
+    steps: [{ price: 60, wood: 4 }, { price: 160, iron: 2, plastic: 2 }],
   },
   coldSize: {
     of: 'coldroom', name: 'Police', values: [CHEST_SIZE, 36, 48], text: (v) => `${v} mjesta u hladnjači`,

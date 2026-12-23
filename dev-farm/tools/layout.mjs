@@ -51,13 +51,17 @@ export async function checkLayout(browser, url) {
           return [canvas.left+a.x,canvas.top+a.y];
         },zoom);
         await page.mouse.move(...point);
-        await page.waitForFunction(z=>{
+        await page.waitForFunction(()=> {
           const card=document.querySelector('#hover-card');
-          const frame=document.querySelector('#hover-frame').getBoundingClientRect();
-          return !card.hidden && card.textContent.includes('Parking') && frame.width===64*z;
-        },zoom);
-        assert.ok(await page.evaluate(()=>{
-          const [map,card,frame]=['#world','#hover-card','#hover-frame'].map(q=>document.querySelector(q).getBoundingClientRect());
+          return !card.hidden && card.textContent.includes('Parking');
+        });
+        assert.equal(await page.locator('#hover-frame').count(),0);
+        assert.ok(await page.evaluate(async ()=>{
+          const {LOT}=await import('/src/world.js');
+          const [map,card]=['#world','#hover-card'].map(q=>document.querySelector(q).getBoundingClientRect());
+          const a=devFarm.renderer.worldToCanvas(LOT.x*32,LOT.y*32);
+          const b=devFarm.renderer.worldToCanvas(LOT.x*32+64,LOT.y*32+64);
+          const frame={left:map.left+a.x,right:map.left+b.x,top:map.top+a.y,bottom:map.top+b.y};
           return [card,frame].every(r=>r.left>=map.left && r.right<=map.right && r.top>=map.top && r.bottom<=map.bottom) &&
             (card.bottom<=frame.top || card.top>=frame.bottom || card.left>=frame.right || card.right<=frame.left) &&
             getComputedStyle(document.querySelector('#world')).cursor==='pointer';
@@ -77,7 +81,8 @@ export async function checkLayout(browser, url) {
         s.online.orders=Array.from({length:5},(_,i)=>({
           id:100+i,who:'Obitelj iz Zagreba '+i,crop:'carrot',tier:3,kg:6,due:s.day,items:[],packed:false,pay:850
         }));
-        s.bag=Array.from(s.bag,(_,i)=>({id:'crop:carrot:'+(i%5+1),n:10}));
+        s.levels.backpack=3;
+        s.bag=Array.from({length:16},(_,i)=>({id:'crop:carrot:'+(i%5+1),n:10}));
         devFarm.redraw();
       });
       await page.click('#settings-btn');
@@ -89,14 +94,28 @@ export async function checkLayout(browser, url) {
       await page.click('#road-dialog button:last-child');
       await page.evaluate(()=>{ document.querySelector('#settings').hidden=true; });
       await page.click('#phone-btn');
+      assert.equal(await page.locator('.phone-tabs button:visible').count(),8);
+      assert.ok(await page.evaluate(()=>['#phone','.overlays','#phone-home'].every(q=>{
+        const n=document.querySelector(q);
+        return n.scrollHeight<=n.clientHeight+1 && n.scrollWidth<=n.clientWidth+1;
+      })),width+' phone home without scroll');
+      await page.click('[data-tab=orders]');
+      assert.equal(await page.locator('.phone-order').count(),5);
+      assert.ok(await page.locator('#phone-orders').evaluate(n=>n.scrollWidth<=n.clientWidth+1 && n.scrollHeight>n.clientHeight));
+      await page.locator('.phone-order').last().scrollIntoViewIfNeeded();
+      await page.keyboard.press('Escape');
       await page.click('[data-tab=gigs]');
       await panel('#phone','.phone-title','#phone-close');
       await page.click('#phone-close');
       await page.evaluate(()=>{devFarm.ui.panel='house';devFarm.redraw();});
       await panel('#home','#home header strong','#home-close');
+      await page.click('#home-toggle');
+      await visible('#home-bag #bag .slot:last-child');
       await page.click('#home-close');
       await page.evaluate(()=>{devFarm.ui.panel='workbench';devFarm.redraw();});
       await panel('#desk','#desk-title','#desk-close');
+      await page.click('#desk-toggle');
+      await visible('#desk-bag #bag .slot:last-child');
       await page.click('#desk-close');
       for (const place of ['market','chest','stand','coop','bag']) {
         await page.evaluate(k => {
@@ -119,6 +138,8 @@ export async function checkLayout(browser, url) {
             }) && get('#panel').getBoundingClientRect().bottom<=get('#bag-card').getBoundingClientRect().top;
           }),width+' town columns and bag');
         } else if (place!=='bag') await panel('#panel','#panel > .panel-head h2','#panel button:visible');
+        assert.equal(await page.locator('#bag .slot').count(),16);
+        assert.ok(await page.locator('#bag-card').evaluate(n=>n.scrollHeight<=n.clientHeight+1 && n.scrollWidth<=n.clientWidth+1),place+' full bag '+width);
         await panel('#bag-card','#bag-card .card-title','#bag-card button:visible');
       }
       await page.evaluate(() => {

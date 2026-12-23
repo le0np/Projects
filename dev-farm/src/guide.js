@@ -9,7 +9,7 @@ import {
   ENERGY_COST, TIER_PRICE, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, FERTILIZER_PRICE,
   TIER_NAMES, FERT_BONUS, FERT_DOSES, COMPOST_KG, BOUGHT_FERT_TIER,
   RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, SCARECROW, PETS, DOG, BUYBACK, REPUTATION, PESTS, CHOP, QUARRY,
-  HOSE_PER_SPRINKLER, ROT_DAY, SHOP_OPEN, SHOP_CLOSE, SLEEP_FROM, BAG_SIZE, CHEST_SIZE,
+  HOSE_PER_SPRINKLER, ROT_DAY, SHOP_OPEN, SHOP_CLOSE, SLEEP_FROM, CHEST_SIZE,
   STAND_SIZE, CUSTOMER_KG, AD_NAMES, ONLINE, POLLEN_BONUS, GIG_ENERGY_PER_HOUR, MAX_ENERGY, FISH, FISHING, GAME_MIN_PER_SEC,
   WORK_SECONDS, WALK_SPEED,
 } from './data.js';
@@ -31,6 +31,7 @@ const up = (line) => UPGRADES[line].values; // what an upgrade line gives, level
 const upText = (line) => up(line).map((v, k) => UPGRADES[line].text(v, k + 1)).join(' → ');
 // whose card an upgrade line is on at the workbench
 const OWNER = {
+  bag: 'Torba',
   drone: 'harvest-drone', replant: 'replant.py', bigCan: 'Velika kanta', pump: 'Navodnjavanje', rod: 'Pecaljka', mulch: 'Malč',
   hive: 'Košnica', coldroom: 'Hladnjača', coop: 'Kokošinjac', well: 'Bunar', field: 'Polje', ads: 'Reklame i plakati',
 };
@@ -56,7 +57,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     { id: 'story', icon: '💬', title: 'Poruke i Markova ponuda', body: [
       'U Poruke na mobitelu stižu do dvije poruke dnevno, u 8 i 16 h. Stare poruke možeš ponovno pročitati. Nakon sajma ostani na farmi još nekoliko dana za epilog.',
       `Nakon trećeg sprinta Marko nudi dvije smjene za laptopom. Svaka traje ${STORY_JOB.hours} h i troši ${energy(STORY_JOB.energy)} ⚡. Isplata od ${STORY_JOB.pay / 100} zl stiže nakon druge smjene. Ako odbiješ, vraćaš do ${STORY_JOB.rest} ⚡.`,
-      'Drugu smjenu pokreni u Porukama od sljedećeg dana. Ako te nešto prekine usred smjene, nastavi u Poslovima.',
+      'Drugu smjenu pokreni u Porukama od sljedećeg dana. Ako te nešto prekine usred smjene, nastavi u UpWerku.',
     ] },
     { id: 'audio', icon: '🎵', title: 'Zvuk i glazba', body: [
       'Zvuk počinje nakon prvog klika ili pritiska tipke. U Postavkama odvojeno namjesti glazbu, efekte i ambijent. Postavke ostaju u ovom pregledniku.',
@@ -76,14 +77,14 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Odaberi predmet u sobi ili karticu ispod nje. Moka kuha kavu, a krevet od 18 h nudi spavanje i spremanje. Pomazi ljubimca za energiju jednom dnevno. Klik ili Esc preskače prizor.',
       'Na laptopu nastavi posao ili izradi web shop i ostale kanale prodaje. Esc ili klik izvan laptopa vraća te u sobu. Za obnovu otvori plavi plan na zidu.',
       'Na radnom stolu skiciraj sljedeću razinu. S čekićem, kamenom i čavlima u torbi otvori kuću i odaberi Obnovi kuću. Plaćaš kad posao završi. Obnova ostaje dostupna i nakon sajma.',
-      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
+      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju i pseću kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Pas od 19 h leži pred svojom kućicom. Svaka kućica vrijedi jedan bod za izgled, i bez ljubimca.',
     ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
       "Roadmap prije sajma prikazuje procjenu za svih šest kategorija. Na sajmu vidiš konačne bodove i granicu svake kategorije. Sprintovi se ne boduju.",
       "Nakon tri dana bez završenog koraka aktivnog sprinta stiže najviše jedan savjet dnevno. Gumb vodi do mjesta ili uputa. Kasnije skriva savjet do sutra. Tijekom pauze nema savjeta.",
       "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
       `Za zadnji sprint ciljaj ukupnu zaradu od ${FAIR.income} zl. Kupnja opreme smanjuje saldo, ali sva dosadašnja zarada i dalje vrijedi za cilj.`,
-      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Kozmetika kuće ne daje bodove. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
+      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Od dodataka kući boduju se samo kućice za ljubimce. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
     ] },
     {
       id: 'fertilizer', icon: '🧪', title: 'Gnojivo',
@@ -291,30 +292,32 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'webshop', icon: '🌐', title: 'Web shop i online narudžbe',
       body: [
-        "Poslovi i kutija za pakete prikazuju rok, škrinju i očekivanu berbu do roka uz svakodnevno zalijevanje. Prednost ima bliži rok, zatim viša tražena klasa. Torba se računa zasebno pri pakiranju. 📦 označava traženo sjeme i zalihe u škrinji. Ručno premještanje ostaje dostupno.",
+        "Narudžbe i kutija za pakete prikazuju rok, škrinju i očekivanu berbu do roka uz svakodnevno zalijevanje. Prednost ima bliži rok, zatim viša tražena klasa. Torba se računa zasebno pri pakiranju. 📦 označava traženo sjeme i zalihe u škrinji. Ručno premještanje ostaje dostupno.",
         'Prodaja preko interneta radi se na laptopu u kući (klik na kuću). Farmer sve radi sam, kao honorarac bez plaće: troši vrijeme i energiju, a zauzvrat stižu online narudžbe.',
         { list: ONLINE.channels.map((c, k) => `${c.name} (${c.hours} h, ${energy(c.hours * GIG_ENERGY_PER_HOUR)} ⚡): ${c.desc}${k ? '' : '. Prvi korak, ostalo traži web shop'}; donosi novu narudžbu otprilike ${Math.round(c.chance * 100)} % jutara.`) },
         `Narudžbe stižu ujutro (najviše ${ONLINE.max} otvorenih) i plaćaju ono što je u paketu po cijeni na štandu, plus ${Math.round(ONLINE.markup * 100)} %. Bolja klasa od tražene plaća se po svojoj cijeni. Traže plodove iz kataloga, a kad imaš kokoši ili košnice, i jaja ili med.`,
         `Pakiranje: na parkingu je kutija za pakete. Otvori je, i uz plodove u torbi klikni „Spakiraj“ (${energy(ONLINE.packEnergy)} ⚡). Uzima se najslabija dovoljno dobra klasa. Spakirani paketi stoje kraj parkinga.`,
         `Slanje: „Odnesi pakete na poštu“ (pješice ${MARKET.walk / 60} h u jednom smjeru, pošta radi do ${hour(ONLINE.postClose)}). Pakete farmer odnese i kad ide na tržnicu s torbom. Plaća se kad su paketi predani na pošti.`,
         `S kombijem i vozačem: ${MARKET.worker} u 6 h uzme sve spakirane pakete iz kutije i prvo ih preda na pošti, pa ide na tržnicu (ionako stigne prije otvaranja). To košta ${wage(MARKET.postWage)} povrh dnevnice. Ako u kombiju nema robe, vozi samo pakete na poštu, za ${wage(MARKET.postWage)}. Kupac plaća samo online cijenu.`,
+        'Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi uključi „Kata puni štand” za dopunu nakon kombija i u podne. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.',
         `Pakericu ${ONLINE.packer.name} zaposliš kod kutije za pakete: svako jutro u 6 h spakira nove narudžbe iz škrinje (najslabiju dovoljno dobru robu), pa ih ${MARKET.worker} odmah odveze. Dnevnica ${wage(ONLINE.packer.wage)}, samo na dane kad nešto spakira. Roba za nju mora biti u škrinji (hladnjača čuva klasu).`,
         `Rok: narudžba se mora poslati do svog dana (${ONLINE.days[0]}–${ONLINE.days[1]} dana). Inače kupac odustane, a spakirani paket se vrati u škrinju.`,
-        'Popis online narudžbi je i na mobitelu (Poslovi).',
+        'Popis online narudžbi je i na mobitelu (Narudžbe).',
       ],
     },
     {
       id: 'requests', icon: '📝', title: 'Narudžbe kupaca',
       body: [
+        'Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.',
         `Kad izradiš Reklame i plakate na radnom stolu, kupac te može ujutro nazvati s narudžbom, npr. „${REQUESTS.kg[1]} kg mrkve ★★★ ili bolje do petka“. Plakat omogućuje jednu otvorenu narudžbu, letci dvije, a novine, radio i jumbo plakat do ${REQUESTS.max}.`,
         `Narudžba se predaje na štandu (gumb „Predaj iz torbe“), a kupac plaća predanu robu po cijeni na štandu, plus ${Math.round(REQUESTS.bonus * 100)} %. Bolja klasa od tražene također vrijedi i plaća se po svojoj cijeni; prvo se daje najslabija dovoljno dobra.`,
-        'Popis narudžbi je i na mobitelu (Poslovi). Ako se ne preda do roka, kupac odustane.',
+        'Popis narudžbi je i na mobitelu (Narudžbe). Ako se ne preda do roka, kupac odustane.',
       ],
     },
     {
       id: 'gigs', icon: '💼', title: 'Honorarci',
       body: [
-        `Mobitel → Poslovi: svako jutro stigne nekoliko ponuda. Prihvaćeni posao farmer radi kod kuće za laptopom (${Math.min(...GIGS.map((g) => g.hours))}–${Math.max(...GIGS.map((g) => g.hours))} h, ${energy(GIG_ENERGY_PER_HOUR)} ⚡ po satu) i odmah je plaćen (${zl(Math.min(...GIGS.map((g) => g.pay[0])))}–${zl(Math.max(...GIGS.map((g) => g.pay[1])))}).`,
+        `Mobitel → UpWerk: svako jutro stigne nekoliko ponuda. Prihvaćeni posao farmer radi kod kuće za laptopom (${Math.min(...GIGS.map((g) => g.hours))}–${Math.max(...GIGS.map((g) => g.hours))} h, ${energy(GIG_ENERGY_PER_HOUR)} ⚡ po satu) i odmah je plaćen (${zl(Math.min(...GIGS.map((g) => g.pay[0])))}–${zl(Math.max(...GIGS.map((g) => g.pay[1])))}).`,
         'Kad se dosađuje, farmer skrola. Prvi oblačić stiže nakon 10 sekundi skrolanja, ostali svakih 25–40 sekundi. Na UpWerku može pronaći još jedan posao dnevno. Skrolanje možeš isključiti u postavkama.',
         'Ako ga pozoveš van, napredak ostaje. Posao se nastavlja iz kuće ili s mobitela.',
       ],
@@ -359,7 +362,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'storage', icon: '🎒', title: 'Torba, škrinja i dostava',
       body: [
-        `Torba ima ${BAG_SIZE} mjesta, škrinja kod kuće ${CHEST_SIZE}. Torba i mobitel su ikone desno na mapi (tipke T i M).`,
+        `Ruksak na radnom stolu (Nadogradnje) daje ${up('backpack').join(' → ')} mjesta u torbi, škrinja kod kuće ${CHEST_SIZE}. Torba i mobitel su ikone desno na mapi (tipke T i M).`,
         'Tipke u priručniku su zadane. Redoslijed alata na traci i sve tipke mijenjaju se u postavkama (⚙ → Alatna traka i tipke): ◀ ▶ pomiču alat, klik na tipku pa nova tipka je promijeni (ako je ta tipka već zauzeta, dvije se zamijene), „Vrati zadano“ vraća sve.',
         'Gumb „Sortiraj“ iznad torbe, škrinje, štanda i kombija spoji hrpe iste stvari i složi sve po količini (najviše prvo), bez praznih mjesta između. Predmet povuci mišem kamo hoćeš: na prazno mjesto, na isti predmet (spoje se) ili na drugi (zamijene mjesta); povučen iz torbe u škrinju (ili obrnuto) ide točno na mjesto gdje ga pustiš. Klik i „po 1 / po 5 / sve“ i dalje rade.',
         'Sve naručeno stiže sutra ujutro: sjeme u vrećicu, kokoši u kokošinjac, ostalo u škrinju. Svaki artikl ima cijenu i brojač − broj +: + naruči još jedan paket, − ga otkaže uz povrat novca (do jutra). Traka na vrhu Dostave pokazuje koliko stiže i koliko je plaćeno.',

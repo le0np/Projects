@@ -34,7 +34,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
   const fishing = strategy === 'ribič', decorate = strategy === 'uređivač';
   const average = ['lagano','teško'].includes(strategy);
   const roadmap = strategy === 'roadmap' || web || auto || average;
-  const audit = { failures:{}, events:{}, flat:[], idle:[], poor:[], wages:0, van:0, vanSales:0, materials:[], drone:0, blocked:[], tools:{} };
+  const audit = { backpackDays:[], failures:{}, events:{}, flat:[], idle:[], poor:[], wages:0, van:0, vanSales:0, materials:[], drone:0, blocked:[], tools:{} };
   // Paired control run supplies both the comparison and next phase's actual costs.
   const control = optional && !roadmap && !guided ? play(strategy, seed, days, difficulty, false) : null;
   const market = roadmap || strategy === 'tržnica';
@@ -70,7 +70,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
         if (e.type === 'fail' && e.reason === 'coins' && audit.blocked.at(-1) !== day) audit.blocked.push(day);
         if (e.type === 'harvest' && e.by === 'drone') audit.drone++;
         if (e.who === 'van' && ['marketsale','posted'].includes(e.type)) audit.vanSales += e.money;
-        if (e.type === 'packerdone') { row.dnevnice += e.wage; audit.wages += e.wage; }
+        if (e.type === 'packerdone' || e.type === 'staffload') { row.dnevnice += e.wage; audit.wages += e.wage; }
         if (e.type === 'onlineorder' && sim.isUnlocked(s,e.crop) && sim.cropDays(s,e.crop) <= e.due-s.day) audit.sowable = (audit.sowable ?? 0) + 1;
         if (e.type === 'fetched') fetched += e.n;
         if (e.type === 'posted' && s.roadmap.posted >= parcels) postedDay ??= day;
@@ -129,7 +129,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
     const diversified = web || (roadmap && stage >= 2 && (!average || day >= 20));
     const expand = roadmap && stage >= 3;
     const mix = ['potato','cabbage','tomato'];
-    // Stow supplies before harvest to free the eight slots for different crops.
+    // Stow supplies before harvest to free bag space for different crops.
     if (roadmap && s.bag.some(i => i && !sim.isSellable(i.id)) && visit(11,8))
       transfer('bag','chest',id => !sim.isSellable(id));
     if (roadmap && visit(11,8)) {
@@ -235,6 +235,9 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       }
       s.tool = 'hand';
     }
+    if (auto && (s.levels.backpack === 1 || (day >= 25 && s.levels.backpack === 2)) &&
+        !sim.upgradeProblem(s,'backpack') && visit(3,8) && action('nadogradnje',sim.upgrade,'backpack'))
+      audit.backpackDays.push(day);
     if (!s.coop.built && count('wood') >= BUILDINGS.coop.wood) visit(COOP_AREA.x,COOP_AREA.y);
     if (buildWell && s.coop.built && (!u.well || count('pump'))) visit(15,6);
     if (market && u.pump) {
@@ -304,6 +307,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
       if (expand && !s.roadmap.tasks.food && !stock('jar')) order('jar');
     }
     if (livestock && !stock('jar')) order('jar');
+    if (auto && s.levels.backpack === 1 && stock('wood') < 4) order('wood');
     if (!u.axe) order('axe');
     if (!u.hammer) order('hammer');
     if (!s.coop.built && !stock('nails')) order('nails','zgrade');

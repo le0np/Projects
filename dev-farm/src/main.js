@@ -67,8 +67,13 @@ const ui = createUI({
   },
   onNotice: () => sound.play('notice'),
   onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
+  onAutoStand() { act(() => { state.online.autoStand = !state.online.autoStand; }); },
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
+  onDeliver(id) {
+    ui.closeAll();
+    act(ev => command(state, STAND.x, STAND.y, 'deliver', ev, id));
+  },
   onPlaceItem, onRemoveMode, onFulfill, onSellBack, onAdopt, onNotifySetting, onBuildOnline, onPack, onGoPost,
   onClosePanel: closePanel,
   onChange: refresh,
@@ -434,6 +439,9 @@ function report(events) {
         break;
       case 'packerfired':
         mapNote('lot', `📦 ${ONLINE.packer.name} više ne pakira`);
+        break;
+      case 'staffload':
+        ui.notify((e.target === 'cargo' ? 'Joža je utovario ' : 'Kata je stavila na štand ') + soldText(e.kg, e.pcs), 'ok');
         break;
       case 'packerdone':
         mapNote('lot', `📦 ${ONLINE.packer.name} je spakirala ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} · −${formatMoney(e.wage)}`, 'ok');
@@ -1188,7 +1196,7 @@ document.getElementById('pause-desk').onclick = () => {
 
 // The remote bench and the inventory are for inspection only. Keep tabs,
 // filters and item selection usable without issuing commands to the farmer.
-const pauseActions = '#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#tracked-plan button';
+const pauseActions = '#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#phone-orders button,#tracked-plan button';
 document.addEventListener('click', e => {
   if (isPaused(state) && e.target.closest(pauseActions)) {
     e.preventDefault();
@@ -1202,6 +1210,13 @@ window.addEventListener('keydown', (e) => {
       (!e.target.matches?.('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable]'))) {
     if (!e.repeat) toggleMute();
     e.preventDefault();
+    return;
+  }
+  if (ui.state.phoneOpen && ui.state.phoneTab !== 'home' && !document.querySelector('dialog[open]') &&
+      (e.key === 'Escape' || (e.key === 'Backspace' && !e.target.matches?.('input,textarea')))) {
+    e.preventDefault();
+    ui.state.phoneTab = 'home';
+    refresh();
     return;
   }
   if (isPaused(state) && e.key === 'Escape' && !document.querySelector('dialog[open]')) {
@@ -1336,7 +1351,7 @@ function phonePose(now, elapsed) {
   if (scrolling && !result.scrolling) ui.dismissPost();
   scrolling = Boolean(result.scrolling);
   if (result.post) ui.say(result.post, 'idle-post');
-  if (result.offer) ui.notify("📱 Na UpWerku · " + result.offer.title.split(" · ").at(-1) + " · Mobitel → Poslovi", "ok");
+  if (result.offer) ui.notify("📱 Na UpWerku · " + result.offer.title.split(" · ").at(-1) + " · Mobitel → UpWerk", "ok");
   if (scrolling) return 'scroll';
   const f = state.farmer;
   if (now < pocketUntil && !f.busy && !f.path.length && !f.job && !f.task) return 'pocket';

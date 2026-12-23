@@ -653,7 +653,35 @@ Put u grad koristi isti panel i postojeće akcije. Stupci Tržnica, Paketi i Kom
 
 Leon ne želi autobusno stajalište jer izgleda kao da će autobus nekad doći, a nikad ne dolazi. Nadstrešnicu je zamijenio privatni parking farme: plavi znak P s pločicom OPG, bez ičega drugog (Leon je tražio da ostane samo tabla). Kartica pod mišem sada glasi „Parking · put u grad”, a u tekstovima, Priručniku i README-u „stajalište” je postalo „parking”. Mjesto i akcije su isti. U stupcu Kombi vrijednost (npr. teret) više se ne lijepi uz naziv retka (`gap` u `.town-line`).
 
+## 23. prosinca 2026. · Kartica bez okvira
+
+Po Leonovoj želji uklonjen je žuti okvir objekta pod mišem. Kartica i pokazivač ostaju. Provjera rasporeda koristi koordinate mape.
+
+## 23. 12. 2026. · #116 · Ruksak
+
+Radni stol → Nadogradnje → Ruksak proširuje torbu s 8 na 12 pa 16 mjesta bez premještanja sadržaja.
+
+## 23. 12. 2026. · #118 · Joža i Kata
+
+Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi uključi „Kata puni štand” za dopunu nakon kombija i u podne. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.
+
+## 23. 12. 2026. · #117 · Pseća kućica
+
+U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom udomljenog psa. Od 19 h pas ondje spava. Obje kućice ulaze u postojeći limit od tri boda.
+
+## 23. 12. 2026. · #119 · Mobitel
+
+Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.
+
 ## Zadnja automatizirana provjera
+
+#119 · 240 testova, snimke docs/phone i oba Chromium rasporeda.
+
+#117 · 237 testova i snimka docs/kennel/evening.png.
+
+#116 · 236 testova, balance i oba rasporeda prošli.
+
+#118 · 237 testova, balance i oba rasporeda prošli.
 
 Parking · 235 testova, Chromium raspored na 1024 × 768 i 1400 × 860 prošao (kartica „Parking” na četiri razine zumiranja).
 
@@ -771,6 +799,14 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#119 · Gotovo prati događaje tek od ove verzije.
+
+#117 · Dostava psa ima prednost pred odmorom.
+
+#116 · Bot drugu kupnju planira od 25. dana.
+
+#118 · Standardni bot ne uključuje Katinu dopunu, pokriva je test podneva.
+
 #111 · Duga imena naručitelja i sadržaj narudžbe mogu se skratiti u retku. Cijeli tekst dostupan je prelaskom miša.
 
 #110 · Izbornik prije učitavanja prikazuje demo lik. Odabrani izgled vidi se na vlastitoj farmi.
@@ -882,6 +918,14 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+#119 · PM pregled aplikacija i narudžbi.
+
+#117 · Provjeriti čitljivost dugih imena na maloj pločici.
+
+#116 · Provjeriti dojam cijene u prvom sprintu.
+
+#118 · PM pregled redoslijeda i dnevnica.
+
 PM pregled #111.
 
 Prema PM komentaru na #100 pričekati Leonovo igranje prije daljnjih prijedloga.
@@ -909,6 +953,14 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#119 · PM pregled aplikacija i narudžbi.
+
+#117 · Provjeriti čitljivost dugih imena na maloj pločici.
+
+#116 · Provjeriti dojam cijene u prvom sprintu.
+
+#118 · PM pregled redoslijeda i dnevnica.
 
 #101 checkLayout prima otvoreni preglednik i URL servera iz postojećeg Playwright testa. PM je odgodio daljnju analizu isteka web narudžbi.
 

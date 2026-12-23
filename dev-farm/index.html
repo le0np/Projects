@@ -26,7 +26,7 @@
         </div>
       </div>
       <canvas id="world" aria-label="Farma. Klikni gdje farmer treba otići."></canvas>
-      <div id="hover-frame" hidden></div><aside id="hover-card" hidden></aside>
+      <aside id="hover-card" hidden></aside>
       <section id="pause-screen" hidden aria-labelledby="pause-title">
         <div class="paper">
           <h2 id="pause-title">Pauza</h2>
@@ -107,19 +107,16 @@
         </section>
         <section id="phone" class="phone" aria-label="Mobitel" hidden>
           <div class="phone-top">
+            <button type="button" class="phone-close" id="phone-back" aria-label="Natrag" hidden>◀</button>
             <span id="phone-time">06:00</span>
             <span class="phone-title">📱 Mobitel</span>
             <button id="phone-close" type="button" class="phone-close" title="Zatvori (M)">✕</button>
           </div>
-          <div class="phone-tabs" role="tablist">
-            <button type="button" data-tab="feed" role="tab" aria-label="Obavijesti" title="Obavijesti"><span class="tab-label">🔔</span><span id="phone-badge" class="badge" hidden></span></button>
-            <button type="button" data-tab="story" role="tab" aria-label="Poruke" title="Poruke">💬<span id="story-badge" class="badge" hidden></span></button>
-            <button type="button" data-tab="shop" role="tab" aria-label="Dostava" title="Dostava"><span class="tab-label">📦</span></button>
-            <button type="button" data-tab="road" role="tab" aria-label="Roadmap" title="Roadmap">🗺️</button>
-            <button type="button" data-tab="gigs" role="tab" aria-label="Poslovi" title="Poslovi"><span class="tab-label">💼</span><span id="gig-badge" class="badge" hidden></span></button>
-            <button type="button" data-tab="ledgers" role="tab" aria-label="Obračuni" title="Obračuni">📊</button>
-            <button type="button" data-tab="guide" role="tab" aria-label="Priručnik" title="Priručnik: kako se što radi"><span class="tab-label">📖</span></button>
+          <div id="phone-home">
+            <section id="today"></section>
+            <div class="phone-tabs"></div>
           </div>
+          <div id="phone-orders" class="phone-shop" hidden></div>
           <div id="phone-feed" class="phone-feed" role="log" aria-live="polite"></div>
           <div id="phone-ledgers" class="phone-shop" hidden></div>
           <div id="phone-story" class="phone-shop" hidden></div>
