@@ -677,6 +677,10 @@ Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i
 
 Leon: kad Kata puni štand, prvo trebaju doći narudžbe kupaca. Kata sada pri punjenju štanda (6 i 12 h) prvo iz škrinje preda narudžbe kupaca koje može ispuniti (plaćanje kao kad ih farmer preda), a za neispunjene ostavlja robu u škrinji. Ni Joža ni štand tu robu ne diraju (`staffRequests`, `requestReserve`). Kata se može zaposliti i bez web shopa (samo za štand), a pri zapošljavanju je punjenje štanda odmah uključeno i štand se odmah napuni (`setAutoStand`). Sljedeći korak (#126): Kata kao lik koji stoji kod štanda i puni ga čim se isprazni jedno mjesto.
 
+## Plaće Kate i Jože · 23. prosinca 2026.
+
+Leon je tražio balans plaća. Bot (6 seedova, profili automatizator i web) pokazuje da Joža na tržnici donese oko 100 zl po vožnji, a stara dnevnica od 30 zl i 10 zl za poštu bila je oko 40 % toga. Kata je za pakiranje dobivala 15 zl, a web narudžba vrijedi 8–9 zl uz dodatak od samo +30 % (oko 2 zl), pa se pakiranje gotovo nikad nije isplatilo. Nove plaće: Joža **25 zl** i **5 zl** za poštu, Kata **8 zl** za pakiranje (iznad 6 zl, koje je vlasnik ranije ocijenio premalim) i **5 zl** za štand. S novim plaćama troškovi radnika u botu padaju s ~1000 na ~650 zl do sajma. Bot i dalje sve radi sam i bez umora, pa mu radnici donose manje nego igraču koji igra pasivno.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.

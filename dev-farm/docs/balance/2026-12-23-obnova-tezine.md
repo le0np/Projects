@@ -32,9 +32,9 @@ Isti seed bez i s ulaganjem. Bot čuva 1,5 puta trošak sljedeće faze kontrolne
 | tržnica 7 | 1564.24 | 6095.97 | 4642.73 | 2 | 40 | Brončana |
 | tržnica 42 | 1562.38 | 6094.11 | 4642.73 | 0 | 40 | Brončana |
 | tržnica 101 | 1564.97 | 6096.70 | 4642.73 | 3 | 40 | Brončana |
-| roadmap 7 | 2047.74 | 9343.09 | 7566.35 | 38 | 100 | Zlatna |
-| roadmap 42 | 2137.88 | 9311.83 | 7444.95 | 39 | 100 | Zlatna |
-| roadmap 101 | 1958.97 | 9141.72 | 7453.75 | 39 | 100 | Zlatna |
+| roadmap 7 | 2263.53 | 9356.78 | 7364.25 | 38 | 100 | Zlatna |
+| roadmap 42 | 2309.88 | 9311.83 | 7272.95 | 39 | 100 | Zlatna |
+| roadmap 101 | 2230.83 | 9258.88 | 7299.05 | 36 | 100 | Zlatna |
 
 ## Tempo i raspoloživi novac
 
@@ -89,19 +89,19 @@ Odstupanje je broj dana od planiranog kraja sprinta. Novac je saldo na kraju cil
 | tržnica 101 | 47–60 | — | — | 1564.97 | 25.2 % | — | — | 116.75 |
 | roadmap 7 | 1–6 | 5 | -1 | 54.01 | 16.1 % | 732.63 | 0.07 | 44.25 |
 | roadmap 7 | 7–16 | 13 | -3 | 237.04 | 18.9 % | 1221.00 | 0.19 | 87.57 |
-| roadmap 7 | 17–30 | 31 | 1 | 934.99 | 29.5 % | 3806.92 | 0.25 | 137.07 |
-| roadmap 7 | 31–46 | 39 | -7 | 478.19 | 7.3 % | 1523.30 | 0.31 | 199.38 |
-| roadmap 7 | 47–60 | 60 | 0 | 2047.74 | 21.3 % | — | — | 237.91 |
+| roadmap 7 | 17–30 | 31 | 1 | 934.99 | 29.5 % | 3726.92 | 0.25 | 137.07 |
+| roadmap 7 | 31–46 | 39 | -7 | 586.11 | 8.9 % | 1401.20 | 0.42 | 201.13 |
+| roadmap 7 | 47–60 | 60 | 0 | 2263.53 | 23.5 % | — | — | 236.82 |
 | roadmap 42 | 1–6 | 5 | -1 | 53.99 | 16.0 % | 732.63 | 0.07 | 44.25 |
 | roadmap 42 | 7–16 | 13 | -3 | 225.06 | 18.1 % | 1562.00 | 0.14 | 86.37 |
-| roadmap 42 | 17–30 | 25 | -5 | 647.43 | 20.1 % | 3472.52 | 0.19 | 137.46 |
-| roadmap 42 | 31–46 | 39 | -7 | 599.07 | 9.0 % | 1395.30 | 0.43 | 207.76 |
-| roadmap 42 | 47–60 | 60 | 0 | 2137.88 | 22.3 % | — | — | 225.70 |
+| roadmap 42 | 17–30 | 25 | -5 | 647.43 | 20.1 % | 3396.52 | 0.19 | 137.46 |
+| roadmap 42 | 31–46 | 39 | -7 | 675.07 | 10.2 % | 1299.30 | 0.52 | 207.76 |
+| roadmap 42 | 47–60 | 60 | 0 | 2309.88 | 24.1 % | — | — | 225.70 |
 | roadmap 101 | 1–6 | 5 | -1 | 54.01 | 16.1 % | 732.63 | 0.07 | 44.25 |
 | roadmap 101 | 7–16 | 13 | -3 | 224.59 | 18.1 % | 1562.00 | 0.14 | 86.32 |
-| roadmap 101 | 17–30 | 24 | -6 | 645.78 | 20.0 % | 3475.32 | 0.19 | 137.37 |
-| roadmap 101 | 31–46 | 39 | -7 | 568.93 | 8.6 % | 1401.30 | 0.41 | 206.15 |
-| roadmap 101 | 47–60 | 60 | 0 | 1958.97 | 20.8 % | — | — | 214.72 |
+| roadmap 101 | 17–30 | 24 | -6 | 645.78 | 20.0 % | 3383.32 | 0.19 | 137.37 |
+| roadmap 101 | 31–46 | 39 | -7 | 651.98 | 9.9 % | 1338.60 | 0.49 | 205.59 |
+| roadmap 101 | 47–60 | 60 | 0 | 2230.83 | 23.4 % | — | — | 224.42 |
 
 ### Omjer zarade i potrošnje
 
@@ -118,9 +118,9 @@ Svaka ćelija prikazuje prihod bez nagrada podijeljen troškovima faze. Crtica o
 | tržnica 7 | 0.94 | 2.01 | 0.88 | 0.94 | 14.28 |
 | tržnica 42 | 0.94 | 2.01 | 0.88 | 0.94 | 14.27 |
 | tržnica 101 | 0.94 | 2.01 | 0.88 | 0.94 | 14.29 |
-| roadmap 7 | 0.94 | 1.20 | 1.57 | 0.84 | 2.03 |
-| roadmap 42 | 0.94 | 1.18 | 1.23 | 0.96 | 2.10 |
-| roadmap 101 | 0.94 | 1.18 | 1.23 | 0.95 | 1.99 |
+| roadmap 7 | 0.94 | 1.20 | 1.57 | 0.86 | 2.20 |
+| roadmap 42 | 0.94 | 1.18 | 1.23 | 0.98 | 2.26 |
+| roadmap 101 | 0.94 | 1.18 | 1.23 | 0.97 | 2.18 |
 
 ## Dan dovršetka
 
@@ -153,7 +153,7 @@ Svaka ćelija prikazuje prihod bez nagrada podijeljen troškovima faze. Crtica o
 | **v1.0 Sajam** | — | — | — | — | — | — | — | — | — | 60 | 60 | 60 |
 | Izloži različite plodove ★★★★★ | — | — | — | — | — | — | — | — | — | 17 | 17 | 17 |
 | Izloži 3 kg meda ili 12 jaja | — | — | — | — | — | — | — | — | — | 38 | 32 | 31 |
-| Ukupna zarada (zl) | — | — | — | — | — | — | 59 | 59 | 59 | 45 | 45 | 45 |
+| Ukupna zarada (zl) | — | — | — | — | — | — | 59 | 59 | 59 | 46 | 45 | 45 |
 | Posjeti sajam | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 | 60 |
 
 ## Ekonomija po ciljanim fazama
@@ -380,25 +380,25 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 
 | Stavka | 1–6 | 7–16 | 17–30 | 31–46 | 47–60 |
 | --- | --- | --- | --- | --- | --- |
-| + štand | 41.36 | 0.00 | 27.05 | 121.95 | 691.97 |
-| + tržnica | 223.15 | 870.66 | 1729.89 | 2825.32 | 2179.63 |
-| + web | 0.00 | 0.00 | 155.01 | 235.35 | 216.85 |
+| + štand | 41.36 | 0.00 | 27.05 | 213.55 | 752.26 |
+| + tržnica | 223.15 | 870.66 | 1729.89 | 2774.51 | 2082.67 |
+| + web | 0.00 | 0.00 | 155.01 | 222.48 | 237.14 |
 | + honorarci | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| + jaja | 1.00 | 5.00 | 7.00 | 7.50 | 4.40 |
+| + jaja | 1.00 | 5.00 | 7.00 | 7.50 | 6.55 |
 | + med | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + riba | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + nagrade | 21.00 | 40.00 | 0.00 | 160.00 | 0.00 |
-| − sjeme | 6.60 | 22.60 | 27.00 | 52.00 | 49.30 |
+| − sjeme | 6.60 | 22.60 | 27.00 | 52.00 | 49.20 |
 | − izumi | 20.00 | 206.00 | 1170.00 | 2085.00 | 12.00 |
 | − zgrade | 172.50 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − parcele | 18.90 | 124.53 | 0.00 | 102.92 | 0.00 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 376.00 | 576.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 296.00 | 448.00 |
 | − nadogradnje | 0.00 | 319.50 | 0.00 | 1125.00 | 810.00 |
-| − gnojivo | 30.00 | 60.00 | 24.00 | 66.00 | 72.00 |
+| − gnojivo | 30.00 | 60.00 | 24.00 | 66.00 | 78.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 22.50 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 4.01 | 183.03 | 697.95 | -456.80 | 1569.55 |
+| Promjena salda | 4.01 | 183.03 | 697.95 | -348.88 | 1677.42 |
 
 ### roadmap 42
 
@@ -416,37 +416,37 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | − izumi | 20.00 | 206.00 | 1511.00 | 1744.00 | 12.00 |
 | − zgrade | 172.50 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − parcele | 18.90 | 124.53 | 0.00 | 102.92 | 0.00 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 376.00 | 448.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 300.00 | 352.00 |
 | − nadogradnje | 0.00 | 319.50 | 0.00 | 1125.00 | 810.00 |
 | − gnojivo | 30.00 | 60.00 | 24.00 | 72.00 | 72.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 22.50 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 3.99 | 171.07 | 422.37 | -48.36 | 1538.81 |
+| Promjena salda | 3.99 | 171.07 | 422.37 | 27.64 | 1634.81 |
 
 ### roadmap 101
 
 | Stavka | 1–6 | 7–16 | 17–30 | 31–46 | 47–60 |
 | --- | --- | --- | --- | --- | --- |
-| + štand | 41.36 | 0.00 | 79.93 | 0.00 | 843.58 |
-| + tržnica | 223.15 | 858.21 | 1641.34 | 2962.14 | 1865.72 |
-| + web | 0.00 | 0.00 | 194.92 | 328.33 | 79.59 |
+| + štand | 41.36 | 0.00 | 79.93 | 21.46 | 699.32 |
+| + tržnica | 223.15 | 858.21 | 1641.34 | 2972.50 | 2096.04 |
+| + web | 0.00 | 0.00 | 194.92 | 287.56 | 119.10 |
 | + honorarci | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| + jaja | 1.00 | 5.00 | 7.00 | 8.00 | 2.45 |
+| + jaja | 1.00 | 5.00 | 7.00 | 8.00 | 2.99 |
 | + med | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + riba | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + nagrade | 21.00 | 40.00 | 60.00 | 100.00 | 0.00 |
-| − sjeme | 6.60 | 22.60 | 27.00 | 51.40 | 49.30 |
+| − sjeme | 6.60 | 22.60 | 27.00 | 51.40 | 48.60 |
 | − izumi | 20.00 | 206.00 | 1511.00 | 1744.00 | 12.00 |
 | − zgrade | 172.50 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − parcele | 18.90 | 124.53 | 0.00 | 102.92 | 0.00 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 392.00 | 448.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 300.00 | 392.00 |
 | − nadogradnje | 0.00 | 319.50 | 0.00 | 1125.00 | 810.00 |
-| − gnojivo | 30.00 | 60.00 | 24.00 | 60.00 | 78.00 |
+| − gnojivo | 30.00 | 60.00 | 24.00 | 60.00 | 72.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 22.50 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 4.01 | 170.58 | 421.19 | -76.85 | 1390.04 |
+| Promjena salda | 4.01 | 170.58 | 421.19 | 6.20 | 1578.85 |
 
 ## Dnevnik
 
@@ -1077,28 +1077,28 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 36 | 797.16 | 4019.14 | 31 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 37 | 1053.95 | 4299.02 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 38 | 1215.26 | 4486.77 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 39 | 176.46 | 4739.17 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 40 | 224.22 | 4875.57 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 41 | 135.95 | 5170.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 42 | 237.47 | 5337.52 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 43 | 499.15 | 5658.40 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 44 | 132.40 | 5814.75 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 45 | 335.82 | 6075.37 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 46 | 478.19 | 6250.24 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 47 | 708.17 | 6547.42 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 48 | 845.61 | 6749.96 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 49 | 205.80 | 6985.35 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 50 | 343.33 | 7163.38 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 51 | 520.45 | 7405.70 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 52 | 695.49 | 7623.84 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 53 | 873.24 | 7842.79 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 54 | 1035.47 | 8045.52 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 55 | 1215.19 | 8273.14 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 1413.08 | 8534.83 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 1641.43 | 8829.08 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 1814.07 | 9044.12 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 2047.74 | 9343.09 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 2047.74 | 9343.09 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 39 | 162.92 | 4739.17 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 40 | 240.22 | 4875.57 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 41 | 142.11 | 5149.66 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 42 | 279.22 | 5339.27 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 43 | 114.81 | 5678.06 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 44 | 196.36 | 5810.71 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 45 | 298.11 | 5941.66 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 46 | 586.11 | 6278.16 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 47 | 774.97 | 6522.22 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 48 | 931.74 | 6712.09 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 49 | 317.98 | 6967.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 50 | 422.26 | 7112.31 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 51 | 689.95 | 7433.20 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 52 | 833.70 | 7610.05 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 53 | 937.34 | 7748.29 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 54 | 1134.96 | 7979.01 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 1404.60 | 8305.85 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 1678.31 | 8634.66 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 1796.71 | 8782.26 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 2030.68 | 9068.73 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 2263.53 | 9356.78 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 2263.53 | 9356.78 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ### roadmap 42
 
@@ -1142,28 +1142,28 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 36 | 881.86 | 4110.44 | 31 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 37 | 1037.84 | 4289.51 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 38 | 1306.21 | 4578.32 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 39 | 200.10 | 4794.95 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 40 | 326.11 | 4985.46 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 41 | 177.04 | 5218.59 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 42 | 398.89 | 5497.54 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 43 | 491.15 | 5655.00 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 44 | 322.41 | 5979.36 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 45 | 418.90 | 6140.45 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 46 | 599.07 | 6377.72 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 47 | 734.32 | 6556.87 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 48 | 161.29 | 6858.24 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 49 | 244.17 | 6988.42 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 50 | 377.85 | 7163.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 51 | 563.95 | 7391.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 52 | 787.23 | 7647.58 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 53 | 923.28 | 7827.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 54 | 1186.38 | 8146.43 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 55 | 1361.01 | 8358.96 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 1574.52 | 8606.87 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 1674.42 | 8748.67 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 1872.25 | 8978.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 2137.88 | 9311.83 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 2137.88 | 9311.83 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 39 | 208.10 | 4794.95 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 40 | 346.11 | 4985.46 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 41 | 205.04 | 5218.59 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 42 | 434.89 | 5497.54 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 43 | 539.15 | 5655.00 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 44 | 378.41 | 5979.36 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 45 | 486.90 | 6140.45 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 46 | 675.07 | 6377.72 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 47 | 818.32 | 6556.87 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 48 | 257.29 | 6858.24 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 49 | 348.17 | 6988.42 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 50 | 489.85 | 7163.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 51 | 683.95 | 7391.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 52 | 911.23 | 7647.58 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 53 | 1055.28 | 7827.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 54 | 1326.38 | 8146.43 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 1505.01 | 8358.96 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 1722.52 | 8606.87 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 1830.42 | 8748.67 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 2032.25 | 8978.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 2309.88 | 9311.83 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 2309.88 | 9311.83 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ### roadmap 101
 
@@ -1207,28 +1207,28 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 36 | 875.31 | 4084.11 | 30 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 37 | 1036.12 | 4266.70 | 31 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 38 | 1284.13 | 4539.70 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 39 | 149.36 | 4701.53 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 40 | 376.71 | 4985.92 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 41 | 147.03 | 5145.84 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 42 | 359.96 | 5435.41 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 43 | 456.05 | 5596.70 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 44 | 280.75 | 5937.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 45 | 340.01 | 6062.36 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 46 | 568.93 | 6350.38 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 47 | 688.87 | 6505.52 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 48 | 124.23 | 6813.98 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 49 | 226.74 | 6979.09 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 50 | 432.42 | 7243.87 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 51 | 540.23 | 7393.58 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 52 | 696.97 | 7582.12 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 53 | 925.22 | 7846.27 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 54 | 1093.48 | 8055.73 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 55 | 1245.62 | 8244.37 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 1462.66 | 8528.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 1686.04 | 8793.09 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 1838.73 | 8980.98 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 1958.97 | 9141.72 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 1958.97 | 9141.72 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 39 | 153.36 | 4701.53 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 40 | 388.71 | 4985.92 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 41 | 153.49 | 5145.84 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 42 | 395.96 | 5435.41 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 43 | 500.93 | 5593.58 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 44 | 329.06 | 5926.81 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 45 | 437.09 | 6083.44 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 46 | 651.98 | 6341.43 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 47 | 816.40 | 6537.05 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 48 | 215.15 | 6804.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 49 | 318.59 | 6964.94 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 50 | 515.16 | 7214.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 51 | 617.55 | 7350.20 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 52 | 824.98 | 7588.13 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 53 | 1058.41 | 7854.76 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 54 | 1208.44 | 8037.89 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 1372.72 | 8236.77 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 1681.65 | 8598.80 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 1844.25 | 8794.60 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 2084.76 | 9080.21 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 2230.83 | 9258.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 2230.83 | 9258.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ## Dev Farm · Srednje · 60 dana
 
@@ -1264,9 +1264,9 @@ Isti seed bez i s ulaganjem. Bot čuva 1,5 puta trošak sljedeće faze kontrolne
 | tržnica 7 | 610.25 | 5427.44 | 4908.19 | 1 | 38 | Brončana |
 | tržnica 42 | 652.26 | 5464.05 | 4902.79 | 0 | 38 | Brončana |
 | tržnica 101 | 610.54 | 5427.73 | 4908.19 | 2 | 38 | Brončana |
-| roadmap 7 | 509.65 | 7350.61 | 7091.96 | 31 | 100 | Zlatna |
-| roadmap 42 | 586.12 | 7339.88 | 7004.76 | 33 | 100 | Zlatna |
-| roadmap 101 | 516.26 | 7368.02 | 7102.76 | 31 | 100 | Zlatna |
+| roadmap 7 | 652.02 | 7287.98 | 6886.96 | 29 | 100 | Zlatna |
+| roadmap 42 | 731.12 | 7339.88 | 6859.76 | 33 | 100 | Zlatna |
+| roadmap 101 | 573.73 | 7201.99 | 6879.26 | 33 | 100 | Zlatna |
 
 ## Tempo i raspoloživi novac
 
@@ -1321,19 +1321,19 @@ Odstupanje je broj dana od planiranog kraja sprinta. Novac je saldo na kraju cil
 | tržnica 101 | 47–60 | — | — | 610.54 | 11.1 % | — | — | 104.30 |
 | roadmap 7 | 1–6 | 5 | -1 | 96.05 | 35.3 % | 693.49 | 0.14 | 36.79 |
 | roadmap 7 | 7–16 | 13 | -3 | 228.00 | 20.8 % | 1933.40 | 0.12 | 78.54 |
-| roadmap 7 | 17–30 | 27 | -3 | 75.13 | 2.6 % | 2138.27 | 0.04 | 122.89 |
-| roadmap 7 | 31–46 | 46 | 0 | 345.75 | 6.5 % | 2151.10 | 0.16 | 144.31 |
-| roadmap 7 | 47–60 | 60 | 0 | 509.65 | 6.7 % | — | — | 178.08 |
+| roadmap 7 | 17–30 | 27 | -3 | 75.13 | 2.6 % | 2128.27 | 0.04 | 122.89 |
+| roadmap 7 | 31–46 | 46 | 0 | 355.75 | 6.7 % | 1956.10 | 0.18 | 144.31 |
+| roadmap 7 | 47–60 | 60 | 0 | 652.02 | 8.6 % | — | — | 173.26 |
 | roadmap 42 | 1–6 | 5 | -1 | 97.73 | 38.3 % | 704.99 | 0.14 | 34.05 |
 | roadmap 42 | 7–16 | 14 | -2 | 188.80 | 18.0 % | 1569.40 | 0.12 | 75.61 |
 | roadmap 42 | 17–30 | 28 | -2 | 346.66 | 12.5 % | 1374.37 | 0.25 | 119.09 |
-| roadmap 42 | 31–46 | 47 | 1 | 1323.60 | 25.8 % | 3198.40 | 0.41 | 146.96 |
-| roadmap 42 | 47–60 | 60 | 0 | 586.12 | 7.7 % | — | — | 181.61 |
+| roadmap 42 | 31–46 | 47 | 1 | 1323.60 | 25.8 % | 3053.40 | 0.43 | 146.96 |
+| roadmap 42 | 47–60 | 60 | 0 | 731.12 | 9.6 % | — | — | 181.61 |
 | roadmap 101 | 1–6 | 5 | -1 | 96.07 | 35.3 % | 693.49 | 0.14 | 36.80 |
 | roadmap 101 | 7–16 | 13 | -3 | 228.39 | 20.8 % | 1576.00 | 0.14 | 78.58 |
-| roadmap 101 | 17–30 | 27 | -3 | 402.90 | 14.1 % | 2500.47 | 0.16 | 120.75 |
-| roadmap 101 | 31–46 | 46 | 0 | 325.07 | 6.2 % | 2157.10 | 0.15 | 145.16 |
-| roadmap 101 | 47–60 | 60 | 0 | 516.26 | 6.8 % | — | — | 180.64 |
+| roadmap 101 | 17–30 | 27 | -3 | 402.90 | 14.1 % | 2490.47 | 0.16 | 120.75 |
+| roadmap 101 | 31–46 | 46 | 0 | 335.07 | 6.4 % | 1943.60 | 0.17 | 145.16 |
+| roadmap 101 | 47–60 | 60 | 0 | 573.73 | 7.7 % | — | — | 167.87 |
 
 ### Omjer zarade i potrošnje
 
@@ -1350,9 +1350,9 @@ Svaka ćelija prikazuje prihod bez nagrada podijeljen troškovima faze. Crtica o
 | tržnica 7 | 1.26 | 1.33 | 0.94 | 1.35 | 0.96 |
 | tržnica 42 | 1.30 | 1.40 | 0.94 | 1.36 | 0.96 |
 | tržnica 101 | 1.26 | 1.33 | 0.94 | 1.35 | 0.96 |
-| roadmap 7 | 1.26 | 1.13 | 0.89 | 1.08 | 1.08 |
-| roadmap 42 | 1.30 | 1.07 | 1.06 | 1.71 | 0.74 |
-| roadmap 101 | 1.26 | 1.13 | 1.07 | 0.93 | 1.09 |
+| roadmap 7 | 1.26 | 1.13 | 0.89 | 1.08 | 1.15 |
+| roadmap 42 | 1.30 | 1.07 | 1.06 | 1.71 | 0.77 |
+| roadmap 101 | 1.26 | 1.13 | 1.07 | 0.93 | 1.12 |
 
 ## Dan dovršetka
 
@@ -1612,11 +1612,11 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 
 | Stavka | 1–6 | 7–16 | 17–30 | 31–46 | 47–60 |
 | --- | --- | --- | --- | --- | --- |
-| + štand | 36.92 | 6.14 | 63.00 | 111.86 | 171.74 |
-| + tržnica | 182.95 | 774.90 | 1462.95 | 2062.53 | 1997.95 |
-| + web | 0.00 | 0.00 | 188.42 | 127.50 | 140.07 |
+| + štand | 36.92 | 6.14 | 63.00 | 111.86 | 204.06 |
+| + tržnica | 182.95 | 774.90 | 1462.95 | 2062.53 | 1958.47 |
+| + web | 0.00 | 0.00 | 188.42 | 127.50 | 84.64 |
 | + honorarci | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| + jaja | 0.88 | 4.40 | 6.16 | 7.00 | 5.24 |
+| + jaja | 0.88 | 4.40 | 6.16 | 7.00 | 5.20 |
 | + med | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + riba | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + nagrade | 21.00 | 40.00 | 60.00 | 100.00 | 0.00 |
@@ -1624,13 +1624,13 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | − izumi | 20.00 | 200.00 | 1683.00 | 1906.00 | 28.00 |
 | − zgrade | 40.00 | 150.00 | 0.00 | 0.00 | 0.00 |
 | − parcele | 33.10 | 126.29 | 0.00 | 114.37 | 0.00 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 40.00 | 770.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 30.00 | 575.00 |
 | − nadogradnje | 15.00 | 140.00 | 200.00 | 0.00 | 1250.00 |
 | − gnojivo | 24.00 | 54.00 | 24.00 | 36.00 | 54.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 25.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 66.05 | 131.95 | -152.87 | 270.62 | 163.90 |
+| Promjena salda | 66.05 | 131.95 | -152.87 | 280.62 | 296.27 |
 
 ### roadmap 42
 
@@ -1648,37 +1648,37 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | − izumi | 20.00 | 200.00 | 1319.00 | 1164.00 | 1134.00 |
 | − zgrade | 40.00 | 150.00 | 0.00 | 0.00 | 0.00 |
 | − parcele | 21.00 | 138.39 | 0.00 | 114.37 | 0.00 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 710.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 565.00 |
 | − nadogradnje | 15.00 | 140.00 | 200.00 | 0.00 | 1250.00 |
 | − gnojivo | 18.00 | 54.00 | 24.00 | 54.00 | 54.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 25.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 67.73 | 91.07 | 157.86 | 976.94 | -737.48 |
+| Promjena salda | 67.73 | 91.07 | 157.86 | 976.94 | -592.48 |
 
 ### roadmap 101
 
 | Stavka | 1–6 | 7–16 | 17–30 | 31–46 | 47–60 |
 | --- | --- | --- | --- | --- | --- |
-| + štand | 36.92 | 0.00 | 5.04 | 75.08 | 93.87 |
-| + tržnica | 182.97 | 781.41 | 1550.40 | 2068.65 | 2127.74 |
-| + web | 0.00 | 0.00 | 128.91 | 171.91 | 121.00 |
+| + štand | 36.92 | 0.00 | 5.04 | 75.08 | 246.60 |
+| + tržnica | 182.97 | 781.41 | 1550.40 | 2068.65 | 1777.61 |
+| + web | 0.00 | 0.00 | 128.91 | 171.91 | 153.25 |
 | + honorarci | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| + jaja | 0.88 | 4.40 | 6.16 | 7.00 | 5.68 |
+| + jaja | 0.88 | 4.40 | 6.16 | 7.00 | 4.80 |
 | + med | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + riba | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + nagrade | 21.00 | 40.00 | 60.00 | 100.00 | 0.00 |
-| − sjeme | 6.60 | 23.20 | 27.00 | 40.10 | 45.10 |
+| − sjeme | 6.60 | 23.20 | 27.00 | 40.10 | 43.60 |
 | − izumi | 20.00 | 200.00 | 1319.00 | 2270.00 | 28.00 |
 | − zgrade | 40.00 | 150.00 | 0.00 | 0.00 | 0.00 |
 | − parcele | 33.10 | 126.29 | 0.00 | 114.37 | 0.00 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 40.00 | 770.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 30.00 | 570.00 |
 | − nadogradnje | 15.00 | 140.00 | 200.00 | 0.00 | 1250.00 |
-| − gnojivo | 24.00 | 54.00 | 30.00 | 36.00 | 60.00 |
+| − gnojivo | 24.00 | 54.00 | 30.00 | 36.00 | 48.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 25.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 66.07 | 132.32 | 174.51 | -77.83 | 191.19 |
+| Promjena salda | 66.07 | 132.32 | 174.51 | -67.83 | 238.66 |
 
 ## Dnevnik
 
@@ -2316,21 +2316,21 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 43 | 890.23 | 4480.08 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 44 | 1015.17 | 4633.84 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 45 | 1270.00 | 4910.76 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 46 | 345.75 | 5035.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 47 | 176.93 | 5156.59 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 48 | 214.54 | 5432.10 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 49 | 284.97 | 5570.93 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 50 | 425.94 | 5787.20 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 51 | 135.26 | 5932.92 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 52 | 352.78 | 6223.64 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 53 | 376.78 | 6312.14 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 54 | 460.96 | 6434.72 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 55 | 175.62 | 6738.68 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 208.91 | 6851.77 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 273.02 | 6994.28 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 384.48 | 7175.04 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 509.65 | 7350.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 509.65 | 7350.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 46 | 355.75 | 5035.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 47 | 191.93 | 5156.59 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 48 | 244.54 | 5432.10 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 49 | 324.97 | 5570.93 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 50 | 122.94 | 5787.20 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 51 | 189.83 | 5917.49 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 52 | 440.89 | 6221.75 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 53 | 474.21 | 6314.57 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 54 | 565.56 | 6439.32 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 348.27 | 6796.93 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 357.27 | 6839.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 405.45 | 6946.11 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 519.78 | 7120.34 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 652.02 | 7287.98 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 652.02 | 7287.98 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ### roadmap 42
 
@@ -2382,20 +2382,20 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 44 | 948.07 | 4552.52 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 45 | 1168.83 | 4800.10 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 46 | 1323.60 | 4978.96 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 47 | 248.55 | 5193.01 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 48 | 321.15 | 5350.81 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 49 | 285.98 | 5553.44 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 50 | 372.08 | 5719.44 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 51 | 144.51 | 5928.27 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 52 | 265.18 | 6124.84 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 53 | 331.80 | 6229.86 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 54 | 102.65 | 6575.21 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 55 | 151.77 | 6707.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 251.64 | 6882.50 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 380.03 | 7056.09 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 500.36 | 7214.92 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 586.12 | 7339.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 586.12 | 7339.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 47 | 253.55 | 5193.01 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 48 | 341.15 | 5350.81 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 49 | 320.98 | 5553.44 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 50 | 422.08 | 5719.44 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 51 | 209.51 | 5928.27 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 52 | 345.18 | 6124.84 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 53 | 416.80 | 6229.86 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 54 | 197.65 | 6575.21 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 261.77 | 6707.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 376.64 | 6882.50 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 515.03 | 7056.09 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 640.36 | 7214.92 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 731.12 | 7339.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 731.12 | 7339.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ### roadmap 101
 
@@ -2446,21 +2446,21 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 43 | 871.38 | 4451.12 | 31 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 44 | 977.99 | 4584.34 | 32 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 45 | 1257.81 | 4884.48 | 33 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 46 | 325.07 | 5019.73 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 47 | 161.47 | 5152.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 48 | 211.31 | 5434.27 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 49 | 216.45 | 5516.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 50 | 250.62 | 5620.58 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 51 | 460.35 | 5874.21 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 52 | 161.03 | 6010.69 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 53 | 252.24 | 6182.30 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 54 | 367.01 | 6376.97 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 55 | 530.68 | 6622.44 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 202.30 | 6871.96 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 219.72 | 6957.78 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 366.18 | 7168.14 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 516.26 | 7368.02 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 516.26 | 7368.02 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 46 | 335.07 | 5019.73 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 47 | 176.47 | 5152.53 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 48 | 241.31 | 5434.27 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 49 | 261.45 | 5516.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 50 | 305.62 | 5620.58 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 51 | 167.35 | 5874.21 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 52 | 230.73 | 6000.39 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 53 | 347.87 | 6182.93 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 54 | 486.16 | 6375.12 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 79.26 | 6541.02 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 132.07 | 6634.23 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 334.31 | 6895.37 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 490.05 | 7082.91 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 573.73 | 7201.99 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 573.73 | 7201.99 | 34 | kokošinjac, klupa, kanta, bunar, reklame 2, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ## Dev Farm · Teško · 60 dana
 
@@ -2496,9 +2496,9 @@ Isti seed bez i s ulaganjem. Bot čuva 1,5 puta trošak sljedeće faze kontrolne
 | tržnica 7 | 605.81 | 4972.85 | 4448.04 | 6 | 37 | Sudjelovanje |
 | tržnica 42 | 666.89 | 4973.93 | 4448.04 | 8 | 37 | Sudjelovanje |
 | tržnica 101 | 603.22 | 4964.26 | 4442.04 | 3 | 37 | Sudjelovanje |
-| roadmap 7 | 205.89 | 6316.85 | 6351.96 | 31 | 100 | Zlatna |
-| roadmap 42 | 355.18 | 6288.84 | 6174.66 | 35 | 100 | Zlatna |
-| roadmap 101 | 185.12 | 6223.88 | 6279.76 | 34 | 100 | Zlatna |
+| roadmap 7 | 261.65 | 6312.61 | 6291.96 | 31 | 100 | Zlatna |
+| roadmap 42 | 255.98 | 6304.14 | 6289.16 | 35 | 100 | Zlatna |
+| roadmap 101 | 225.32 | 6278.88 | 6294.56 | 36 | 100 | Zlatna |
 
 ## Tempo i raspoloživi novac
 
@@ -2554,18 +2554,18 @@ Odstupanje je broj dana od planiranog kraja sprinta. Novac je saldo na kraju cil
 | roadmap 7 | 1–6 | 6 | 0 | 69.88 | 31.3 % | 632.09 | 0.11 | 30.36 |
 | roadmap 7 | 7–16 | 14 | -2 | 172.22 | 18.0 % | 401.40 | 0.43 | 69.44 |
 | roadmap 7 | 17–30 | 33 | 3 | 1237.12 | 51.0 % | 2939.05 | 0.42 | 104.74 |
-| roadmap 7 | 31–46 | 55 | 9 | 302.08 | 6.8 % | 2226.17 | 0.14 | 121.50 |
-| roadmap 7 | 47–60 | 60 | 0 | 205.89 | 3.1 % | — | — | 156.15 |
+| roadmap 7 | 31–46 | 55 | 9 | 302.08 | 6.8 % | 2166.17 | 0.14 | 121.50 |
+| roadmap 7 | 47–60 | 60 | 0 | 261.65 | 4.0 % | — | — | 155.83 |
 | roadmap 42 | 1–6 | 6 | 0 | 69.87 | 31.3 % | 632.09 | 0.11 | 30.35 |
 | roadmap 42 | 7–16 | 14 | -2 | 172.20 | 18.0 % | 395.40 | 0.44 | 69.44 |
 | roadmap 42 | 17–30 | 32 | 2 | 1264.36 | 51.7 % | 2943.65 | 0.43 | 106.25 |
-| roadmap 42 | 31–46 | 55 | 9 | 324.85 | 7.3 % | 2050.27 | 0.16 | 121.51 |
-| roadmap 42 | 47–60 | 60 | 0 | 355.18 | 5.4 % | — | — | 152.35 |
+| roadmap 42 | 31–46 | 55 | 9 | 324.85 | 7.3 % | 2164.77 | 0.15 | 121.51 |
+| roadmap 42 | 47–60 | 60 | 0 | 255.98 | 3.9 % | — | — | 153.53 |
 | roadmap 101 | 1–6 | 6 | 0 | 69.90 | 31.3 % | 632.09 | 0.11 | 30.36 |
 | roadmap 101 | 7–16 | 14 | -2 | 172.13 | 18.0 % | 400.00 | 0.43 | 69.43 |
 | roadmap 101 | 17–30 | 33 | 3 | 1224.86 | 50.8 % | 2934.45 | 0.42 | 103.77 |
-| roadmap 101 | 31–46 | 55 | 9 | 340.02 | 7.6 % | 2159.97 | 0.16 | 124.35 |
-| roadmap 101 | 47–60 | 60 | 0 | 185.12 | 2.9 % | — | — | 146.54 |
+| roadmap 101 | 31–46 | 55 | 9 | 340.02 | 7.6 % | 2174.77 | 0.16 | 124.35 |
+| roadmap 101 | 47–60 | 60 | 0 | 225.32 | 3.5 % | — | — | 150.77 |
 
 ### Omjer zarade i potrošnje
 
@@ -2582,9 +2582,9 @@ Svaka ćelija prikazuje prihod bez nagrada podijeljen troškovima faze. Crtica o
 | tržnica 7 | 1.19 | 1.22 | 9.14 | 0.59 | 1.23 |
 | tržnica 42 | 1.19 | 1.22 | 9.14 | 0.59 | 1.24 |
 | tržnica 101 | 1.19 | 1.22 | 9.14 | 0.59 | 1.23 |
-| roadmap 7 | 1.19 | 1.10 | 3.65 | 0.66 | 0.91 |
-| roadmap 42 | 1.19 | 1.10 | 3.76 | 0.66 | 0.97 |
-| roadmap 101 | 1.19 | 1.10 | 3.63 | 0.68 | 0.88 |
+| roadmap 7 | 1.19 | 1.10 | 3.65 | 0.66 | 0.94 |
+| roadmap 42 | 1.19 | 1.10 | 3.76 | 0.66 | 0.92 |
+| roadmap 101 | 1.19 | 1.10 | 3.63 | 0.68 | 0.90 |
 
 ## Dan dovršetka
 
@@ -2844,7 +2844,7 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 
 | Stavka | 1–6 | 7–16 | 17–30 | 31–46 | 47–60 |
 | --- | --- | --- | --- | --- | --- |
-| + štand | 67.44 | 0.00 | 41.87 | 30.51 | 110.02 |
+| + štand | 67.44 | 0.00 | 41.87 | 30.51 | 105.78 |
 | + tržnica | 114.29 | 690.43 | 1274.23 | 1561.73 | 1758.38 |
 | + web | 0.00 | 0.00 | 144.60 | 173.37 | 150.43 |
 | + honorarci | 0.00 | 0.00 | 0.00 | 172.00 | 6.00 |
@@ -2856,61 +2856,61 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | − izumi | 20.00 | 183.00 | 23.00 | 2846.00 | 1285.00 |
 | − zgrade | 43.75 | 172.50 | 0.00 | 0.00 | 0.00 |
 | − parcele | 24.15 | 159.14 | 0.00 | 24.15 | 107.37 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 312.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 252.00 |
 | − nadogradnje | 0.00 | 40.25 | 322.00 | 0.00 | 460.00 |
 | − gnojivo | 18.00 | 54.00 | 30.00 | 36.00 | 18.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 28.75 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 49.88 | 102.34 | 1064.90 | -935.04 | -96.19 |
+| Promjena salda | 49.88 | 102.34 | 1064.90 | -935.04 | -40.43 |
 
 ### roadmap 42
 
 | Stavka | 1–6 | 7–16 | 17–30 | 31–46 | 47–60 |
 | --- | --- | --- | --- | --- | --- |
 | + štand | 67.44 | 0.00 | 55.42 | 22.93 | 28.89 |
-| + tržnica | 114.28 | 690.42 | 1256.06 | 1584.18 | 1823.87 |
-| + web | 0.00 | 0.00 | 170.48 | 170.63 | 122.68 |
+| + tržnica | 114.28 | 690.42 | 1256.06 | 1584.18 | 1817.67 |
+| + web | 0.00 | 0.00 | 170.48 | 170.63 | 144.18 |
 | + honorarci | 0.00 | 0.00 | 0.00 | 160.00 | 0.00 |
 | + jaja | 0.40 | 4.00 | 5.60 | 6.40 | 5.16 |
 | + med | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + riba | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + nagrade | 21.00 | 40.00 | 0.00 | 60.00 | 100.00 |
 | − sjeme | 6.60 | 23.20 | 26.40 | 31.50 | 44.40 |
-| − izumi | 20.00 | 183.00 | 23.00 | 2846.00 | 1277.00 |
+| − izumi | 20.00 | 183.00 | 23.00 | 2846.00 | 1285.00 |
 | − zgrade | 43.75 | 172.50 | 0.00 | 0.00 | 0.00 |
 | − parcele | 24.15 | 159.14 | 0.00 | 24.15 | 107.37 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 312.00 |
-| − nadogradnje | 0.00 | 40.25 | 322.00 | 0.00 | 287.50 |
-| − gnojivo | 18.00 | 54.00 | 24.00 | 42.00 | 18.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 252.00 |
+| − nadogradnje | 0.00 | 40.25 | 322.00 | 0.00 | 460.00 |
+| − gnojivo | 18.00 | 54.00 | 24.00 | 42.00 | 12.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 28.75 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 49.87 | 102.33 | 1092.16 | -939.51 | 30.33 |
+| Promjena salda | 49.87 | 102.33 | 1092.16 | -939.51 | -68.87 |
 
 ### roadmap 101
 
 | Stavka | 1–6 | 7–16 | 17–30 | 31–46 | 47–60 |
 | --- | --- | --- | --- | --- | --- |
-| + štand | 67.44 | 0.00 | 20.87 | 15.29 | 62.00 |
-| + tržnica | 114.31 | 690.32 | 1337.83 | 1583.57 | 1755.61 |
-| + web | 0.00 | 0.00 | 88.43 | 193.35 | 66.31 |
-| + honorarci | 0.00 | 0.00 | 0.00 | 191.00 | 16.00 |
+| + štand | 67.44 | 0.00 | 20.87 | 15.29 | 80.39 |
+| + tržnica | 114.31 | 690.32 | 1337.83 | 1583.57 | 1752.10 |
+| + web | 0.00 | 0.00 | 88.43 | 193.35 | 88.43 |
+| + honorarci | 0.00 | 0.00 | 0.00 | 191.00 | 34.00 |
 | + jaja | 0.40 | 4.00 | 5.60 | 6.40 | 5.15 |
 | + med | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + riba | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | + nagrade | 21.00 | 40.00 | 0.00 | 60.00 | 100.00 |
-| − sjeme | 6.60 | 23.20 | 25.00 | 34.30 | 39.60 |
+| − sjeme | 6.60 | 23.20 | 25.00 | 34.30 | 42.40 |
 | − izumi | 20.00 | 183.00 | 23.00 | 2846.00 | 1285.00 |
 | − zgrade | 43.75 | 172.50 | 0.00 | 0.00 | 0.00 |
 | − parcele | 24.15 | 159.14 | 0.00 | 24.15 | 107.37 |
-| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 240.00 |
+| − dnevnice | 0.00 | 0.00 | 0.00 | 0.00 | 252.00 |
 | − nadogradnje | 0.00 | 40.25 | 322.00 | 0.00 | 460.00 |
 | − gnojivo | 18.00 | 54.00 | 30.00 | 30.00 | 24.00 |
 | − kokoši | 12.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − klupa | 28.75 | 0.00 | 0.00 | 0.00 | 0.00 |
 | − izgled | 0.00 | 0.00 | 0.00 | 0.00 | 4.00 |
-| Promjena salda | 49.90 | 102.23 | 1052.73 | -884.84 | -154.90 |
+| Promjena salda | 49.90 | 102.23 | 1052.73 | -884.84 | -114.70 |
 
 ## Dnevnik
 
@@ -3557,12 +3557,12 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 52 | 1125.44 | 5242.90 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 53 | 1237.91 | 5357.77 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 54 | 1375.10 | 5503.06 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 55 | 308.75 | 5652.11 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 160.45 | 5884.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 178.72 | 5977.28 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 348.06 | 6235.92 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 205.89 | 6316.85 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 205.89 | 6316.85 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 314.75 | 5652.11 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 184.45 | 5884.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 214.72 | 5977.28 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 221.56 | 6235.92 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 261.65 | 6312.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 261.65 | 6312.61 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ### roadmap 42
 
@@ -3622,12 +3622,12 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 52 | 1103.85 | 5219.31 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 53 | 1254.32 | 5374.98 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 54 | 1431.75 | 5554.91 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 55 | 270.07 | 5624.23 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 393.60 | 5787.56 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 206.89 | 5970.25 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 232.55 | 6088.31 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 355.18 | 6288.84 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 355.18 | 6288.84 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 282.07 | 5624.23 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 118.10 | 5787.56 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 197.69 | 5931.05 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 308.17 | 6103.93 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 255.98 | 6304.14 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 255.98 | 6304.14 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
 
 ### roadmap 101
 
@@ -3687,9 +3687,9 @@ Faze su fiksni rasponi iz #20 radi usporedbe i kad sprint ostane otvoren. Jaja, 
 | 52 | 1124.71 | 5240.17 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 53 | 1238.98 | 5364.84 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
 | 54 | 1444.62 | 5574.38 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, web |
-| 55 | 219.93 | 5743.59 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 56 | 326.30 | 5939.26 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 57 | 337.56 | 5956.52 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 58 | 154.01 | 6104.87 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 59 | 185.12 | 6223.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
-| 60 | 185.12 | 6223.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 55 | 118.93 | 5743.59 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 56 | 201.41 | 5903.37 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 57 | 241.99 | 5981.35 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 58 | 317.08 | 6118.24 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 59 | 225.32 | 6278.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |
+| 60 | 225.32 | 6278.88 | 34 | kokošinjac, klupa, kanta, bunar, reklame 1, pumpa × 6, dron, B, hladnjača, košnica, Joža, web |

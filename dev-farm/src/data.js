@@ -178,10 +178,10 @@ export const MARKET = {
   interval: [3, 6], // real seconds between customers: far busier than the stand by the road
   kg: [2, 6], // a market customer buys 2–6 kg
   van: 1100, // zl, a used van
-  wage: 30, // zl, the hired hand's pay for a day at the market (only on days he drives)
+  wage: 25, // zl, the hired hand's pay for a day at the market (only on days he drives); owner, 23. 12.: rebalanced from 30
   // zl on top of the wage when he takes the packed parcels to the post office in town first (owner, 16. 11.:
   // he gets there before the market opens anyway); with no produce to sell he drives just to the post for it
-  postWage: 10,
+  postWage: 5,
   vanSize: 12, // slots in the van
   worker: 'Joža',
   markup: 0.1, // the market pays 10 % more than the stand: on a full day about the hired hand's wage
@@ -370,7 +370,7 @@ export const ONLINE = {
   postClose: 17 * 60, // the post office in town takes parcels until 17 h
   // hired at the parcel box: every morning she packs the new orders from the chest (worst good-enough
   // produce first), so Joža can take them to the post at 6 h; paid only on days she packs something
-  packer: { name: 'Kata', wage: 15, standWage: 10 }, // owner, 19. 11.: 6 zl was too little
+  packer: { name: 'Kata', wage: 8, standWage: 5 }, // owner, 19. 11.: 6 zl was too little; 23. 12.: rebalanced from 15 + 10
   who: ['Marina iz Zagreba', 'obitelj Kovač', 'bistro Zrno', 'Petra (Instagram)', 'g. Babić', 'vrtić Sunce', 'Luka iz Splita', 'Eko-kutija d.o.o.'],
 };
 
