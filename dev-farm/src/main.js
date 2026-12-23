@@ -67,6 +67,7 @@ const ui = createUI({
   },
   onNotice: () => sound.play('notice'),
   onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
+  onAutoStand() { act(() => { state.online.autoStand = !state.online.autoStand; }); },
   onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
   onPlaceItem, onRemoveMode, onFulfill, onSellBack, onAdopt, onNotifySetting, onBuildOnline, onPack, onGoPost,
@@ -434,6 +435,9 @@ function report(events) {
         break;
       case 'packerfired':
         mapNote('lot', `📦 ${ONLINE.packer.name} više ne pakira`);
+        break;
+      case 'staffload':
+        ui.notify((e.target === 'cargo' ? 'Joža je utovario ' : 'Kata je stavila na štand ') + soldText(e.kg, e.pcs), 'ok');
         break;
       case 'packerdone':
         mapNote('lot', `📦 ${ONLINE.packer.name} je spakirala ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} · −${formatMoney(e.wage)}`, 'ok');

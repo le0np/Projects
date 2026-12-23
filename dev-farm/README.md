@@ -238,6 +238,8 @@ Bot uspoređuje saldo istog seeda sa i bez dodatne potrošnje. Za iduću fazu č
 
 [Prvi izvještaj](docs/balance/2026-12-15.md) sadrži dane dovršetka ciljeva, dnevna stanja i prihode i rashode po ciljanim fazama. Bot slijedi pravila igre za kretanje i rad, a odluke u izbornicima donosi odmah. Simulacija ne mjeri stvarno vrijeme razmišljanja igrača.
 
+**Joža i Kata.** Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. U Paketi uključi „Kata puni štand” za dopunu nakon kombija i u podne. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.
+
 **Ruksak.** Radni stol → Nadogradnje → Ruksak proširuje torbu s 8 na 12 pa 16 mjesta bez premještanja sadržaja.
 
 **Pseća kućica.** U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom udomljenog psa. Od 19 h pas ondje spava. Obje kućice ulaze u postojeći limit od tri boda.

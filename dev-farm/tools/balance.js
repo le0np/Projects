@@ -70,7 +70,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
         if (e.type === 'fail' && e.reason === 'coins' && audit.blocked.at(-1) !== day) audit.blocked.push(day);
         if (e.type === 'harvest' && e.by === 'drone') audit.drone++;
         if (e.who === 'van' && ['marketsale','posted'].includes(e.type)) audit.vanSales += e.money;
-        if (e.type === 'packerdone') { row.dnevnice += e.wage; audit.wages += e.wage; }
+        if (e.type === 'packerdone' || e.type === 'staffload') { row.dnevnice += e.wage; audit.wages += e.wage; }
         if (e.type === 'onlineorder' && sim.isUnlocked(s,e.crop) && sim.cropDays(s,e.crop) <= e.due-s.day) audit.sowable = (audit.sowable ?? 0) + 1;
         if (e.type === 'fetched') fetched += e.n;
         if (e.type === 'posted' && s.roadmap.posted >= parcels) postedDay ??= day;
