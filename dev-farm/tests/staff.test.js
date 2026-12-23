@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, sleep, tick, cropItem, hirePacker, setAutoStand } from '../src/sim.js';
+import { createState, sleep, tick, cropItem, hirePacker } from '../src/sim.js';
 import { serialize, deserialize } from '../src/save.js';
 
 function setup() {
@@ -35,14 +35,12 @@ test('pack, load best free stock, stock stand, then refill during opening hours'
   assert.ok(fees[0]>0);
   assert.equal(fees[1],0);
 });
-test('no loading on credit; a hired Kata in an older save fills the stand, a chosen off stays off',()=>{
+test('no loading on credit; a hired Kata always fills the stand',()=>{
   const s=setup();
   delete s.online.autoStand;
   assert.equal(deserialize(serialize(s)).state.online.autoStand,true);
   s.online.autoStand=false;
   assert.equal(deserialize(serialize(s)).state.online.autoStand,true);
-  setAutoStand(s,false);
-  assert.equal(deserialize(serialize(s)).state.online.autoStand,false);
   s.online.packer=false;
   assert.equal(deserialize(serialize(s)).state.online.autoStand,false);
   s.online.packer=true;
@@ -80,8 +78,6 @@ test('hiring Kata switches the stand on and walks to refill it, also without a w
   assert.ok(s.stand.every(x=>!x));
   for(let i=0;i<120 && !s.stand.some(Boolean);i++) tick(s,0.5,events);
   assert.ok(s.stand.some(x=>x && x.id===cropItem('carrot',3)));
-  assert.ok(setAutoStand(s,false).ok);
-  assert.equal(s.online.autoStand,false);
 });
 
 test('a newly cleared slot triggers a real round trip with saved cargo',()=>{
@@ -116,9 +112,4 @@ test('Kata waits for opening, sufficient wages and her stand switch',()=>{
   s.money=0;
   tick(s,1);
   assert.equal(s.kata.phase,'wait');
-  s.money=100000;
-  setAutoStand(s,false);
-  tick(s,1);
-  assert.equal(s.kata.phase,'wait');
-  assert.ok(s.stand.every(x=>!x));
 });

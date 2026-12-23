@@ -681,6 +681,10 @@ Leon: kad Kata puni štand, prvo trebaju doći narudžbe kupaca. Kata sada pri p
 
 Leon je tražio balans plaća. Bot (6 seedova, profili automatizator i web) pokazuje da Joža na tržnici donese oko 100 zl po vožnji, a stara dnevnica od 30 zl i 10 zl za poštu bila je oko 40 % toga. Kata je za pakiranje dobivala 15 zl, a web narudžba vrijedi 8–9 zl uz dodatak od samo +30 % (oko 2 zl), pa se pakiranje gotovo nikad nije isplatilo. Nove plaće: Joža **25 zl** i **5 zl** za poštu, Kata **8 zl** za pakiranje (iznad 6 zl, koje je vlasnik ranije ocijenio premalim) i **5 zl** za štand. S novim plaćama troškovi radnika u botu padaju s ~1000 na ~650 zl do sajma. Bot i dalje sve radi sam i bez umora, pa mu radnici donose manje nego igraču koji igra pasivno.
 
+## Kata uvijek puni štand · 23. prosinca 2026.
+
+Leon: prekidač „Kata puni štand” se miče. Zaposlena Kata uvijek puni štand, a pri učitavanju je to uključeno za svaku zaposlenu Katu.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.

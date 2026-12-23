@@ -96,7 +96,7 @@ function baseState(seed, difficulty) {
     requests: [], // customers' orders at the stand
     orderHistory: [],
     // selling online: what is built on the laptop, and the orders (packed ones wait in the parcel box)
-    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, parcelDay: 0, tote: emptySlots(STAND_SIZE), autoStand: false, standChosen: false, standPaidDay: 0 },
+    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, parcelDay: 0, tote: emptySlots(STAND_SIZE), autoStand: false, standPaidDay: 0 },
     hives: [], // { x, y, honey, days }
     decor: [], // { x, y, kind }
     pet: null, // dogs also track lessons and the last training and fetch days
@@ -2120,22 +2120,13 @@ export function packOrder(s, id, events = []) {
 export function hirePacker(s, hire = true, events = []) {
   if (!hire) { releaseTote(s); delete s.kata; }
   s.online.packer = hire;
-  // owner, 23. 12.: hired, she also keeps the stand stocked unless that is switched off
+  // owner, 23. 12.: a hired Kata always keeps the stand stocked (no switch)
   s.online.autoStand = hire;
   events.push({ type: hire ? 'packerhired' : 'packerfired' });
 
   return { ok: true };
 }
 
-// The switch controls her next pickup and delivery.
-export function setAutoStand(s, on = !s.online.autoStand, events = []) {
-  if (!s.online.packer) return fail(events, 'nopacker');
-  if (!on) releaseTote(s);
-  s.online.autoStand = on;
-  s.online.standChosen = true;
-
-  return { ok: true };
-}
 
 // Owner, 23. 12.: customers' orders at the stand come first. Kata hands over those she can
 // fill from the chest; what the rest still need stays in the chest too.

@@ -281,10 +281,8 @@ export function deserialize(raw) {
   if (d.online && typeof d.online === 'object') {
     for (const c of ONLINE.channels) s.online.channels[c.id] = d.online.channels?.[c.id] === true;
     s.online.packer = d.online.packer === true;
-    // owner, 23. 12.: a hired Kata fills the stand unless the player switched that off himself
-    // (saves from before the switch was chosen get it on)
-    s.online.standChosen = d.online.standChosen === true;
-    s.online.autoStand = s.online.packer && (s.online.standChosen ? d.online.autoStand === true : true);
+    // owner, 23. 12.: a hired Kata always fills the stand, there is no switch
+    s.online.autoStand = s.online.packer;
     s.online.parcelDay=int(d.online.parcelDay,0,s.day,0);
     s.online.tote=Array(s.stand.length).fill(null);
     slots(d.online.tote,s.online.tote,isSellable);

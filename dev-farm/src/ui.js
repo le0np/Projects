@@ -1304,8 +1304,6 @@ export function createUI(cb) {
           :'Kata puni štand iz škrinje kad se oslobodi mjesto, a prvo preda narudžbe kupaca.'),
           button(s.online.packer?'Otpusti Katu':'Zaposli Katu',()=>cb.onHirePacker(!s.online.packer),
             {title:'Dnevnica '+formatMoney(money(ONLINE.packer.wage,'wage'))+' za pakiranje, '+formatMoney(money(ONLINE.packer.standWage,'wage'))+' za štand'}));
-        if (s.online.packer) packages.append(button('Kata puni štand: '+(s.online.autoStand?'DA':'NE')+
-          ' · '+formatMoney(money(ONLINE.packer.standWage,'wage')),cb.onAutoStand));
       };
       if (!shop) { packages.append(el('p','muted','Otvori web shop na laptopu u kući.')); kata(); }
       else {
