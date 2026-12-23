@@ -1779,15 +1779,14 @@ export function createUI(cb) {
   }
 
   function inspect(s,tile,corner) {
-    const card=$('hover-card'), frame=$('hover-frame'), world=$('world');
+    const card=$('hover-card'), world=$('world');
     const info=!ui.panel && !ui.placing && !ui.phoneOpen && !ui.bagOpen && !document.querySelector('dialog[open],body.paused') && inspectTile(s,tile,corner);
-    card.hidden=frame.hidden=!info;
+    card.hidden=!info;
     world.style.cursor=info?.action?'pointer':ui.placing?'crosshair':'default';
     if (!info) return;
     const [x,y,w,h]=info.rect;
     const a=cb.project(x,y), b=cb.project(x+w,y+h);
     const rect={x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y};
-    Object.assign(frame.style,{left:a.x+'px',top:a.y+'px',width:rect.w+'px',height:rect.h+'px'});
     renderIfChanged(card,JSON.stringify(info),()=>{
       const head=el('header','',info.name);
       head.append(el('b',info.tone,info.status));

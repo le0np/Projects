@@ -51,13 +51,17 @@ export async function checkLayout(browser, url) {
           return [canvas.left+a.x,canvas.top+a.y];
         },zoom);
         await page.mouse.move(...point);
-        await page.waitForFunction(z=>{
+        await page.waitForFunction(()=> {
           const card=document.querySelector('#hover-card');
-          const frame=document.querySelector('#hover-frame').getBoundingClientRect();
-          return !card.hidden && card.textContent.includes('Parking') && frame.width===64*z;
-        },zoom);
-        assert.ok(await page.evaluate(()=>{
-          const [map,card,frame]=['#world','#hover-card','#hover-frame'].map(q=>document.querySelector(q).getBoundingClientRect());
+          return !card.hidden && card.textContent.includes('Parking');
+        });
+        assert.equal(await page.locator('#hover-frame').count(),0);
+        assert.ok(await page.evaluate(async ()=>{
+          const {LOT}=await import('/src/world.js');
+          const [map,card]=['#world','#hover-card'].map(q=>document.querySelector(q).getBoundingClientRect());
+          const a=devFarm.renderer.worldToCanvas(LOT.x*32,LOT.y*32);
+          const b=devFarm.renderer.worldToCanvas(LOT.x*32+64,LOT.y*32+64);
+          const frame={left:map.left+a.x,right:map.left+b.x,top:map.top+a.y,bottom:map.top+b.y};
           return [card,frame].every(r=>r.left>=map.left && r.right<=map.right && r.top>=map.top && r.bottom<=map.bottom) &&
             (card.bottom<=frame.top || card.top>=frame.bottom || card.left>=frame.right || card.right<=frame.left) &&
             getComputedStyle(document.querySelector('#world')).cursor==='pointer';
