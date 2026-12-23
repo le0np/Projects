@@ -226,3 +226,7 @@ body:has(#panel[data-place=market]:not([hidden])) #bubble { visibility:hidden; }
 #hover-card[data-side=below]::after { top:-7px }
 #hover-card[data-side=left]::after { left:auto; right:-7px; top:50% }
 #hover-card[data-side=right]::after { left:-7px; top:50% }
+/* owner, 23. 12.: plot quality added up one under the other, the total under a line */
+#hover-card .stars-sum { display:grid; grid-template-columns:1fr auto; column-gap:0; row-gap:1px; margin:4px 9px 7px }
+#hover-card .stars-sum span:nth-child(even) { text-align:right; padding-left:14px }
+#hover-card .stars-sum .total { border-top:2px solid var(--ink); padding-top:3px; margin-top:2px; font-weight:bold }

@@ -435,12 +435,13 @@ export function inspectTile(s, tile, corner) {
   const name=cropById[p.crop].name;
   if (p.rotten) return card(name,'trulo','Očisti parcelu','očisti',bounds,'red');
   // owner, 23. 12.: the stars are a plain sum, shown as such: "voda 2★ + pčele 1★ = 3★"
-  const sum=qualityParts(p).map(([l,n],k)=>(k?(n<0?' − ':' + '):'')+l+' '+Math.abs(n)+'★').join('')+' = '+plotStars(p)+'★';
-  if (p.progress>=1) return card(name,'zrelo',sum+' · trune za '+days(ROT_DAY-p.ripeDays),'uberi',bounds,'gold');
+  // owner, 23. 12.: added up one under the other, the total under a line
+  const sum={rows:qualityParts(p),total:plotStars(p)};
+  if (p.progress>=1) return {...card(name,'zrelo','Trune za '+days(ROT_DAY-p.ripeDays),'uberi',bounds,'gold'),sum};
   const action={can:!p.wet && s.water && 'zalij',fert:!p.fert && usableFert(s) && 'pognoji',mulch:!p.mulch && countWhere(s.bag,id=>id==='mulch') && 'malčiraj'}[s.tool];
   const glass=cropDays(s,p.crop)<cropById[p.crop].days; // owner, 23. 12.: show that the greenhouse helps
   const care=[p.wet?'danas zaliveno':'danas suho',glass && 'staklenik −1 d',p.mulch && 'malč'].filter(Boolean);
-  return card(name,'raste','Još '+days(daysLeft(p,s))+' · '+sum+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress);
+  return {...card(name,'raste','Još '+days(daysLeft(p,s))+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress),sum};
 }
 
 export function cardPosition(r,w,h,width,height) {
@@ -1868,6 +1869,12 @@ export function createUI(cb) {
       const foot=el('footer',info.action?'':'inactive');
       foot.append(el('b','','KLIK'),info.action || info.reason);
       const nodes=[head,el('div','',info.detail)];
+      if (info.sum) {
+        const t=el('div','stars-sum');
+        for (const [l,n] of info.sum.rows) t.append(el('span','',l),el('span','',(n<0?'−':'')+Math.abs(n)+'★'));
+        t.append(el('span','total','ukupno'),el('span','total','= '+info.sum.total+'★'));
+        nodes.push(t);
+      }
       if (info.progress!==null) {
         const bar=el('progress');
         bar.value=info.progress;

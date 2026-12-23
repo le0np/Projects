@@ -717,7 +717,7 @@ Oprašivanje vrijedi odmah (`pollinateNow`): pri učitavanju igre, kad se postav
 
 ## Kvaliteta kao zbroj zvjezdica · 23. prosinca 2026.
 
-Leonu bodovi i pragovi nisu bili razumljivi (pčele +8 bodova nisu uvijek dizale ★). Sada se zvjezdice zbrajaju (`qualityParts`, `plotStars`, `STAR_FERT`, `STAR_LATE`): zaliveno svaki dan 2★ (inače 1★, Leon: „zaliven usjev = 2”), gnojivo ★/★★/★★★ +1/+2/+3★, pčele +1★, zrelo čeka 1–2 dana −1★, 3 dana −2★, vrane −1★, uvijek 1–5★. `qualityScore` vraća prag klase, za stare pozivatelje. Kartica parcele pokazuje zbroj („voda 2★ + pčele 1★ = 3★”).
+Leonu bodovi i pragovi nisu bili razumljivi (pčele +8 bodova nisu uvijek dizale ★). Sada se zvjezdice zbrajaju (`qualityParts`, `plotStars`, `STAR_FERT`, `STAR_LATE`): zaliveno svaki dan 2★ (inače 1★, Leon: „zaliven usjev = 2”), gnojivo ★/★★/★★★ +1/+2/+3★, pčele +1★, zrelo čeka 1–2 dana −1★, 3 dana −2★, vrane −1★, uvijek 1–5★. `qualityScore` vraća prag klase, za stare pozivatelje. Kartica parcele pokazuje zbroj jedno ispod drugog, s ukupnim rezultatom ispod crte (Leon: „voda 2★ / gnojivo 2★ / ---- / ukupno = 4★”).
 
 Balans, jer je zaliven plod sada ★★ umjesto ★★★: `TIER_PRICE` je [0, 0.5, 1.3, 1.5, 1.7, 1.9] (zaliven ★★ plaća se kao prije ★★★), a traženi ★ u narudžbama s plakata i weba te ugled po klasi spušteni su za jednu ★. Bot (6 seedova, do 60. dana), staro → novo, zarađeno: roadmap 7441 → 7336 zl, automatizator 6181 → 6047, web 6885 → 6635, početnik 1998 → 1725 (početnik gubi jer djelomično zalijevanje sada daje škart). Balansni test koristi seed 13 umjesto 42: na seedu 42 web narudžbe padnu na pšenicu i kukuruz koje bot ne sadi, pa faza 3 kasni 5 dana.
 
