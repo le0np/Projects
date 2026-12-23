@@ -434,7 +434,8 @@ export function inspectTile(s, tile, corner) {
   if (p.rotten) return card(name,'trulo','Očisti parcelu','očisti',bounds,'red');
   if (p.progress>=1) return card(name,'zrelo',stars(tierOf(qualityScore(p)))+' · trune za '+days(ROT_DAY-p.ripeDays),'uberi',bounds,'gold');
   const action={can:!p.wet && s.water && 'zalij',fert:!p.fert && usableFert(s) && 'pognoji',mulch:!p.mulch && countWhere(s.bag,id=>id==='mulch') && 'malčiraj'}[s.tool];
-  const care=[p.wet?'zaliveno':'suho',p.fert?'gnojivo '+stars(p.fert===true?2:p.fert):'bez gnojiva',p.mulch && 'malč',p.pecked && 'vrane'].filter(Boolean);
+  const glass=cropDays(s,p.crop)<cropById[p.crop].days; // owner, 23. 12.: show that the greenhouse helps
+  const care=[p.wet?'zaliveno':'suho',glass && 'staklenik −1 d',p.fert?'gnojivo '+stars(p.fert===true?2:p.fert):'bez gnojiva',p.mulch && 'malč',p.pecked && 'vrane'].filter(Boolean);
   return card(name,'raste','Još '+days(daysLeft(p,s))+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress);
 }
 
@@ -867,7 +868,7 @@ export function createUI(cb) {
         const n = s.seeds[c.id];
         const b = button('', () => cb.onSeed(c.id), { cls: 'seed', disabled: n <= 0 });
         b.classList.toggle('selected', s.seed === c.id);
-        b.title = `${c.name}: ${n} ${n === 1 ? 'sjemenka' : 'sjemenki'} · raste ${days(cropDays(s, c.id))} · ${c.yield} kg po parceli`;
+        b.title = `${c.name}: ${n} ${n === 1 ? 'sjemenka' : 'sjemenki'} · raste ${days(cropDays(s, c.id))}${cropDays(s, c.id) < c.days ? ' (staklenik, inače ' + days(c.days) + ')' : ''} · ${c.yield} kg po parceli`;
         b.append(icon(seedIcon(c.id), ''), el('span', 'seed-name', c.name + (wanted(s,c.id) ? ' 📦' : '')), el('span', 'seed-count', `× ${n}`));
         return b;
       });

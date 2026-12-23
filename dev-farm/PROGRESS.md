@@ -689,6 +689,10 @@ Leon: prekidač „Kata puni štand” se miče. Zaposlena Kata uvijek puni šta
 
 Leon: Joža se mora vidjeti dok puni kombi. U 6 h se sada pojavi na parkingu, odšeta do škrinje, utovari slobodnu robu i nosi sanduk natrag. Tek tada kombi krene, oko 6:20–6:40 umjesto u 6:00, a njegova dnevnica se plaća kad krene (zato više nije u jutarnjem izvještaju). Kad se mišem prijeđe preko njega, kartica pokazuje što radi. Ako ga se otpusti ili se kombi pošalje ručno, njegova šetnja prestaje.
 
+## Staklenik: mjerenje i jasniji prikaz · 23. prosinca 2026.
+
+Leon je pitao radi li staklenik. Radi: svakom usjevu skraćuje rast za 1 dan, ali najmanje do 1 dana, pa rotkvica i mrkva ne dobivaju ništa. Mjerenje botom (6 seedova, besplatni staklenik od zadanog dana do 60.): roadmap +1313 zl ako ga ima od 20. dana, +524 zl od 35. dana; automatizator +2005 zl od 20. dana, +1003 zl od 35. dana. Za cijenu od 350 zl + materijal se višestruko isplati, pa se jačati ne treba. Ubrzanje u postotku od 33 % bi uz rast jednom dnevno dalo iste ili duže rokove (npr. 3 d / 1,33 → i dalje 3 jutra). Balans ostaje isti. Učinak se sada vidi: kartica parcele piše „staklenik −1 d”, odabir sjemena „raste 2 d (staklenik, inače 3 d)”, a opis nadogradnje navodi primjer i iznimke.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.

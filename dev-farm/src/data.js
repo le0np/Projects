@@ -549,7 +549,7 @@ export const UPGRADES = {
   },
   greenhouse: {
     of: 'field', name: 'Staklenik', values: [0, 1],
-    text: (v) => (v ? 'sve na poljima dozrijeva dan brže (najmanje 1 dan)' : 'bez staklenika'),
+    text: (v) => (v ? 'svaki usjev dozrijeva dan brže (rajčica 3 → 2 d); rotkvica i mrkva ostaju 1 d' : 'bez staklenika'),
     steps: [{ price: 350, wood: 10, plastic: 12 }],
   },
   ads: {
