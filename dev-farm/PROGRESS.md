@@ -723,7 +723,7 @@ Balans, jer je zaliven plod sada ★★ umjesto ★★★: `TIER_PRICE` je [0, 0
 
 ## Alat na mjestu 7 prati radnju · 24. prosinca 2026.
 
-Leon: na mjestu 7 uvijek je stajala sjekira, i dok farmer kopa kamen. Sada slot pokazuje kramp (ikona, ime „Kramp”, „kamena u torbi: N · kopa”) dok farmer radi u kamenolomu, a inače sjekiru. Ako igrač ima samo kramp, slot je vidljiv i pokazuje kramp. Na trakama napretka na karticama piše „rast N %” (parcele) ili „napredak N %”.
+Leon: na mjestu 7 uvijek je stajala sjekira, i dok farmer kopa kamen. Slot 7 je sada slot za alat (Leon): pokazuje alat koji se upravo koristi (sjekira dok siječe, kramp dok kopa kamen, čekić dok gradi), a kad se ne koristi nijedan, zadnji korišteni (`s.lastTool`, ide i u save). Vidljiv je čim igrač ima bilo koji od tri alata. Na trakama napretka na karticama piše „rast N %” (parcele) ili „napredak N %”.
 
 ## Zadnja automatizirana provjera
 

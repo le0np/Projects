@@ -386,6 +386,7 @@ export function deserialize(raw) {
   if (s.roadmap.score !== null) s.fairDifficulty = Object.hasOwn(DIFFICULTY, d.fairDifficulty) ? d.fairDifficulty : s.difficulty;
   if (d.version >= 19 && typeof d.trackedPlan === 'string' &&
       blueprints(s).some(i => i.id === d.trackedPlan && i.problem !== 'max')) s.trackedPlan = d.trackedPlan;
+  if (['axe', 'pickaxe', 'hammer'].includes(d.lastTool) && s.upgrades[d.lastTool]) s.lastTool = d.lastTool; // the tool slot
   pollinateNow(s);
   return { state: s, restored: true, migrated: d.version < 10 };
 }
