@@ -1045,3 +1045,7 @@ Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi
 8. Nakon svake promjene ažurirati ovaj dokument (novi odjeljak, zadnja provjera, ograničenja, sljedeći koraci).
 9. Veće promjene imaju dizajn u `docs/specs/` i plan izvedbe u `docs/plans/`.
 10. 14. 11. je rad v25–v34 bio ostao samo na lokalnoj grani `backup-lokalno`; vraćen je 16. 11. Prije usklađivanja grana s GitHubom provjeriti da `dev` ima sve lokalne commitove.
+
+## Kata za pultom (#126)
+
+Zaposlena Kata vidi se za pultom od 8 do 19 h, s punđom i pregačom. Ovo pokriva prikaz prodavačice. Put do škrinje i punjenje nakon prodaje ostaju u #126.
