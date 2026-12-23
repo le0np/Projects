@@ -145,7 +145,7 @@ body { overflow:hidden; }
 #pause-screen small { margin-top:4px; font-size:14px }
 .paused :is(#bubble,#first-day,.job-menu,#seeds) { display:none }
 .paused .toolbar { opacity:.55 }
-.paused :is(#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#tracked-plan button) { opacity:.5; cursor:not-allowed }
+.paused :is(#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#phone-orders button,#tracked-plan button) { opacity:.5; cursor:not-allowed }
 
 #sprint-hint {
   position:absolute; top:135px; left:22px; width:min(300px,34vw); z-index:3;

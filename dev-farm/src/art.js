@@ -1595,6 +1595,24 @@ export function crop(id, stage) {
 
 export function icon(name) {
   const p = new Pix(16, 16);
+  if (name.startsWith('app:')) {
+    // Eight 8x8 glyphs at double resolution. Each bit is a lit pixel.
+    const [color, rows] = {
+      orders:['#ac691c',[24,126,66,90,66,90,66,126]],
+      story:['#325797',[0,126,255,165,255,126,48,32]],
+      gigs:['#22745a',[60,36,255,129,255,153,129,255]],
+      shop:['#a2502a',[24,126,255,153,153,129,126,24]],
+      road:['#69468c',[3,3,6,12,24,112,96,192]],
+      ledgers:['#29617c',[0,3,3,27,27,219,219,255]],
+      guide:['#805239',[0,102,255,153,153,153,255,24]],
+      feed:['#4a5269',[24,60,60,60,126,255,0,24]]
+    }[name.slice(4)];
+    p.rect(0,0,16,16,color);
+    rows.forEach((bits,y)=>{
+      for (let x=0;x<8;x++) if (bits & (128>>x)) p.rect(2*x,2*y,2,2,y>5?'#ffcf74':'#fff4d8');
+    });
+    return p;
+  }
   if (name.startsWith('contact:')) {
     const i = Number(name.slice(8));
     const look = i === 4 ? { ...VILLAGERS[0], hair: HAIR[1], shirt: SHIRTS[2] } : VILLAGERS[i];

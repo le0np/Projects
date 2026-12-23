@@ -17,7 +17,7 @@ function earningTip(s) {
   if (s.stand.some(Boolean)) return 'Kupci već mogu kupiti robu na štandu.';
   if (s.gigs.active) return 'Dovrši posao na laptopu.';
   const gig = [...s.gigs.offers].sort((a,b) => a.hours - b.hours)[0];
-  if (gig) return 'U Poslovima izaberi posao od ' + gig.hours + ' h.';
+  if (gig) return 'U UpWerku izaberi posao od ' + gig.hours + ' h.';
   if (!s.found.house) return 'Uzmi sjeme u kući i uzgoji rotkvice za štand.';
   return 'Prodaj iduću berbu na štandu.';
 }
@@ -25,7 +25,7 @@ function earningTip(s) {
 export function hintStep(s, key) {
   const cost = n => zl(adjusted(s,'cost',n));
   const desk = (plan,text,price) => ({ plan, text, price, button:'Do radnog stola' });
-  const phone = (tab,text,price = 0) => ({ tab,text,price,button:{shop:'Dostava',road:'Roadmap',gigs:'Poslovi'}[tab] });
+  const phone = (tab,text,price = 0) => ({ tab,text,price,button:{shop:'Dostava',road:'Roadmap',gigs:'UpWerk'}[tab] });
   const place = (target,text,price = 0) => ({ target,text,price,button:'Kreni' });
   const guide = (topic,text) => ({topic,text,price:0,button:'Otvori upute'});
   const shop = id => phone('shop','Naruči iz dostave · ' + shopItemById[id].name, zl(shopItemById[id].price));

@@ -265,6 +265,12 @@ export function deserialize(raw) {
   for (const k of ['weather', 'tomorrow']) if (d[k] === 'rain' || d[k] === 'sun') s[k] = d[k];
   // Never trim old commitments to the new, lower advertising limit.
   s.posterNotice = !s.upgrades.ads && (d.version < 22 || d.posterNotice === true);
+  if (Array.isArray(d.orderHistory)) {
+    s.orderHistory = d.orderHistory.slice(0, 4 * (REQUESTS.max + ONLINE.max))
+      .filter(o => o && goodById[o.crop] && [s.day, s.day-1].includes(o.day))
+      .map(o => ({ day:o.day, source:o.source==='web'?'web':'stand', delivered:o.delivered===true,
+        who:String(o.who ?? 'Kupac').slice(0,40), crop:o.crop, kg:int(o.kg,1,99,1), tier:int(o.tier,1,5,1) }));
+  }
   if (Array.isArray(d.requests)) {
     s.requests = d.requests.slice(0, REQUESTS.max).filter((r) => r && cropById[r.crop]).map((r) => ({
       id: int(r.id, 1, big, 1), who: typeof r.who === 'string' ? r.who.slice(0, 40) : 'kupac', crop: r.crop,

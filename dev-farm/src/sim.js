@@ -94,6 +94,7 @@ function baseState(seed, difficulty) {
     tomorrow: 'sun', // the forecast
     posterNotice: false,
     requests: [], // customers' orders at the stand
+    orderHistory: [],
     // selling online: what is built on the laptop, and the orders (packed ones wait in the parcel box)
     online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false },
     hives: [], // { x, y, honey, days }
@@ -447,6 +448,7 @@ export function command(s, x, y, mode = 'auto', events = [], itemId = null) {
     goals = around();
   } else if (obj) {
     task = { type: 'object', id: obj };
+    if (obj === 'stand' && mode === 'deliver') task.requestId = itemId;
     goals = OBJECTS[obj].access;
   } else if (isPlotTile(x, y)) {
     task = { type: 'plot', x, y };
@@ -602,6 +604,7 @@ function arrive(s, events) {
 
 function doTask(s, t, events) {
   if (t.type === 'plot') plotAction(s, t.x, t.y, events);
+  else if (t.type === 'object' && t.id === 'stand' && t.requestId) fulfillRequest(s, t.requestId, events);
   else if (t.type === 'object') objectAction(s, t.id, events);
   else if (t.type === 'chop') chopTree(s, t.x, t.y, events);
   else if (t.type === 'place') placeSprinkler(s, t.x, t.y, events);
@@ -2059,13 +2062,20 @@ export function onlinePlan(s) {
 // before packing, the least it can pay (everything in the class asked for).
 export const orderPay = (o, s) => goodsPay(o.crop, o.items?.length ? o.items : [{ id: cropItem(o.crop, o.tier), n: o.kg }], ONLINE.markup, s);
 
+function rememberOrder(s, order, source, delivered) {
+  const { who, crop, kg, tier } = order;
+  s.orderHistory.unshift({ day:s.day, source, who, crop, kg, tier, delivered });
+}
+
 // Every morning: orders not posted in time are lost (a packed parcel goes back to the chest),
 // then every channel built may bring a new order.
 function onlineOrders(s, events) {
+  s.orderHistory = s.orderHistory.filter(o => o.day >= s.day - 1);
   const missed = s.online.orders.filter((o) => o.due < s.day);
   s.online.orders = s.online.orders.filter((o) => o.due >= s.day);
   for (const o of missed) {
     for (const it of o.items ?? []) addItem(s.chest, it.id, it.n);
+    rememberOrder(s, o, 'web', false);
     events.push({ type: 'onlinemissed', ...o });
   }
   if (!hasWebshop(s)) return;
@@ -2139,6 +2149,7 @@ function postParcels(s, events, who = 'farmer') {
   const sent = s.online.orders.filter(brought);
   if (!sent.length || s.clock >= ONLINE.postClose) return;
   s.online.orders = s.online.orders.filter((o) => !brought(o));
+  for (const o of sent) rememberOrder(s, o, 'web', true);
   s.roadmap.posted += sent.length;
   const money = sent.reduce((a, o) => a + o.pay, 0);
   addMoney(s, money, events, 'online');
@@ -2498,6 +2509,7 @@ export const requestLimit = s => s.upgrades.ads ? Math.min(s.levels.ads, REQUEST
 function customerRequests(s, events) {
   const missed = s.requests.filter((r) => r.due < s.day);
   s.requests = s.requests.filter((r) => r.due >= s.day);
+  for (const r of missed) rememberOrder(s, r, 'stand', false);
   for (const r of missed) events.push({ type: 'requestmissed', ...r });
   if (s.requests.length >= requestLimit(s) || rand(s) >= REQUESTS.chance) return;
   const crops = CROPS.filter((c) => isUnlocked(s, c.id));
@@ -2541,6 +2553,7 @@ export function fulfillRequest(s, id, events = []) {
   const items = orderPick(s, r);
   for (const it of items) takeWhere(s.bag, (x) => x === it.id, it.n);
   s.requests.splice(k, 1);
+  rememberOrder(s, r, 'stand', true);
   const pay = requestPay(r, items, s);
   addMoney(s, pay, events, 'requests');
   events.push({ type: 'requestdone', ...r, pay });

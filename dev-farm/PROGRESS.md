@@ -661,6 +661,10 @@ Po Leonovoj želji uklonjen je žuti okvir objekta pod mišem. Kartica i pokaziv
 
 Radni stol → Nadogradnje → Ruksak proširuje torbu s 8 na 12 pa 16 mjesta bez premještanja sadržaja.
 
+## #119 · Mobitel
+
+Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.
+
 ## Zadnja automatizirana provjera
 
 #116 · 236 testova, balance i oba rasporeda prošli.
