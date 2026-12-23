@@ -157,7 +157,7 @@ function farmerSays(e) {
     case 'placegrass': return 'To ide samo na travu.';
     case 'placetaken': return 'Tu je već nešto.';
     case 'placeblocks': return 'Tu ne može: zatvorilo bi put do farme.';
-    case 'hivemax': return `Najviše ${HIVES.max} košnica (zajedno s onima u torbi i škrinji). Višak se može prodati u Otkupu.`;
+    case 'hivemax': return `Nema više cvijeća za još jednu košnicu: najviše ${HIVES.max}, zajedno s onima u torbi i škrinji. Višak se može prodati u Otkupu.`;
     case 'noremove': return null;
     case 'nohoney': return 'Pčele još rade. Med će biti za dan-dva.';
     case 'nojars': return `Med je spreman (${e.honey} kg), ali nemam tegle u torbi. Naručit ću ih na mobitelu (Dostava → Tegle za med).`;
