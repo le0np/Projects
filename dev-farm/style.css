@@ -543,7 +543,7 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #desk .drawer { display:flex; align-items:center; gap:8px; padding:4px 7px; border-color:transparent; text-align:left; }
 #desk .drawer[aria-pressed=true] { border-color:white; }
 .drawer img { width:22px; height:22px; }
-.drawer span { margin-left:auto; min-width:20px; padding:0 4px; text-align:center; font-weight:bold; background:#aaffe0; color:#14396b; }
+.drawer span { margin-left:auto; }
 .drawer-head { white-space:nowrap; color:#cce5ff; font-size:11px; letter-spacing:2px; text-transform:uppercase; }
 #desk-tabs .drawer-head { margin-top:7px; padding-bottom:2px; border-bottom:1px dashed #9dc6ee; }
 #desk-stock { margin-top:auto; display:grid; grid-template-columns:1fr auto; background:#14396088; padding:8px; gap:3px 6px; }

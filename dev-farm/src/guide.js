@@ -331,7 +331,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'workbench', icon: '🔧', title: 'Radni stol: svi izumi',
       body: [
-        'Klikni stol i odaberi ladicu ili upiši ime nacrta. Ladice idu po dijelovima farme, a svaka drži izum zajedno s njegovim nadogradnjama. Zeleni broj uz ladicu kaže koliko toga sada možeš napraviti. Žuta oznaka ROADMAP pokazuje što pomaže u ovom sprintu. „Samo dostupno“ prikazuje što sada možeš napraviti. Kod zgrada možeš besplatno skicirati plan prije nabave materijala.',
+        'Klikni stol i odaberi ladicu ili upiši ime nacrta. Ladice idu po dijelovima farme, a svaka drži izum zajedno s njegovim nadogradnjama. Broj uz ladicu kaže koliko toga sada možeš napraviti. Žuta oznaka ROADMAP pokazuje što pomaže u ovom sprintu. „Samo dostupno“ prikazuje što sada možeš napraviti. Kod zgrada možeš besplatno skicirati plan prije nabave materijala.',
         'Gumb Prati prikazuje jedan nacrt u torbi. Kad skupiš materijale, količine se osvježe. Odaberi Ukloni u torbi ili prati drugi nacrt. Praćenje zgrade završava nakon gradnje, a nadogradnje nakon jedne razine.',
         'Odaberi pločicu za detalje i izradu. Usporedi količine u stupcu „Imaš / treba“ pa pod „Gdje naći“ provjeri što možeš skupiti ili naručiti. Na užem ekranu detalji su ispod mreže. Torba je na vrhu, a Esc zatvara stol. Ladica i sortiranje pamte se u pregledniku.',
         `Na radnom stolu se izvadi sjeme iz plodova, od ${COMPOST_KG} kg ploda napravi vreća komposta (vidi „Gnojivo“) i izrađuje sve ovo:`,
