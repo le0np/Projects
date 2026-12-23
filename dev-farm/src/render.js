@@ -1,4 +1,4 @@
-import { medalIndex } from "./sim.js";
+import { medalIndex, shopOpen } from "./sim.js";
 import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE, SWALLOWS } from "./data.js";
 // Draws the world with a camera that follows the farmer.
 // Art comes from art.js (generated once and cached as canvases); game state from sim.js.
@@ -596,7 +596,13 @@ export function createRenderer(canvas) {
         const { img: sprite, phase, x, y } = it.p;
         const tilt = environment && phase !== undefined ? wind[phase] : 0;
         img(bend(sprite, tilt), x, y);
-        if (it.p.stand) drawGoods(s);
+        if (it.p.stand) {
+          if (s.online.packer && shopOpen(s.clock)) {
+            const kata = art('kata', A.kata);
+            ctx.drawImage(kata, 0, 0, 24, 23, x + 24, y + 21, 24, 23);
+          }
+          drawGoods(s);
+        }
       } else if (it.hen) {
         const h = it.hen;
         const pic = art(`hen${h.brown ? 1 : 0}${h.peck ? 1 : 0}`, () => A.hen(h.brown, h.peck ? 1 : 0));

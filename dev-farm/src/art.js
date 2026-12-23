@@ -1401,6 +1401,13 @@ export function person({ body = 'm', beard = 0, hat = true, outfit = 0, dir = 'd
   return base.outline(0.38);
 }
 
+export function kata() {
+  const sprite = person({ ...VILLAGERS[2], body:'f', hat:false, style:'bun' });
+  sprite.rect(9, 17, 7, 7, '#ecdbad');
+  sprite.rect(10, 20, 5, 2, '#579287');
+  return sprite;
+}
+
 export const VILLAGERS = [
   { hair: HAIR[0], shirt: SHIRTS[0], pants: RAMP.denim, style: 'short' },
   { hair: HAIR[1], shirt: SHIRTS[1], pants: RAMP.boot, style: 'long' },
