@@ -521,6 +521,10 @@ export const UPGRADES = {
     text: (v) => (v ? `pčele oprašuju parcele do ${v} polja od košnice (+${POLLEN_BONUS} boda kvalitete)` : 'mali roj: pčele ne stižu do polja'),
     steps: [{ price: 80 }],
   },
+  backpack: {
+    of: 'bag', name: 'Ruksak', values: [BAG_SIZE, 12, 16], text: v => v + ' mjesta u torbi',
+    steps: [{ price: 60, wood: 4 }, { price: 160, iron: 2, plastic: 2 }],
+  },
   coldSize: {
     of: 'coldroom', name: 'Police', values: [CHEST_SIZE, 36, 48], text: (v) => `${v} mjesta u hladnjači`,
     steps: [{ price: 120, iron: 4, plastic: 2 }, { price: 250, iron: 6, plastic: 4 }],

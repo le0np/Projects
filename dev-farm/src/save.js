@@ -238,6 +238,7 @@ export function deserialize(raw) {
     }
   }
 
+  while (s.bag.length < UPGRADES.backpack.values[s.levels.backpack - 1]) s.bag.push(null);
   slots(d.bag, s.bag);
   slots(d.chest, s.chest);
   slots(d.stand, s.stand, isSellable);
