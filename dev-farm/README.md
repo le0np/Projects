@@ -131,7 +131,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 - **[Dresura psa](docs/dog/)** je u Dostavi pod Ljubimac. Jednom na dan pomazi psa i daj mu jaje ili 1 kg usjeva ★ jednim klikom. Nakon tri vježbe ujutro donosi do dva komada drva ili kamena u škrinju. Nakon šest vježbi može donijeti do tri komada ili povremeno gljivu. Uzima jedan stvarni nalaz s ruba šume ako ima mjesta u škrinji. Ime i napredak ostaju spremljeni.
 - **Obavijesti:** na mobitel (i u kut mape) stiže samo ono što traži igrača: dronu fali sjeme ili gnojivo, škrinja je puna, štand je prazan, gladne kokoši, trulež, prazan spremnik gnojiva, narudžbe kupaca i jutarnji izvještaj. Ponavljajuća upozorenja stižu jednom na dan. Sitnice (kupac na štandu, berba drona, jaja, dostava, kombi) pišu se kratko na mapi, iznad štanda, drona, kokošinjca, škrinje ili parkinga, i nestanu za 5 s.
 - **Obavijesti u browseru** (⚙ postavke): kad igra nije u fokusu, browser javi da je nešto sazrelo, da je štand prazan, da se kombi vratio ili da je stigla narudžba kupca.
-- **[Radni stol](docs/workbench/)** otvara nacrte preko mape. Odaberi ladicu, potraži nacrt po imenu ili uključi „Samo dostupno“. Poredaj nacrte po napretku, cijeni ili mogućnosti izrade. Odaberi pločicu za troškove i gumb za izradu. Klikni **Prati** za prikaz potrebnih količina u torbi. Drugi nacrt zamjenjuje prvi, a nakon izrade ili gradnje praćenje prestaje. Pod „Gdje naći“ vidiš kako nabaviti materijale i alate koji ti nedostaju. Skica zgrade je besplatna, a prikazana cijena vrijedi za gradnju. Torbu otvori na vrhu, a Esc zatvara stol. Preglednik pamti ladicu i sortiranje.
+- **[Radni stol](docs/workbench/)** otvara nacrte preko mape. Ladice idu po dijelovima farme (polje, voda, životinje…) i drže izum zajedno s nadogradnjama. Zeleni broj kaže koliko toga sada možeš izraditi. Odaberi ladicu, potraži nacrt po imenu ili uključi „Samo dostupno“. Poredaj nacrte po napretku, cijeni ili mogućnosti izrade. Odaberi pločicu za troškove i gumb za izradu. Klikni **Prati** za prikaz potrebnih količina u torbi. Drugi nacrt zamjenjuje prvi, a nakon izrade ili gradnje praćenje prestaje. Pod „Gdje naći“ vidiš kako nabaviti materijale i alate koji ti nedostaju. Skica zgrade je besplatna, a prikazana cijena vrijedi za gradnju. Torbu otvori na vrhu, a Esc zatvara stol. Preglednik pamti ladicu i sortiranje.
 
   | Izum | Što radi |
   | --- | --- |
@@ -139,7 +139,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
   | Kompost | 5 kg ploda → vreća gnojiva (10 doza) iste kvalitete, najviše ★★★ |
   | Plan popravka kokošinjca | skica; kokošinjac popravlja farmer na licu mjesta |
   | Plan bunara | skica; bunar zida farmer na gradilištu |
-  | Navodnjavanje (kad je bunar sazidan) | nadogradnje **Pumpa** (6 → 12 → 24 prskalice; 120 zl + 4 željeza, 300 zl + 8 željeza) i **Mlaznice** (voda vrijedi 50 % → 80 % → 100 % ručnog zalijevanja → fertigacija; 80 zl + 2 plastike, 200 + 4, 400 + 8). Fertigacija: gnojivo iz torbe ulije se u spremnik kod pumpe (60 doza), a prskalice svako jutro pognoje sve što raste i nije pognojeno, prvo najboljim |
+  | Navodnjavanje (kad je bunar sazidan) | nadogradnje **Pumpa** (6 → 12 → 24 prskalice; 120 zl + 4 željeza, 300 zl + 8 željeza) i **Mlaznice** (voda vrijedi 50 % → 80 % → 100 % ručnog zalijevanja → fertigacija; 80 zl + 2 plastike, 200 + 4, 400 + 8). Fertigacija: klikom na pumpu farmer ulije gnojivo iz torbe u spremnik kraj nje (60 doza), a prskalice svako jutro pognoje sve što raste i nije pognojeno, prvo najboljim |
   | Bunar (kad je sazidan) | nadogradnja **Slavina uz polje** (60 zl + 3 željeza, 2 plastike): kanta se puni na ogradi polja |
   | Kokošinjac (kad je popravljen) | **Prostor** 9 → 12 → 15 kokoši (40 zl + 6 drva, 2 kamena; 80 zl + 10 drva, 4 kamena), **Hranilica** 20 → 40 → 60 kg (30 zl + 4 drva; 60 zl + 3 željeza), **Inkubator** (90 zl + 2 željeza, 3 plastike): jaje iz kokošinjca grije se 3 jutra i izleže se nova kokoš, dok ima mjesta |
   | Polje | **Staklenik** (350 zl + 10 drva, 12 plastike): sve na poljima dozrijeva dan brže, najmanje 1 dan |
@@ -242,7 +242,7 @@ Bot uspoređuje saldo istog seeda sa i bez dodatne potrošnje. Za iduću fazu č
 
 **Joža i Kata.** Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. Zaposlena Kata sama puni štand čim se oslobodi mjesto (bez prekidača). Kata ide do škrinje i nosi robu natrag do pulta. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.
 
-**Ruksak.** Radni stol → Nadogradnje → Ruksak proširuje torbu s 8 na 12 pa 16 mjesta bez premještanja sadržaja.
+**Ruksak.** Radni stol → Kuća i zalihe → Ruksak proširuje torbu s 8 na 12 pa 16 mjesta bez premještanja sadržaja.
 
 **Pseća kućica.** U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom udomljenog psa. Od 19 h pas ondje spava. Obje kućice ulaze u postojeći limit od tri boda.
 

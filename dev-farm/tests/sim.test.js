@@ -7,14 +7,14 @@ import {
   orderSeeds, packPrice, salePrice, startJob, sprinklerReach, upgrade, upgradeProblem, fillTank, runningSprinklers, irrigationMissing, orderFertilizer,
   daysLeft, matCount, forageAt, feedHens, acceptGig, goWork, orderItem, countWhere,
   rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack, farmerTripProblem, cancelOrder, pumpStatus, makeCompost,
-  matsText, stopFishing, placeItem, removeItem, fulfillRequest, sellBack, buybackList, adoptPet, patPet, walkFn, requestPay,
+  matsText, stopFishing, placeItem, placeProblem, removeItem, fulfillRequest, sellBack, buybackList, adoptPet, patPet, walkFn, requestPay,
   owns, chestSize, hensMax, feederCap, levelValue, cropDays,
   buildOnline, onlineProblem, packOrder, goToPost, postTripProblem, parcelsReady, orderPay,
   tilesBetween, dragTargets, startJobOn, rottenCount, sortSlots, dropItem, costNeeds, usableFert, setFertTier, renamePet, hirePacker, buyPlot, plotPrice, nextPlot, plotUnlocked, marketBoost, chopProblem, quarryProblem, quarryToday,
 } from '../src/sim.js';
 import { serialize, deserialize } from '../src/save.js';
 import {
-  W, H, MAP, idx, isWalkable, OBJECTS, PLOTS_A, PLOTS_B, PLOT_ORDER, HOUSE_DOOR, SPAWNS, CUSTOMER_SPOT, xy, TOWN_EXIT, TAP,
+  W, H, MAP, idx, isWalkable, OBJECTS, PLOTS_A, PLOTS_B, PLOT_ORDER, HOUSE_DOOR, SPAWNS, CUSTOMER_SPOT, xy, TOWN_EXIT, TAP, PUMP,
 } from '../src/world.js';
 import { findPath } from '../src/path.js';
 import {
@@ -464,7 +464,7 @@ test('fertigation: nozzles at level 4 feed the plots from a tank filled with fer
   Object.assign(s.upgrades, { well: true, pump: true });
   s.sprinklers.push({ x: 20, y: 7 });
   addItem(s.bag, 'plastic', 14);
-  assert.equal(fillTank(s).reason, 'requires');
+  assert.equal(fillTank(s).reason, 'notank');
   for (let l = 2; l <= 4; l++) assert.ok(upgrade(s, 'nozzles').ok);
   assert.equal(upgrade(s, 'nozzles').reason, 'max');
   assert.equal(fillTank(s).reason, 'nofert');
@@ -481,6 +481,26 @@ test('fertigation: nozzles at level 4 feed the plots from a tank filled with fer
   assert.deepEqual([[19, 6], [20, 6], [19, 7], [20, 7]].map(([x, y]) => s.plots[idx(x, y)].fert), [3, 3, 1, 2], 'the best first; fed plots are left alone');
   assert.equal(s.plots[idx(25, 6)].fert, 0);
   assert.deepEqual(s.tank, { 1: 4, 2: 0, 3: 0 });
+});
+
+test('the fertilizer tank is filled by clicking the pump, only with the quality the player picked', () => {
+  const s = createState();
+  assert.ok(command(s, ...PUMP).ok, 'before the pump is there it is just grass');
+  Object.assign(s.upgrades, { well: true, pump: true });
+  addItem(s.bag, 'fertilizer:3', 4);
+  addItem(s.bag, 'fertilizer:2', 6);
+  assert.equal(walkTo(s, ...PUMP).events.find((e) => e.type === 'fail').reason, 'notank');
+  s.levels.nozzles = 4;
+  s.fertTier = 2;
+  const { events } = walkTo(s, ...PUMP);
+  assert.equal(events.find((e) => e.type === 'tankfilled').n, 6);
+  assert.deepEqual(s.tank, { 1: 0, 2: 6, 3: 0 }, '★★★ stays in the bag');
+  assert.equal(walkTo(s, ...PUMP).events.find((e) => e.type === 'fail').reason, 'nofert');
+  s.fertTier = 0;
+  walkTo(s, ...PUMP);
+  assert.equal(s.tank[3], 4);
+  addItem(s.bag, 'deco:bench', 1);
+  assert.equal(placeProblem(s, ...PUMP, 'deco:bench'), 'placetaken');
 });
 
 test('irrigation is built from parts: pump on the well, hose and sprinklers', () => {

@@ -17,12 +17,12 @@ import {
   adjusted, parseItem, isUnlocked, pickupTasks, canSize, countWhere, canCraft, salePrice, isSellable, cropById,
   plotUnlocked, qualityScore, qualityParts, plotStars, tierOf, ripeCount, shopOpen, packPrice, findAt, jobTargets,
   totalSeeds, daysLeft, goodById, forageAt, forageById, matCount,
-  upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, fertDoses, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
+  upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
   buybackList, hiveAt, decorAt, farmerTripProblem, vanTripProblem, pumpStatus, orderPack, shopItemById,
-  owns, recipeAmount, hensMax, feederCap, hiveCap, hiveShare, chestSize, cropDays, hasTap,
+  owns, recipeAmount, hensMax, feederCap, hiveCap, hiveShare, chestSize, cropDays, objectOn, fertigation,
   onlineProblem, parcelsReady, postTripProblem, hasWebshop, TOOL_JOB, rottenCount, costNeeds, vanPlan, usableFert, nextPlot, plotPrice, marketBoost, hasMats, quarryProblem, chopProblem, quarryToday,
 } from './sim.js';
-import { HOUSE, STAND, LOT, COOP_AREA, QUARRY_AREA, idx, objectAt, isPlotTile, OBJECTS, TAP, PLOT_ORDER, inFieldA, charAt } from './world.js';
+import { HOUSE, STAND, LOT, COOP_AREA, QUARRY_AREA, idx, isPlotTile, OBJECTS, PLOT_ORDER, inFieldA, charAt } from './world.js';
 import { iconUrl } from './render.js';
 import { guideTopics, searchGuide } from './guide.js';
 import { ACTIONS, TOOL_ORDER, DEFAULT_KEYS, bindKey, canBind, keyLabel, moveTool } from './keys.js';
@@ -366,7 +366,7 @@ export function inspectTile(s, tile, corner) {
   const [x,y] = tile;
   const i = idx(x,y);
   const p = s.plots[i];
-  const obj = objectAt(x,y) ?? (hasTap(s) && x===TAP[0] && y===TAP[1] ? 'tap' : null);
+  const obj = objectOn(s,x,y);
   const bounds = [x*32,y*32,32,32];
   const box = (a,dx,dy,w,h) => [a.x*32+dx,a.y*32+dy,w,h];
   const card = (name,status,detail,action,rect=bounds,tone='green',reason='sad ništa',progress=null) =>
@@ -413,7 +413,7 @@ export function inspectTile(s, tile, corner) {
   if (obj==='chest') return card('Škrinja','zalihe','Spremi višak iz torbe','otvori');
   if (obj==='coop' || obj==='well') {
     const coop=obj==='coop', b=BUILDINGS[obj];
-    const rect=coop?box(COOP_AREA,-4,-8,72,72):box({x,y},-4,-20,s.upgrades.pump?68:40,52);
+    const rect=coop?box(COOP_AREA,-4,-8,72,72):box({x,y},-4,-20,s.upgrades.pump?36:40,52);
     if (coop?!s.coop.built:!s.upgrades.well) {
       const price=zl(adjusted(s,'cost',b.price));
       const reason=!s.upgrades[b.plan]?'prvo nacrtaj plan':b.tool && !s.upgrades[b.tool]?'treba čekić':
@@ -422,6 +422,13 @@ export function inspectTile(s, tile, corner) {
     }
     if (coop) return card('Kokošinjac','radi',s.coop.hens+' kokoši · '+s.coop.eggs+' jaja · '+kgText(s.coop.feed)+' kg hrane','otvori i pokupi jaja',rect);
     return card('Bunar','radi','Izvor za navodnjavanje',!s.upgrades.pump && countWhere(s.bag,id=>id==='pump')?'ugradi pumpu':'napuni kantu',rect);
+  }
+  if (obj==='pump') {
+    const running=runningSprinklers(s).length, rect=box({x,y},1,4,32,26);
+    if (!fertigation(s)) return card('Pumpa','radi','Pogoni '+running+' od '+pumpCapacity(s)+' prskalica',null,rect,'green','gnojenje: mlaznice razine 4');
+    const n=tankDoses(s), full=n>=TANK_SIZE, have=usableFert(s);
+    return {...card('Pumpa',n?'radi':'spremnik prazan','Gnojivo '+n+'/'+TANK_SIZE+' doza'+(have?' · u torbi '+have:''),
+      full||!have?null:'ulij gnojivo',rect,n?'green':'gold',full?'spremnik je pun':'nemaš gnojiva u torbi',n/TANK_SIZE),progressLabel:'spremnik'};
   }
   if (obj==='tap') return card('Slavina','voda','Uz polje','napuni kantu',box({x,y},6,-16,24,48));
   if (obj==='pond') return card('Ribnjak','voda','Ulov danas: '+s.pond.caught,s.tool==='rod' && s.upgrades.rod?'pecaj':'napuni kantu',[1024,544,192,192]);
@@ -1133,18 +1140,21 @@ export function createUI(cb) {
     const grid = $('desk-grid'), detail = $('desk-detail');
     const plans = filterPlans(items, group, sort.value, available.checked, query.value);
     const active = plans.find(i => i.id === selected) ?? plans[0];
-    const tabs = Object.entries(drawers).map(([key, [name, img]]) => {
-      const count = items.filter(i => key === 'all' || i.group === key).length;
+    const tabs = Object.entries(drawers).flatMap(([key, [name, img, heading]]) => {
+      const inside = items.filter(i => key === 'all' || i.group === key);
+      const count = inside.filter(i => !i.problem).length;
       const tab = button(name, () => { group = key; changeDesk(); }, {cls:'drawer'});
       tab.prepend(icon(img));
-      tab.append(el('span', '', count));
+      if (count) tab.append(el('span', '', count));
+      tab.title = `Nacrta: ${inside.length} · sada možeš izraditi: ${count}`;
       tab.setAttribute('aria-pressed', group === key);
-      return tab;
+      return heading ? [el('small', 'drawer-head', heading), tab] : [tab];
     });
     $('desk-tabs').replaceChildren(...tabs);
-    $('desk-stock').replaceChildren(el('strong','',formatMoney(s.money)), ...Object.keys(MATERIALS).map(key => {
-      const n = el('span','',matCount(s,key));
+    $('desk-stock').replaceChildren(el('small','drawer-head','U torbi'), el('strong','',formatMoney(s.money)), ...Object.keys(MATERIALS).map(key => {
+      const n = el('span','',MATERIALS[key].name);
       n.prepend(icon(key));
+      n.append(el('b','',matCount(s,key)));
       n.title = NEED_LABEL[key];
       return n;
     }));
@@ -1158,6 +1168,7 @@ export function createUI(cb) {
         el('span','',i.id === 'water' ? 'water.sh' : i.price ? formatMoney(i.price) : '0 zl'),
         el('small', i.locked ? 'locked' : i.problem ? 'missing' : 'ready', status));
       if (i.roadmap) tile.prepend(el('em','','ROADMAP'));
+      if (i.line) tile.append(el('i','',`RAZ. ${s.levels[i.line]}/${UPGRADES[i.line].values.length}`));
       return tile;
     }));
     grid.scrollTop = scroll;
@@ -1461,7 +1472,7 @@ export function createUI(cb) {
       const tank = el('div', 'upgrade');
       const have = [3, 2, 1].filter((t) => s.tank[t]).map((t) => `${s.tank[t]} × ${stars(t)}`).join(', ');
       tank.append(el('p', 'small', `🧪 Spremnik gnojiva: ${tankDoses(s)}/${TANK_SIZE} doza${have ? ` (${have})` : ''}. Prskalice svako jutro pognoje ono što raste a nije pognojeno, prvo najboljim.`),
-        button(fertDoses(s) ? `Ulij gnojivo iz torbe (${fertDoses(s)} doza)` : 'Nemaš gnojiva u torbi', () => cb.onFillTank(), { disabled: !fertDoses(s) || tankDoses(s) >= TANK_SIZE }));
+        el('p', 'small muted', 'Puni se na farmi: s gnojivom u torbi klikni pumpu kraj bunara.'));
       card.append(tank);
     }
     return card;

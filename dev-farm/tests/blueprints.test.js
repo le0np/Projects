@@ -1,7 +1,7 @@
 import { readBackup, serialize } from '../src/save.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { blueprints, filterPlans } from '../src/blueprints.js';
+import { blueprints, drawers, filterPlans } from '../src/blueprints.js';
 import { createState, craft, canCraft, upgradeProblem } from '../src/sim.js';
 import { RECIPES, UPGRADES } from '../src/data.js';
 
@@ -38,7 +38,7 @@ test('search, affordability and price ordering keep original progress order inta
   assert.ok(priced.every((i,n) => !n || i.price >= priced[n-1].price));
   const ready = filterPlans(items,'all','ready',false,'');
   assert.deepEqual(ready.slice(0,items.filter(i=>!i.problem).length),items.filter(i=>!i.problem));
-  assert.deepEqual(filterPlans(items,'buildings','default',true,'BUNAR').map(i=>i.id),['wellPlan']);
+  assert.deepEqual(filterPlans(items,'water','default',true,'BUNAR').map(i=>i.id),['wellPlan']);
 });
 
 test('tracking survives export, ignores unknown plans and migrates v18', () => {
@@ -61,4 +61,15 @@ test('only a successful craft of the tracked recipe clears it', () => {
   s.bag[0] = {id:'wood', n:2};
   assert.ok(craft(s, 'rod').ok);
   assert.equal(s.trackedPlan, null);
+});
+
+test('every plan has a drawer, together with what it upgrades', () => {
+  const s = createState();
+  s.upgrades.field2 = true;
+  const items = blueprints(s);
+  for (const i of items) assert.ok(i.group !== 'all' && drawers[i.group], i.id);
+  for (const key of Object.keys(drawers)) assert.ok(key === 'all' || items.some(i => i.group === key), key);
+  const group = id => items.find(i => i.id === id).group;
+  for (const [line, base] of [['up-coopHens','coopPlan'],['up-tap','wellPlan'],['up-can','bigCan'],['up-droneTier','drone'],
+    ['up-rodBait','rod'],['up-hiveCap','hive'],['up-ads','ads'],['up-coldSize','coldroom'],['up-nozzles','water']]) assert.equal(group(line), group(base), line);
 });

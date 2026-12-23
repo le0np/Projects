@@ -18,7 +18,7 @@ import {
 } from './data.js';
 import {
   idx, xy, charAt, isWalkable, isPlotTile, objectAt, OBJECTS, PLOTS_A, PLOTS_B, inFieldA, PLOT_ORDER, PLOT_RANK, fieldOf,
-  HOUSE_DOOR, DRONE_HOME, SPAWNS, CUSTOMER_SPOT, npcCost, FOREST_EDGE, TOWN_EXIT, POND_CENTER, TAP, W, H,
+  HOUSE_DOOR, DRONE_HOME, SPAWNS, CUSTOMER_SPOT, npcCost, FOREST_EDGE, TOWN_EXIT, POND_CENTER, TAP, PUMP, W, H,
 } from './world.js';
 import { findPath } from './path.js';
 
@@ -155,7 +155,7 @@ export const levelValue = (s, line) => UPGRADES[line].values[s.levels[line] - 1]
 export const canSize = (s) => (s.upgrades.bigCan ? levelValue(s, 'can') : CAN_SIZE);
 export const pumpCapacity = (s) => levelValue(s, 'pump');
 export const droneTier = (s) => levelValue(s, 'droneTier');
-const fertigation = (s) => s.levels.nozzles >= 4;
+export const fertigation = (s) => s.levels.nozzles >= 4;
 export const chestSize = (s) => (s.upgrades.coldroom ? levelValue(s, 'coldSize') : CHEST_SIZE);
 export const hensMax = (s) => levelValue(s, 'coopHens');
 export const feederCap = (s) => levelValue(s, 'coopFeeder');
@@ -163,6 +163,11 @@ export const hiveCap = (s) => levelValue(s, 'hiveCap');
 // share of a hive's honey when more than HIVES.full hives share the meadow
 export const hiveShare = (s) => s.hives.length <= HIVES.full ? 1 : Math.sqrt(HIVES.full / s.hives.length);
 export const hasTap = (s) => s.upgrades.well && levelValue(s, 'tap') > 0;
+// What stands on a tile: the map's own objects, and the tap and the pump once they are there.
+export function objectOn(s, x, y) {
+  const at = ([ox, oy]) => ox === x && oy === y;
+  return objectAt(x, y) ?? (hasTap(s) && at(TAP) ? 'tap' : s.upgrades.pump && at(PUMP) ? 'pump' : null);
+}
 export const adsBonus = (s) => (s.upgrades.ads ? levelValue(s, 'ads') : 1);
 // days a crop needs if watered every day: the greenhouse takes one off (never below one)
 export const cropDays = (s, crop) => Math.max(1, cropById[crop].days - (s && levelValue(s, 'greenhouse') ? 1 : 0));
@@ -427,7 +432,7 @@ export function command(s, x, y, mode = 'auto', events = [], itemId = null) {
   }
   let task = null;
   let goals;
-  const obj = objectAt(x, y) ?? (hasTap(s) && x === TAP[0] && y === TAP[1] ? 'tap' : null);
+  const obj = objectOn(s, x, y);
   const around = () => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([tx, ty]) => walkFn(s)(tx, ty));
   if (mode === 'placeitem') {
     const problem = placeProblem(s, x, y, itemId);
@@ -1057,6 +1062,7 @@ export function objectAction(s, id, events = []) {
     events.push({ type: 'buildstart', what: 'pump' });
     return { ok: true };
   }
+  if (id === 'pump') return fillTank(s, events);
   if (id === 'pond' && s.tool === 'rod' && s.upgrades.rod) return startFishing(s, events);
   if (id === 'well' || id === 'pond' || (id === 'tap' && hasTap(s))) {
     s.water = canSize(s);
@@ -1392,13 +1398,14 @@ export function upgrade(s, line, events = []) {
   return { ok: true };
 }
 
-// Fertigation: pour all the fertilizer from the bag into the tank by the pump.
+// Fertigation: pour fertilizer from the bag into the tank, standing by the pump (owner, 24. 12.).
+// Like the fertilizer tool, it takes only the quality the player picked, or all of it.
 export const tankDoses = (s) => s.tank[1] + s.tank[2] + s.tank[3];
 export function fillTank(s, events = []) {
-  if (!fertigation(s)) return fail(events, 'requires');
-  if (!fertDoses(s)) return fail(events, 'nofert');
+  if (!fertigation(s)) return fail(events, 'notank');
+  if (!usableFert(s)) return fail(events, 'nofert', { tier: s.fertTier });
   let n = 0;
-  for (const tier of [3, 2, 1]) {
+  for (const tier of s.fertTier ? [s.fertTier] : [3, 2, 1]) {
     const room = TANK_SIZE - tankDoses(s);
     const take = Math.min(room, countWhere(s.bag, (id) => id === fertId(tier)));
     takeWhere(s.bag, (id) => id === fertId(tier), take);
@@ -2491,6 +2498,7 @@ export function placeProblem(s, x, y, id) {
   if (!p || (p.kind !== 'hive' && p.kind !== 'deco')) return 'notplaceable';
   if (!countWhere(s.bag, (k) => k === id)) return 'noitem';
   if (!['.', '*'].includes(charAt(x, y))) return 'placegrass';
+  if (x === PUMP[0] && y === PUMP[1]) return 'placetaken'; // the pump's place
   if (hiveAt(s, x, y) >= 0 || decorAt(s, x, y) >= 0 || forageAt(s, x, y) >= 0 || findAt(s, x, y) >= 0) return 'placetaken';
   if (Math.round(s.farmer.x) === x && Math.round(s.farmer.y) === y) return 'placetaken';
   if (p.kind === 'hive' && s.hives.length >= HIVES.max) return 'hivemax';

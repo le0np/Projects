@@ -13,7 +13,7 @@ import { exhibit, checkRoadmap } from "./sim.js";
 
 import {
   createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
-  countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, fillTank, orderItem, feedHens, acceptGig, sprinklerAt,
+  countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, orderItem, feedHens, acceptGig, sprinklerAt,
   goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
   placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, clickPet, parseItem, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
   buildOnline, packOrder, goToPost, channelById, TOOL_JOB, tilesBetween, dragTargets, startJobOn, sortSlots, dropItem, setFertTier, renamePet, hirePacker, buyPlot, costNeeds,
@@ -67,7 +67,7 @@ const ui = createUI({
   },
   onNotice: () => sound.play('notice'),
   onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
-  onUpgrade, onFillTank, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
+  onUpgrade, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
   onDeliver(id) {
     ui.closeAll();
@@ -141,7 +141,8 @@ function farmerSays(e) {
       const machine = e.mats.iron || e.mats.plastic;
       return `Za ovo trebam ${need} u torbi. ${machine ? 'Željezo i plastika se naručuju na mobitelu (Dostava), a ponekad se nađu među odbačenim dijelovima u šumi.' : 'Drva i kamenja ima uz rub šume.'}`;
     }
-    case 'pumpfull': return `Pumpa pogoni najviše ${UPGRADES.pump.values[state.levels.pump - 1]} prskalica. Jaču pumpu nadograđujem na radnom stolu (Navodnjavanje).`;
+    case 'pumpfull': return `Pumpa pogoni najviše ${UPGRADES.pump.values[state.levels.pump - 1]} prskalica. Jaču pumpu nadograđujem na radnom stolu (Voda).`;
+    case 'notank': return 'Pumpa radi. Da prskalice i gnoje, trebaju mlaznice razine 4 (radni stol → Voda).';
     case 'tankfull': return `Spremnik gnojiva je pun (${TANK_SIZE} doza).`;
     case 'max': return 'To je već najbolje što može biti.';
     case 'notfood': return 'To kokoši ne jedu.';
@@ -580,13 +581,13 @@ function report(events) {
         break;
       }
       case 'tankfilled':
-        ui.say(`U spremniku je još ${e.n} doza gnojiva (ukupno ${e.total}). Prskalice ga svako jutro razvode.`, 'happy');
+        ui.say(`+${e.n} doza gnojiva u spremnik, sad ih je ${e.total}. Prskalice ga svako jutro razvode.`, 'happy');
         break;
       case 'fertigated':
-        mapNote('well', `🧪 Pognojeno ${e.n} ${plots(e.n)} · u spremniku ${e.left}`);
+        mapNote('pump', `🧪 Pognojeno ${e.n} ${plots(e.n)} · u spremniku ${e.left}`);
         break;
       case 'tankempty':
-        warnOnce('tank', '🧪 Spremnik gnojiva kod pumpe je prazan, a ima nepognojenih parcela. Ulij gnojivo na radnom stolu (Navodnjavanje).');
+        warnOnce('tank', '🧪 Spremnik gnojiva kod pumpe je prazan, a ima nepognojenih parcela. Uzmi gnojivo u torbu i klikni pumpu kraj bunara.');
         break;
       case 'droneshort':
         if (e.what === 'fert') warnOnce('dronefert', '🚁 Dron nema gnojiva: replant.py gnoji iz škrinje, a ondje ga više nema. Stavi gnojivo u škrinju.');
@@ -964,10 +965,6 @@ function onJob(kind, crop = null) {
 
 function onUpgrade(line) {
   act((ev) => upgrade(state, line, ev));
-}
-
-function onFillTank() {
-  act((ev) => fillTank(state, ev));
 }
 
 function onCancelOrder(k) {
