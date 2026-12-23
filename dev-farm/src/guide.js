@@ -77,14 +77,14 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       'Odaberi predmet u sobi ili karticu ispod nje. Moka kuha kavu, a krevet od 18 h nudi spavanje i spremanje. Pomazi ljubimca za energiju jednom dnevno. Klik ili Esc preskače prizor.',
       'Na laptopu nastavi posao ili izradi web shop i ostale kanale prodaje. Esc ili klik izvan laptopa vraća te u sobu. Za obnovu otvori plavi plan na zidu.',
       'Na radnom stolu skiciraj sljedeću razinu. S čekićem, kamenom i čavlima u torbi otvori kuću i odaberi Obnovi kuću. Plaćaš kad posao završi. Obnova ostaje dostupna i nakon sajma.',
-      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Ne mijenjaju bodove ni energiju.',
+      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju i pseću kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Pas od 19 h leži pred svojom kućicom. Svaka kućica vrijedi jedan bod za izgled, i bez ljubimca.',
     ] },
     { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
       "Roadmap prije sajma prikazuje procjenu za svih šest kategorija. Na sajmu vidiš konačne bodove i granicu svake kategorije. Sprintovi se ne boduju.",
       "Nakon tri dana bez završenog koraka aktivnog sprinta stiže najviše jedan savjet dnevno. Gumb vodi do mjesta ili uputa. Kasnije skriva savjet do sutra. Tijekom pauze nema savjeta.",
       "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
       `Za zadnji sprint ciljaj ukupnu zaradu od ${FAIR.income} zl. Kupnja opreme smanjuje saldo, ali sva dosadašnja zarada i dalje vrijedi za cilj.`,
-      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Kozmetika kuće ne daje bodove. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
+      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Od dodataka kući boduju se samo kućice za ljubimce. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
     ] },
     {
       id: 'fertilizer', icon: '🧪', title: 'Gnojivo',

@@ -587,7 +587,7 @@ export function createRenderer(canvas) {
     for (const h of hens(s, now)) items.push({ base: h.y + 11, hen: h });
     for (const p of placedProps(s)) items.push({ base: p.base, p });
     const petPose = updatePet(s, opts.sleeping ? 0 : dt, inside || opts.flight);
-    if (petPose) items.push({ base: petPose.y * TS + 29, pet: petPose });
+    if (petPose) items.push({ base: petPose.lying ? A.HOUSE_SPRITE.y + 193 : petPose.y * TS + 29, pet: petPose });
     const van = vanPose(s);
     if (van) items.push({ base: van.base, p: van });
     items.sort((a, b) => a.base - b.base);
@@ -659,6 +659,10 @@ export function createRenderer(canvas) {
       }
     }
 
+    if (s.upgrades.dogHouse && s.pet?.kind === 'dog') {
+      const plate = art('plaque:' + s.pet.name, () => A.housePlaque(s.pet.name));
+      ctx.drawImage(plate, A.HOUSE_SPRITE.x, A.HOUSE_SPRITE.y + 159, 34, 13);
+    }
     if (s.upgrades.nameSign) {
       const plaque = art('plaque:' + s.farmer.name, () => A.housePlaque(s.farmer.name));
       img(plaque, A.HOUSE_SPRITE.x + 116 - plaque.width / 2, A.HOUSE_SPRITE.y + 120);
@@ -852,6 +856,11 @@ export function createRenderer(canvas) {
   const petState = { x: null, y: null, left: false, idle: 0 };
   function updatePet(s, dt, farmerAway) {
     if (!s.pet) return null;
+    if (!delivery && s.pet.kind === 'dog' && s.upgrades.dogHouse && s.clock >= 19 * 60) {
+      petState.x = A.HOUSE_SPRITE.x / TS;
+      petState.y = (A.HOUSE_SPRITE.y + 161) / TS;
+      return { x:petState.x, y:petState.y, lying:true };
+    }
     const f = s.farmer;
     const back = { up: [0, 0.9], down: [0, -0.9], left: [0.9, 0], right: [-0.9, 0] }[f.dir] ?? [0, 0];
     if (delivery) {
@@ -883,7 +892,7 @@ export function createRenderer(canvas) {
   }
 
   function drawPet(s, pose, now) {
-    const frame = pose.moving ? Math.floor(now / 140) % 2 : pose.sitting ? 2 : 0;
+    const frame = pose.lying ? 3 : pose.moving ? Math.floor(now / 140) % 2 : pose.sitting ? 2 : 0;
     const pic = art(`pet:${s.pet.kind}:${frame}`, () => A.pet(s.pet.kind, frame));
     const px = Math.round(pose.x * TS + 5);
     const py = Math.round(pose.y * TS + 12);

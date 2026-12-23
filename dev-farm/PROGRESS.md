@@ -661,7 +661,13 @@ Po Leonovoj želji uklonjen je žuti okvir objekta pod mišem. Kartica i pokaziv
 
 Radni stol → Nadogradnje → Ruksak proširuje torbu s 8 na 12 pa 16 mjesta bez premještanja sadržaja.
 
+## 23. 12. 2026. · #117 · Pseća kućica
+
+U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom udomljenog psa. Od 19 h pas ondje spava. Obje kućice ulaze u postojeći limit od tri boda.
+
 ## Zadnja automatizirana provjera
+
+#117 · 237 testova i snimka docs/kennel/evening.png.
 
 #116 · 236 testova, balance i oba rasporeda prošli.
 
@@ -781,6 +787,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#117 · Dostava psa ima prednost pred odmorom.
+
 #116 · Bot drugu kupnju planira od 25. dana.
 
 #111 · Duga imena naručitelja i sadržaj narudžbe mogu se skratiti u retku. Cijeli tekst dostupan je prelaskom miša.
@@ -894,6 +902,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+#117 · Provjeriti čitljivost dugih imena na maloj pločici.
+
 #116 · Provjeriti dojam cijene u prvom sprintu.
 
 PM pregled #111.
@@ -923,6 +933,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#117 · Provjeriti čitljivost dugih imena na maloj pločici.
 
 #116 · Provjeriti dojam cijene u prvom sprintu.
 
