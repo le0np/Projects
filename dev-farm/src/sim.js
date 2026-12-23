@@ -96,7 +96,7 @@ function baseState(seed, difficulty) {
     requests: [], // customers' orders at the stand
     orderHistory: [],
     // selling online: what is built on the laptop, and the orders (packed ones wait in the parcel box)
-    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, autoStand: false, standPaidDay: 0 },
+    online: { channels: Object.fromEntries(ONLINE.channels.map((c) => [c.id, false])), orders: [], packer: false, autoStand: false, standChosen: false, standPaidDay: 0 },
     hives: [], // { x, y, honey, days }
     decor: [], // { x, y, kind }
     pet: null, // dogs also track lessons and the last training and fetch days
@@ -2129,6 +2129,7 @@ export function hirePacker(s, hire = true, events = []) {
 export function setAutoStand(s, on = !s.online.autoStand, events = []) {
   if (!s.online.packer) return fail(events, 'nopacker');
   s.online.autoStand = on;
+  s.online.standChosen = true;
   if (on) restock(s, 'stand', events);
   return { ok: true };
 }

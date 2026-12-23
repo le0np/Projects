@@ -32,10 +32,17 @@ test('pack, load best free stock, stock stand, then refill free at noon',()=>{
   assert.ok(fees[0]>0);
   assert.equal(fees[1],0);
 });
-test('no loading on credit, legacy saves opt out',()=>{
+test('no loading on credit; a hired Kata in an older save fills the stand, a chosen off stays off',()=>{
   const s=setup();
   delete s.online.autoStand;
+  assert.equal(deserialize(serialize(s)).state.online.autoStand,true);
+  s.online.autoStand=false;
+  assert.equal(deserialize(serialize(s)).state.online.autoStand,true);
+  setAutoStand(s,false);
   assert.equal(deserialize(serialize(s)).state.online.autoStand,false);
+  s.online.packer=false;
+  assert.equal(deserialize(serialize(s)).state.online.autoStand,false);
+  s.online.packer=true;
   s.online.autoStand=true;
   s.money=0;
   sleep(s,[],true);

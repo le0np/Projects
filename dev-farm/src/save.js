@@ -281,7 +281,10 @@ export function deserialize(raw) {
   if (d.online && typeof d.online === 'object') {
     for (const c of ONLINE.channels) s.online.channels[c.id] = d.online.channels?.[c.id] === true;
     s.online.packer = d.online.packer === true;
-    s.online.autoStand = s.online.packer && d.online.autoStand === true;
+    // owner, 23. 12.: a hired Kata fills the stand unless the player switched that off himself
+    // (saves from before the switch was chosen get it on)
+    s.online.standChosen = d.online.standChosen === true;
+    s.online.autoStand = s.online.packer && (s.online.standChosen ? d.online.autoStand === true : true);
     s.online.standPaidDay = int(d.online.standPaidDay, 0, s.day, 0);
     if (!s.online.channels.webshop) for (const c of ONLINE.channels) s.online.channels[c.id] = false;
     if (Array.isArray(d.online.orders)) {
