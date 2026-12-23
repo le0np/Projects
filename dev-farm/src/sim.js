@@ -1375,6 +1375,7 @@ export function upgrade(s, line, events = []) {
   useMats(s, step);
   finishPlan(s, 'up-' + line);
   s.levels[line]++;
+  if (line === 'hivePollen') pollinateNow(s);
   if (line === 'can') s.water = canSize(s);
   if (line === 'backpack') while (s.bag.length < levelValue(s, line)) s.bag.push(null);
   if (line === 'coldSize') while (s.chest.length < chestSize(s)) s.chest.push(null);
@@ -1657,6 +1658,18 @@ function newDay(s, events) {
 }
 
 // Bees from a hive with a strong swarm reach the plots up to a few tiles away.
+// owner, 23. 12.: plants in reach of the bees count as pollinated at once (a new hive,
+// Roj bought, or a loaded farm), not only from the next morning
+export function pollinateNow(s) {
+  if (!levelValue(s, 'hivePollen') || !s.hives.length) return;
+  for (const key of Object.keys(s.plots)) {
+    const p = s.plots[key];
+    if (!p.crop || p.rotten || p.pollen) continue;
+    const [x, y] = xy(Number(key));
+    if (pollinated(s, x, y)) p.pollen = true;
+  }
+}
+
 function pollinated(s, x, y) {
   const r = levelValue(s, 'hivePollen');
   return r > 0 && s.hives.some((h) => Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) <= r);
@@ -2482,7 +2495,7 @@ export function placeItem(s, x, y, id, events = []) {
   if (problem) return fail(events, problem);
   takeWhere(s.bag, (k) => k === id, 1);
   const p = parseItem(id);
-  if (p.kind === 'hive') s.hives.push({ x, y, honey: 0, days: 0 });
+  if (p.kind === 'hive') { s.hives.push({ x, y, honey: 0, days: 0 }); pollinateNow(s); }
   else s.decor.push({ x, y, kind: p.deco });
   events.push({ type: 'placeditem', id, x, y });
   return { ok: true };

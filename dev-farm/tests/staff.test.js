@@ -156,3 +156,22 @@ test('harvest everything also takes the honey and the eggs',async()=>{
   assert.equal(sim.countWhere(s.bag,id=>id==='crop:honey:2'),3);
   assert.equal(sim.countWhere(s.bag,id=>id==='crop:egg:2'),6);
 });
+test('plants already in reach of the bees count as pollinated at once',async()=>{
+  const sim=await import('../src/sim.js');
+  const s=createState(4);
+  s.levels.hivePollen=2;
+  const key=Object.keys(s.plots).find(k=>sim.plotUnlocked(s,Number(k)));
+  Object.assign(s.plots[key],{crop:'tomato',progress:1});
+  s.hives.push({x:21,y:13,honey:0,days:0,acc:0});
+  assert.ok(!s.plots[key].pollen);
+  assert.ok(deserialize(serialize(s)).state.plots[key].pollen,'on loading');
+  const t=createState(4);
+  Object.assign(t.plots[key],{crop:'tomato',progress:0.5});
+  t.hives.push({x:21,y:13,honey:0,days:0,acc:0});
+  t.money=100000;
+  t.levels.hivePollen=1;
+  sim.pollinateNow(t);
+  assert.ok(!t.plots[key].pollen,'no Roj, no pollen');
+  t.levels.hivePollen=2; sim.pollinateNow(t);
+  assert.ok(t.plots[key].pollen);
+});

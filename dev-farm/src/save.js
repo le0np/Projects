@@ -1,7 +1,7 @@
 import { blueprints } from './blueprints.js';
 import { STORY, STORY_JOB, DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
 import { FARMER_OPTIONS, NAME_LIMIT, FAIR, ROADMAP } from "./data.js";
-import { checkRoadmap } from "./sim.js";
+import { checkRoadmap, pollinateNow } from "./sim.js";
 // Turning state into a string and back. Anything unexpected falls back to safe values.
 
 import {
@@ -386,6 +386,7 @@ export function deserialize(raw) {
   if (s.roadmap.score !== null) s.fairDifficulty = Object.hasOwn(DIFFICULTY, d.fairDifficulty) ? d.fairDifficulty : s.difficulty;
   if (d.version >= 19 && typeof d.trackedPlan === 'string' &&
       blueprints(s).some(i => i.id === d.trackedPlan && i.problem !== 'max')) s.trackedPlan = d.trackedPlan;
+  pollinateNow(s);
   return { state: s, restored: true, migrated: d.version < 10 };
 }
 
