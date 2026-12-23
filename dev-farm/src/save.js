@@ -336,7 +336,9 @@ export function deserialize(raw) {
       const [x,y] = restoreSpot(h);
       if (!freeGrass(x, y, taken)) continue;
       taken.add(`${x},${y}`);
-      s.hives.push({ x, y, honey: int(h.honey, 0, hiveCap(s), 0), days: int(h.days, 0, 1e6, 0) });
+      const days = int(h.days, 0, 1e6, 0);
+      const acc = Number.isFinite(h.acc) ? Math.min(Math.max(h.acc, 0), 0.999) : (days % HIVES.every) / HIVES.every;
+      s.hives.push({ x, y, honey: int(h.honey, 0, hiveCap(s), 0), days, acc });
     }
   }
   if (Array.isArray(d.decor)) {

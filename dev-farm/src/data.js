@@ -221,7 +221,9 @@ export const DAY_NAMES_GEN = ['ponedjeljka', 'utorka', 'srijede', 'četvrtka', '
 // 1 kg of honey (up to 6 kg), collected with a click into jars (one jar per kg, from the
 // phone). Upgrades (UPGRADES.hive*): a bigger hive, honey every day, and bees that pollinate
 // the plots near the hive (+4 quality points: a perfect plot with ★★ fertilizer gets ★★★★★).
-export const HIVES = { max: 5, every: 2, cap: 6 };
+// owner, 23. 12.: up to 10 hives, but past 5 the bees share the meadow: each hive gets
+// sqrt(5 / n) of its honey (10 hives ≈ 7 hives' worth), so honey can't become an easy income
+export const HIVES = { max: 10, full: 5, every: 2, cap: 6 };
 export const POLLEN_BONUS = 4;
 
 // Decorations from the phone (Dostava → Uređenje), put on grass. Fences and benches are in

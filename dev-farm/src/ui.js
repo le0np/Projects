@@ -19,7 +19,7 @@ import {
   totalSeeds, daysLeft, goodById, forageAt, forageById, matCount,
   upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, fertDoses, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
   buybackList, hiveAt, decorAt, farmerTripProblem, vanTripProblem, pumpStatus, orderPack, shopItemById,
-  owns, recipeAmount, hensMax, feederCap, hiveCap, chestSize, cropDays, hasTap,
+  owns, recipeAmount, hensMax, feederCap, hiveCap, hiveShare, chestSize, cropDays, hasTap,
   onlineProblem, parcelsReady, postTripProblem, hasWebshop, TOOL_JOB, rottenCount, costNeeds, vanPlan, usableFert, nextPlot, plotPrice, marketBoost, hasMats, quarryProblem, chopProblem, quarryToday,
 } from './sim.js';
 import { HOUSE, STAND, LOT, COOP_AREA, QUARRY_AREA, idx, objectAt, isPlotTile, OBJECTS, TAP, PLOT_ORDER, inFieldA, charAt } from './world.js';
@@ -390,7 +390,8 @@ export function inspectTile(s, tile, corner) {
   const hive=s.hives[hiveAt(s,x,y)], decor=s.decor[decorAt(s,x,y)];
   if (hive) {
     const jars=countWhere(s.bag,id=>id==='jar');
-    return card('Košnica',hive.honey?'med':'radi',hive.honey+'/'+hiveCap(s)+' kg · tegle '+jars,hive.honey && jars?'skupi med':null,bounds,hive.honey?'gold':'green',hive.honey?'trebaju tegle':'pričekaj med');
+    const share=hiveShare(s)<1?' · pčele dijele livadu: '+Math.round(hiveShare(s)*100)+' % meda':'';
+    return card('Košnica',hive.honey?'med':'radi',hive.honey+'/'+hiveCap(s)+' kg · tegle '+jars+share,hive.honey && jars?'skupi med':null,bounds,hive.honey?'gold':'green',hive.honey?'trebaju tegle':'pričekaj med');
   }
   if (decor) return card(DECOR[decor.kind].name,'ukras','Dostava → Ukloni',null);
   const forage=s.forage[forageAt(s,x,y)], find=s.finds[findAt(s,x,y)];
@@ -961,7 +962,7 @@ export function createUI(cb) {
         row.append(button('Uzmi u ruku (6)', () => cb.onTool('mulch')));
       } else if (p.kind === 'hive' || p.kind === 'deco') {
         const d = p.kind === 'deco' ? DECOR[p.deco] : null;
-        out.push(el('p', 'muted', p.kind === 'hive' ? `Ide na travu. ${UPGRADES.hiveRate.text(levelValue(s, 'hiveRate'))} (najviše ${hiveCap(s)} kg), najviše ${HIVES.max} košnica. Med se skuplja u tegle (Dostava).` : d.block ? 'Ide na travu i zaprečuje prolaz (ne smije zatvoriti put).' : 'Ide na travu; preko njega se može hodati.'));
+        out.push(el('p', 'muted', p.kind === 'hive' ? `Ide na travu. ${UPGRADES.hiveRate.text(levelValue(s, 'hiveRate'))} (najviše ${hiveCap(s)} kg), najviše ${HIVES.max} košnica (iznad ${HIVES.full} pčele dijele livadu, pa svaka daje manje). Med se skuplja u tegle (Dostava).` : d.block ? 'Ide na travu i zaprečuje prolaz (ne smije zatvoriti put).' : 'Ide na travu; preko njega se može hodati.'));
         row.append(button('Postavi na travu', () => cb.onPlaceItem(it.id)));
       } else if (p.kind === 'jar') {
         out.push(el('p', 'muted', 'Za med: klik na košnicu napuni jednu teglu po kilogramu. Tegle moraju biti u torbi.'));

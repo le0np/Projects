@@ -160,6 +160,8 @@ export const chestSize = (s) => (s.upgrades.coldroom ? levelValue(s, 'coldSize')
 export const hensMax = (s) => levelValue(s, 'coopHens');
 export const feederCap = (s) => levelValue(s, 'coopFeeder');
 export const hiveCap = (s) => levelValue(s, 'hiveCap');
+// share of a hive's honey when more than HIVES.full hives share the meadow
+export const hiveShare = (s) => s.hives.length <= HIVES.full ? 1 : Math.sqrt(HIVES.full / s.hives.length);
 export const hasTap = (s) => s.upgrades.well && levelValue(s, 'tap') > 0;
 export const adsBonus = (s) => (s.upgrades.ads ? levelValue(s, 'ads') : 1);
 // days a crop needs if watered every day: the greenhouse takes one off (never below one)
@@ -1488,7 +1490,8 @@ function morning(s, events) {
   packerRun(s, events); // before Joža leaves at 6, so the parcels go today
   for (const h of s.hives) {
     h.days = (h.days ?? 0) + 1;
-    if (h.days % levelValue(s, 'hiveRate') === 0) h.honey = Math.min(hiveCap(s), (h.honey ?? 0) + 1);
+    h.acc = (h.acc ?? 0) + hiveShare(s) / levelValue(s, 'hiveRate');
+    if (h.acc >= 1 - EPS) { h.acc -= 1; h.honey = Math.min(hiveCap(s), (h.honey ?? 0) + 1); }
   }
   const [lo, hi] = FORAGE_DAILY;
   const amount = lo + Math.floor(rand(s) * (hi - lo + 1));

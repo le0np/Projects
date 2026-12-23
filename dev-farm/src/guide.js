@@ -386,7 +386,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     {
       id: 'bees', icon: '🐝', title: 'Pčele i med',
       body: [
-        `Radni stol → „Košnica“ (${cost(recipe('hive').price)}, ${recipe('hive').mats.wood} drva). Iz torbe: „Postavi na travu“, pa klik na travu. Najviše ${HIVES.max} košnica.`,
+        `Radni stol → „Košnica“ (${cost(recipe('hive').price)}, ${recipe('hive').mats.wood} drva). Iz torbe: „Postavi na travu“, pa klik na travu. Najviše ${HIVES.max} košnica, ali iznad ${HIVES.full} pčele dijele livadu i svaka daje manje meda (10 košnica ≈ 7).`,
         `Svaki ${HIVES.every}. dan košnica napuni 1 kg meda (najviše ${HIVES.cap} kg). Klik na košnicu: farmer skupi med u tegle.`,
         `Tegle: mobitel → Dostava → Tegle za med (${shop('jar').n} kom za ${zl(shop('jar').price)}). Za svaki kilogram treba jedna tegla u torbi; bez tegli med ostaje u košnici.`,
         `Med se prodaje (${sale(GOODS.find((g) => g.id === 'honey').price)}/kg) ili pojede.`,

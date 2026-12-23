@@ -116,3 +116,17 @@ test('Kata waits for opening, sufficient wages and her stand switch',()=>{
   tick(s,1);
   assert.equal(s.kata.phase,'wait');
 });
+test('up to 10 hives; past 5 they share the meadow and each gives less honey',()=>{
+  const honey=n=>{
+    const s=createState(4);
+    for (let i=0;i<n;i++) s.hives.push({x:i,y:0,honey:0,days:0,acc:0});
+    let kg=0;
+    for (let d=0;d<20;d++){ s.clock=20*60; sleep(s,[],true); for (const h of s.hives){ kg+=h.honey; h.honey=0; } }
+    return kg;
+  };
+  assert.equal(honey(5),50);
+  const ten=honey(10);
+  assert.ok(ten>50 && ten<=72,'10 hives ≈ 7 hives');
+  const {state}=deserialize(serialize(Object.assign(createState(4),{hives:Array.from({length:12},(_,i)=>({x:2+i,y:20,honey:0,days:1}))})));
+  assert.ok(state.hives.length<=10);
+});
