@@ -97,7 +97,8 @@ body { overflow:hidden; }
 .recent { position:absolute; bottom:calc(var(--rim) + 6px); width:min(23vw,335px); font-size:15px; pointer-events:none; }
 .recent { right:calc(var(--rim) + 10px); transform:rotate(1deg); }
 .recent:empty::after { content:'Poruke stižu na mobitel.'; }
-.recent > div { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; pointer-events:auto; }
+.recent > div { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; padding:1px 0; border-bottom:1px dotted #c9ad7899; overflow:hidden; overflow-wrap:anywhere; pointer-events:auto; }
+.recent > div:last-child { border-bottom:0; }
 .recent > div:hover { display:block; }
 .quantity.ripe { background:#38612b; color:#fff8d6; }
 .recent > div::before { content:'› '; color:#426b30; font-weight:bold; }

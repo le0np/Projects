@@ -1750,7 +1750,7 @@ export function createUI(cb) {
     entry.title = text;
     if (key) entry.dataset.key = key;
     $('recent').append(entry);
-    while ($('recent').childElementCount > 2) $('recent').firstElementChild.remove();
+    while ($('recent').childElementCount > 5) $('recent').firstElementChild.remove(); // owner, 23. 12.: the last five
     while (els.feed.childElementCount > 120) els.feed.firstElementChild.remove();
     if (atBottom) els.feed.scrollTop = els.feed.scrollHeight;
     if (!ui.phoneOpen || ui.phoneTab !== 'feed') ui.unread++;
