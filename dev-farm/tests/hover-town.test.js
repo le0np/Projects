@@ -19,14 +19,14 @@ test('growth and harvest show distinct actions for the same plot',()=>{
   assert.equal(ripe.action,'uberi');
 });
 
-test('ruins require plans and the bus stop opens from its new footprint',()=>{
+test('ruins require plans and the farm parking opens from its new footprint',()=>{
   const s=createState();
   const coop=inspectTile(s,[COOP_AREA.x,COOP_AREA.y]);
   assert.equal(coop.status,'ruševina');
   assert.equal(coop.action,null);
   assert.match(coop.reason,/plan/);
   const stop=inspectTile(s,[LOT.x,LOT.y]);
-  assert.equal(stop.name,'Stajalište');
+  assert.equal(stop.name,'Parking');
   assert.equal(stop.action,'idi u grad');
   assert.equal(stop.rect[2],64);
   const events=[];
@@ -36,7 +36,7 @@ test('ruins require plans and the bus stop opens from its new footprint',()=>{
   assert.ok(OBJECTS.market.access.some(([x,y])=>s.farmer.x===x && s.farmer.y===y));
 });
 
-test('old wild potato and a hive under the shelter survive loading',()=>{
+test('old wild potato and a hive on the parking survive loading',()=>{
   const s=createState();
   Object.assign(s.finds.find(f=>f.crop==='potato'),{x:39,y:15});
   Object.assign(s.farmer,{x:40,y:15});

@@ -100,7 +100,8 @@
   display:flex; flex-direction:column; gap:7px; padding:10px; border:2px solid #8f623b;
   background:#fff2cf; font:500 14px/1.25 Terminal,monospace; min-width:0;
 }
-.town h3,.town-line { display:flex; align-items:center; justify-content:space-between; margin:0 }
+.town h3,.town-line { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 }
+.town-line strong { text-align:right; min-width:0; overflow-wrap:anywhere }
 .town h3 { border-bottom:2px solid #ad8152; padding-bottom:7px; font-size:18px }
 .town h3 small:not(:empty) { font-size:12px; color:#fff8de; background:#416339; padding:3px 6px }
 .town progress { width:100%; accent-color:#47733c }

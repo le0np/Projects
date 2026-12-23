@@ -170,7 +170,7 @@ function farmerSays(e) {
     case 'nostall': return 'Prvo moram zakupiti klupu na tržnici.';
     case 'nothingtosell': return 'Nemam ništa za prodaju u torbi.';
     case 'toolate': return 'Prekasno je za tržnicu, dok stignem bit će zatvorena.';
-    case 'noparcels': return 'Nemam spakiranih paketa. Pakiraju se kod kutije na stajalištu.';
+    case 'noparcels': return 'Nemam spakiranih paketa. Pakiraju se kod kutije na parkingu.';
     case 'posttoolate': return 'Prekasno je za poštu, dok stignem bit će zatvorena. Sutra ujutro.';
     case 'nowebshop': return 'Prvo trebam napraviti web shop.';
     case 'packed': return 'To je već spakirano.';
@@ -397,12 +397,12 @@ function report(events) {
         const c = channelById[e.channel];
         ui.say(`${c.name} je gotov! 🌐`, 'happy');
         ui.notify(e.channel === 'webshop'
-          ? `🌐 Web shop farme je online. Narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više; pakiraju se u kutiju na stajalištu i nose na poštu u grad.`
+          ? `🌐 Web shop farme je online. Narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više; pakiraju se u kutiju na parkingu i nose na poštu u grad.`
           : `🌐 ${c.name} je gotov: online narudžbi će biti više.`, 'ok');
         break;
       }
       case 'onlineorder':
-        ui.notify(`🌐 Online narudžba: ${e.who} želi ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}${cropById[e.crop] ? ` ${stars(e.tier)} ili bolje` : ''}, poslati do ${dayNameGen(e.due)} · ${formatMoney(e.pay)}. Pakira se kod kutije na stajalištu.`, 'info');
+        ui.notify(`🌐 Online narudžba: ${e.who} želi ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}${cropById[e.crop] ? ` ${stars(e.tier)} ili bolje` : ''}, poslati do ${dayNameGen(e.due)} · ${formatMoney(e.pay)}. Pakira se kod kutije na parkingu.`, 'info');
         browserNote('🌐 Online narudžba', `${e.who}: ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}`);
         break;
       case 'onlinemissed':

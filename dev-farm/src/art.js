@@ -987,42 +987,40 @@ function carve(p, text, x0, y0, color) {
   }
 }
 
-// Two tiles for the shelter and timetable. The other two are for the van.
+// The farm's own parking by the road (two tiles; the van parks on the other two): a blue "P"
+// sign with the farm's plate, a wooden fingerpost to town and wheel stops. No bus ever comes here.
 export function townSign() {
   const p = new Pix(64,64);
   const ink = '#34271e';
-  p.rect(4,58,56,4,'#776651');
-  p.rect(4,23,38,31,'#457783');
-  p.rect(6,24,34,28,'#9fcaca');
-  for (let x=8; x<=28; x+=9) p.line(x,39,x+7,25,'#d5ebe3');
-  p.rect(22,24,2,30,'#44505a');
-  p.rect(26,27,11,15,'#fff1b6');
-  p.rect(27,28,9,5,'#c94727');
-  p.rect(28,36,7,3,'#438344');
-  for (const x of [4,40,51]) {
-    p.rect(x,22,3,38,'#34444b');
-    p.rect(x,22,1,36,'#cedad2');
+  // painted bay line and two wheel stops on the gravel
+  p.rect(60,30,3,32,'#e9e4d2');
+  for (const x of [8,30]) {
+    p.rect(x,55,18,5,ink);
+    p.rect(x+1,55,16,3,'#c7c0ad');
+    p.rect(x+1,55,16,1,'#ece7d8');
   }
-  for (const x of [10,32]) p.rect(x,47,3,12,ink);
-  for (const y of [43,47,51]) {
-    p.rect(8,y,29,4,'#75422d');
-    p.rect(8,y,29,2,'#e59a4d');
-  }
-  p.rect(1,17,45,7,ink);
-  p.rect(2,16,43,5,'#315462');
-  p.rect(3,16,40,2,'#71a4ac');
-  for (let x=5;x<43;x+=6) p.rect(x,16,1,5,'#1e414b');
-  p.rect(43,17,20,15,ink);
-  p.rect(44,18,18,13,'#ffce42');
-  carve(p,'BUS',47,22,ink);
-  p.rect(46,34,14,16,ink);
-  p.rect(47,35,12,14,'#fffde5');
-  for (let y=37;y<48;y+=3) p.rect(49,y,8,1,y===37?'#c45632':'#567485');
-  p.rect(3,1,41,12,ink);
-  p.rect(4,2,39,10,'#ffebbb');
-  p.rect(22,13,2,3,ink);
-  carve(p,'U GRAD',15,4,ink);
-  for(let i=0;i<4;i++) p.rect(10-i,5+i,1+2*i,1,ink);
+  // wooden fingerpost: "^ U GRAD", pointing north along the road
+  p.rect(9,12,4,44,(x, y) => pick(RAMP.wood, 0.7 - (x - 9) * 0.2 + (vnoise(x, y / 3, 3) - 0.5) * 0.2, x, y));
+  p.rect(1,3,34,11,ink);
+  p.rect(2,4,32,9,'#b97a45');
+  p.rect(2,4,32,2,'#d9995a');
+  carve(p,'^',4,6,'#fff1cf');
+  carve(p,'U GRAD',10,6,'#fff1cf');
+  // blue parking sign on a metal pole, with the farm's plate under it
+  p.rect(48,20,3,38,'#34444b');
+  p.rect(48,20,1,36,'#cedad2');
+  p.rect(38,6,23,22,ink);
+  p.rect(39,7,21,20,'#2f66b3');
+  p.rect(40,8,19,18,'#e9eef7');
+  p.rect(41,9,17,16,'#2f66b3');
+  // a big "P", two pixels a stroke
+  p.rect(45,11,2,12,'#f7f9fa');
+  p.rect(45,11,7,2,'#f7f9fa');
+  p.rect(45,16,7,2,'#f7f9fa');
+  p.rect(51,12,2,5,'#f7f9fa');
+  p.rect(39,29,21,9,ink);
+  p.rect(40,30,19,7,'#fffde5');
+  carve(p,'OPG',44,31,'#2f66b3');
   return p.outline(0.42);
 }
 

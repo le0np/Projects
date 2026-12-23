@@ -35,7 +35,7 @@ export function hintStep(s, key) {
       return desk(b.plan,b.name + ' · nacrt na radnom stolu, gradnja na karti',cost(b.price));
     }
     case 'plots': return desk('plot-a','Kupi parcelu na radnom stolu → Polje',plotPrice(s,'a'));
-    case 'stall': return place('market','Zakupi klupu na stajalištu',cost(MARKET.stall));
+    case 'stall': return place('market','Zakupi klupu na parkingu',cost(MARKET.stall));
     case 'quality': case 'best':
       return key === 'best' ? guide('quality','Gnoji s ★★★ i zalijevaj svaki dan za pet zvjezdica.')
         : phone('shop','Naruči gnojivo ★★ i zalijevaj svaki dan za četiri zvjezdice',zl(shopItemById.fertilizer.price));
@@ -58,9 +58,9 @@ export function hintStep(s, key) {
       return desk(id,recipeById[id].name + ' · radni stol',cost(recipeById[id].price));
     }
     case 'web': return place('house','U kući otvori laptop i pokreni web shop.');
-    case 'posted': return place('market','Na stajalištu spakiraj i pošalji web narudžbe.');
+    case 'posted': return place('market','Na parkingu spakiraj i pošalji web narudžbe.');
     case 'rep': return place('market','Odnesi najbolji urod na tržnicu za ugled.');
-    case 'van': return place('market',s.market.van ? 'Zaposli Jožu na stajalištu.' : 'Kupi kombi na stajalištu',s.market.van ? 0 : cost(MARKET.van));
+    case 'van': return place('market',s.market.van ? 'Zaposli Jožu na parkingu.' : 'Kupi kombi na parkingu',s.market.van ? 0 : cost(MARKET.van));
     case 'fruit': return phone('road','Izdvoji novi plod ★★★★★ iz torbe za sajam.');
     case 'food': return phone('road','Izdvoji 12 jaja ili 3 kg meda za sajam.');
     case 'income': return phone('gigs','Prihvati honorarni posao za cilj zarade.');

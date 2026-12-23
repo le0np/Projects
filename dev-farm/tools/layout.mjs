@@ -37,7 +37,7 @@ export async function checkLayout(browser, url) {
       await panel('#creator','#creator-title','#start-farm');
       await page.click('#start-farm');
       await page.click('#first-dismiss');
-      // The shelter, its frame and the non-interactive tooltip must fit together.
+      // The parking, its frame and the non-interactive tooltip must fit together.
       for (const zoom of [1,2,3,4]) {
         const point=await page.evaluate(async z=>{
           const {LOT}=await import('/src/world.js');
@@ -54,14 +54,14 @@ export async function checkLayout(browser, url) {
         await page.waitForFunction(z=>{
           const card=document.querySelector('#hover-card');
           const frame=document.querySelector('#hover-frame').getBoundingClientRect();
-          return !card.hidden && card.textContent.includes('Stajalište') && frame.width===64*z;
+          return !card.hidden && card.textContent.includes('Parking') && frame.width===64*z;
         },zoom);
         assert.ok(await page.evaluate(()=>{
           const [map,card,frame]=['#world','#hover-card','#hover-frame'].map(q=>document.querySelector(q).getBoundingClientRect());
           return [card,frame].every(r=>r.left>=map.left && r.right<=map.right && r.top>=map.top && r.bottom<=map.bottom) &&
             (card.bottom<=frame.top || card.top>=frame.bottom || card.left>=frame.right || card.right<=frame.left) &&
             getComputedStyle(document.querySelector('#world')).cursor==='pointer';
-        }),width+' bus stop at zoom '+zoom);
+        }),width+' parking at zoom '+zoom);
       }
       await page.mouse.move(1,1);
       await page.evaluate(()=>{devFarm.renderer.setZoom(1);devFarm.renderer.resize();});

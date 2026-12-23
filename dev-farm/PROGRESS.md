@@ -649,7 +649,13 @@ Umjesto fiksnog papirića, uz objekt se prikazuju stanje, radnja i razlog kad ra
 
 Put u grad koristi isti panel i postojeće akcije. Stupci Tržnica, Paketi i Kombi iznad torbe dopuštaju utovar bez prekrivanja. Rok i zalihe prikazuju se na zadržavanje miša nad narudžbom. Pravila su u Priručniku.
 
+## Privatni parking umjesto stajališta · 23. prosinca 2026.
+
+Leon ne želi autobusno stajalište jer izgleda kao da će autobus nekad doći, a nikad ne dolazi. Nadstrešnicu je zamijenio privatni parking farme: plavi znak P s pločicom OPG, drveni putokaz „▲ U GRAD”, dva graničnika za kotače i bijela crta parkirnog mjesta. Kartica pod mišem sada glasi „Parking · put u grad”, a u tekstovima, Priručniku i README-u „stajalište” je postalo „parking”. Mjesto i akcije su isti. U stupcu Kombi vrijednost (npr. teret) više se ne lijepi uz naziv retka (`gap` u `.town-line`).
+
 ## Zadnja automatizirana provjera
+
+Parking · 235 testova, Chromium raspored na 1024 × 768 i 1400 × 860 prošao (kartica „Parking” na četiri razine zumiranja).
 
 #111 · 234 testa. Chromium na 1024 × 768 i 1400 × 860 provjerava karticu stajališta na četiri razine zumiranja, pet narudžbi, punu torbu i tri stupca bez skrolanja. Ručno kroz Playwright provjereni su zakup, kupnja, utovar, zapošljavanje i otpuštanje, pakiranje te slanje kombija. [Snimke](docs/hover-town/). Nakon PM pregleda oblačić farmera skriva se dok je otvoren Put u grad. Provjera rasporeda sada pokriva i taj slučaj.
 

@@ -293,7 +293,7 @@ export function deserialize(raw) {
   }
   const freeGrass = (x, y, taken) => ['.', '*'].includes(charAt(x, y)) && !taken.has(`${x},${y}`);
   const taken = new Set();
-  // Earlier farms could place items on the new shelter footprint.
+  // Earlier farms could place items on the new parking footprint.
   const reserved = new Set([d.decor, d.hives].flatMap(list =>
     Array.isArray(list) ? list.map(o => o?.x + ',' + o?.y) : []));
   for (const item of [...s.finds,...s.forage,s.farmer]) reserved.add(item.x+','+item.y);

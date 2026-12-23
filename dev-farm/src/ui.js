@@ -388,7 +388,7 @@ export function inspectTile(s, tile, corner) {
       why?null:tree?(s.tool==='axe'?'sijeci':null):'iskopaj kamen',
       tree?box({x,y},-10,-30,52,66):box(QUARRY_AREA,0,-10,128,74),why?'red':'gold',reason || 'odaberi sjekiru');
   }
-  if (obj==='market') return card('Stajalište','bus','Put u grad · tržnica','idi u grad',box(LOT,0,0,s.market.van || x>=LOT.x+2?128:64,64),'blue');
+  if (obj==='market') return card('Parking','put u grad','Tržnica · paketi · kombi','idi u grad',box(LOT,0,0,s.market.van || x>=LOT.x+2?128:64,64),'blue');
   if (obj==='house') return card('Kuća','dom',s.found.house?'San · kava · laptop':'Pretraži ladice','uđi',box(HOUSE,-8,-32,208,192));
   if (obj==='stand') return card('Štand',shopOpen(s.clock)?'otvoreno':'zatvoreno','Prodaja uz cestu','otvori štand',box(STAND,-4,-8,72,72));
   if (obj==='workbench') return card('Radni stol','izrada','Planovi · sjeme · izumi','otvori nacrte',box({x,y},-6,-8,44,40));
@@ -1187,7 +1187,7 @@ export function createUI(cb) {
   function laptop(s) {
     const out = [el('strong', '', 'prodaja-online')];
     out.push(el('p', 'small muted', hasWebshop(s)
-      ? `Online narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda. Pakiraju se u kutiju za pakete na stajalištu, a farmer ih nosi na poštu u grad.`
+      ? `Online narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda. Pakiraju se u kutiju za pakete na parkingu, a farmer ih nosi na poštu u grad.`
       : `Farmer sam napravi web shop farme (radi za laptopom, bez plaće). Zatim stižu online narudžbe koje plaćaju ${Math.round(ONLINE.markup * 100)} % više od štanda.`));
     for (const c of ONLINE.channels) {
       const row = el('div', 'row fruit-row');
@@ -1657,7 +1657,7 @@ export function createUI(cb) {
         out.push(row);
       }
       if (hasWebshop(s)) {
-        out.push(el('p', 'small catalog-head', 'Online narudžbe (pakiraju se kod kutije na stajalištu)'));
+        out.push(el('p', 'small catalog-head', 'Online narudžbe (pakiraju se kod kutije na parkingu)'));
         if (!s.online.orders.length) out.push(el('p', 'small muted', 'Trenutno nema online narudžbi.'));
         for (const o of s.online.orders) {
           const row = el('div', 'gig');
