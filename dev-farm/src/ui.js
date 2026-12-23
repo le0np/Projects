@@ -441,7 +441,7 @@ export function inspectTile(s, tile, corner) {
   const action={can:!p.wet && s.water && 'zalij',fert:!p.fert && usableFert(s) && 'pognoji',mulch:!p.mulch && countWhere(s.bag,id=>id==='mulch') && 'malčiraj'}[s.tool];
   const glass=cropDays(s,p.crop)<cropById[p.crop].days; // owner, 23. 12.: show that the greenhouse helps
   const care=[p.wet?'danas zaliveno':'danas suho',glass && 'staklenik −1 d',p.mulch && 'malč'].filter(Boolean);
-  return {...card(name,'raste','Još '+days(daysLeft(p,s))+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress),sum};
+  return {...card(name,'raste','Još '+days(daysLeft(p,s))+' · '+care.join(' · '),action,bounds,'green',s.tool==='can'?(p.wet?'već zaliveno':'prazna kanta'):'sad ništa',p.progress),sum,progressLabel:'rast'};
 }
 
 export function cardPosition(r,w,h,width,height) {
@@ -1878,7 +1878,8 @@ export function createUI(cb) {
       if (info.progress!==null) {
         const bar=el('progress');
         bar.value=info.progress;
-        nodes.push(bar);
+        // owner, 24. 12.: the bar alone was unclear, so it says what it measures
+        nodes.push(el('p','bar-label',(info.progressLabel ?? 'napredak')+' '+Math.round(info.progress*100)+' %'),bar);
       }
       return [...nodes,foot];
     });
