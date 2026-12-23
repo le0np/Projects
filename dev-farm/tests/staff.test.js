@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createState, sleep, tick, cropItem } from '../src/sim.js';
+import { createState, sleep, tick, cropItem, hirePacker, setAutoStand } from '../src/sim.js';
 import { serialize, deserialize } from '../src/save.js';
 
 function setup() {
@@ -40,4 +40,31 @@ test('no loading on credit, legacy saves opt out',()=>{
   s.money=0;
   sleep(s,[],true);
   assert.ok([...s.stand,...s.cargo].every(x=>!x));
+});
+
+test('customers\' stand orders come first: Kata hands them over, the van and stand leave their stock',()=>{
+  const s=setup(), events=[];
+  s.online.orders=[];
+  s.requests=[
+    {id:50,who:'baka Milka',crop:'carrot',kg:5,tier:3,due:s.day+2},
+    {id:51,who:'susjed Ivo',crop:'radish',kg:8,tier:2,due:s.day+3},
+  ];
+  sleep(s,events,true);
+  // carrots: Kata hands over 5, the rest (3) is free
+  assert.ok(events.some(e=>e.type==='requestdone' && e.id===50 && e.by==='packer'));
+  assert.ok(!s.requests.some(r=>r.id===50));
+  // radish: 7 of a good enough class, the open order needs 8, so all 7 stay in the chest
+  const radish=[1,2].reduce((a,i)=>a+(s.chest[i]?.n??0),0);
+  assert.equal(radish,7);
+  assert.ok(![...s.stand,...s.cargo].some(x=>x?.id?.startsWith('crop:radish')));
+});
+test('hiring Kata switches the stand on and fills it at once, also without a web shop',()=>{
+  const s=createState(3), events=[];
+  s.money=1000; s.clock=9*60;
+  s.chest[0]={id:cropItem('carrot',3),n:10};
+  assert.ok(hirePacker(s,true,events).ok);
+  assert.equal(s.online.autoStand,true);
+  assert.ok(s.stand.some(x=>x && x.id===cropItem('carrot',3)));
+  assert.ok(setAutoStand(s,false).ok);
+  assert.equal(s.online.autoStand,false);
 });

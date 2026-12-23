@@ -673,7 +673,13 @@ U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom ud
 
 Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.
 
+## Kata: prvo narudžbe kupaca · 23. prosinca 2026.
+
+Leon: kad Kata puni štand, prvo trebaju doći narudžbe kupaca. Kata sada pri punjenju štanda (6 i 12 h) prvo iz škrinje preda narudžbe kupaca koje može ispuniti (plaćanje kao kad ih farmer preda), a za neispunjene ostavlja robu u škrinji. Ni Joža ni štand tu robu ne diraju (`staffRequests`, `requestReserve`). Kata se može zaposliti i bez web shopa (samo za štand), a pri zapošljavanju je punjenje štanda odmah uključeno i štand se odmah napuni (`setAutoStand`). Sljedeći korak (#126): Kata kao lik koji stoji kod štanda i puni ga čim se isprazni jedno mjesto.
+
 ## Zadnja automatizirana provjera
+
+Kata i narudžbe · 244 testa, `npm run balance` prolazi.
 
 #119 · 240 testova, snimke docs/phone i oba Chromium rasporeda.
 

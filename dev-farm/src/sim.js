@@ -2114,13 +2114,59 @@ export function packOrder(s, id, events = []) {
 }
 
 // parcels waiting in the box at the parking lot (not the ones already on their way in the van)
-// The packer (Kata): hired at the parcel box once the web shop is up.
+// The packer (Kata): hired at the parking. She packs web orders (once the web shop is up)
+// and keeps the stand stocked from the chest.
 export function hirePacker(s, hire = true, events = []) {
-  if (hire && !hasWebshop(s)) return fail(events, 'nowebshop');
   s.online.packer = hire;
-  if (!hire) s.online.autoStand = false;
+  // owner, 23. 12.: hired, she also keeps the stand stocked unless that is switched off
+  s.online.autoStand = hire;
   events.push({ type: hire ? 'packerhired' : 'packerfired' });
+  if (hire) restock(s, 'stand', events);
   return { ok: true };
+}
+
+// Switching Kata's stand duty on fills the stand straight away (in daytime).
+export function setAutoStand(s, on = !s.online.autoStand, events = []) {
+  if (!s.online.packer) return fail(events, 'nopacker');
+  s.online.autoStand = on;
+  if (on) restock(s, 'stand', events);
+  return { ok: true };
+}
+
+// Owner, 23. 12.: customers' orders at the stand come first. Kata hands over those she can
+// fill from the chest; what the rest still need stays in the chest too.
+function staffRequests(s, events) {
+  let done = 0;
+  for (const r of [...s.requests]) {
+    if (requestHave(s, r, s.chest) < r.kg) continue;
+    const items = orderPick(s, r, s.chest);
+    for (const it of items) takeWhere(s.chest, (x) => x === it.id, it.n);
+    s.requests.splice(s.requests.indexOf(r), 1);
+    rememberOrder(s, r, 'stand', true);
+    const pay = requestPay(r, items, s);
+    addMoney(s, pay, events, 'requests');
+    events.push({ type: 'requestdone', ...r, pay, by: 'packer' });
+    done++;
+  }
+  return done;
+}
+
+// Chest stock kept back for customers' stand orders not yet filled (best classes kept first
+// would be wasteful: keep the worst that is still good enough, like orderPick).
+function requestReserve(s, reserved) {
+  const left = s.chest.map((it, i) => (it ? it.n - reserved[i] : 0));
+  for (const r of s.requests) {
+    let need = r.kg;
+    for (let t = r.tier; t <= MAX_TIER && need; t++) {
+      const id = cropItem(r.crop, t);
+      s.chest.forEach((it, i) => {
+        if (!need || !it || it.id !== id || left[i] <= 0) return;
+        const n = Math.min(need, left[i]);
+        reserved[i] += n; left[i] -= n; need -= n;
+      });
+    }
+  }
+  return reserved;
 }
 
 function restock(s, target, events) {
@@ -2128,7 +2174,8 @@ function restock(s, target, events) {
   if (stand && !(s.online.packer && s.online.autoStand)) return;
   const wage = stand && s.online.standPaidDay !== s.day ? zl(adjusted(s, 'wage', ONLINE.packer.standWage)) : 0;
   if (s.money < wage) return;
-  const { reserved } = onlinePlan(s);
+  const filled = stand ? staffRequests(s, events) : 0;
+  const reserved = requestReserve(s, onlinePlan(s).reserved);
   const stock = s.chest.flatMap((it, i) => it && isSellable(it.id) && it.n > reserved[i]
     ? [{ it, i, ...parseItem(it.id) }] : []).sort((a,b) => b.tier - a.tier);
   let kg = 0, pcs = 0;
@@ -2140,12 +2187,12 @@ function restock(s, target, events) {
     it.n -= moved;
     if (!it.n) s.chest[i] = null;
   }
-  if (!kg && !pcs) return;
+  if (!kg && !pcs && !filled) return;
   if (wage) {
     pay(s, wage);
     s.online.standPaidDay = s.day;
   }
-  events.push({ type:'staffload', target, kg, pcs, wage });
+  events.push({ type:'staffload', target, kg, pcs, wage, filled });
 }
 
 // Every morning she packs what she can from the chest; her wage is paid only if she packs something.

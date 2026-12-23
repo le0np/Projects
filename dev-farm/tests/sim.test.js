@@ -2364,9 +2364,10 @@ test('pet: gets a name of the player\'s choosing, kept in the save', () => {
 test('packer: hired at the parcel box, packs the morning orders from the chest before Joža leaves', () => {
   const s = withVan();
   s.market.stall = false; // isolate post-only wages from automatic market loading
-  assert.equal(hirePacker(createState()).reason, 'nowebshop');
+  assert.ok(hirePacker(createState()).ok); // owner, 23. 12.: also hired just for the stand
   assert.ok(hirePacker(s).ok);
   assert.ok(s.online.packer);
+  s.online.autoStand = false; // this test is about packing only
   s.upgrades.coldroom = true; // the chest keeps its classes overnight
   const o = { id: 980, who: 'test', crop: 'carrot', kg: 4, tier: 3, due: s.day + 3, packed: false, items: [] };
   o.pay = orderPay(o);

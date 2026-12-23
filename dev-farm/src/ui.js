@@ -1287,7 +1287,16 @@ export function createUI(cb) {
 
       const shop=hasWebshop(s);
       const packages=column('📦 Paketi',shop?s.online.orders.length+' čeka':'');
-      if (!shop) packages.append(el('p','muted','Otvori web shop na laptopu u kući.'));
+      // Kata: packs web orders and keeps the stand stocked, customers' stand orders first
+      const kata=()=>{
+        packages.append(el('small','muted',shop?'Kata pakira iz škrinje i puni štand (6 i 12 h), prvo narudžbe kupaca. Na poštu ideš ti ili Joža.'
+          :'Kata puni štand iz škrinje u 6 i 12 h, a prvo preda narudžbe kupaca.'),
+          button(s.online.packer?'Otpusti Katu':'Zaposli Katu',()=>cb.onHirePacker(!s.online.packer),
+            {title:'Dnevnica '+formatMoney(money(ONLINE.packer.wage,'wage'))+' za pakiranje, '+formatMoney(money(ONLINE.packer.standWage,'wage'))+' za štand'}));
+        if (s.online.packer) packages.append(button('Kata puni štand: '+(s.online.autoStand?'DA':'NE')+
+          ' · '+formatMoney(money(ONLINE.packer.standWage,'wage')),cb.onAutoStand));
+      };
+      if (!shop) { packages.append(el('p','muted','Otvori web shop na laptopu u kući.')); kata(); }
       else {
         for (const o of s.online.orders) {
           const good=goodById[o.crop], have=requestHave(s,o);
@@ -1301,11 +1310,7 @@ export function createUI(cb) {
               ()=>cb.onPack(o.id),{disabled:have<o.kg,title:order.title}));
           packages.append(line);
         }
-        const kata=button(s.online.packer?'Otpusti Katu':'Zaposli Katu',()=>cb.onHirePacker(!s.online.packer),
-          {title:'Dnevnica '+formatMoney(money(ONLINE.packer.wage,'wage'))});
-        packages.append(el('small','muted','Kata pakira iz škrinje. Na poštu ideš ti ili Joža.'),kata);
-        if (s.online.packer) packages.append(button('Kata puni štand: '+(s.online.autoStand?'DA':'NE')+
-          ' · '+formatMoney(money(ONLINE.packer.standWage,'wage')),cb.onAutoStand));
+        kata();
         const reason={noparcels:'Nema spakiranih paketa',intown:'Već u gradu',posttoolate:'Pošta se zatvara'}[pp];
         const n=parcelsReady(s);
         packages.append(primary(reason || 'Odnesi '+n+(n===1?' paket':' paketa')+' na poštu',cb.onGoPost,!!pp));
