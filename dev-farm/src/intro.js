@@ -23,9 +23,15 @@ export function demoFarm() {
 
 export const choices = saved => saved ? [1,2,3,4,5] : [2,3,4,5];
 
-// Seconds, map coordinates in tiles, magnification.
-const route = [[2,42,1,1],[5,41,11,1.5],[8,35,20,1.7],[10,23,19,2],
-  [12,23,8,2],[13,25,11,2],[15,13,5,2.3],[17,9,8,2.6],[18,8.5,9.5,3]];
+// Seconds, map coordinates in tiles, magnification. Owner (23. 12.): shorter, and close
+// enough that the whole farm is never in view at once.
+export const route = [[1,41,12,2.4],[2.8,35,19,2.6],[4.6,24,19,2.6],[6.4,24,9,2.6],
+  [8,15,6,2.8],[9.4,9.5,8,3],[10.5,8.5,9.5,3.2]];
+// The rest of the opening follows the last waypoint: wave, cut to the still camera, menu.
+export const TIMES = { black:1, arrive:route.at(-1)[0] };
+TIMES.wave = [TIMES.arrive, TIMES.arrive + 1.5];
+TIMES.cut = TIMES.arrive + 1;
+TIMES.done = TIMES.arrive + 2;
 
 function camera(t, canvas) {
   const i = Math.max(1,route.findLastIndex(p => p[0] <= t) + 1);
@@ -36,7 +42,7 @@ function camera(t, canvas) {
   const w = canvas.clientWidth/zoom, h = canvas.clientHeight/zoom;
   const clamp = (x,max) => max < 0 ? max/2 : Math.min(max,Math.max(0,x));
   return { zoom, x:clamp(mix(1)*32-w/2,48*32-w),
-    y:clamp(mix(2)*32-h*(.5+.15*Math.min(1,Math.max(0,t-17))),32*32-h) };
+    y:clamp(mix(2)*32-h*(.5+.15*Math.min(1,Math.max(0,t-TIMES.arrive+1))),32*32-h) };
 }
 
 export function launch(saved, seen, sound, remember, enter) {
@@ -50,7 +56,9 @@ export function launch(saved, seen, sound, remember, enter) {
   const get = selector => root.querySelector(selector);
   const canvas = get('canvas'), renderer = createRenderer(canvas), demo = demoFarm();
   const frames = [0,1].map(i => toCanvas(drone(i)));
-  get('header div').append(...frames);
+  const rig = get('header div');
+  rig.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M4 100 L46 52 M96 100 L54 52"/></svg><i></i><i></i>';
+  rig.append(...frames);
   const wrap = document.querySelector('.settings-wrap'), marker = document.createComment('settings');
   wrap.before(marker);
   root.append(wrap);
@@ -118,16 +126,16 @@ export function launch(saved, seen, sound, remember, enter) {
   sound.unlock();
   function draw(now) {
     if (stopped) return;
-    const t = ready ? 21 : (now-start)/1000+(seen?17:0);
-    if (!ready && t>=20) finish();
-    get('.black').hidden = t>=2;
-    get('aside').hidden = t<2 || t>=19;
-    canvas.style.opacity = t>=19 && t<19.15 ? '.25':'1';
-    if (!ready && t>=19) root.className = 'landing';
+    const t = ready ? TIMES.done+1 : (now-start)/1000+(seen?TIMES.arrive-1:0);
+    if (!ready && t>=TIMES.done) finish();
+    get('.black').hidden = t>=TIMES.black;
+    get('aside').hidden = t<TIMES.black || t>=TIMES.cut;
+    canvas.style.opacity = t>=TIMES.cut && t<TIMES.cut+.15 ? '.25':'1';
+    if (!ready && t>=TIMES.cut) root.className = 'landing';
     frames[0].hidden = !(frames[1].hidden = Math.floor(now/80)%2===0);
     sound.update(demo,false,true);
-    renderer.draw(demo,now,{ flight:camera(t,canvas), idlePose:t>=18 && t<19.5?'wave':null });
-    if (t<19) {
+    renderer.draw(demo,now,{ flight:camera(t,canvas), idlePose:t>=TIMES.wave[0] && t<TIMES.wave[1]?'wave':null });
+    if (t<TIMES.cut) {
       const ctx = canvas.getContext('2d');
       ctx.save();
       ctx.resetTransform();

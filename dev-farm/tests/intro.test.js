@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demoFarm, choices } from '../src/intro.js';
+import { demoFarm, choices, route, TIMES } from '../src/intro.js';
 import { createState } from '../src/sim.js';
 import { serialize } from '../src/save.js';
 
@@ -17,4 +17,9 @@ test('flight uses an isolated, mature farm', () => {
 test('only a saved farm can continue', () => {
   assert.deepEqual(choices(null),[2,3,4,5]);
   assert.deepEqual(choices(createState()),[1,2,3,4,5]);
+});
+test('opening is short and stays close to the farm', () => {
+  assert.ok(TIMES.done <= 13, 'whole opening in under 13 s');
+  assert.ok(route.every(([, , , zoom]) => zoom >= 2.4), 'never zoomed out over the whole farm');
+  assert.ok(TIMES.black < route[1][0] && TIMES.cut < TIMES.done);
 });

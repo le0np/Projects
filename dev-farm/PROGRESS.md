@@ -639,6 +639,10 @@ v83 Pixelify Sans zamijenjen je fontom DejaVu Sans Mono (zadani font Linux termi
 
 Papirnati kreator nudi dvije kartice lika i povećani pregled. Oba lika dijele odjeću i frizure. Brada se pamti samo za muški lik. Tijelo i brada dio su ključa predmemorije sprajtova. Spremanje v24 starijim farmama dodaje muški lik bez brade. Povratak iz nove igre otvara izbornik bez spremanja nacrta. Sanduci bez spremanja centrirani su kao skupina.
 
+
+## Kraći i bliži let drona · 23. prosinca 2026.
+
+Leon: uvod je predug, a kamera pokazuje skoro cijelu farmu odjednom; užad table nije bila zakačena za dron. Let sada traje oko 12,5 s umjesto 20 s: 1 s crno, zatim od štanda preko jezera, polja B i A, bunara i kokoši do kuće, sa zoomom 2,4–3,2 (prije 1–3). Sva kasnija vremena (mahanje, gašenje REC-a, izbornik) računaju se iz zadnje točke rute (`TIMES` u `src/intro.js`). Užad je SVG unutar okvira iznad table: kreće s dvije kvačice na rubovima table i završava pod trbuhom drona. Test `opening is short and stays close to the farm` čuva trajanje i najmanji zoom. Snimke su u `docs/intro/` (let-*.jpg).
 ## Kartice i Put u grad · 22. prosinca 2026. (#111)
 
 Umjesto fiksnog papirića, uz objekt se prikazuju stanje, radnja i razlog kad radnja nije dostupna. Upute za alat i postavljanje su iznad trake. Stajalište je dva polja zapadnije, s parkirnim mjestom na starom položaju. Divlji krumpir pomaknut je na (38, 16). Pri učitavanju se predmeti sa zauzete trave sele na slobodnu travu, a farmer s mjesta nadstrešnice na prilaz.
