@@ -27,7 +27,7 @@ import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
 import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
 import { createRenderer } from './render.js';
 import { keymap, actionFor, keyLabel, toolOrder } from './keys.js';
-import { dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
+import { kataAt, dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
 
 const ZOOM_KEY = 'dev-farm/zoom';
 const SETTINGS_KEY = 'dev-farm/settings';
@@ -436,11 +436,12 @@ function report(events) {
         renderer.note([e.x, e.y], `🌱 +1 parcela · −${formatMoney(e.price)}`, 'ok');
         break;
       case 'packerhired':
-        mapNote('lot', `📦 ${ONLINE.packer.name} pakira u 6 h i puni štand (6 i 12 h)`, 'ok');
+        mapNote('lot', `📦 ${ONLINE.packer.name} pakira u 6 h i puni štand kad se oslobodi mjesto`, 'ok');
         break;
       case 'packerfired':
         mapNote('lot', `📦 ${ONLINE.packer.name} više ne pakira`);
         break;
+      case 'kataempty': mapNote('stand','Škrinja je prazna ili je roba rezervirana.'); break;
       case 'staffload':
         if (e.kg || e.pcs) ui.notify((e.target === 'cargo' ? 'Joža je utovario ' : 'Kata je stavila na štand ') + soldText(e.kg, e.pcs), 'ok');
         break;
@@ -1103,6 +1104,9 @@ canvas.addEventListener('click', (e) => {
     }
     refresh();
     return;
+  }
+  if (!placing && kataAt(state,renderer.tileFromClient(e.clientX,e.clientY))) {
+    ui.state.panel='stand'; refresh(); return;
   }
   if (state.pet && renderer.petHit(e.clientX, e.clientY)) {
     act((ev) => clickPet(state, ev));
