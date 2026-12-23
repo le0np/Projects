@@ -685,6 +685,10 @@ Leon je tražio balans plaća. Bot (6 seedova, profili automatizator i web) poka
 
 Leon: prekidač „Kata puni štand” se miče. Zaposlena Kata uvijek puni štand, a pri učitavanju je to uključeno za svaku zaposlenu Katu.
 
+## Joža se vidi dok puni kombi · 23. prosinca 2026.
+
+Leon: Joža se mora vidjeti dok puni kombi. U 6 h se sada pojavi na parkingu, odšeta do škrinje, utovari slobodnu robu i nosi sanduk natrag. Tek tada kombi krene, oko 6:20–6:40 umjesto u 6:00, a njegova dnevnica se plaća kad krene (zato više nije u jutarnjem izvještaju). Kad se mišem prijeđe preko njega, kartica pokazuje što radi. Ako ga se otpusti ili se kombi pošalje ručno, njegova šetnja prestaje.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.

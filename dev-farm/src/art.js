@@ -1408,6 +1408,11 @@ export function kata(dir='down',frame=0) {
   return sprite;
 }
 
+// Joža, the hired hand who drives the van: work cap and overalls
+export function joza(dir='down',frame=0) {
+  return person({ ...VILLAGERS[3], dir, frame, body:'m', beard:1, hat:true, style:'short' });
+}
+
 export const VILLAGERS = [
   { hair: HAIR[0], shirt: SHIRTS[0], pants: RAMP.denim, style: 'short' },
   { hair: HAIR[1], shirt: SHIRTS[1], pants: RAMP.boot, style: 'long' },

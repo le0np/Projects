@@ -1507,13 +1507,11 @@ function morning(s, events) {
   offerGigs(s, events);
   s.pond.fish = rollPondLuck(s, levelValue(s, 'rodNet'));
   s.pond.caught = 0;
-  if (s.market.van && s.market.worker) {
-    const cost = zl(adjusted(s, 'wage', MARKET.wage)) +
-      (parcelsReady(s) ? zl(adjusted(s, 'wage', MARKET.postWage)) : 0);
-    if (s.market.stall && !s.market.trips.van && s.money >= cost) restock(s, 'cargo', events);
-    // the hired hand drives whatever is loaded to the market; an empty van stays home (no wage)
-    // and takes the packed parcels to the post office on the way (or just them)
-    if (countWhere(s.cargo, isSellable) || parcelsReady(s)) sendVan(s, events);
+  // owner, 23. 12.: Joža is seen walking from the van to the chest and back with the goods
+  delete s.joza;
+  if (s.market.van && s.market.worker && !s.market.trips.van) {
+    if (jozaLoads(s) || countWhere(s.cargo, isSellable) || parcelsReady(s))
+      s.joza = { x: jozaVan[0], y: jozaVan[1], dir: 'left', phase: 'chest', path: [] };
     else events.push({ type: 'vanidle' });
   }
   delete s.kata;
@@ -2194,6 +2192,38 @@ function releaseTote(s) {
     it.n-=addItem(s.chest,it.id,it.n);
     if (!it.n) s.online.tote[i]=null;
   });
+}
+
+const jozaVan = OBJECTS.market.access[0];
+const jozaCost = (s) => zl(adjusted(s, 'wage', MARKET.wage)) +
+  (parcelsReady(s) ? zl(adjusted(s, 'wage', MARKET.postWage)) : 0);
+function jozaLoads(s) {
+  if (!s.market.stall || s.money < jozaCost(s)) return false;
+  const reserved = requestReserve(s, onlinePlan(s).reserved);
+  return s.chest.some((it, i) => it && isSellable(it.id) && it.n > reserved[i]);
+}
+
+// The hired hand walks to the chest, carries the free goods to the van and drives it to town:
+// whatever is loaded to the market, the packed parcels to the post office (an empty van stays home, no wage).
+function walkJoza(s, dt, events) {
+  const j = s.joza;
+  if (!j) return;
+  if (!s.market.van || !s.market.worker || s.market.trips.van) { delete s.joza; return; }
+  if (!j.path.length) {
+    const path = findPath([Math.round(j.x), Math.round(j.y)], j.phase === 'chest' ? OBJECTS.chest.access : [jozaVan], walkFn(s), npcCost);
+    if (!path) return;
+    j.path = path;
+  }
+  moveAlong(j, WALK_SPEED, dt);
+  if (j.path.length) return;
+  if (j.phase === 'chest') {
+    if (jozaLoads(s)) restock(s, 'cargo', events);
+    j.phase = 'van';
+    return;
+  }
+  delete s.joza;
+  if (countWhere(s.cargo, isSellable) || parcelsReady(s)) sendVan(s, events);
+  else events.push({ type: 'vanidle' });
 }
 
 const kataDesk = OBJECTS.stand.access[1];
@@ -2960,6 +2990,7 @@ export function tick(s, dt, events = []) {
   runTrips(s, dt, events);
   runCustomers(s, dt, events);
   walkKata(s, dt, events);
+  walkJoza(s, dt, events);
   if (events.length !== before) checkRoadmap(s, events);
   return events;
 }

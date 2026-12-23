@@ -591,6 +591,7 @@ export function createRenderer(canvas) {
     const van = vanPose(s);
     if (van) items.push({ base: van.base, p: van });
     if (s.kata && s.kata.phase!=='wait') items.push({kata:s.kata,base:(s.kata.y+1)*TS});
+    if (s.joza) items.push({joza:s.joza,base:(s.joza.y+1)*TS});
     items.sort((a, b) => a.base - b.base);
     for (const it of items) {
       if (it.p) {
@@ -611,6 +612,15 @@ export function createRenderer(canvas) {
         if (phase==='parking' || (phase==='return' && s.online.tote?.some(Boolean))) {
           ctx.fillStyle='#965d33'; ctx.fillRect(x*TS+12,y*TS+17,13,9);
           ctx.fillStyle='#efd49f'; ctx.fillRect(x*TS+17,y*TS+17,3,7);
+        }
+      } else if (it.joza) {
+        const {x,y,dir='down',phase}=it.joza;
+        const frame=Math.floor(now/170)%2;
+        img(art('joza:'+dir+frame,()=>A.joza(dir,frame)),x*TS+4,y*TS);
+        if (phase==='van' && s.cargo.some(Boolean)) { // a crate on the way to the van
+          ctx.fillStyle='#965d33'; ctx.fillRect(x*TS+9,y*TS+15,15,10);
+          ctx.fillStyle='#d8a05a'; ctx.fillRect(x*TS+10,y*TS+15,13,2);
+          ctx.fillStyle='#6f8f3a'; ctx.fillRect(x*TS+12,y*TS+13,3,3); ctx.fillRect(x*TS+18,y*TS+13,3,3);
         }
       } else if (it.hen) {
         const h = it.hen;

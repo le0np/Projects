@@ -376,6 +376,10 @@ export function inspectTile(s, tile, corner) {
     const activity={wait:'Čeka kupce',arrive:'Ide na štand',chest:'Ide do škrinje',return:load?'Nosi '+load:'Vraća se na štand',leave:'Ide kući',pack:'Ide pakirati',parking:'Ide do parkinga'};
     return card('Kata','radi na štandu',activity[s.kata.phase],'otvori štand');
   }
+  if (s.joza && x===Math.round(s.joza.x) && y===Math.round(s.joza.y)) {
+    const kg=s.cargo.reduce((a,it)=>a+(it?.n ?? 0),0);
+    return card('Joža','puni kombi',s.joza.phase==='chest'?'Ide do škrinje po robu':'Nosi robu u kombi'+(kg?' · '+kg+' u kombiju':''),null,bounds,'green','radi sam');
+  }
   if (corner?.near) {
     const k=s.sprinklers.findIndex(v=>v.x===corner.x && v.y===corner.y);
     if (k>=0) {

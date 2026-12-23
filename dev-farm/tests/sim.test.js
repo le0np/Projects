@@ -49,8 +49,11 @@ const nextDay = (s, events = []) => {
   s.tomorrow = 'sun'; // no surprise rain in tests that don't ask for it
   s.clock = 20 * 60;
   assert.ok(sleep(s, events).ok);
+  joza(s, events);
   return events;
 };
+// owner, 23. 12.: Joža walks to the chest and back before the van leaves
+const joza = (s, events = []) => { for (let k = 0; k < 5000 && s.joza; k++) tick(s, 0.1, events); return events; };
 const START = zl(30);
 const recipeOf = (id) => RECIPES.find((r) => r.id === id);
 
@@ -1342,6 +1345,7 @@ test('market: a trip survives saving, and nobody stays in town overnight', () =>
   s.clock = 20 * 60;
   const events = [];
   sleep(s, events);
+  joza(s, events);
   assert.ok(events.some((e) => e.type === 'tripdone'), 'the evening trip is ended');
   // the unsold load goes again the next morning
   assert.equal(s.market.trips.van.phase, 'go');
@@ -2390,13 +2394,13 @@ test('packer: hired at the parcel box, packs the morning orders from the chest b
   assert.equal(money - s.money, zl(ONLINE.packer.wage) + zl(MARKET.postWage), 'her wage and the post wage');
   const summary = events.find(e => e.type === 'slept').summary;
   assert.equal(summary.yesterday.spent, 0);
-  assert.equal(summary.morningWages, money - s.money);
-  assert.equal(deserialize(serialize(s)).state.daily.spent, summary.morningWages);
+  assert.equal(summary.morningWages, zl(ONLINE.packer.wage), 'Joža is paid when he drives off, after the wake-up report');
+  assert.equal(deserialize(serialize(s)).state.daily.spent, money - s.money);
   // a day with nothing to pack costs nothing
   s.online.orders = [];
   const before = s.money;
   const quiet = nextDay(s);
-  assert.equal(s.ledgers.reduce((sum, d) => sum + d.spent, 0), summary.morningWages);
+  assert.equal(s.ledgers.reduce((sum, d) => sum + d.spent, 0), zl(ONLINE.packer.wage) + zl(MARKET.postWage), 'yesterday kept both wages');
   assert.ok(!quiet.some((e) => e.type === 'packerdone'));
   assert.equal(s.money, before);
   // not enough money for her wage: she does not pack

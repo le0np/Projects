@@ -20,6 +20,9 @@ test('pack, load best free stock, stock stand, then refill during opening hours'
   s.online.orders=[1,2].map(id=>({id,crop:'carrot',kg:5,tier:2,due:5,packed:false,items:[]}));
   s.cargo.length=1;
   sleep(s,events,true);
+  assert.ok(s.joza && !s.market.trips.van,'Joža first walks to the chest');
+  for(let i=0;i<5000 && s.joza;i++) tick(s,0.1,events);
+  assert.ok(s.market.trips.van,'then drives off');
   assert.equal(s.cargo[0].n,4);
   assert.ok(s.stand.every(x=>!x));
   s.clock=480;
