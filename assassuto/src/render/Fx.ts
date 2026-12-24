@@ -54,6 +54,12 @@ export class Fx {
     this.rings.push({ mesh, t: 0, dur, size });
   }
 
+  clear(): void {
+    this.life.fill(0);
+    for (const ring of this.rings) ring.t = ring.dur;
+    this.update(0);
+  }
+
   update(dt: number): void {
     for (let k = 0; k < this.N; k++) {
       if (this.life[k] <= 0) {

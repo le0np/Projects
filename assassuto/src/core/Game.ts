@@ -47,9 +47,13 @@ import { discoveryConfig, shrineId } from '../config/discovery';
 import { EventBus, type GameEvents } from './EventBus';
 import { FixedLoop } from './FixedLoop';
 import { angleDelta, damp, lerp, smoothstep } from './math';
+import { training } from '../config/story';
+import { Flashback } from '../story/Flashback';
+import { FlashbackStage } from '../render/FlashbackStage';
+import { FlashbackOverlay } from '../ui/FlashbackOverlay';
 import { Time } from './Time';
 
-type Mode = 'menu' | 'creator' | 'intro' | 'playing';
+type Mode = 'menu' | 'creator' | 'flashback' | 'loading' | 'intro' | 'playing';
 
 const AUTOSAVE_INTERVAL = 60;
 const INTRO_LENGTH = 15;
@@ -104,6 +108,9 @@ export class Game {
   private previewToken = 0;
   private previewEchoKey = '';
   // Intro
+  private memory: { story: Flashback; stage: FlashbackStage; overlay: FlashbackOverlay } | null = null;
+  private get interactive() { return this.mode === 'playing' || this.mode === 'flashback'; }
+
   private introT = 0;
   private introLine = -1;
   // Combat
@@ -165,10 +172,11 @@ export class Game {
         this.slowmoScale = scale;
       },
       shake: (a) => this.rig?.shake(a),
-      popup: (at, text, kind) => this.combatHud.popup(at, text, kind),
+      popup: (at, text, kind) => { if (!this.memory) this.combatHud.popup(at, text, kind); },
       cinematic: (shot) => (this.shot = shot),
     });
     this.bus.on('enemyKilled', ({ xp, boss }) => {
+      if (this.memory) return;
       if (boss) this.dialogue.cue('victory');
       if (!this.save) return;
       const gained = gainXp(this.save.progression, xp);
@@ -191,18 +199,18 @@ export class Game {
       }
     });
     canvas.addEventListener('click', () => {
-      if (this.mode === 'playing' && !this.paused) this.input.requestPointerLock();
+      if (this.interactive && !this.paused) this.input.requestPointerLock();
     });
     document.addEventListener('pointerlockchange', () => {
       const locked = document.pointerLockElement === canvas;
       if (locked) this.hadLock = true;
-      else if (this.mode === 'playing' && this.hadLock && !this.paused && !this.shrinePanel.isOpen) {
+      else if (this.interactive && this.hadLock && !this.paused && !this.shrinePanel.isOpen) {
         this.setPaused(true);
         this.lockPauseAt = performance.now();
       }
     });
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Escape' && this.mode === 'playing') {
+      if (e.code === 'Escape' && this.interactive) {
         // Browsers usually swallow Esc to release pointer lock (which pauses via pointerlockchange);
         // ignore an Esc that arrives right after that so it does not instantly unpause.
         if (performance.now() - this.lockPauseAt < 400) return;
@@ -214,10 +222,14 @@ export class Game {
           this.input.exitPointerLock();
         }
       }
+      if (e.code === 'Enter' && this.mode === 'flashback' && !this.paused) {
+        if (this.memory?.story.skip()) this.finishFlashback();
+        return;
+      }
       if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') && this.mode === 'intro') this.finishIntro();
     });
     window.addEventListener('beforeunload', () => {
-      if (this.mode === 'playing') this.saveNow(false);
+      if (this.interactive) this.saveNow(false);
     });
     this.bus.on('regionEntered', ({ regionId }) => {
       const r = regions[regionId];
@@ -258,17 +270,18 @@ export class Game {
     if (s.echoFrequency === 'off') this.combatHud.silence();
     if (persist) saveSettings(this.storage, s);
     if (qualityChanged || !persist) this.renderer.setQuality(s.quality, this.scene);
-    this.hud.setHelpVisible(s.showControls);
+    this.hud.setHelpVisible(!this.memory && s.showControls);
     if (this.rig) this.rig.sensitivity = cameraConfig.mouseSensitivity * s.mouseSensitivity;
   }
 
   // ---------------------------------------------------------------- world
 
-  private buildRegion(id: string): void {
-    if (this.region?.def.id === id) return;
+  private buildRegion(id: string, flashback = false): void {
+    const base = regions[id];
+    if (!flashback && this.region?.def === base) return;
     this.region?.dispose();
     this.atmosphere?.dispose();
-    const def = regions[id];
+    const def = flashback ? { ...base, atmosphere: { ...base.atmosphere, ...training.atmosphere } } : base;
     this.region = new Region(def);
     this.scene.add(this.region.group);
     this.atmosphere = new Atmosphere(this.scene, this.renderer.renderer, def, this.renderer.renderer.shadowMap.enabled);
@@ -278,6 +291,9 @@ export class Game {
   }
 
   private clearActors(): void {
+    this.memory?.stage.dispose();
+    this.memory?.overlay.root.remove();
+    this.memory = null;
     this.companion = null;
     this.foxView?.dispose();
     this.foxView = null;
@@ -448,7 +464,8 @@ export class Game {
   private async loadWorld(save: SaveData, withIntro: boolean): Promise<void> {
     this.menu.hide();
     this.clearActors();
-    this.buildRegion(save.world.regionId);
+    const flashback = withIntro && !save.tutorial.completed;
+    this.buildRegion(save.world.regionId, flashback);
     const region = this.region!;
     const look: CharacterLook = { element: save.character.element, appearance: save.character.appearance };
     const view = await createPlayerView(look, this.assets);
@@ -462,7 +479,8 @@ export class Game {
     region.setAttuned(save.discoveries.includes(shrineId(region.def.id)));
     for (const w of region.waystones) w.setLit(save.discoveries.includes(w.id));
     this.director.setElement(save.character.element);
-    await this.director.spawnCamp(region);
+    const soldier = flashback ? await this.director.prepareFlashback(region) : null;
+    if (!soldier) await this.director.spawnCamp(region);
 
     const toShrine = Math.atan2(region.landmark.x - region.spawn.x, region.landmark.z - region.spawn.z);
     const pos = resolveLoadPosition(save.world.position, region.spawn, (x, z) => region.terrain.heightAt(x, z), region.collision.boundsRadius);
@@ -470,6 +488,20 @@ export class Game {
     this.player.spawn(new THREE.Vector3(pos.x, pos.y, pos.z), facing);
     this.rig!.snapBehind(facing);
     if (!pos.usedSpawn && Number.isFinite(save.world.cameraYaw)) this.rig!.yaw = save.world.cameraYaw;
+    if (soldier) {
+      const story = new Flashback(save.tutorial, this.saves.readMeta().tutorialCompletedOnce);
+      const stage = new FlashbackStage(this.scene, region, this.rig!, this.fx, soldier, save.echo);
+      const overlay = new FlashbackOverlay(this.ui, save, story.canSkip, () => {
+        if (!this.paused && story.skip()) this.finishFlashback();
+      });
+      this.memory = { story, stage, overlay };
+      this.mode = 'flashback';
+      this.hadLock = false;
+      this.setPaused(false);
+      this.hud.setHelpVisible(false);
+      this.input.endStep();
+      return;
+    }
     this.placeFox(loadBond(save));
     this.setEcho(save.echo);
     this.echoFollow.reset();
@@ -484,6 +516,72 @@ export class Game {
       this.echo!.presence = 0;
       this.intro.show();
     } else this.beginPlaying();
+  }
+
+  private finishFlashback(): void {
+    if (!this.memory?.story.done) return;
+    this.saveNow(false);
+    try {
+      this.saves.writeMeta({ tutorialCompletedOnce: true });
+    } catch {
+      toast(this.ui, 'Saving failed: browser storage is unavailable or full.');
+    }
+    this.mode = 'loading';
+    this.input.exitPointerLock();
+    this.hitstopT = this.slowmoT = 0;
+    this.fx.clear();
+    void this.enterWorld(this.save!, true);
+  }
+
+  private updateFlashback(dt: number): void {
+    const { story, stage, overlay } = this.memory!;
+    const p = this.player!, rig = this.rig!, input = this.input, region = this.region!;
+    const mouse = input.consumeMouse();
+    if (this.paused) {
+      input.endStep();
+      return;
+    }
+    if (story.lesson || story.chapter === 'fight') {
+      rig.rotate(mouse.dx, this.settings.invertY ? -mouse.dy : mouse.dy);
+      if (mouse.wheel) rig.zoom(mouse.wheel);
+    }
+    const { steps, alpha } = this.loop.advance(dt);
+    for (let i = 0; i < steps; i++) {
+      const step = this.loop.step, now = this.time.elapsed - (steps - 1 - i) * step;
+      const { x, z, grounded } = p.motor;
+      if (story.lesson || story.chapter === 'fight') {
+        const camForward = rig.forward();
+        p.step(step, input, { now, camForward, world: region.collision, flashback: true,
+          lockTarget: this.director.lockTarget, targets: this.director.enemies });
+        this.director.step(step, now, p, input, camForward, region, input.wasPressed('interact'), null);
+        // The fatal blow belongs to the scripted interception, never to normal combat.
+        p.combatant.health = Math.max(training.healthFloor, p.combatant.health);
+      }
+      stage.step(step, now, story, p, this.director);
+      const moved = Math.min(Math.hypot(p.motor.x - x, p.motor.z - z), p.motor.horizontalSpeed * step);
+      const changed = story.step(step, {
+        moved, looked: i === 0 ? Math.hypot(mouse.dx, mouse.dy) : 0, sprinted: p.sprinting ? moved : 0,
+        jumped: grounded && !p.motor.grounded && p.motor.vy > 0,
+        hit: stage.field.targets.visible ? stage.dummyHit(p) : undefined,
+        blocking: p.combatant.blocking, sinceGuard: now - p.combatant.blockPressedAt,
+        dodged: p.dodgeT >= 0 || !!p.edodge, cast: !!p.abilityEvent,
+        next: input.wasPressed('interact'), cleared: this.director.enemies.every(e => !e.alive),
+      });
+      input.endStep();
+      if (story.done) return this.finishFlashback();
+      if (changed) {
+        stage.enter(story, p, this.director);
+        this.saveNow(false);
+      }
+    }
+    this.syncWeapon(p);
+    p.render(dt, alpha);
+    this.director.render(dt, alpha, p);
+    rig.lockTarget = this.director.lockTarget?.renderPosition ?? null;
+    rig.update(dt, p.renderPosition, p.sprinting);
+    stage.render(dt, story, this.renderer.camera);
+    this.atmosphere!.follow(p.renderPosition, this.time.realElapsed);
+    overlay.update(story, p.combatant.health);
   }
 
   private beginPlaying(): void {
@@ -561,6 +659,8 @@ export class Game {
 
   private captureSave(): SaveData | null {
     if (!this.save || !this.player || !this.region) return null;
+    // Continue always loads the present, even after Save & quit halfway through a memory.
+    if (this.memory) return this.save;
     const m = this.player.motor;
     if (this.fox) saveBond(this.save, this.fox.trust);
     return {
@@ -593,7 +693,11 @@ export class Game {
 
   private setPaused(p: boolean): void {
     this.paused = p;
-    this.hud.setPaused(p && this.mode === 'playing');
+    if (this.memory) {
+      this.hud.root.hidden = !p;
+      this.memory.overlay.root.hidden = p;
+    }
+    this.hud.setPaused(p && this.interactive);
     if (!p) this.settingsPanel.close();
   }
 
@@ -621,12 +725,22 @@ export class Game {
     this.time.timeScale = this.hitstopT > 0 ? combatConfig.hitstopScale : this.slowmoT > 0 ? this.slowmoScale : 1;
     const dt = this.paused || this.shrinePanel.isOpen ? 0 : this.time.advance(realDt);
     if (this.mode === 'playing') this.updatePlaying(dt, realDt);
+    else if (this.mode === 'flashback') this.updateFlashback(dt);
+    else if (this.mode === 'loading') return;
     else if (this.mode === 'intro') this.updateIntro(realDt);
     else if (this.mode === 'creator') this.updateCreator(realDt);
     else this.updateMenu(realDt);
     this.region?.update(dt || realDt, this.time.realElapsed);
     this.renderer.render(this.scene);
   };
+
+  private syncWeapon(player: Player) {
+    if (player.weapon.id !== this.weaponShown) {
+      this.weaponShown = player.weapon.id;
+      if (player.armed) attachWeapon(player.view.weaponSocket, player.view.source, buildWeapon(player.weapon.id, elements[this.save!.character.element].color));
+      else detachWeapon(player.view.weaponSocket);
+    }
+  }
 
   private updatePlaying(dt: number, realDt: number): void {
     const player = this.player!;
@@ -657,11 +771,7 @@ export class Game {
         if (this.fox) this.stepFox(this.fox, pressed && target === 'hand');
         input.endStep();
       }
-      if (player.weapon.id !== this.weaponShown) {
-        this.weaponShown = player.weapon.id;
-        if (player.armed) attachWeapon(player.view.weaponSocket, player.view.source, buildWeapon(player.weapon.id, elements[this.save!.character.element].color));
-        else detachWeapon(player.view.weaponSocket);
-      }
+      this.syncWeapon(player);
       if (this.fox) this.foxView!.update(dt, this.fox, this.region!.collision.heightAt(this.fox.x, this.fox.z));
       player.render(dt, alpha);
       this.director.render(dt, alpha, player);
@@ -973,6 +1083,7 @@ export class Game {
     const m = this.player?.motor;
     return {
       mode: this.mode,
+      flashback: this.memory?.story.chapter ?? null,
       paused: this.paused,
       region: this.region?.def.id ?? null,
       view: (this.player?.view ?? this.preview)?.source ?? null,

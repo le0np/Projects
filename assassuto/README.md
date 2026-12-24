@@ -4,6 +4,12 @@ Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri
 
 **Faza 6 je u tijeku.** U Emberreachu se možeš sprijateljiti s [Emberfoxom](docs/emberfox.png). Kad dosegneš Bonded, tipkom **B** pozovi [Emberfoxa kao pratitelja](docs/emberfox-companion.png).
 
+## Nova igra
+
+Nakon kreatora slijedi [trening sa živim Echoom](docs/flashback-training.jpg) u početnoj regiji. Uobičajeni prolazak traje oko pet do osam minuta. Klikni u prizor za upravljanje kamerom. Hodaj tipkama WASD, trči uz Shift i skoči razmaknicom. Lijevi i desni klik ili J i K služe za lagani i teški udarac u drvenu metu. Drži Q za blok, a za parry ga pritisni kad se prsten skupi. Izmakni se tipkom C i iskušaj svoju sposobnost tipkom R. Nakon uspjeha možeš prijeći na iduću vježbu tipkom E. Nakon [potresa](docs/flashback-quake.jpg) brani se uz Echoa. Tab zaključava metu.
+
+Esc otvara pauzu. **Continue** uvijek vodi u sadašnjost, čak i nakon izlaska usred treninga. Kad prvi put završiš cijelo sjećanje, sljedeća nova igra u istom pregledniku nudi **Skip flashback** (Enter). Razmaknica preskače zasebni uvodni prizor u sadašnjosti. Razvojni prečac `?play` ne otključava preskakanje.
+
 ## Pokretanje
 
 ```bash
@@ -16,7 +22,7 @@ Ostale naredbe:
 
 ```bash
 npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI
-npm run e2e          # Playwright: izbornik → kreator → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije → Bandit → Emberfox → pratitelj, putovanje i Continue, screenshotovi u tools/e2e/out/
+npm run e2e          # Playwright: izbornik → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije → Bandit → Emberfox → pratitelj, putovanje i Continue, screenshotovi u tools/e2e/out/
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
 
@@ -213,4 +219,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-U [planu faza 6–8](docs/PLAN.md) slijede igrivi flashback, ostala stvorenja, mountovi, progresija i zvuk.
+U [planu faza 6–8](docs/PLAN.md) slijede ostala stvorenja, mountovi, progresija i zvuk.

@@ -1,4 +1,4 @@
-// Smoke test: boots the dev server, plays through main menu -> character creator -> intro -> gameplay ->
+// Smoke test: boots the dev server, plays through main menu -> character creator -> flashback -> intro -> gameplay ->
 // pause/save -> main menu -> continue, then checks movement in all four regions.
 // Screenshots go to tools/e2e/out/. Fails on console errors or broken flows.
 import { createServer } from 'vite';
@@ -61,6 +61,150 @@ async function poll(fn, tries = 40, ms = 200) {
     ]);
   }
   return false;
+}
+
+async function checkFlashback() {
+  await waitMode('flashback');
+  // Advance the same fixed-step game loop between inputs, without waiting on software WebGL for five minutes.
+  const advance = (chapter, until = 0) => page.evaluate(([chapter, until]) => {
+    const g = window.__fourfold;
+    for (let i = 0; i < 1500 && g.mode === 'flashback' && !g.paused; i++) {
+      const f = g.memory.story;
+      if (f.chapter === chapter && f.elapsed >= until) return true;
+      g.updateFlashback(g.time.advance(1 / 15));
+    }
+    return g.mode === 'loading' || g.mode === 'intro' ? chapter === 'intro' : false;
+  }, [chapter, until]);
+  const passed = () => page.evaluate(() => {
+    const f = window.__fourfold.memory.story;
+    return f.passed && !f.assisted;
+  });
+  // Start counting after the keydown, regardless of time already spent in the lesson.
+  const moveUntilPassed = () => page.evaluate(() => {
+    const g = window.__fourfold;
+    for (let i = 0; i < 90 && !g.memory.story.passed; i++) g.updateFlashback(g.time.advance(1 / 15));
+  });
+  const drill = async (name, key) => {
+    if (key) await page.keyboard.press(key);
+    const success = await poll(passed, 20, 50);
+    check(success, 'flashback: ' + name + ' without assistance');
+    if (!success) {
+      const details = await page.evaluate(() => ({ story: window.__fourfold.memory.story, game: window.__fourfold.debugState() }));
+      throw new Error('Training step failed: ' + name + ' ' + JSON.stringify(details));
+    }
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(n => window.__fourfold.memory.story.chapter !== n, name);
+  };
+  await page.keyboard.press('Enter');
+  check((await state()).flashback === 'arrival' && !(await page.locator('.memory-skip').count()), 'flashback: cannot skip first run');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause:not([hidden])');
+  const pausedAt = () => page.evaluate(() => window.__fourfold.memory.story.elapsed);
+  const t = await pausedAt();
+  await page.click('[data-action=save]');
+  check((await state()).paused && (await pausedAt()) === t, 'flashback: pause freezes story and allows saving');
+  await page.click('[data-action=resume]');
+  await page.waitForFunction(() => !window.__fourfold.paused);
+  await advance('move');
+  await page.click('.game-canvas', { position: { x: 640, y: 350 } });
+  await page.waitForFunction(() => document.pointerLockElement !== null);
+  // Headless Chromium recentres each synthetic pointer move with the opposite delta in the same frame.
+  await page.evaluate(() => document.dispatchEvent(new MouseEvent('mousemove', { movementX: 60, movementY: 5 })));
+  await page.keyboard.down('KeyW');
+  await moveUntilPassed();
+  await page.keyboard.up('KeyW');
+  await drill('move');
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyW');
+  await moveUntilPassed();
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  await drill('sprint');
+  await drill('jump', 'Space');
+  await advance('light', 1.5);
+  await shot('flashback-training');
+  await drill('light', 'KeyJ');
+  await advance('heavy', 1);
+  await drill('heavy', 'KeyK');
+  await page.keyboard.down('KeyQ');
+  await advance('block', 4.7);
+  await page.keyboard.up('KeyQ');
+  await drill('block');
+  // Inject the timed press between two simulation frames so slow renderers cannot miss the 200 ms window.
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    for (let i = 0; i < 300 && g.memory.story.untilHit > 0.12; i++) g.updateFlashback(g.time.advance(1 / 60));
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ' }));
+    g.updateFlashback(g.time.advance(1 / 60));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyQ' }));
+  });
+  await drill('parry');
+  await advance('dodge', 0.5);
+  await drill('dodge', 'KeyC');
+  await advance('ability', 1.4);
+  check((await page.textContent('.memory-prompt')).includes('Tidal Surge'), 'flashback: teaches the selected class ability');
+  await drill('ability', 'KeyR');
+  await advance('quake', 5.9);
+  await shot('flashback-quake');
+  check(await page.evaluate(() => {
+    const g = window.__fourfold;
+    return g.saves.load().data.tutorial.completedSteps.length === 9 && !g.saves.readMeta().tutorialCompletedOnce &&
+      g.memory.stage.field.group.visible && document.querySelector('.memory-line').textContent.includes('Lumenite');
+  }), 'flashback: saves nine drills before the mine ruptures, without unlocking skip');
+  await advance('fight', 1);
+  check(await page.evaluate(() => window.__fourfold.director.enemies.length === 2 &&
+    window.__fourfold.director.enemies.every(e => e.def.id === 'bandit' && e.view.source === 'gltf')), 'flashback: two Greenhood Bandits attack');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('KeyJ');
+  await advance('fight', 5);
+  await shot('flashback-fight');
+  await advance('embrace', 2.95);
+  check(await page.evaluate(() => {
+    const { stage } = window.__fourfold.memory;
+    return stage.soldier.object.visible && stage.soldier.source === 'gltf' && stage.swung;
+  }), 'flashback: a third soldier swings at the player');
+  await shot('flashback-embrace');
+  await advance('farewell', 1);
+  check(await page.evaluate(() => window.__fourfold.memory.stage.hit && !window.__fourfold.memory.stage.soldier.object.visible),
+    'flashback: Echo intercepts the blow and the soldier retreats');
+  check((await page.textContent('.memory-line')).includes('rematch, Aria') &&
+    (await page.textContent('.memory-speaker')).includes('Dara  ·  Sister'), 'flashback: personal farewell from the playful sister');
+  await advance('farewell', 8);
+  await shot('flashback-farewell');
+  check((await page.textContent('.memory-line')).includes('Laugh at the storm, then outrun it.'), 'flashback: remembers the creator text');
+  await advance('intro');
+  await waitMode('intro');
+  check(await page.evaluate(() => {
+    const g = window.__fourfold;
+    return !g.memory && !!g.echo && g.saves.readMeta().tutorialCompletedOnce && g.saves.load().data.tutorial.completed &&
+      g.save.progression.xp === 0 && g.player.combatant.health === g.player.combatant.opts.maxHealth;
+  }), 'flashback: clears the stage, restores the spirit and starts the present with no combat carryover');
+}
+
+async function checkReplay() {
+  await page.goto(base);
+  await page.click('[data-menu=new]');
+  await page.click('[data-confirm]');
+  await waitMode('creator');
+  await page.click('[data-next]');
+  await page.fill('.creator-body input[type=text]', 'Lina');
+  await page.click('[data-next]');
+  await page.click('[data-element=earth]');
+  await page.click('[data-next]');
+  await page.fill('.creator-body input[type=text]', 'Sol');
+  await page.click('.chip[data-value=human]');
+  await page.click('[data-next]');
+  await page.click('[data-next]');
+  await page.click('[data-next]');
+  await waitMode('flashback');
+  await page.click('.memory-skip');
+  await waitMode('intro');
+  await page.keyboard.press('Space');
+  await waitMode('playing');
+  check((await state()).saveName === 'Lina' && await page.evaluate(() => {
+    const { tutorial } = window.__fourfold.saves.load().data;
+    return tutorial.completed && !tutorial.completedSteps.length;
+  }), 'flashback: second new character can skip to the present without inventing steps');
 }
 
 async function checkEmberfox() {
@@ -400,6 +544,7 @@ try {
   check((await page.textContent('.creator-body'))?.includes('Dara'), 'creator: summary shows the Echo');
   await page.click('[data-next]');
 
+  await checkFlashback();
   // ---- Intro
   await waitMode('intro');
   await page.waitForTimeout(6000);
@@ -453,6 +598,7 @@ try {
     /back on duty|There you are/.test(document.querySelector('.echo-line').textContent)), 'Echo: Continue greets the player and restores dialogue settings');
   await shot('12-continued');
   await checkEchoReload();
+  await checkReplay();
 
   // ---- Combat: walk into the raider camp, fight, then finish a broken enemy
   await page.goto(play('earth'));
@@ -812,6 +958,22 @@ try {
 
   await checkEmberfox();
   await checkCompanion();
+  // Quit during an unfinished memory, including a third form and the menu's Continue path.
+  await page.goto(base);
+  await waitMode('menu');
+  await page.evaluate(async () => {
+    const g = window.__fourfold, s = g.creatorDefaults();
+    await g.startNewGame({ ...s, name: 'Noa', echo: { ...s.echo, form: 'bird' } });
+  });
+  await waitMode('flashback');
+  await page.keyboard.press('Escape');
+  await page.click('[data-action=menu]');
+  await page.click('[data-menu=continue]');
+  await waitMode('playing');
+  check(await page.evaluate(() => {
+    const g = window.__fourfold;
+    return !g.memory && !!g.echo && !g.save.tutorial.completed && g.save.character.name === 'Noa';
+  }), 'flashback: Continue after quitting mid-memory leads to the present');
   check(errors.length === 0, `no console errors${errors.length ? ':\n  ' + errors.join('\n  ') : ''}`);
 } catch (e) {
   console.error(e);

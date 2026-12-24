@@ -59,7 +59,7 @@ export function spiritWolf(mat: THREE.Material) {
   };
 }
 
-export function spiritBird(mat: THREE.Material): SpiritShape {
+export function spiritBird(mat: THREE.Material) {
   const g = new THREE.Group();
   const body = ellipsoid(0.22, 0.24, 0.42, mat);
   body.position.set(0, 1.3, 0);
@@ -86,8 +86,8 @@ export function spiritBird(mat: THREE.Material): SpiritShape {
   tail.rotation.x = 0.3;
   g.add(body, neck, head, beak, tail, ...wings);
   return {
-    object: g,
-    update(t) {
+    object: g, wings, head, beak, tail,
+    update(t: number) {
       const flap = Math.sin(t * 2.2) * 0.45;
       wings[0].rotation.z = -flap - 0.1;
       wings[1].rotation.z = flap + 0.1;

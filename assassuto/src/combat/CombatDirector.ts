@@ -27,6 +27,7 @@ import { ImbueVisuals } from '../render/ImbueVisuals';
 import type { InputManager } from '../input/InputManager';
 import type { Fx } from '../render/Fx';
 import type { Region } from '../world/Region';
+import { training } from '../config/story';
 import { inArc, isInFront, resolveHit, type HitInfo } from './resolveHit';
 import { attachBuckler, attachWeapon, buildWeapon } from './WeaponModels';
 
@@ -123,6 +124,31 @@ export class CombatDirector {
     this.chiefDefeated = false;
   }
 
+  /** Two active soldiers and a separate view for the final scripted strike. */
+  async prepareFlashback(region: Region): Promise<CharacterView> {
+    this.clear();
+    this.groundAt = (x, z) => region.terrain.heightAt(x, z);
+    for (const [dx, dz] of training.bandits) {
+      const x = region.spawn.x + dx, z = region.spawn.z + dz;
+      await this.addEnemy(region, enemyDefs.bandit, new THREE.Vector3(x, this.groundAt(x, z), z), true);
+    }
+    return this.enemyView(enemyDefs.bandit);
+  }
+
+  startAmbush(): void {
+    for (const e of this.reserves) {
+      e.view.object.visible = true;
+      e.brain = 'approach';
+      this.enemies.push(e);
+    }
+    this.reserves = [];
+  }
+
+  echoStrike(enemy: Enemy, from: { x: number; z: number }, now: number): void {
+    this.hitEnemy(enemy, { instance: nextDot++, damage: training.echoDamage, poise: training.echoPoise,
+      knockback: training.echoKnockback, kind: 'melee' }, from, now, { combo: false, color: this.echoShield.hue });
+  }
+
   async spawnCamp(region: Region): Promise<void> {
     this.clear();
     this.groundAt = (x, z) => region.terrain.heightAt(x, z);
@@ -209,7 +235,7 @@ export class CombatDirector {
     }
     this.reserves = [];
     this.chiefAxe = undefined;
-    this.allDeadTimer = 0;
+    this.allDeadTimer = this.comboTimer = this.comboCount = 0;
     this.enemies.length = 0;
     for (const m of this.markers.values()) {
       m.glint.removeFromParent();

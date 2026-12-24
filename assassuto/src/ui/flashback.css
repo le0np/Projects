@@ -1,0 +1,20 @@
+.memory {
+  position: absolute; inset: 0; pointer-events: none; color: #fffaf1;
+  background: radial-gradient(ellipse at center, #ffebb30a 34%, #73371220 73%, #351b1a55),
+              linear-gradient(0deg, #15141ad9, transparent 28%);
+  text-shadow: 0 2px 5px #1e1925; font-weight: 700;
+}
+.memory-task {
+  position: absolute; top: 5%; left: 3%; max-width: 66%; padding: 12px 44px 12px 18px;
+  border-left: 2px solid #ffda88; background: linear-gradient(95deg, #211c29ed, #241b27b8 82%, transparent);
+}
+.memory-title, .memory-speaker { font: 700 clamp(16px, 1.55vw, 24px) var(--font-display); color: #ffe5a9; letter-spacing: .09em; }
+.memory-prompt:not(:empty), .memory-cue:not(:empty) { margin-top: 5px; font-size: clamp(14px, 1.3vw, 20px); }
+.memory-cue { color: #ffe5a9; }
+.memory-options { position: absolute; top: 6%; right: 3%; display: grid; gap: 10px; text-align: right; }
+.memory-skip { color: white; background: #201b25c9; border: 1px solid #ffe5a9; padding: 9px 14px; border-radius: 20px; pointer-events: auto; cursor: pointer; }
+.memory-caption { position: absolute; bottom: 5%; left: 50%; width: min(84%, 850px); transform: translateX(-50%); text-align: center; overflow-wrap: anywhere; }
+.memory-speaker:not(:empty) { display: inline-flex; align-items: center; gap: 14px; max-width: 100%; }
+.memory-speaker::before, .memory-speaker::after { content: ''; width: 46px; height: 1px; background: #ffe5a9b0; }
+.memory-line { font-size: clamp(17px, 1.7vw, 25px); line-height: 1.35; text-shadow: 0 1px 6px #0b0c10, 0 1px 2px #0b0c10; }
+.memory-flash { position: absolute; inset: 0; background: white; opacity: 0; }

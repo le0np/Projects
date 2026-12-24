@@ -28,6 +28,7 @@ export interface Targetable {
 
 export interface PlayerStepContext {
   now: number;
+  flashback?: boolean;
   camForward: { x: number; z: number };
   world: CollisionWorld;
   /** Current lock-on target, if any. */
@@ -275,7 +276,7 @@ export class Player {
     const c = this.combatant;
     c.tick(dt);
     this.echoProtection.tick(dt);
-    if (input.wasPressed('spiritWard') && c.free && !this.scripted) this.echoProtection.castWard();
+    if (!ctx.flashback && input.wasPressed('spiritWard') && c.free && !this.scripted) this.echoProtection.castWard();
     this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
     if (input.wasPressed('attackLight')) this.buffer.push('light', ctx.now);
     if (input.wasPressed('attackHeavy')) this.buffer.push('heavy', ctx.now);
