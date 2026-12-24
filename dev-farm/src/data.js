@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 export const LEDGER_DAYS = 7;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
@@ -439,6 +439,10 @@ export const RECIPES = [
   {
     id: 'replant', name: 'replant.py', once: 'replant', requires: 'drone', price: 150,
     desc: 'Dron nakon berbe posadi isto sjeme, ako ga imaš.',
+  },
+  {
+    id: 'sowplan', name: 'plan-sadnje.py', once: 'sowplan', requires: 'replant', price: 300,
+    desc: 'Na laptopu u kući nacrtaš koje sjeme dron sadi na koju parcelu. Dron sadi i prazne parcele iz plana.',
   },
   {
     id: 'ads', name: 'Reklame i plakati', once: 'ads', price: 20,

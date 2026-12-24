@@ -149,7 +149,8 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
   | Hladnjača (350 zl, 6 željeza, 4 plastike) | plodovi u škrinji ne gube kvalitetu; **Police** 36 → 48 mjesta (120 zl + 4 željeza, 2 plastike; 250 zl + 6 željeza, 4 plastike) |
   | Velika kanta (15 zl) | 30 zalijevanja umjesto 12; nadogradnje 50 (40 zl + 2 željeza) i 80 (90 zl + 4 željeza) |
   | `harvest-drone` (1300 zl, 3 željeza, 3 plastike) | sam bere zrele usjeve, nosi ih u košari i istovari u škrinju. **Kamera** određuje do koje kvalitete bere: ★★ → ★★★ → ★★★★ → ★★★★★ (250 zl + 3 plastike, 500 + 6, 900 + 10); bolje plodove ostavlja farmeru i ujutro javi koliko ih je ostavio. **Motori**: 6 → 9 → 12 polja/s i kraći predah (150 zl + 3 željeza, 350 + 6). **Košara**: 1 → 3 → 6 parcela po letu prije povratka do škrinje (200 zl + 4 drva, 400 + 8) |
-  | `replant.py` (150 zl) | dron nakon berbe ponovno posadi isto, ako ima sjemena; v2 (120 zl) i zalije, v3 (250 zl) i pognoji gnojivom iz škrinje |
+  | `replant.py` (150 zl) | dron nakon berbe ponovno posadi isto, ako ima sjemena; v2 (120 zl) i zalije, v3 (250 zl) i pognoji gnojivom iz škrinje. Ponovna sadnja se isključuje klikom na drona dok stoji na krovu ili na kartici replant.py; dron tada samo bere |
+  | `plan-sadnje.py` (300 zl, treba `replant.py`) | na laptopu u kući crtaš koje sjeme dron sadi na koju parcelu, ili „Ne sadi“; dron sadi i prazne parcele iz plana. Prekidač pali i gasi plan |
   | Reklame i plakati (20 zl) | plakat uz cestu omogućuje telefonske narudžbe i donosi +10 % kupaca na štandu; nadogradnje letci, oglas u novinama, reklama na radiju i jumbo plakat, svaka još +10 % (40, 80, 150, 250 zl), ukupno +50 %. Stara SEO ploča (+60 %) postala je jumbo plakat |
   | `git clone polje` (800 zl) | otključava drugo, zaraslo polje (još 48 parcela) |
 

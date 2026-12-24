@@ -12,7 +12,7 @@ import {
   SHOP_ITEMS, CROPS, SAVE_VERSION, LEDGER_DAYS, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
   REQUESTS, HIVES, DECOR, PETS, DOG, ONLINE, REPUTATION,
 } from './data.js';
-import { W, H, LOT, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER } from './world.js';
+import { W, H, LOT, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER, fieldOf } from './world.js';
 
 
 export const SAVE_KEY = 'dev-farm/save-v4';
@@ -62,7 +62,7 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
   s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
@@ -372,6 +372,11 @@ export function deserialize(raw) {
 
   s.drone.x = num(d.drone?.x, 0, W - 1, s.drone.x);
   s.drone.y = num(d.drone?.y, 0, H - 1, s.drone.y);
+  s.drone.replant = d.drone?.replant !== false; // v25; farms from before always replanted
+  s.sowPlan.on = d.sowPlan?.on !== false;
+  for (const [k, v] of Object.entries(d.sowPlan?.plots ?? {})) {
+    if (fieldOf(Number(k)) && (v === 'none' || cropById[v])) s.sowPlan.plots[Number(k)] = v;
+  }
   // what the drone was carrying goes on to the chest after a reload
   if (Array.isArray(d.drone?.load)) {
     s.drone.load = d.drone.load.slice(0, 12).filter((it) => it && isSellable(it.id)).map((it) => ({ id: it.id, n: int(it.n, 1, 999, 1) }));

@@ -1,7 +1,8 @@
 import { BUILDINGS, RENOVATIONS, COFFEE, MAX_ENERGY, GAME_MIN_PER_SEC, SLEEP_FROM, zl } from './data.js';
-import { coffeeEnergy, houseLevel } from './sim.js';
+import { coffeeEnergy, houseLevel, sowPlanOn } from './sim.js';
 import { houseRoom, roomPet, farmerLook, person, coffeeScene, COFFEE_SCENE } from './art.js';
 import { toCanvas } from './render.js';
+import { createSowPlan } from './sowplan.js';
 
 const furniture = [
   ['bed','Krevet',8,54,61,42], ['laptop','Laptop',123,49,56,44],
@@ -19,6 +20,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
   let state, mode = '', timer, roomKey, sceneKey, lastLaptop, cups = 0, coffeeDay;
   const levels = RENOVATIONS.map(id => BUILDINGS[id]);
   const bagCard = $('bag-card');
+  const sowplan = createSowPlan({cb,button,el,close:() => { show('laptop'); update(state); }});
   function back() {
     clearTimeout(timer);
     if (mode === 'sleep') ui.night = null;
@@ -33,6 +35,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
   home.oncancel = e => {
     e.preventDefault();
     if (!bag.hidden) bag.hidden = true;
+    else if (mode === 'sowplan') { show('laptop'); update(state); }
     else if (mode) back();
     else cb.onClosePanel();
   };
@@ -149,7 +152,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
 
   function drawLaptop(s) {
     const g = s.gigs.active, busy = s.farmer.busy?.what === 'gig';
-    const key = JSON.stringify([g?.id,busy,s.online.channels,s.online.orders,s.market.trips.farmer?.phase,s.energy]);
+    const key = JSON.stringify([g?.id,busy,s.online.channels,s.online.orders,s.market.trips.farmer?.phase,s.energy,s.upgrades.replant,s.upgrades.sowplan,sowPlanOn(s)]);
     if (key !== sceneKey) {
       sceneKey = key;
       const os = el('section','farm-os');
@@ -164,7 +167,16 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
       } else ticket.append(el('p','','Nema aktivnog posla. Novi poslovi čekaju na mobitelu.'));
       const pipeline = el('article','pipeline');
       pipeline.append(...laptop(s));
-      os.append(header,ticket,pipeline);
+      os.append(header,ticket);
+      if (s.upgrades.replant) {
+        const plan = el('article','');
+        plan.append(el('strong','','plan-sadnje.py'));
+        if (s.upgrades.sowplan) plan.append(el('span','','Plan sadnje je ' + (sowPlanOn(s) ? 'uključen. ' : 'isključen. ')),
+          button('Otvori plan',() => { show('sowplan'); update(state); }));
+        else plan.append(el('span','','Odredi što dron sadi na koju parcelu. Program izradi na radnom stolu.'));
+        os.append(plan);
+      }
+      os.append(pipeline);
       scene.replaceChildren(os);
     }
     if (g) scene.querySelector('progress').value = 1 - g.left * GAME_MIN_PER_SEC / (60*g.hours);
@@ -226,6 +238,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
       show('sleep',summary);
       timer = setTimeout(back,reduced.matches ? 500 : 1900);
     } else if (mode === 'laptop') drawLaptop(s);
+    else if (mode === 'sowplan') sowplan.update(s,scene);
     else if (mode === 'plan') drawPlan(s,level);
   }
   return {update};

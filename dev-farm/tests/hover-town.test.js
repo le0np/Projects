@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectTile, cardPosition } from '../src/ui.js';
+import { inspectTile, droneAt, cardPosition } from '../src/ui.js';
 import { createState, command, advance } from '../src/sim.js';
 import { LOT, COOP_AREA, PLOT_ORDER, xy, OBJECTS, isWalkable } from '../src/world.js';
 import { serialize, deserialize } from '../src/save.js';
@@ -17,6 +17,18 @@ test('growth and harvest show distinct actions for the same plot',()=>{
   const ripe=inspectTile(s,xy(i));
   assert.equal(ripe.status,'zrelo');
   assert.equal(ripe.action,'uberi');
+});
+
+test('the drone on the roof offers the replanting switch, in flight it does not',()=>{
+  const s=createState(), roof=[s.drone.x,s.drone.y];
+  assert.equal(inspectTile(s,roof).name,'Kuća');
+  s.upgrades.drone=s.upgrades.replant=true;
+  assert.equal(inspectTile(s,roof).action,'isključi ponovnu sadnju');
+  s.drone.replant=false;
+  assert.equal(inspectTile(s,roof).action,'uključi ponovnu sadnju');
+  s.drone.x+=3;
+  assert.equal(droneAt(s,roof),false);
+  assert.equal(droneAt(s,[s.drone.x,s.drone.y]),false);
 });
 
 test('ruins require plans and the farm parking opens from its new footprint',()=>{
