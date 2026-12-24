@@ -32,6 +32,8 @@ Svaki issue na vrhu ima redak **`Model / razina truda: <model>, <razina>`** koji
 
 Ako ti se čini da zadatak traži drugu razinu, napiši to u komentaru prije nego kreneš.
 
+**Koji model (provjera PM-a, 24. 12. 2026.):** dostupni su Astra 6, 6.1, 6.2 i 6.3. Veći broj ovdje ne znači veću potrošnju. Prema OpenAI-ju, Astra 6.3 u Codexu troši oko 3 puta manje po poruci od Astre 6.2 (Plus: oko 18–150 naspram 6–50 poruka u 5 sati), a jača je od nje. Astra 6 (oko 5–45 poruka) je i slabija i skuplja. Zato je **Astra 6.3 zadani model za sve zadatke**, a štedi se **razinom truda** (niska → srednja → visoka). Starije modele PM bira samo ako 6.3 nije dostupan.
+
 ## Kako primaš zadatke
 
 - Svaki zadatak i svaka prijava problema je **GitHub issue** u `le0np/Projects` s labelom **`assassuto`**. Zadaci za tebe imaju i labelu **`codex`**.
