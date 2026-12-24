@@ -1367,8 +1367,8 @@ export function createUI(cb) {
       const card = el('div', 'recipe');
       const when = r.due === s.day ? 'danas' : `do ${dayNameGen(r.due)} (dan ${r.due})`;
       card.append(
-        el('div', 'small', `${r.who}: ${r.kg} kg ${cropById[r.crop].gen} ${stars(r.tier)} ili bolje, ${when}`),
-        el('div', 'small muted', `Plaća vrijednost robe +${Math.round(REQUESTS.bonus * 100)} %, najmanje ${formatMoney(requestPay(r, undefined, s))}. U torbi: ${have} kg${have >= r.kg ? ` → ${formatMoney(requestPay(r, orderPick(s, r), s))}` : ''}.`),
+        el('div', 'small', `${r.who}: ${r.kg} kg ${cropById[r.crop].gen} ${r.feed?'🌾 stočna hrana · bilo koja klasa':stars(r.tier)+' ili bolje'}, ${when}`),
+        el('div', 'small muted', `${r.feed?"Plaća cijenu na štandu":"Plaća vrijednost robe +"+Math.round(REQUESTS.bonus * 100)+" %"}, najmanje ${formatMoney(requestPay(r, undefined, s))}. U torbi: ${have} kg${have >= r.kg ? ` → ${formatMoney(requestPay(r, orderPick(s, r), s))}` : ''}.`),
         button(have >= r.kg ? 'Predaj iz torbe' : `Fali još ${r.kg - have} kg`, () => cb.onFulfill(r.id), { disabled: have < r.kg }),
       );
       out.push(card);
@@ -1819,9 +1819,9 @@ export function createUI(cb) {
         const have = requestHave(s,o), ready = have>=o.kg;
         const due = days===0?'danas':days===1?'sutra':days+' d';
         const price = web ? o.pay : requestPay(o,ready?orderPick(s,o):undefined,s);
-        const title = el('strong','', (web?'🌐 Web':'🏪 Štand')+' · '+o.who);
+        const title = el('strong','', (web?'🌐 Web':o.feed?'🌾 Stočna hrana':'🏪 Štand')+' · '+o.who);
         row.append(title,el('b',days?'deadline':'deadline urgent',due),
-          el('div','',o.kg+' '+good.unit+' '+good.name+' '+stars(o.tier)+'+'),el('b','price',formatMoney(price)));
+          el('div','',o.kg+' '+good.unit+' '+good.name+' '+(o.feed?'bilo koja klasa':stars(o.tier)+'+')),el('b','price',formatMoney(price)));
         const status = o.carried==='van'?'U kombiju':o.carried?'Nosiš na poštu':o.packed?'📦 Spakirano':ready?'✓ Imaš u torbi':
           have+'/'+o.kg+' '+good.unit+' u torbi · '+(web && plan[o.id]?webStock(o,plan[o.id]):'čeka berbu');
         row.append(el('small',ready || o.packed?'ready':'muted',status));

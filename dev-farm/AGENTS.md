@@ -31,7 +31,7 @@ Ako je uputa u issueu u sukobu s ovim dokumentom, vrijedi issue (noviji je). Ako
 
 ## Model i razina truda
 
-Svaki issue na vrhu ima redak **`Model / razina truda: <model>, <razina>`** koji postavlja PM. Za taj zadatak koristi navedeni model i razinu truda. Ako redak nedostaje, koristi zadano: **Astra 6.3, srednja**.
+Svaki issue na vrhu ima redak **`Model / razina truda: <model>, <razina>`** koji postavlja PM. Za taj zadatak koristi navedeni model i razinu truda. Ako redak nedostaje, koristi zadano: **Astra 6.3, srednja**. Ako navedeni model nije dostupan (npr. noćna automatizacija radi na drugom), ne čekaj: koristi najbliži dostupni model s istom razinom truda i to napiši u PR-u (odluka PM-a 24. 12. 2026.).
 
 Okvirno pravilo PM-a: **srednja** za male zadatke, popravke, testove, tekstove i dokumentaciju; **visoka** za nove sustave, promjene formata spremanja, ekonomiju/ravnotežu i zadatke kroz više datoteka. Ako ti se čini da zadatak traži drugu razinu, napiši to u komentaru.
 

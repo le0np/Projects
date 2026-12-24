@@ -269,12 +269,12 @@ export function deserialize(raw) {
     s.orderHistory = d.orderHistory.slice(0, 4 * (REQUESTS.max + ONLINE.max))
       .filter(o => o && goodById[o.crop] && [s.day, s.day-1].includes(o.day))
       .map(o => ({ day:o.day, source:o.source==='web'?'web':'stand', delivered:o.delivered===true,
-        who:String(o.who ?? 'Kupac').slice(0,40), crop:o.crop, kg:int(o.kg,1,99,1), tier:int(o.tier,1,5,1) }));
+        who:String(o.who ?? 'Kupac').slice(0,40), crop:o.crop, ...(o.feed?{feed:true}:{}), kg:int(o.kg,1,o.feed?150:99,1), tier:int(o.tier,1,5,1) }));
   }
   if (Array.isArray(d.requests)) {
-    s.requests = d.requests.slice(0, REQUESTS.max).filter((r) => r && cropById[r.crop]).map((r) => ({
+    s.requests = [...d.requests.filter(r=>!r?.feed).slice(0,REQUESTS.max),...d.requests.filter(r=>r?.feed && ['wheat','corn'].includes(r.crop)).slice(0,1)].filter((r) => r && cropById[r.crop]).map((r) => ({
       id: int(r.id, 1, big, 1), who: typeof r.who === 'string' ? r.who.slice(0, 40) : 'kupac', crop: r.crop,
-      kg: int(r.kg, 1, 99, 1), tier: int(r.tier, 1, 5, 2), due: int(r.due, 1, 1e6, s.day),
+      ...(r.feed?{feed:true}:{}), kg: int(r.kg, 1, r.feed?150:99, 1), tier: int(r.tier, 1, 5, 2), due: int(r.due, 1, 1e6, s.day),
     }));
   }
   // selling online (v9)

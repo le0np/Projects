@@ -1,7 +1,9 @@
 // The CI smoke test supplies its own Chromium instance and running game server.
+import { checkFarmActions } from './farm-checks.mjs';
 import assert from 'node:assert/strict';
 
 export async function checkLayout(browser, url) {
+  await checkFarmActions(browser,url);
   for (const [width, height] of [[1024,768],[1400,860]]) {
     const page = await browser.newPage({ viewport:{width,height} });
     const errors = [];

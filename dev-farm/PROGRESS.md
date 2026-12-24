@@ -729,7 +729,13 @@ Leon: na mjestu 7 uvijek je stajala sjekira, i dok farmer kopa kamen. Slot 7 je 
 
 Leon: skupljanje meda nije trošilo energiju. Sada je to posao kao berba: 1 ⚡ (`ENERGY_COST.harvest`, uz težinu) za svaku košnicu s koje se skupi med i 1 ⚡ za jaja iz kokošinjca, i ručno i kroz „Sve zrelo + med i jaja”. Bez energije se ništa ne skupi (poruka „tired”), a skupni posao tada stane.
 
+## 23. 12. 2026. · #133 · Stočna hrana
+
+Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreban. Primaju sve klase po cijeni na štandu. Kata predaje iz škrinje, a ti iz torbe.
+
 ## Zadnja automatizirana provjera
+
+#133 · 270 testova, standardni balance prije i poslije identičan. Devet usporedbi u PR-u.
 
 Dnevni obračun u stupcu · 262 testa, obračun na mobitelu i jutarnja poruka provjereni u Chromiumu.
 
@@ -861,6 +867,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#133 · Količine i šanse potvrđene na tri seeda.
+
 #119 · Gotovo prati događaje tek od ove verzije.
 
 #117 · Dostava psa ima prednost pred odmorom.
@@ -980,6 +988,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+#133 · Čeka PM pregled ekonomije.
+
 #119 · PM pregled aplikacija i narudžbi.
 
 #117 · Provjeriti čitljivost dugih imena na maloj pločici.
@@ -1015,6 +1025,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#133 · Čeka PM pregled ekonomije.
 
 #119 · PM pregled aplikacija i narudžbi.
 
@@ -1147,6 +1159,10 @@ Leon: brojevi u dnevnom obračunu bili su nabacani u rečenicu. Obračun na mobi
 Leon: nitko na pijaci ne kupuje ribu, med ni jaja. Kupac je birao najvišu klasu na cijelom štandu, a med i jaja su uvijek ★★, pa su čekali dok se ne proda sav bolji usjev. Ista je greška bila na tržnici, a Kata i Joža su takvu robu utovarali zadnju. Sada zvjezdice uspoređuju samo usjeve; ribu, med, jaja, gljive i kupine kupac bira jednako rado, od svake vrste najbolju klasu (`sellOne`). ★ i dalje ide samo kad nema boljeg. Kata i Joža mjesta dijele između usjeva i te robe (`collectFree`). Jaja se kupuju dvostruko više komada (`EGGS_PER_KG`), kao i u web narudžbama.
 
 Mjereno botom: strategija roadmap kroz 40 sjemena 7324 → 7307 zl do sajma, a uvjete ravnoteže prolazi 38 od 40 farmi prije i poslije. Farma koja uz usjeve dnevno iznese 5 kg meda, 12 jaja i 4 kg šarana: štand 161 → 176 zl/dan, tržnica 749 → 808 zl/dan. Test ravnoteže traži ispunjenu narudžbu na štandu ukupno u tri farme, jer je njihov raspored slučajan. Spremanje se ne mijenja.
+
+## 24. 12. 2026. · #131 · Provjere plana i zajedničke berbe
+
+Chromium otvara plan na laptopu, označi mrkvu, ponovno učita farmu i provjeri prikaz prije nego dron pobere rotkvicu i na isto mjesto posadi mrkvu. U drugoj provjeri farmer s dvije energije ubere plod i pokupi tri meda. Jaja ostaju u kokošinjcu, a farmer kaže da su dovršena dva od tri mjesta. Početna poruka za mješovitu berbu ubrajala je košnicu i kokošinjac u parcele. Sada govori o mjestima za obilazak.
 
 ## 24. 12. 2026. · Čitljiviji priručnik
 
