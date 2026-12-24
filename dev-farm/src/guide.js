@@ -195,7 +195,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         ['Pčele u blizini', '+1★'],
         ['Zreo čeka 1–2 dana', '−1★'],
         ['Zreo čeka 3 dana', '−2★'],
-        ['Vrane', '−1★'],
+        ['Vrane ostale do 9 h', '−1★'],
       ),
       'Kartica parcele pokazuje isti zbroj.',
       h('Kako do ★★★★★'),
@@ -392,9 +392,9 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     { id: 'pests', icon: '🐦', title: 'Vrane i miševi', body: [
       `Od ${PESTS.from}. dana ponekad dođu štetnici.`,
       h('Vrane'),
-      `Neka jutra u 6 h slete na ${PESTS.crows.plots[0]}–${PESTS.crows.plots[1]} biljke i kljucaju do 9 h. Biljka koju kljucaju gubi jednu zvjezdicu.`,
+      `Neka jutra u 6 h slete na ${PESTS.crows.plots[0]}–${PESTS.crows.plots[1]} biljke i kljucaju do 9 h. Biljka s koje ih ne otjeraš do 9 h gubi jednu zvjezdicu.`,
       list(
-        'Priđi im i odletjet će.',
+        'Priđi im na vrijeme i odletjet će bez štete.',
         'Pas ih tjera.',
         `Strašilo ih drži podalje do ${SCARECROW.reach} polja oko sebe. Dva, po jedno sa svake strane, čuvaju cijelo polje. Izradi ga na radnom stolu ili naruči u Dostavi.`,
       ),
