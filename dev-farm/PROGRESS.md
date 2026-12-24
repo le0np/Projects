@@ -731,7 +731,7 @@ Leon: skupljanje meda nije trošilo energiju. Sada je to posao kao berba: 1 ⚡ 
 
 ## Zadnja automatizirana provjera
 
-Košara drona · 261 test, dron puni košaru u jednom letu na sve tri razine.
+Dnevni obračun u stupcu · 262 testa, obračun na mobitelu i jutarnja poruka provjereni u Chromiumu.
 
 plan-sadnje.py i prekidač za ponovnu sadnju · 259 testova, oba Chromium rasporeda, crtanje plana mišem i prekidač na 1400 i 1024 px bez JS grešaka.
 
@@ -1133,3 +1133,7 @@ Leon želi sam odrediti što dron sadi na koju parcelu, s prekidačem za plan. `
 ## 24. 12. 2026. · Dron puni košaru u jednom letu
 
 Leon: s košarom od 3 parcele dron je izgledao kao da skuplja jednu po letu. Dok je odmarao nakon svake parcele (`DRONE_COOLDOWN`), vraćao se na krov pa opet na polje. Istovar je i dalje čekao punu košaru. Sada između parcela lebdi na mjestu, a kući ide kad je košara puna ili nema više posla. Odmor od 3/2/1 s ostaje, ali berba je brža jer nema praznih letova.
+
+## 24. 12. 2026. · Dnevni obračun u stupcu
+
+Leon: brojevi u dnevnom obračunu bili su nabacani u rečenicu. Obračun na mobitelu i jutarnja poruka sada imaju iznose jedan ispod drugog, zlatnike i srebrenjake svaki u svom stupcu, potrošnju s minusom i „ukupno” ispod crte (isti stil kao zbroj zvjezdica na kartici parcele). Izvori bez prihoda se ne ispisuju. Jutrošnje dnevnice i nagrade stoje odvojeno ispod, pod „Jutros”, jer pripadaju novom danu. Retke slaže `dailyRows` u `src/ui.js`.

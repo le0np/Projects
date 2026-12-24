@@ -27,7 +27,7 @@ import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
 import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
 import { createRenderer } from './render.js';
 import { keymap, actionFor, keyLabel, toolOrder } from './keys.js';
-import { kataAt, droneAt, dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
+import { kataAt, droneAt, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
 
 const ZOOM_KEY = 'dev-farm/zoom';
 const SETTINGS_KEY = 'dev-farm/settings';
@@ -658,13 +658,12 @@ function nightReport(e, delivered) {
   else ui.say('Dobro jutro! Novi dan na farmi.', 'happy');
   const parts = [`🌙 Dan ${e.day}.`, saved ? 'Igra je spremljena.' : 'Spremanje nije uspjelo (browser ne dopušta).'];
   if (e.type === 'passout') parts.push('San na nogama! Danas imaš pola energije.');
-  parts.push(dailyReport(e.summary));
   if (e.summary.ripened) {
     parts.push(`Preko noći sazrelo: ${e.summary.ripened}.`);
     browserNote('🌾 Sazrelo je', `Za berbu: ${e.summary.ripened}. Dan ${e.day}.`);
   }
   if (e.summary.rotted) parts.push(`Istrunulo: ${e.summary.rotted}.`);
-  ui.notify(parts.join(' '), e.type === 'passout' ? 'err' : 'ok');
+  ui.notify(parts.join(' '), e.type === 'passout' ? 'err' : 'ok', '', e.summary);
 }
 
 
