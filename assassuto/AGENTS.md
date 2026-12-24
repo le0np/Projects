@@ -45,7 +45,7 @@ Ako ti se čini da zadatak traži drugu razinu, napiši to u komentaru prije neg
 ## Kako javljaš napredak
 
 1. **Commit poruka referencira issue**: `assassuto: <što je napravljeno> (#<broj>)`. Commitovi su na engleskom, mali i logični. Zadnji commit zadatka koji ga potpuno rješava neka ima `Closes #<broj>` u tijelu poruke. Jer `dev` nije zadana grana repoa, to issue ne zatvara automatski: **zatvori issue sam** odmah nakon završnog komentara. PM ga ponovno otvori ako nešto ne valja.
-2. **Komentar na issue** kad završiš (na hrvatskom): što je napravljeno, koje odluke si donio, rezultati provjera (`tsc`, `npm test`, `npm run e2e`, `npm run build`), što nije napravljeno i zašto, i kako Leon to može isprobati u igri (tipke, `?play&element=...`).
+2. **Komentar na issue** kad završiš (na hrvatskom). **Na početku komentara napiši model i razinu truda koje si stvarno koristio** (npr. `Model: Astra 6.3, srednja`), i kad se razlikuju od traženih. Zatim: što je napravljeno, koje odluke si donio, rezultati provjera (`tsc`, `npm test`, `npm run e2e`, `npm run build`), što nije napravljeno i zašto, i kako Leon to može isprobati u igri (tipke, `?play&element=...`).
 3. **`PROGRESS.md`**: dopiši novi odjeljak s datumom (kronološki, ne briši važne ranije odluke) i osvježi "Zadnja automatizirana provjera", "Poznata ograničenja", "Sljedeći koraci" i "Handoff". `README.md` ažuriraj ako se promijeni što igra može ili kako se pokreće.
 4. Ako zapneš (test koji ne možeš popraviti, nedostaje asset, treba kredit), napiši komentar na issue s točnim opisom problema i stani s tim dijelom. Ne zaobilazi problem isključivanjem testova.
 
@@ -88,7 +88,7 @@ Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokr
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
 | — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12, #19) | ✅ gotovo (Bandit na Leonovom Mixamo modelu, vođa na Raiderovom) |
 | 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
-| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj, #140 ostala stvorenja), ground mount Dunemane (#141), zatim flying mount Skywing u Sky Trialu (plan u `docs/PLAN.md`) | 🔜 u tijeku |
+| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj ✅, #140 ostala stvorenja), ground mount Dunemane (#141), zatim flying mount Skywing u Sky Trialu (plan u `docs/PLAN.md`) | 🔜 u tijeku |
 | 7 | Zvuk (#142), igrivi flashback na početku i priča (#143), ostatak progresije, polish | ⏳ |
 | 8 | Završna provjera vertical slicea | ⏳ |
 
@@ -97,7 +97,7 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 ## Redoslijed zadataka
 
 1. #17 susret s Emberfoxom ✅
-2. #18 Emberfox kao pratitelj
+2. #18 Emberfox kao pratitelj ✅
 3. #143 igrivi flashback na početku igre (Leonova odluka, ima prednost pred #140 iako ima veći broj)
 4. #140 stvorenja ostalih regija
 5. #141 mount Dunemane
