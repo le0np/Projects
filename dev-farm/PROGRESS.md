@@ -725,6 +725,10 @@ Balans, jer je zaliven plod sada ★★ umjesto ★★★: `TIER_PRICE` je [0, 0
 
 Leon: na mjestu 7 uvijek je stajala sjekira, i dok farmer kopa kamen. Slot 7 je sada slot za alat (Leon): pokazuje alat koji se upravo koristi (sjekira dok siječe, kramp dok kopa kamen, čekić dok gradi), a kad se ne koristi nijedan, zadnji korišteni (`s.lastTool`, ide i u save). Vidljiv je čim igrač ima bilo koji od tri alata. Na trakama napretka na karticama piše „rast N %” (parcele) ili „napredak N %”.
 
+## Med i jaja troše energiju · 24. prosinca 2026.
+
+Leon: skupljanje meda nije trošilo energiju. Sada je to posao kao berba: 1 ⚡ (`ENERGY_COST.harvest`, uz težinu) za svaku košnicu s koje se skupi med i 1 ⚡ za jaja iz kokošinjca, i ručno i kroz „Sve zrelo + med i jaja”. Bez energije se ništa ne skupi (poruka „tired”), a skupni posao tada stane.
+
 ## Zadnja automatizirana provjera
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.

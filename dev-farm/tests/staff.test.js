@@ -175,3 +175,18 @@ test('plants already in reach of the bees count as pollinated at once',async()=>
   t.levels.hivePollen=2; sim.pollinateNow(t);
   assert.ok(t.plots[key].pollen);
 });
+test('collecting honey and eggs costs energy like a harvest',async()=>{
+  const sim=await import('../src/sim.js');
+  const s=createState(4);
+  s.coop.built=true; s.coop.eggs=6;
+  s.hives.push({x:30,y:8,honey:3,days:0,acc:0});
+  s.bag[0]={id:'jar',n:10};
+  const e0=s.energy;
+  assert.ok(sim.startJob(s,'harvest',null,[]).ok);
+  for (let i=0;i<4000 && s.farmer.job;i++) tick(s,0.1,[]);
+  assert.equal(s.coop.eggs,0);
+  assert.ok(e0-s.energy>=2-1e-9,'1 ⚡ for the hive, 1 for the eggs');
+  const t=createState(4); t.coop.built=true; t.coop.eggs=3; t.energy=0;
+  sim.objectAction(t,'coop',[]);
+  assert.equal(t.coop.eggs,3,'too tired to collect');
+});

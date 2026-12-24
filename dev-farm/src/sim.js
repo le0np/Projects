@@ -761,12 +761,14 @@ function jobHoney(s, x, y, events) {
   const h = s.hives[hiveAt(s, x, y)];
   if (!h || !h.honey || !countWhere(s.bag, (id) => id === 'jar')) return { ok: false, reason: 'skip' };
   const r = collectHoney(s, x, y, events);
-  return r.ok ? r : { ok: false, reason: r.reason === 'bagfull' ? 'bagfull' : 'skip' };
+  return r.ok ? r : { ok: false, reason: ['bagfull', 'tired'].includes(r.reason) ? r.reason : 'skip' };
 }
 
 function jobEggs(s, events) {
   if (!s.coop.built || !s.coop.eggs) return { ok: false, reason: 'skip' };
+  if (s.energy < adjusted(s, 'energy', ENERGY_COST.harvest)) return fail(events, 'tired');
   const n = addItem(s.bag, 'crop:egg:2', s.coop.eggs);
+  if (n) spend(s, ENERGY_COST.harvest, events);
   s.coop.eggs -= n;
   if (n) events.push({ type: 'eggs', n });
   return n ? { ok: true } : { ok: false, reason: 'bagfull' };
@@ -1042,8 +1044,10 @@ export function objectAction(s, id, events = []) {
   if (id === 'quarry') return breakStone(s, events);
   if ((id === 'well' && !s.upgrades.well) || (id === 'coop' && !s.coop.built)) return startBuilding(s, id, events);
   if (id === 'coop') {
-    if (s.coop.eggs) {
+    if (s.coop.eggs && s.energy < adjusted(s, 'energy', ENERGY_COST.harvest)) fail(events, 'tired');
+    else if (s.coop.eggs) {
       const n = addItem(s.bag, 'crop:egg:2', s.coop.eggs);
+      if (n) spend(s, ENERGY_COST.harvest, events); // owner, 24. 12.: 1 ⚡, like a harvest
       s.coop.eggs -= n;
       if (n) events.push({ type: 'eggs', n });
       if (s.coop.eggs) fail(events, 'bagfull');
@@ -2542,6 +2546,8 @@ function collectHoney(s, x, y, events) {
   if (!h.honey) return fail(events, 'nohoney');
   const jars = countWhere(s.bag, (id) => id === 'jar');
   if (!jars) return fail(events, 'nojars', { honey: h.honey });
+  // owner, 24. 12.: collecting honey is work like a harvest (1 ⚡ a hive)
+  if (s.energy < adjusted(s, 'energy', ENERGY_COST.harvest)) return fail(events, 'tired');
   // the jars leave the bag first, so their slot can take the honey
   const want = Math.min(h.honey, jars);
   takeWhere(s.bag, (id) => id === 'jar', want);
@@ -2549,6 +2555,7 @@ function collectHoney(s, x, y, events) {
   if (n < want) addItem(s.bag, 'jar', want - n);
   h.honey -= n;
   if (!n) return fail(events, 'bagfull');
+  spend(s, ENERGY_COST.harvest, events);
   events.push({ type: 'honey', n, left: h.honey, jarsLeft: jars - n });
   return { ok: true, n };
 }
