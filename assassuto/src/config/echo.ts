@@ -82,7 +82,7 @@ export const echoDialogue = {
   memoryLimit: 80,
 };
 
-export type EchoCue = 'region' | 'shrine' | 'waystone' | 'combat' | 'low' | 'victory' | 'idle' | 'continue' | 'rescue';
+export type EchoCue = 'region' | 'shrine' | 'waystone' | 'combat' | 'low' | 'victory' | 'idle' | 'continue' | 'rescue' | 'creature' | 'trust';
 export const echoLines: Record<EchoPersonality, Record<EchoCue, readonly [string, string]>> = {
   warm: {
     region: ['Here we are, {player}. Welcome to {place}.', 'Let’s explore {place} together.'],
@@ -93,6 +93,8 @@ export const echoLines: Record<EchoPersonality, Record<EchoCue, readonly [string
     victory: ['It’s over, {player}. You’re safe.', 'The chief has fallen. Come rest.'],
     idle: ['We can stay as long as you like.', 'It’s good to have a quiet moment together.'],
     continue: ['Welcome back, {player}. I missed you.', 'Your {echo} is right here. Ready?'],
+    creature: ['Look, {player}. An Emberfox! Walk softly.', 'An Emberfox! Let it come to you.'],
+    trust: ['It trusts you a little more, {player}.', 'See how its ears perk up for you?'],
     rescue: [echoEmbraceLines.warm, 'Hold on, {player}. You’re safe with me.'],
   },
   stern: {
@@ -104,6 +106,8 @@ export const echoLines: Record<EchoPersonality, Record<EchoCue, readonly [string
     victory: ['Their chief is down. Check the camp.', 'Well fought, {player}. Stay alert.'],
     idle: ['Rested? Then move.', 'Keep your eyes on the path, {player}.'],
     continue: ['{echo} reporting. Let’s move.', 'Back to work, {player}.'],
+    creature: ['Emberfox ahead. Slow your steps.', 'An Emberfox. Keep your weapon down.'],
+    trust: ['Good. It trusts you.', 'Steady hands earn trust, {player}.'],
     rescue: [echoEmbraceLines.stern, 'Steady, {player}. Regain your footing.'],
   },
   playful: {
@@ -115,6 +119,8 @@ export const echoLines: Record<EchoPersonality, Record<EchoCue, readonly [string
     victory: ['Who’s the chief now, {player}?', 'I’d take a bow if I were you.'],
     idle: ['Are we playing statues? I’m winning.', 'Blink twice if you’re still here.'],
     continue: ['Miss me? {echo} is back on duty!', 'There you are, {player}! My turn to lead?'],
+    creature: ['An Emberfox! Quick, act casual.', 'That little flame has paws! Easy now.'],
+    trust: ['I think it likes you, {player}!', 'Did you see that tail wag?'],
     rescue: [echoEmbraceLines.playful, 'Caught you! Try landing on your feet.'],
   },
   wise: {
@@ -126,6 +132,8 @@ export const echoLines: Record<EchoPersonality, Record<EchoCue, readonly [string
     victory: ['The chief is gone. Let the dust settle.', 'Patience won this fight, {player}.'],
     idle: ['Even a pause can teach us something.', 'What do you hear when you stand still?'],
     continue: ['Our path continues, {player}.', 'Time passes. {echo} remembers the way.'],
+    creature: ['An Emberfox. Let curiosity bring it closer.', 'Walk softly. The Emberfox is listening.'],
+    trust: ['Trust grows a little at a time.', 'Patience has brought you closer, {player}.'],
     rescue: [echoEmbraceLines.wise, 'Breathe, {player}. The path is still open.'],
   },
 };

@@ -24,8 +24,10 @@ export function chooseEchoLine(cue: EchoCue, ctx: Context, previous: string, ela
   return lines[first] === previous ? lines[1 - first] : lines[first];
 }
 
-/** Keep at most one recent cue. Never replay old warnings after a fight or a heal. */
+/** Keep one urgent cue alongside nearby encounter dialogue. Never replay old warnings after a fight or a heal. */
 export class EchoDialogue {
+  // Keep the introduction ahead of the first level-up if a region greeting is still cooling down.
+  private encounter = new Set<'creature' | 'trust'>();
   private previous = '';
   private elapsed = Infinity;
   private pending: EchoCue | null = null;
@@ -35,18 +37,23 @@ export class EchoDialogue {
   private hurt = false;
 
   resetScene(): void {
+    this.encounter.clear();
     this.pending = null;
     this.idle = 0;
     this.engaged = this.hurt = false;
   }
 
   cue(event: EchoCue): void {
+    if (event === 'creature' || event === 'trust') {
+      this.encounter.add(event);
+      return;
+    }
     if (this.pending === 'rescue' || (this.pending === 'victory' && event !== 'rescue')) return;
     this.pending = event;
     this.age = 0;
   }
 
-  step(dt: number, ctx: Context, combat: boolean, health: number, speed: number, roll: number): string | null {
+  step(dt: number, ctx: Context, combat: boolean, health: number, speed: number, roll: number, nearby = false): string | null {
     this.elapsed += dt;
     if (health <= 0 || ctx.frequency === 'off') {
       this.resetScene();
@@ -65,6 +72,18 @@ export class EchoDialogue {
     if (this.idle >= cfg.idleSeconds) {
       if (!this.pending) this.cue('idle');
       this.idle = 0;
+    }
+    if (!nearby || combat) this.encounter.clear();
+    const cue = this.encounter.values().next().value;
+    if (cue && (!this.pending || this.pending === 'idle')) {
+      this.pending = null;
+      const line = chooseEchoLine(cue, ctx, this.previous, this.elapsed, roll);
+      if (line) {
+        this.encounter.delete(cue);
+        this.previous = line;
+        this.elapsed = 0;
+      }
+      return line;
     }
     const event = this.pending;
     if (!event) return null;

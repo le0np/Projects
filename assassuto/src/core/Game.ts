@@ -3,6 +3,10 @@ import { AssetRegistry } from '../assets/AssetRegistry';
 import { canApplyLive, createPlayerView } from '../animation/characterFactory';
 import type { CharacterView } from '../animation/CharacterView';
 import { GltfCharacter } from '../animation/GltfCharacter';
+import { bondConfig, bondLevels, clearing, emberfox } from '../config/creatures';
+import { loadBond, saveBond } from '../creatures/bond';
+import { EmberfoxEncounter, interactionTarget } from '../creatures/encounter';
+import { EmberfoxView } from '../entities/EmberfoxView';
 import { cameraConfig } from '../config/camera';
 import { echoDefaults, echoFollow as follow, echoIntroLines } from '../config/echo';
 import { elementOrder, elements, type ElementId } from '../config/elements';
@@ -74,6 +78,8 @@ export class Game {
   private atmosphere: Atmosphere | null = null;
   private player: Player | null = null;
   private rig: CameraRig | null = null;
+  private fox: EmberfoxEncounter | null = null;
+  private foxView: EmberfoxView | null = null;
   private echo: EchoView | null = null;
   private echoFollow = new EchoFollow();
   private dialogue = new EchoDialogue();
@@ -270,6 +276,9 @@ export class Game {
   }
 
   private clearActors(): void {
+    this.foxView?.dispose();
+    this.foxView = null;
+    this.fox = null;
     this.player?.view.dispose();
     this.player = null;
     this.preview?.dispose();
@@ -458,6 +467,12 @@ export class Game {
     this.player.spawn(new THREE.Vector3(pos.x, pos.y, pos.z), facing);
     this.rig!.snapBehind(facing);
     if (!pos.usedSpawn && Number.isFinite(save.world.cameraYaw)) this.rig!.yaw = save.world.cameraYaw;
+    if (region.def.id === emberfox.region) {
+      this.fox = new EmberfoxEncounter(loadBond(save));
+      this.foxView = new EmberfoxView();
+      this.scene.add(this.foxView.object);
+      this.foxView.update(0, this.fox, region.collision.heightAt(this.fox.x, this.fox.z));
+    }
     this.setEcho(save.echo);
     this.echoFollow.reset();
     this.dialogue.resetScene();
@@ -549,6 +564,7 @@ export class Game {
   private captureSave(): SaveData | null {
     if (!this.save || !this.player || !this.region) return null;
     const m = this.player.motor;
+    if (this.fox) saveBond(this.save, this.fox.trust);
     return {
       ...this.save,
       world: { regionId: this.region.def.id, position: { x: m.x, y: m.y, z: m.z }, facing: this.player.facing, cameraYaw: this.rig?.yaw ?? 0 },
@@ -625,7 +641,11 @@ export class Game {
     if (input.wasPressed('toggleDebug')) this.hud.toggleDebug();
     const mouse = input.consumeMouse();
     if (!this.paused && !this.shrinePanel.isOpen) {
-      this.updateDiscovery(input.wasPressed('interact'));
+      const target = this.updateDiscovery(input.wasPressed('interact'));
+      if (this.shrinePanel.isOpen) {
+        input.endStep();
+        return;
+      }
       rig.rotate(mouse.dx, this.settings.invertY ? -mouse.dy : mouse.dy);
       if (mouse.wheel) rig.zoom(mouse.wheel);
       const { steps, alpha } = this.loop.advance(dt);
@@ -633,7 +653,9 @@ export class Game {
         const now = this.time.elapsed;
         const camForward = rig.forward();
         player.step(this.loop.step, input, { now, camForward, world: this.region!.collision, lockTarget: this.director.lockTarget, targets: this.director.enemies });
-        this.director.step(this.loop.step, now, player, input, camForward, this.region!);
+        const pressed = input.wasPressed('interact');
+        this.director.step(this.loop.step, now, player, input, camForward, this.region!, pressed && target === 'spear');
+        if (this.fox) this.stepFox(this.fox, pressed && target === 'hand');
         input.endStep();
       }
       if (player.weapon.id !== this.weaponShown) {
@@ -641,6 +663,7 @@ export class Game {
         if (player.armed) attachWeapon(player.view.weaponSocket, player.view.source, buildWeapon(player.weapon.id, elements[this.save!.character.element].color));
         else detachWeapon(player.view.weaponSocket);
       }
+      if (this.fox) this.foxView!.update(dt, this.fox, this.region!.collision.heightAt(this.fox.x, this.fox.z));
       player.render(dt, alpha);
       this.director.render(dt, alpha, player);
       if (this.deathTimer > 0) {
@@ -681,6 +704,30 @@ export class Game {
     });
   }
 
+  private stepFox(fox: EmberfoxEncounter, offerHand: boolean): void {
+    const player = this.player!;
+    const m = player.motor;
+    const combatNearby = this.director.enemies.some(e => e.engaged &&
+      Math.hypot(fox.x - e.motor.x, fox.z - e.motor.z) <= bondConfig.frightRadius);
+    const movement = player.sprinting ? 'sprint' : m.horizontalSpeed < clearing.stillSpeed ? 'still' :
+      this.input.isDown('walk') ? 'walk' : 'run';
+    const { met, levelUp, offered } = fox.step(this.loop.step, {
+      x: m.x, z: m.z, vx: m.vx, vz: m.vz, movement, combatNearby, offerHand,
+      available: player.combatant.alive && m.grounded && !player.busy && !player.combatant.blocking,
+      attacking: player.runner.busy, casting: !!(player.cast || player.dash || player.edodge ||
+        player.abilityEvent || player.imbueEvent || (this.input.wasPressed('spiritWard') && player.echoProtection.wardRemaining > 0)),
+    }, this.region!.collision);
+    if (met) this.dialogue.cue('creature');
+    if (levelUp) {
+      this.dialogue.cue('trust');
+      this.hud.showBanner(bondLevels[fox.trust.bond.bondLevel].name, 'Emberfox · Trust');
+    }
+    if (offered || levelUp) {
+      const at = new THREE.Vector3(fox.x, this.region!.collision.heightAt(fox.x, fox.z) + clearing.sparkHeight, fox.z);
+      this.fx.burst(at, clearing.glow, clearing.sparks, clearing.sparkSpeed);
+    }
+  }
+
   private updateEcho(dt: number): void {
     const echo = this.echo!;
     const player = this.player!;
@@ -689,7 +736,7 @@ export class Game {
     const enemies = this.director.enemies.filter(e => e.engaged).map(e => e.motor);
     const line = this.dialogue.step(dt, {
       echo: save.echo, player: save.character.name, place: region.def.name, frequency: this.settings.echoFrequency,
-    }, enemies.length > 0, player.combatant.health / player.combatant.opts.maxHealth, player.motor.horizontalSpeed, Math.random());
+    }, enemies.length > 0, player.combatant.health / player.combatant.opts.maxHealth, player.motor.horizontalSpeed, Math.random(), this.fox?.nearby);
     if (line) this.bus.emit('echoLine', { speaker: save.echo.name, text: line });
 
     const p = player.renderPosition;
@@ -723,7 +770,7 @@ export class Game {
   // ---------------------------------------------------------------- discovery: shrines and waystones
 
   /** Shows the shrine prompt, opens the shrine on E and lights waystones the player walks up to. */
-  private updateDiscovery(interact: boolean): void {
+  private updateDiscovery(interact: boolean) {
     const player = this.player!;
     const region = this.region!;
     if (!player.combatant.alive || this.deathTimer > 0) {
@@ -734,8 +781,10 @@ export class Game {
     const nearShrine = Math.hypot(p.x - region.landmark.x, p.z - region.landmark.z) < discoveryConfig.shrineRadius;
     const el = elements[region.def.element];
     const spear = !nearShrine && this.director.spearNearby(player);
-    this.hud.setInteract(nearShrine ? `Shrine of ${el.name}` : spear ? 'Pick up spear' : null);
-    if (nearShrine && interact) this.openShrine();
+    const target = interactionTarget(nearShrine, spear, !!this.fox?.ready);
+    this.hud.setInteract(target === 'shrine' ? `Shrine of ${el.name}` :
+      target === 'spear' ? 'Pick up spear' : target === 'hand' ? 'Offer a hand' : null);
+    if (target === 'shrine' && interact) this.openShrine();
     for (const w of region.waystones) {
       if (w.lit || Math.hypot(p.x - w.pos.x, p.z - w.pos.z) > discoveryConfig.waystoneRadius) continue;
       w.setLit(true);
@@ -751,6 +800,7 @@ export class Game {
       toast(this.ui, 'Health and abilities restored');
       this.saveNow(false);
     }
+    return target;
   }
 
   private discover(id: string, name: string): void {

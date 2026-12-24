@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Procedural spirit-animal shapes for the Echo's wolf and bird forms. They are always rendered with the
+ * Procedural spirit-animal shapes for the Echo's wolf and bird forms. Echo uses the
  * spirit material, so simple rounded primitives read well. Replaced by Tripo models (echo_wolf, echo_bird) later.
  */
 export interface SpiritShape {
@@ -9,13 +9,13 @@ export interface SpiritShape {
   update(t: number): void;
 }
 
-function ellipsoid(rx: number, ry: number, rz: number, mat: THREE.Material): THREE.Mesh {
+export function ellipsoid(rx: number, ry: number, rz: number, mat: THREE.Material): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), mat);
   m.scale.set(rx, ry, rz);
   return m;
 }
 
-export function spiritWolf(mat: THREE.Material): SpiritShape {
+export function spiritWolf(mat: THREE.Material) {
   const g = new THREE.Group();
   const body = ellipsoid(0.3, 0.32, 0.62, mat);
   body.position.set(0, 0.78, 0);
@@ -28,11 +28,13 @@ export function spiritWolf(mat: THREE.Material): SpiritShape {
   snout.rotation.x = Math.PI / 2;
   snout.position.set(0, -0.05, 0.27);
   head.add(skull, snout);
+  const ears: THREE.Mesh[] = [];
   for (const s of [-1, 1]) {
     const ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 8), mat);
     ear.position.set(s * 0.1, 0.2, -0.04);
     ear.rotation.z = -s * 0.25;
     head.add(ear);
+    ears.push(ear);
   }
   const legs: THREE.Mesh[] = [];
   for (const [x, z] of [[-0.17, 0.42], [0.17, 0.42], [-0.17, -0.42], [0.17, -0.42]]) {
@@ -48,8 +50,8 @@ export function spiritWolf(mat: THREE.Material): SpiritShape {
   tail.rotation.x = 0.5;
   g.add(body, chest, head, ...legs, tail);
   return {
-    object: g,
-    update(t) {
+    object: g, head, ears, legs, tail, tailMesh, chest,
+    update(t: number) {
       body.scale.y = 0.32 * (1 + Math.sin(t * 2) * 0.03);
       head.rotation.y = Math.sin(t * 0.5) * 0.3;
       tail.rotation.y = Math.sin(t * 2.4) * 0.35;

@@ -2,7 +2,7 @@
 
 Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Projekt se radi po GDD-u u fazama. Gotove su **faze 1–5 od 8** prvog igrivog vertical slicea.
 
-**Faza 5 je završena.** Echo prati igrača, reagira na događaje i štiti ga u borbi.
+**Faza 6 je u tijeku.** U Emberreachu se možeš sprijateljiti s [Emberfoxom](docs/emberfox.png). Poziv pratitelja slijedi u #18.
 
 ## Pokretanje
 
@@ -16,11 +16,11 @@ Ostale naredbe:
 
 ```bash
 npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI
-npm run e2e          # Playwright: izbornik → kreator → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije; screenshotovi u tools/e2e/out/
+npm run e2e          # Playwright: izbornik → kreator → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije → Bandit → Emberfox i Continue, screenshotovi u tools/e2e/out/
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
 
-Ako je SwiftShader na Linuxu prespor, uz podršku za Mesa EGL pokreni `E2E_ANGLE=gl-egl npm run e2e`.
+Ako je SwiftShader na Linuxu prespor, uz podršku za Mesa EGL pokreni `E2E_ANGLE=gl-egl npm run e2e`. Za sporije računalo koristi `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e`. To uključuje nisku kvalitetu u igri, pola razlučivosti pri istoj veličini sučelja i dulje čekanje na kadrove. Sve provjere ostaju uključene.
 
 Za razvoj: `?play&element=fire|water|earth|air` preskače izbornik i kreira testnog lika (prepisuje save!), `&body=masculine` bira tijelo, `?quality=low` isključuje sjene i bloom.
 
@@ -62,9 +62,13 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
 - **Intro cinematic** (~15 s, preskače se sa Space, Enter ili Esc): široki kadar regije, Echo se materijalizira uz igrača i izgovara replike ovisne o osobnosti, a na kraju se prikazuje sjećanje koje je igrač upisao.
 - **Spremanje** (GDD 14): verzionirani JSON u localStorageu, autosave svake minute, ručno spremanje u pauzi, spremanje pri izlasku i zatvaranju taba. Continue vraća igrača na ispravnu poziciju (ako je pozicija nevaljana, na spawn). Postavke se spremaju zasebno.
 - **Pauza** (Esc): Resume, Save game, Settings, Save & quit. **Postavke**: glasnoća (zvuk dolazi kasnije), osjetljivost miša, invertiranje Y osi, kvaliteta grafike (mijenja se odmah), prikaz kontrola.
+- **[Emberfox](docs/emberfox.png)** luta čistinom u Emberreachu. Na početnom položaju okreni se prema shrineu. Idi oko 18 m udesno i 4 m naprijed. Prepoznat ćeš ga po sjajnim ušima i repu.
+  - Drži lijevi Ctrl i hodaj strelicama prema njemu pa stani. Kad se pojavi **Offer a hand**, pritisni **E**. Možeš spremiti mač tipkom X prije prilaska. Podizanje koplja ima prednost pred pružanjem ruke, a shrine pred oboje. Waystone se aktivira sam.
+  - Prvi miran prilaz donosi 10 bodova, a pružanje ruke 15 svakih 12 sekundi igre. Iskre i natpis označavaju porast povjerenja od Wary preko Curious i Friendly do Bonded. Za Bonded su dovoljni jedan prilaz i tri uspješne interakcije.
+  - Sprint, napad ili sposobnost u blizini preplaše Emberfoxa. Izgubit ćeš 5 bodova do razine Bonded. Daj mu barem 5 sekundi mira da se počne vraćati. Continue čuva bodove i preostalo čekanje.
 - **Echo** lebdi sa strane, obilazi stabla i stijene te prati sprint i Gale Rush. Dok istražuješ, povremeno odluta do obližnjeg shrinea, waystonea ili kristala. U borbi se povlači iza igrača na sigurniju stranu. Ispod zdravlja vidi se kada su obje zaštite spremne.
   - **Settings → Echo dialogue** određuje najkraći razmak između replika. Frequent je 6 s, Normal 16 s (zadano), Rare 45 s, a Off gasi sve replike tijekom igranja. Odabir se pamti i nakon ponovnog pokretanja. Intro zadržava titlove.
-  - Replike ovise o osobnosti. Echo komentira prvi ulazak u regiju, otkriće shrinea ili waystonea, ulazak u borbu, nisko zdravlje, pobjedu nad vođom i povratak preko Continue. Nakon 35 s mirovanja izvan borbe ponekad citira kratko sjećanje iz kreatora. Replika pri spašavanju ima prednost dok su replike uključene.
+  - Replike ovise o osobnosti. Echo komentira prvi susret s Emberfoxom i rast povjerenja, prvi ulazak u regiju, otkriće shrinea ili waystonea, ulazak u borbu, nisko zdravlje, pobjedu nad vođom i povratak preko Continue. Nakon 35 s mirovanja izvan borbe ponekad citira kratko sjećanje iz kreatora. Replika pri spašavanju ima prednost dok su replike uključene.
   - **Spirit Ward (T)** okružuje igrača svjetlom u boji Echoa. Upija dva izravna pogotka ili traje šest sekundi. Strijela se pri dodiru rasprši. Izmicanje i uspješan parry čuvaju punjenja. Novi štit dostupan je 25 sekundi nakon aktivacije.
   - **Guardian's Embrace** automatski spašava igrača od smrtonosnog izravnog udarca ili strijele. Echo se pojavi ispred igrača, odbaci obližnje neprijatelje i izgovori repliku prema svojoj osobnosti. Igrač ostaje na 15 % zdravlja i dvije je sekunde neranjiv. Sljedeće spašavanje dostupno je nakon deset minuta igre.
   - Zaštite ne zaustavljaju štetu od okoliša ili postupnu štetu. Odbrojavanja se nastavljaju nakon spremanja i učitavanja. Privremeni štit ne prenosi se u drugu regiju.
@@ -149,7 +153,7 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
 | Z | element na oružju (drugi put, na razini 5: spajanje) |
 | V | promjena elementa |
 | T | Spirit Ward, Echoov štit |
-| E | shrine (attune, odmor, putovanje) |
+| E | shrine (attune, odmor, putovanje), podizanje koplja ili pružanje ruke Emberfoxu |
 | H, F3, Esc | pomoć, debug, pauza |
 
 ## Kako je napravljeno
@@ -178,13 +182,14 @@ assassuto/
 ├── index.html
 ├── src/
 │   ├── core/        Game (orkestracija), FixedLoop, EventBus, Time, math
-│   ├── config/      player, camera, elements, regions, creator, echo, characters, combat, enemies, abilities, discovery — sve podesive vrijednosti
+│   ├── config/      player, camera, elements, regions, creator, echo, characters, combat, enemies, abilities, discovery, creatures — sve podesive vrijednosti
 │   ├── input/       InputManager, akcije i tipke
 │   ├── physics/     CharacterMotor (kapsula, skok, kolizije, strmina)
 │   ├── world/       Heightfield, Region (teren, voda, propsi, trava, shrine, waystoneovi, kamp), CollisionGrid, noise
 │   ├── render/      Renderer (post-processing), CameraRig (lock-on, shake), Atmosphere, SkyDome, ToonMaterials, SpiritMaterial, Fx, AbilityFx
 │   ├── animation/   CharacterView, PlaceholderHumanoid, GltfCharacter, characterFactory, SpiritCreatures
-│   ├── entities/    Player, Enemy (+ AI), Stamina, Appearance, EchoView, EchoFollow, EchoDialogue
+│   ├── entities/    Player, Enemy (+ AI), Stamina, Appearance, EchoView, EchoFollow, EchoDialogue, EmberfoxView
+│   ├── creatures/   bond (povjerenje i spremanje), encounter (ponašanje i prioritet interakcija)
 │   ├── assets/      AssetRegistry, runtime manifest
 │   ├── combat/      AttackRunner, Combatant, resolveHit, InputBuffer, CombatDirector, WeaponModels, Abilities, Status, Projectiles
 │   ├── ai/          AttackTokens
@@ -203,4 +208,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-U [planu faza 6–8](PROGRESS.md) slijede stvorenja i mountovi, tutorial, progresija i zvuk.
+U [planu faza 6–8](docs/PLAN.md) slijede pratitelj, igrivi flashback, ostala stvorenja, mountovi, progresija i zvuk.

@@ -28,12 +28,16 @@ function findChromium() {
 
 const server = await createServer({ server: { port: 5199, strictPort: true }, logLevel: 'error' });
 await server.listen();
-const base = 'http://localhost:5199/';
+// Optional software-rendering preset. Keep the same CSS viewport, inputs and assertions.
+const low = process.env.E2E_QUALITY === 'low';
+const base = 'http://localhost:5199/' + (low ? '?quality=low' : '');
+const play = element => base + (low ? '&' : '?') + `element=${element}&play`;
 const browser = await chromium.launch({
   executablePath: findChromium(),
   args: [process.env.E2E_ANGLE === 'gl-egl' ? '--use-angle=gl-egl' : '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: low ? 0.5 : 1 });
+if (low) page.setDefaultTimeout(90000);
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -57,6 +61,60 @@ async function poll(fn, tries = 40, ms = 200) {
     ]);
   }
   return false;
+}
+
+async function checkEmberfox() {
+  await page.goto(play('fire'));
+  await waitMode('playing');
+  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  await page.keyboard.press('Digit1');
+  // Place the player at the edge of the clearing, then use real movement and interaction input.
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    const x = g.fox.x, z = g.fox.z + 6.5;
+    g.player.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
+    g.player.syncRender();
+    g.rig.snapBehind(Math.PI);
+    g.rig.zoom(-5);
+    g.rig.pitch = 0.47;
+  });
+  const points = () => page.evaluate(() => window.__fourfold.fox.trust.bond.bondPoints);
+  await page.keyboard.down('ControlLeft');
+  await page.keyboard.down('ArrowUp');
+  const approached = await poll(async () => (await points()) === 10);
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.up('ControlLeft');
+  check(approached, 'Emberfox: quiet walk earns the first ten points');
+  await page.evaluate(() => { window.__fourfold.rig.yaw += 0.84; });
+  const prompt = () => page.locator('.interact:not([hidden])').filter({ hasText: 'Offer a hand' }).isVisible();
+  check(await poll(prompt, 60), 'Emberfox: approaches the still player and offers an E prompt');
+  await shot('40-emberfox');
+  await page.keyboard.press('KeyE');
+  check(await poll(async () => (await points()) === 25 && !(await prompt()) &&
+    (await page.textContent('.region-banner')).includes('Friendly')), 'Emberfox: E reaches Friendly and hides the prompt');
+  await shot('41-emberfox-friendly');
+  await page.keyboard.press('KeyE');
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyS');
+  const scared = await poll(() => page.evaluate(() => {
+    const g = window.__fourfold;
+    return g.fox.mode === 'flee' && g.fox.trust.bond.bondPoints === 20 && !g.fox.ready;
+  }));
+  await page.keyboard.up('KeyS');
+  await page.keyboard.up('ShiftLeft');
+  check(scared, 'Emberfox: sprint frightens it and costs five points once');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause:not([hidden])');
+  await page.click('[data-action=save]');
+  await page.click('[data-action=menu]');
+  await waitMode('menu');
+  await page.goto(base);
+  await page.click('[data-menu=continue]');
+  await waitMode('playing');
+  check(await page.evaluate(() => {
+    const { bond, interactionRemaining } = window.__fourfold.fox.trust;
+    return bond.bondPoints === 20 && bond.flags.met && bond.flags.approached && interactionRemaining > 0;
+  }), 'Emberfox: Continue keeps trust, first encounter and the interaction cooldown');
 }
 
 async function checkEcho() {
@@ -304,9 +362,9 @@ try {
   await checkEchoReload();
 
   // ---- Combat: walk into the raider camp, fight, then finish a broken enemy
-  await page.goto(`${base}?element=earth&play`);
+  await page.goto(play('earth'));
   await waitMode('playing');
-  await page.waitForFunction(() => window.__fourfold.save.playTime > 6.2, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__fourfold.save.playTime > 6.2, null, { timeout: low ? 180000 : 90000 });
   await page.evaluate(() => {
     const g = window.__fourfold;
     const c = g.region.camp.center;
@@ -561,7 +619,7 @@ try {
 
   // ---- All four regions (dev shortcut)
   for (const element of ['earth', 'fire', 'water', 'air']) {
-    await page.goto(`${base}?element=${element}&play`);
+    await page.goto(play(element));
     await waitMode('playing');
     await page.waitForTimeout(2000);
     const a = await state();
@@ -659,6 +717,7 @@ try {
 
   check(await clipPlaying('death'), 'bandit: finisher plays the death clip');
 
+  await checkEmberfox();
   check(errors.length === 0, `no console errors${errors.length ? ':\n  ' + errors.join('\n  ') : ''}`);
 } catch (e) {
   console.error(e);

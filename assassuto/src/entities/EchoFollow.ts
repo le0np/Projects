@@ -1,5 +1,6 @@
 import { echoFollow as cfg } from '../config/echo';
-import { clamp, damp, smoothstep } from '../core/math';
+import { pathClear, segmentDistance } from '../physics/path';
+import { damp, smoothstep } from '../core/math';
 import type { CollisionWorld } from '../physics/CharacterMotor';
 
 interface Point { x: number; z: number }
@@ -14,22 +15,6 @@ interface Frame {
 }
 
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
-
-function segmentDistance(a: Point, b: Point, p: Point): number {
-  const dx = b.x - a.x, dz = b.z - a.z;
-  const t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
-  return Math.hypot(a.x + t * dx - p.x, a.z + t * dz - p.z);
-}
-
-// Sweep the whole step, including any displacement inherited from Gale Rush.
-function clear(world: CollisionWorld, a: Point, b: Point): boolean {
-  if (Math.hypot(b.x, b.z) > world.boundsRadius) return false;
-  const range = distance(a, b) / 2 + cfg.radius;
-  for (const c of world.collidersNear((a.x + b.x) / 2, (a.z + b.z) / 2, range)) {
-    if (segmentDistance(a, b, c) < c.radius + cfg.radius) return false;
-  }
-  return true;
-}
 
 const turns = cfg.turnAngles.map(deg => {
   const rad = deg * Math.PI / 180;
@@ -69,7 +54,7 @@ export class EchoFollow {
         const x = sight.x + (p.x - sight.x) * cfg.visitStop / d;
         const z = sight.z + (p.z - sight.z) * cfg.visitStop / d;
         const spot = { x, z };
-        if (!clear(world, spot, spot) || segmentDistance(frame.camera, p, spot) < cfg.cameraFade) continue;
+        if (!pathClear(world, spot, spot, cfg.radius) || segmentDistance(frame.camera, p, spot) < cfg.cameraFade) continue;
         this.visit = spot;
         nearest = d;
         this.remaining = cfg.visitDuration;
@@ -84,7 +69,7 @@ export class EchoFollow {
       const width = sign * (combat ? cfg.combatSide : cfg.side);
       for (const depth of [combat ? -cfg.combatBack : cfg.ahead, 0, combat ? -cfg.combatBack * 2 : cfg.ahead * 2]) {
         const spot = { x: p.x - f.z * width + f.x * depth, z: p.z + f.x * width + f.z * depth };
-        if (!clear(world, spot, spot)) continue;
+        if (!pathClear(world, spot, spot, cfg.radius)) continue;
         let score = (sign === side ? 0 : cfg.switchCost) + Math.abs(depth - (combat ? -cfg.combatBack : cfg.ahead));
         for (const e of enemies) score += Math.max(0, cfg.enemyClearance - distance(spot, e));
         if (score < cost) { best = spot; cost = score; }
@@ -123,7 +108,7 @@ export class EchoFollow {
     const look = Math.max(1, Math.min(cfg.lookAhead, length * 2) / length);
     for (const { cos, sin } of turns) {
       const x = dx * cos - dz * sin, z = dx * sin + dz * cos;
-      if (!clear(world, this, { x: this.x + x * look, z: this.z + z * look })) continue;
+      if (!pathClear(world, this, { x: this.x + x * look, z: this.z + z * look }, cfg.radius)) continue;
       this.x += x;
       this.z += z;
       return;

@@ -318,7 +318,7 @@ export class CombatDirector {
 
   // ------------------------------------------------------------------ simulation
 
-  step(dt: number, now: number, player: Player, input: InputManager, camForward: { x: number; z: number }, region: Region): void {
+  step(dt: number, now: number, player: Player, input: InputManager, camForward: { x: number; z: number }, region: Region, pickUpSpear: boolean): void {
     this.time = now;
     if (input.wasPressed('lockOn')) this.toggleLock(player, camForward);
     // F is buffered briefly, so a press during a hit reaction still triggers once the player recovers.
@@ -343,7 +343,7 @@ export class CombatDirector {
     this.playerHits(player, now);
     this.statusTicks(dt, now);
     this.fireArrows(player);
-    this.stepSpear(dt, player, now, input.wasPressed('interact'));
+    this.stepSpear(dt, player, now, pickUpSpear);
     this.stepProjectiles(dt, player, now);
     if (pAlive) this.enemyHits(player, now);
     this.separate(player);

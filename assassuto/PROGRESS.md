@@ -4,7 +4,7 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
-U fazi 6 dovršena su pravila povjerenja za Emberfoxa i spremanje napretka (#16). Susret u Emberreachu slijedi u #17.
+U fazi 6 dovršena su pravila povjerenja za Emberfoxa i spremanje napretka (#16). Emberfox sada luta Emberreachom i reagira na igrača (#17).
 
 Faze 1–5 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu, bacanje koplja, mobilnost, element na oružju, razine vještina) i razradu elementalnih vještina (lebdenje, Gale Rush, elementalna izmicanja, zaleđivanje, eksplozije, kameni šiljci, koplje bumerang, spajanje elemenata). Igra ima glavni izbornik, kreator lika u 6 koraka s 3D previewom, intro cinematic, kretanje u četiri regije, verzionirano spremanje i borbu. Borba obuhvaća combo napade, izmicanje, blok i parry s counterom, lock-on, finisher, mač, koplje i borbu bez oružja. Faza 4 je dodala četiri elementalne sposobnosti, Archera i Brutea uz Raidere u kampu, shrineove (attune, odmor, putovanje među regijama) i 3 waystonea po regiji. Oba lika i Raider su Tripo modeli. U Emberreachu je prvi mini-boss Bandit Chief. On, Archer i Brute koriste Raiderov model. Greenhood Bandit sada ima Leonov model sa sedam Mixamo animacija. U fazi 5 Echo prati igrača, istražuje okolinu, reagira na događaje i štiti igrača sposobnostima Spirit Ward i Guardian’s Embrace. Ostalo je 275 Tripo kredita, a vlasnik ih zasad čuva: sve se testira sa ženskim likom.
 
@@ -283,9 +283,7 @@ Sve je prošlo.
 - Bonded je trajno otključavanje. `unlocked` dobiva zapis `companion`, a poziv ostaje zasebna odluka igrača u #18. Bodovi se zaustavljaju na 55.
 - `SaveData.creatures` koristi ključ `emberfox:emberreach:clearing` kako pomak mjesta susreta ne bi izbrisao napredak. `flags.approached` pamti prvu nagradu. `SaveData.cooldowns` čuva oba preostala vremena. Format ostaje v1. Učitavanje starog spremanja bez podataka o stvorenjima ne stvara zapis niti mijenja ostali napredak.
 
-## Zadnja automatizirana provjera
-
-15. prosinca 2026. (#16)
+### Provjere za #16
 
 | Provjera | Rezultat |
 | --- | --- |
@@ -296,9 +294,33 @@ Sve je prošlo.
 
 Puni `npm run e2e` nije ponavljan za #16 jer modul još nije povezan s igranjem. Posljednji puni rezultat je gore uz #19.
 
+## Napravljeno 24. prosinca 2026.
+
+### Prvi susret s Emberfoxom (#17)
+
+- [Snimka susreta u igri](docs/emberfox.png). Čistina je 18 m desno i 4 m naprijed od početnog položaja u Emberreachu, gledano prema shrineu. Odabrana je zato što unutar 8 m nema zapreka i logor je dovoljno daleko. Test to provjerava na generiranom terenu.
+- Postojeći proceduralni vuk dobio je manji, neproziran oblik s narančastim krznom, svijetlim prsima i sjajnim vrhovima ušiju i repa. Korak ovisi o prijeđenoj udaljenosti. Utrošeno je 0 Tripo kredita.
+- Emberfox njuška i obilazi čistinu. Prilazi mirnom igraču do 2,25 m na Wary, 1,95 m na Curious, 1,6 m na Friendly i 1,35 m na Bonded. Pri opasnosti bježi i nakon 5 s mira kreće natrag. Provjeru puta dijeli s Echoom.
+- Tipka E prvo služi za shrine, zatim za koplje, a onda za pružanje ruke. Uputa i radnja koriste isti odabir kako jedan pritisak ne bi pokrenuo dvije radnje. Waystone se i dalje aktivira samim prilaskom.
+- Pri rastu povjerenja pojavljuju se iskre i naziv razine. Echo ima po dvije replike za susret i rast povjerenja za svaku osobnost. Ako još traje razmak od prethodne replike, obje čekaju dok je igrač u blizini. Učestalost i isključivanje govora vrijede i za ovaj susret.
+- Spremanje v1 bilježi prvi susret u `flags.met`, a bodove i preostala vremena sprema kroz #16. Continue vraća Emberfoxa na čistinu.
+
+## Zadnja automatizirana provjera
+
+24. prosinca 2026. (#17)
+
+| Provjera | Rezultat |
+| --- | --- |
+| `npx tsc --noEmit` | bez grešaka |
+| `npm test` | 177/177 u 17 datoteka. Novi testovi pokrivaju teren, kretanje, opasnosti, prioritet tipke E i redoslijed replika. |
+| `npm run build` | prolazi |
+| `npm run e2e` | 103/103 u Chromiumu uz `E2E_ANGLE=gl-egl E2E_QUALITY=low`, bez grešaka u konzoli. Hodanje je dalo 10 bodova, E ukupno 25, a nakon sprinta i Continue ostalo je 20. |
+
+Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre prije borbe u Thornwallu. Dodana je opcija za sporije softversko iscrtavanje u Playwrightu. Zadane postavke igre ostaju iste. Zasebna provjera Emberfoxa na visokoj kvaliteti prošla je svih pet koraka i provjeru konzole.
+
 ## Poznata ograničenja
 
-- Za #16 pravila se mogu isprobati kroz `npx vitest run tests/bond.test.ts`. Emberfox će se pojaviti u svijetu i reagirati na E u #17.
+- Emberfox u #17 ostaje na čistini. Razina Bonded otključava pratitelja, a poziv i putovanje dolaze u #18. Pri učitavanju se položaj i trenutna poza životinje ponovno postavljaju.
 
 - Echo lokalno obilazi zapreke koje imaju koliziju. U gustom sklopu stijena može zaostati dok ne nađe prolaz ili se vrati bljeskom. Razmak između replika i zadnja replika vrijede tijekom igranja i putovanja. Continue započinje nov razgovor.
 
@@ -325,7 +347,7 @@ Puni `npm run e2e` nije ponavljan za #16 jer modul još nije povezan s igranjem.
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. Nakon #16 sljedeći je susret s Emberfoxom u #17, a zatim poziv i praćenje u #18.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je nakon pauze prihvatio #16 i #19. Nakon #17 slijedi #18 (poziv i praćenje), zatim #143 (igrivi flashback), #140 (ostale regije), #141 (Dunemane) i #142 (zvuk).
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -356,3 +378,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 13. Za #14 pogledaj `entities/EchoFollow.ts` (kretanje), `entities/EchoDialogue.ts` (odabir replike i red događaja) i `config/echo.ts` (tekstovi i brojke). `Game.updateEcho` šalje `echoLine` preko EventBusa do `CombatHud.say`. Točke interesa puni `Region.sights`. Testovi su u `tests/echoFollow.test.ts`, `tests/echoDialogue.test.ts` i `tools/e2e/smoke.mjs`.
 14. Za #19 su izvori u `assets-src/source/enemy_bandit/`, pretvorba u `tools/assets/bandit.py`, postavke kostura u `config/characters.ts` i testovi modela u `tests/banditAsset.test.ts`. Za novu verziju ponovi postupak iz README-a i provjeri duljinu koraka, smjer trčanja i položaj šaka. U Playwrightu zadnji dio `tools/e2e/smoke.mjs` provjerava model, oba zamaha, reakciju na pogodak, kolut i smrt.
 15. Za #17 učitaj stanje funkcijom `loadBond` iz `src/creatures/bond.ts`. Proslijedi `stepBond` vrijeme igre i stanje okoline, a za uputu koristi `canOfferHand`. Postavi `offerHand` samo pri novom pritisku E nakon razrješenja prioriteta interakcija. Prije spremanja pozovi `saveBond`. Za #18 koristi `isBonded` pri odluci može li igrač pozvati pratitelja.
+16. Za #17 pogledaj `src/creatures/encounter.ts` i `src/entities/EmberfoxView.ts`. `Game.stepFox` povezuje igrača, borbu, dijalog i efekte. `Game.captureSave` sprema odnos. Za #18 ponovno upotrijebi prikaz i `src/physics/path.ts` te izbjegni istodobno prikazivanje istog stvorenja kao pratitelja i na čistini. Playwright provjera je u `checkEmberfox`.

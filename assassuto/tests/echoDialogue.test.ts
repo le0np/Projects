@@ -82,3 +82,20 @@ describe('Echo dialogue', () => {
     expect(loadSettings(store).echoFrequency).toBe('off');
   });
 });
+
+it('queues the first encounter before trust, respects cooldowns and drops lines after leaving', () => {
+  const d = new EchoDialogue();
+  const speak = (near = true) => d.step(echoIntervals.normal, ctx, false, 1, 1, 0, near);
+  d.cue('region');
+  expect(speak()).toBeTruthy();
+  d.cue('creature');
+  d.cue('trust');
+  d.cue('trust');
+  expect(d.step(1, ctx, false, 1, 0, 0, true)).toBeNull();
+  expect(speak()).toBe(echoLines.warm.creature[0].replace('{player}', ctx.player));
+  expect(speak()).toBe(echoLines.warm.trust[0].replace('{player}', ctx.player));
+  expect(speak()).toBeNull();
+  d.cue('trust');
+  expect(speak(false)).toBeNull();
+  expect(speak()).toBeNull();
+});
