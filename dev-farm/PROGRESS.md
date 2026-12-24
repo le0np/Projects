@@ -1142,12 +1142,12 @@ Leon: s košarom od 3 parcele dron je izgledao kao da skuplja jednu po letu. Dok
 
 Leon: brojevi u dnevnom obračunu bili su nabacani u rečenicu. Obračun na mobitelu i jutarnja poruka sada imaju iznose jedan ispod drugog, zlatnike i srebrenjake svaki u svom stupcu, potrošnju s minusom i „ukupno” ispod crte (isti stil kao zbroj zvjezdica na kartici parcele). Izvori bez prihoda se ne ispisuju. Jutrošnje dnevnice i nagrade stoje odvojeno ispod, pod „Jutros”, jer pripadaju novom danu. Retke slaže `dailyRows` u `src/ui.js`.
 
+## 24. 12. 2026. · Vrane odnose ★ samo ako ostanu
+
+Otkad je kvaliteta zbroj zvjezdica, prvi kljuc u 6 h odmah je odnosio 1★, pa tjeranje vrana nije ništa spašavalo. Sada parcela gubi 1★ tek ako vrane ostanu do 9 h. Kad farmer dođe na dva polja od njih ranije, odlete i zvjezdice ostaju. Obavijest to i piše. Vrane, pas i strašilo inače rade isto, a spremanje se ne mijenja.
+
 ## 24. 12. 2026. · Kupci kupuju i ribu, med i jaja
 
 Leon: nitko na pijaci ne kupuje ribu, med ni jaja. Kupac je birao najvišu klasu na cijelom štandu, a med i jaja su uvijek ★★, pa su čekali dok se ne proda sav bolji usjev. Ista je greška bila na tržnici, a Kata i Joža su takvu robu utovarali zadnju. Sada zvjezdice uspoređuju samo usjeve; ribu, med, jaja, gljive i kupine kupac bira jednako rado, od svake vrste najbolju klasu (`sellOne`). ★ i dalje ide samo kad nema boljeg. Kata i Joža mjesta dijele između usjeva i te robe (`collectFree`). Jaja se kupuju dvostruko više komada (`EGGS_PER_KG`), kao i u web narudžbama.
 
 Mjereno botom: strategija roadmap kroz 40 sjemena 7324 → 7307 zl do sajma, a uvjete ravnoteže prolazi 38 od 40 farmi prije i poslije. Farma koja uz usjeve dnevno iznese 5 kg meda, 12 jaja i 4 kg šarana: štand 161 → 176 zl/dan, tržnica 749 → 808 zl/dan. Test ravnoteže traži ispunjenu narudžbu na štandu ukupno u tri farme, jer je njihov raspored slučajan. Spremanje se ne mijenja.
-
-## 24. 12. 2026. · Vrane odnose ★ samo ako ostanu
-
-Otkad je kvaliteta zbroj zvjezdica, prvi kljuc u 6 h odmah je odnosio 1★, pa tjeranje vrana nije ništa spašavalo. Sada parcela gubi 1★ tek ako vrane ostanu do 9 h. Kad farmer dođe na dva polja od njih ranije, odlete i zvjezdice ostaju. Obavijest to i piše. Vrane, pas i strašilo inače rade isto, a spremanje se ne mijenja.
