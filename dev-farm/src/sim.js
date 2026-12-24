@@ -115,8 +115,9 @@ function baseState(seed, difficulty) {
     // rep: reputation at the market (REPUTATION), soldDay: the last day something was sold there
     market: { stall: false, van: false, worker: false, trips: { farmer: null, van: null }, rep: 0, soldDay: 0 },
     sprinklers: [],
-    // load: what the drone carries to the chest; carried: plots picked on this flight
-    drone: { x: DRONE_HOME[0], y: DRONE_HOME[1], target: null, cool: 0, blocked: false, load: [], carried: 0 },
+    // load: what the drone carries to the chest; carried: plots picked on this flight;
+    // replant: replant.py is switched on (the player can turn it off, the drone then only picks)
+    drone: { x: DRONE_HOME[0], y: DRONE_HOME[1], target: null, cool: 0, blocked: false, load: [], carried: 0, replant: true },
     customers: [],
     customerTimer: 8,
     rng: seed,
@@ -1785,7 +1786,15 @@ function runDrone(s, dt, events) {
   const crop = p.crop;
   s.plots[i] = makePlot();
   events.push({ type: 'harvest', crop, tier, kg, x, y, by: 'drone' });
-  if (s.upgrades.replant) replantByDrone(s, i, crop, events);
+  if (s.upgrades.replant && d.replant) replantByDrone(s, i, crop, events);
+}
+
+// Switch replanting off or on: when off, the drone still picks and the plot stays empty.
+export function toggleReplant(s, events = []) {
+  if (!s.upgrades.replant) return { ok: false };
+  s.drone.replant = !s.drone.replant;
+  events.push({ type: 'replantswitch', on: s.drone.replant });
+  return { ok: true };
 }
 
 // replant.py: v1 plants the same seed, v2 also waters it, v3 also feeds it from the chest.

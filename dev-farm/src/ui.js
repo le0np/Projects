@@ -22,7 +22,7 @@ import {
   owns, recipeAmount, hensMax, feederCap, hiveCap, hiveShare, chestSize, cropDays, objectOn, fertigation,
   onlineProblem, parcelsReady, postTripProblem, hasWebshop, TOOL_JOB, rottenCount, costNeeds, vanPlan, usableFert, nextPlot, plotPrice, marketBoost, hasMats, quarryProblem, chopProblem, quarryToday,
 } from './sim.js';
-import { HOUSE, STAND, LOT, COOP_AREA, QUARRY_AREA, idx, isPlotTile, OBJECTS, PLOT_ORDER, inFieldA, charAt } from './world.js';
+import { HOUSE, STAND, LOT, COOP_AREA, DRONE_HOME, QUARRY_AREA, idx, isPlotTile, OBJECTS, PLOT_ORDER, inFieldA, charAt } from './world.js';
 import { iconUrl } from './render.js';
 import { guideTopics, searchGuide } from './guide.js';
 import { ACTIONS, TOOL_ORDER, DEFAULT_KEYS, bindKey, canBind, keyLabel, moveTool } from './keys.js';
@@ -361,6 +361,13 @@ export function kataAt(s,tile) {
   return tile[0]===(waiting?40:Math.round(s.kata.x)) && tile[1]===(waiting?10:Math.round(s.kata.y));
 }
 
+// The drone resting on the roof can be clicked; in flight it must not take clicks from the plots.
+export function droneAt(s,tile) {
+  const [x,y]=DRONE_HOME;
+  return Boolean(tile && s.upgrades.drone && s.upgrades.replant && Math.hypot(s.drone.x-x,s.drone.y-y)<.1 &&
+    tile[0]===x && (tile[1]===y || tile[1]===y-1));
+}
+
 export function inspectTile(s, tile, corner) {
   if (!tile) return null;
   const [x,y] = tile;
@@ -375,6 +382,11 @@ export function inspectTile(s, tile, corner) {
     const load=(s.online.tote ?? []).filter(Boolean).map(it=>it.n+' '+goodById[parseItem(it.id).crop].unit+' '+goodById[parseItem(it.id).crop].name).join(', ');
     const activity={wait:'Čeka kupce',arrive:'Ide na štand',chest:'Ide do škrinje',return:load?'Nosi '+load:'Vraća se na štand',leave:'Ide kući',pack:'Ide pakirati',parking:'Ide do parkinga'};
     return card('Kata','radi na štandu',activity[s.kata.phase],'otvori štand');
+  }
+  if (droneAt(s,tile)) {
+    const on=s.drone.replant;
+    return card('Dron',on?'bere i sadi':'samo bere',on?'Nakon berbe posadi isto':'Obrana parcela ostaje prazna',
+      (on?'isključi':'uključi')+' ponovnu sadnju',box({x:DRONE_HOME[0],y:DRONE_HOME[1]},-2,-24,36,32),on?'green':'gold');
   }
   if (s.joza && x===Math.round(s.joza.x) && y===Math.round(s.joza.y)) {
     const kg=s.cargo.reduce((a,it)=>a+(it?.n ?? 0),0);
@@ -1083,7 +1095,7 @@ export function createUI(cb) {
     } else if (ui.panel === 'market') {
       marketPanel(s, head);
     } else if (ui.panel === 'workbench') {
-      const sig = JSON.stringify([s.day, s.trackedPlan, s.money, s.bag, s.upgrades, s.levels, s.tank, s.fieldOpen,
+      const sig = JSON.stringify([s.day, s.trackedPlan, s.money, s.bag, s.upgrades, s.drone.replant, s.levels, s.tank, s.fieldOpen,
         s.coop.built, s.sprinklers, s.energy, s.roadmap.tasks, s.roadmap.sprints, s.difficulty]);
       if (!desk.open) {
         desk.showModal();
@@ -1194,6 +1206,12 @@ export function createUI(cb) {
     if (line) {
       detail.append(el('p','', 'Za ' + (RECIPES.find(v=>v.id === sketch)?.name ?? BUILDINGS[sketch]?.name ??
         (sketch === 'field' ? 'polje' : 'navodnjavanje'))), upgradeLine(s, line, false));
+      if (line === 'replant' && s.upgrades.replant) {
+        const on = s.drone.replant;
+        detail.append(el('p', '', on ? 'Ponovna sadnja je uključena.' : 'Ponovna sadnja je isključena: dron samo bere.'),
+          button((on ? 'Isključi' : 'Uključi') + ' ponovnu sadnju', cb.onToggleReplant),
+          el('p', 'small muted', 'Možeš i klikom na drona dok stoji na krovu kuće.'));
+      }
     } else if (f) detail.append(plotRows(s)[f === 'a' ? 0 : 1]);
     else if (fruits) {
       detail.append(

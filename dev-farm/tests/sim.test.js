@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   createState as newFarm, command, plotAction, objectAction, advance, tick, sleep, craft, moveItem, eat,
   coffee, addItem, qualityScore, tierOf, cropItem, makePlot, isSellable, ripeCount, extractSeeds,
-  orderSeeds, packPrice, salePrice, startJob, sprinklerReach, upgrade, upgradeProblem, fillTank, runningSprinklers, irrigationMissing, orderFertilizer,
+  orderSeeds, packPrice, salePrice, startJob, sprinklerReach, upgrade, upgradeProblem, toggleReplant, fillTank, runningSprinklers, irrigationMissing, orderFertilizer,
   daysLeft, matCount, forageAt, feedHens, acceptGig, goWork, orderItem, countWhere,
   rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack, farmerTripProblem, cancelOrder, pumpStatus, makeCompost,
   matsText, stopFishing, placeItem, placeProblem, removeItem, fulfillRequest, sellBack, buybackList, adoptPet, patPet, walkFn, requestPay,
@@ -659,6 +659,32 @@ test('replant.py plants the same seed again; v2 also waters, v3 also feeds from 
   const p = plotOf(s, AX + 2, AY);
   assert.deepEqual([p.crop, p.wet, p.wetBy, p.fert], ['radish', true, 'hand', 3]);
   assert.equal(countWhere(s.chest, (id) => id === 'fertilizer:3'), 0);
+});
+
+test('replanting can be switched off: the drone still picks, the plot stays empty, and it is saved', () => {
+  const s = withSeeds(3);
+  assert.equal(toggleReplant(s).ok, false, 'nothing to switch before replant.py');
+  s.upgrades.drone = s.upgrades.replant = true;
+  assert.ok(toggleReplant(s).ok);
+  s.plots[idx(AX, AY)] = ripePlot('radish', { wetDays: 1 });
+  const events = [];
+  advance(s, 10, events);
+  assert.ok(events.some((e) => e.type === 'harvest' && e.by === 'drone'));
+  assert.ok(!events.some((e) => e.type === 'droneshort'));
+  assert.equal(plotOf(s).crop, null);
+  assert.equal(s.seeds.radish, 3);
+
+  const loaded = deserialize(serialize(s)).state;
+  assert.equal(loaded.drone.replant, false);
+  const old = JSON.parse(serialize(s));
+  old.version = 24;
+  delete old.drone.replant;
+  assert.equal(deserialize(JSON.stringify(old)).state.drone.replant, true, 'older farms keep replanting');
+
+  assert.ok(toggleReplant(s).ok);
+  s.plots[idx(AX, AY)] = ripePlot('radish', { wetDays: 1 });
+  advance(s, 10);
+  assert.equal(plotOf(s).crop, 'radish');
 });
 
 test('iron and plastic: ordered on the phone, delivered to the chest, sold back, named in the needs', () => {

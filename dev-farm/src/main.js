@@ -13,7 +13,7 @@ import { exhibit, checkRoadmap } from "./sim.js";
 
 import {
   createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
-  countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, orderItem, feedHens, acceptGig, sprinklerAt,
+  toggleReplant, countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, orderItem, feedHens, acceptGig, sprinklerAt,
   goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
   placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, clickPet, parseItem, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
   buildOnline, packOrder, goToPost, channelById, TOOL_JOB, tilesBetween, dragTargets, startJobOn, sortSlots, dropItem, setFertTier, renamePet, hirePacker, buyPlot, costNeeds,
@@ -27,7 +27,7 @@ import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
 import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
 import { createRenderer } from './render.js';
 import { keymap, actionFor, keyLabel, toolOrder } from './keys.js';
-import { kataAt, dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
+import { kataAt, droneAt, dailyReport, createUI, itemName, stars, formatMoney, plots, soldText } from './ui.js';
 
 const ZOOM_KEY = 'dev-farm/zoom';
 const SETTINGS_KEY = 'dev-farm/settings';
@@ -67,7 +67,7 @@ const ui = createUI({
   },
   onNotice: () => sound.play('notice'),
   onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
-  onUpgrade, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
+  onUpgrade, onToggleReplant, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
   onDeliver(id) {
     ui.closeAll();
@@ -593,6 +593,9 @@ function report(events) {
         if (e.what === 'fert') warnOnce('dronefert', '🚁 Dron nema gnojiva: replant.py gnoji iz škrinje, a ondje ga više nema. Stavi gnojivo u škrinju.');
         else warnOnce(`droneseeds:${e.crop}`, `🚁 Dron nema sjemena (${name(e.crop)}): parcela ostaje prazna. Naruči ga ili izvadi iz plodova.`);
         break;
+      case 'replantswitch':
+        mapNote('drone', e.on ? '🚁 Ponovna sadnja uključena' : '🚁 Ponovna sadnja isključena', 'ok');
+        break;
       case 'unloaded':
         mapNote('drone', `🚁 ${e.plots} ${plots(e.plots)} · ${e.kg} kg u škrinju`, 'ok');
         break;
@@ -963,6 +966,10 @@ function onJob(kind, crop = null) {
   act((ev) => startJob(state, kind, crop, ev));
 }
 
+function onToggleReplant() {
+  act((ev) => toggleReplant(state, ev));
+}
+
 function onUpgrade(line) {
   act((ev) => upgrade(state, line, ev));
 }
@@ -1106,6 +1113,10 @@ canvas.addEventListener('click', (e) => {
   }
   if (state.pet && renderer.petHit(e.clientX, e.clientY)) {
     act((ev) => clickPet(state, ev));
+    return;
+  }
+  if (!placing && droneAt(state, renderer.tileFromClient(e.clientX, e.clientY))) {
+    act((ev) => toggleReplant(state, ev));
     return;
   }
   if (ui.state.placing) {

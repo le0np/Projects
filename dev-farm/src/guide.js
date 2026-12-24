@@ -353,6 +353,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
           return `${OWNER[u.of] ?? u.of} · ${u.name}: ${upText(k)} (${u.steps.map((st) => [cost(st.price), matsText(st)].filter(Boolean).join(' + ')).join('; ')})`;
         }) },
         'Dron nosi urod u košari i kad je puna leti do škrinje. Plodove bolje od svoje kamere ne dira; ako ih ne obereš na vrijeme, pa im kvaliteta padne, pobere ih ipak.',
+        'Ne želiš da replant.py ponovno posadi obrano? Klikni drona dok stoji na krovu kuće ili otvori replant.py na radnom stolu i isključi ponovnu sadnju. Dron i dalje bere, a parcela ostaje prazna.',
       ],
     },
     {

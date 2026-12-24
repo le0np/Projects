@@ -13,7 +13,7 @@ test('v10 retains position, progress and the original farmer', () => {
   const {state, restored} = deserialize(serialize(farm));
   assert.ok(restored);
   assert.equal(state.day, 27);
-  assert.equal(state.version, 24);
+  assert.equal(state.version, 25);
   assert.equal(state.farmer.x, farm.farmer.x);
   for (const [key,value] of Object.entries(DEFAULT_FARMER)) assert.equal(state.farmer[key], value);
   assert.deepEqual(person(farmerLook(state.farmer)).d, person({farmer:true}).d);
@@ -62,7 +62,7 @@ test('v23 keeps the farm and defaults to a clean-shaven male farmer', () => {
   delete s.farmer.beard;
   const {state, restored} = deserialize(serialize(s));
   assert.ok(restored);
-  assert.equal(state.version, 24);
+  assert.equal(state.version, 25);
   assert.equal(state.day, 32);
   assert.equal(state.farmer.name, 'Fran');
   assert.equal(state.farmer.body, 'm');

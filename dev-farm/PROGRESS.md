@@ -727,6 +727,8 @@ Leon: na mjestu 7 uvijek je stajala sjekira, i dok farmer kopa kamen. Slot 7 je 
 
 ## Zadnja automatizirana provjera
 
+Prekidač za ponovnu sadnju · 254 testa, oba Chromium rasporeda, klik na drona i gumb na radnom stolu bez JS grešaka.
+
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.
 
 #119 · 240 testova, snimke docs/phone i oba Chromium rasporeda.
@@ -1113,3 +1115,7 @@ Kartica Navodnjavanje (water.sh) ima korake „Kako se koristi pumpa“. Gnojivo
 Kad se mjesto oslobodi, Kata prolazi stazama do škrinje, prvo predaje narudžbe kupaca i preostalu slobodnu robu nosi na štand. Zaliha koju nosi sprema se s igrom. Dnevnica se naplaćuje pri prvoj dopuni. Dok je na putu, kupci kupuju preostalu robu. Klik na Katu otvara štand. [Snimke na farmi](docs/staff/).
 
 Usporedba prihoda do sajma za istog automatizatora koji zapošljava Katu i ostavlja robu u škrinji, u zl prije i nakon promjene: seed 7 5277,38 → 5359,99, seed 42 5417,37 → 5724,42, seed 101 5491,93 → 5794,39. Slijedi PM pregled.
+
+## 24. 12. 2026. · Prekidač za ponovnu sadnju dronom
+
+Leon nije mogao spriječiti drona da ponovno posadi obrano. Klik na drona dok stoji na krovu, ili gumb na kartici replant.py na radnom stolu, isključuje i uključuje ponovnu sadnju (`s.drone.replant`). Isključen dron i dalje bere, a parcela ostaje prazna. U letu dron ne hvata klikove, da ne smeta poslu na polju. Spremanje v25: starije farme ostaju na uključenoj sadnji.
