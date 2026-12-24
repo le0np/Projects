@@ -1,17 +1,17 @@
 // The handbook on the phone: how things are made and how the farm works.
 // Every number comes from data.js, so the handbook stays right when the balance changes.
 // No DOM here: topics are plain data ({ id, icon, title, body }), the UI draws them.
-// A body block is a paragraph (string) or a list ({ list: [...] }).
+// A body block is a paragraph (string) or one of the blocks made by the helpers below. Keep paragraphs
+// to a sentence or two: numbers go into rows, things to do in order into steps.
 
-import { adjusted, matsText, shopItemById } from './sim.js';
+import { adjusted, matsText, salePrice, shopItemById } from './sim.js';
 import {
-  COFFEE_BONUS, STORY_JOB, DIFFICULTY, FAIR, CROPS, RECIPES, BUILDINGS, SHOP_ITEMS, GOODS, FORAGE, COOP, MARKET, GIGS, CAN_SIZE, UPGRADES, TANK_SIZE, COFFEE, EAT_ENERGY,
+  COFFEE_BONUS, RENOVATIONS, STORY_JOB, DIFFICULTY, FAIR, CROPS, RECIPES, BUILDINGS, SHOP_ITEMS, GOODS, FORAGE, COOP, MARKET, GIGS, CAN_SIZE, UPGRADES, TANK_SIZE, COFFEE, EAT_ENERGY,
   ENERGY_COST, TIER_PRICE, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, FERTILIZER_PRICE,
-  TIER_NAMES, FERT_BONUS, FERT_DOSES, COMPOST_KG, BOUGHT_FERT_TIER,
+  TIER_NAMES, STAR_FERT, FERT_DOSES, COMPOST_KG, BOUGHT_FERT_TIER,
   RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, SCARECROW, PETS, DOG, BUYBACK, REPUTATION, PESTS, CHOP, QUARRY,
   HOSE_PER_SPRINKLER, ROT_DAY, SHOP_OPEN, SHOP_CLOSE, SLEEP_FROM, CHEST_SIZE,
-  STAND_SIZE, CUSTOMER_KG, AD_NAMES, ONLINE, POLLEN_BONUS, GIG_ENERGY_PER_HOUR, MAX_ENERGY, FISH, FISHING, GAME_MIN_PER_SEC,
-  WORK_SECONDS, WALK_SPEED,
+  STAND_SIZE, CUSTOMER_KG, AD_NAMES, ONLINE, GIG_ENERGY_PER_HOUR, MAX_ENERGY, FISH, FISHING, WORK_SECONDS,
 } from './data.js';
 
 // zlatnici (as written in data.js) → "3 zl 50 sr"
@@ -22,457 +22,704 @@ const zl = (z) => {
   return g ? (s ? `${g} zl ${s} sr` : `${g} zl`) : `${s} sr`;
 };
 const hour = (min) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')} h`;
-const days = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'dan' : 'dana'}`;
+const hours = (from, to) => `${hour(from).slice(0, -2)}–${hour(to)}`; // "08–19 h"
 const shop = (id) => SHOP_ITEMS.find((i) => i.id === id);
 const recipe = (id) => RECIPES.find((r) => r.id === id);
 const stars = (n) => '★'.repeat(n);
 const secs = (n) => `${String(n).replace('.', ',')} s`; // 1.5 → "1,5 s"
 const up = (line) => UPGRADES[line].values; // what an upgrade line gives, level by level
-const upText = (line) => up(line).map((v, k) => UPGRADES[line].text(v, k + 1)).join(' → ');
 // whose card an upgrade line is on at the workbench
 const OWNER = {
   bag: 'Torba',
   drone: 'harvest-drone', replant: 'replant.py', bigCan: 'Velika kanta', pump: 'Navodnjavanje', rod: 'Pecaljka', mulch: 'Malč',
   hive: 'Košnica', coldroom: 'Hladnjača', coop: 'Kokošinjac', well: 'Bunar', field: 'Polje', ads: 'Reklame i plakati',
 };
-const tierList = TIER_NAMES.slice(1).map((name, k) => `${stars(k + 1)} ${name}`).join(', ');
+
+// ---- block helpers
+const h = (text) => ({ h: text }); // a small heading inside a topic
+const list = (...items) => ({ list: items });
+const steps = (...items) => ({ steps: items }); // numbered: what to do, in order
+const rows = (...items) => ({ rows: items }); // [what, how much], one under another
+const see = (...ids) => ({ see: ids }); // links to other topics
+
+// The list on the first page of the handbook is split into these groups, in this order.
+export const GUIDE_GROUPS = [
+  { title: 'Početak', ids: ['first-day', 'keys', 'day', 'energy', 'roadmap'] },
+  { title: 'Polje', ids: ['seeds', 'crops', 'quality', 'fieldwork', 'water', 'fertilizer', 'mulch', 'weather', 'irrigation', 'drone'] },
+  { title: 'Šuma i životinje', ids: ['woods', 'fishing', 'coop', 'bees', 'pet', 'pests'] },
+  { title: 'Prodaja i posao', ids: ['stand', 'requests', 'market', 'webshop', 'staff', 'gigs', 'buyback'] },
+  { title: 'Izrada i gradnja', ids: ['workbench', 'recipes', 'upgrades', 'materials', 'well', 'renovation', 'decor'] },
+  { title: 'Torba i zalihe', ids: ['storage', 'delivery', 'coldroom'] },
+  { title: 'Igra i postavke', ids: ['pause', 'notify', 'story', 'saving', 'audio', 'difficulty', 'farmer'] },
+];
 
 export function guideTopics(s = { difficulty: 'srednje' }) {
   const level = DIFFICULTY[s.difficulty];
   const cost = value => zl(adjusted(s, 'cost', value));
   const wage = value => zl(adjusted(s, 'wage', value));
-  const sale = value => zl(adjusted(s, 'sale', value));
   const energy = value => adjusted(s, 'energy', value);
-  const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + " drva, " : ""}${b.stone} kamena${b.nails ? ", " + b.nails + " čavala" : ""} i ${energy(b.energy)} ⚡`;
-  return [
-    { id: 'pause', icon: '⏸', title: 'Pauza', body: [
-      'Glavni izbornik sprema farmu i vraća sanduke. Odaberi Nastavi za povratak u igru. Nova igra nakon potvrde zamjenjuje prethodnu sigurnosnu kopiju.',
-      'Na karti klikni ⏸ uz sat ili pritisni razmaknicu. Radi i tipka Pause ako je nisi dodijelio drugoj radnji. Nastavi gumbom ili istom tipkom. Prečac promijeni u Postavke → Alatna traka i tipke.',
-      'Dok sat stoji, pregledaj torbu, mobitel ili nacrte na radnom stolu. Esc zatvara prozore. Prelazak na drugu karticu ne prekida ručnu pauzu. Nakon učitavanja igra teče.',
-    ] },
+  const sale = (id, tier = 2) => zl(salePrice(id, tier, s) / 100); // what a customer at the stand pays
+  const good = (id) => GOODS.find((g) => g.id === id);
+  const plus = (...parts) => parts.filter(Boolean).join(' + ');
+  const build = (b) => `${cost(b.price)}, ${b.wood ? b.wood + ' drva, ' : ''}${b.stone} kamena${b.nails ? ', ' + b.nails + ' čavala' : ''} i ${energy(b.energy)} ⚡`;
+  // one upgrade line: what each level gives and what it takes
+  const line = (id) => rows(...up(id).slice(1).map((v, k) => {
+    const st = UPGRADES[id].steps[k];
+    return [UPGRADES[id].text(v, k + 2), plus(cost(st.price), matsText(st))];
+  }));
+  const upgrade = (id) => [h(UPGRADES[id].name), `Na početku: ${UPGRADES[id].text(up(id)[0], 1)}.`, line(id)];
+
+  const topics = [
     { id: 'first-day', icon: '🌱', title: 'Prvi dan', body: [
-      'U kući pronađi sjeme rotkvice. Odaberi Sjeme i klikni praznu parcelu, zatim uzmi Kantu i klikni isti usjev. Kad pada kiša, zalijevanje je već obavljeno.',
-      'Na novoj farmi gumb na kartici šalje farmera na sljedeći korak. Naslov sklapa karticu, a Preskoči je trajno uklanja.',
+      steps(
+        'Uđi u kuću. U ladici je sjeme rotkvice.',
+        'Uzmi Sjeme (tipka 2) i klikni praznu parcelu.',
+        'Uzmi Kantu (tipka 3) i klikni posađeni usjev. Ako pada kiša, već je zaliven.',
+        `Od ${hour(SLEEP_FROM)} idi spavati. Rotkvica je zrela sutra ujutro.`,
+        'Uzmi Ruke (tipka 1), poberi plod i stavi ga na štand uz cestu.',
+      ),
+      'Gumb na kartici Prvi dan sam šalje farmera na sljedeći korak. Klik na naslov sklapa karticu, a Preskoči je uklanja zauvijek.',
+      see('seeds', 'water', 'stand'),
     ] },
-    { id: 'story', icon: '💬', title: 'Poruke i Markova ponuda', body: [
-      'U Poruke na mobitelu stižu do dvije poruke dnevno, u 8 i 16 h. Stare poruke možeš ponovno pročitati. Nakon sajma ostani na farmi još nekoliko dana za epilog.',
-      `Nakon trećeg sprinta Marko nudi dvije smjene za laptopom. Svaka traje ${STORY_JOB.hours} h i troši ${energy(STORY_JOB.energy)} ⚡. Isplata od ${STORY_JOB.pay / 100} zl stiže nakon druge smjene. Ako odbiješ, vraćaš do ${STORY_JOB.rest} ⚡.`,
-      'Drugu smjenu pokreni u Porukama od sljedećeg dana. Ako te nešto prekine usred smjene, nastavi u UpWerku.',
+    { id: 'keys', icon: '⌨️', title: 'Tipke', body: [
+      h('Alati'),
+      rows(['Ruke', '1'], ['Sjeme', '2'], ['Kanta', '3'], ['Gnojivo', '4'], ['Pecaljka', '5'], ['Malč', '6'], ['Sjekira, kramp i čekić', '7']),
+      h('Cijelo polje odjednom'),
+      rows(['Poberi sve', 'B'], ['Posadi sve', 'P'], ['Zalij sve', 'Z'], ['Pognoji sve', 'G']),
+      h('Ostalo'),
+      rows(['Torba', 'T'], ['Mobitel', 'M'], ['Zvuk', 'N'], ['Pauza', 'Razmak'], ['Zoom', '+ / − ili kotačić'], ['Prekini posao, zatvori', 'Esc']),
+      h('Promjena tipki'),
+      'Ovdje pišu zadane tipke. Mijenjaš ih u Postavke → Alatna traka i tipke: klikni tipku pa pritisni novu. Strelice ◀ ▶ pomiču alat na traci, a „Vrati zadano“ vraća sve.',
     ] },
-    { id: 'audio', icon: '🎵', title: 'Zvuk i glazba', body: [
-      'Zvuk počinje nakon prvog klika ili pritiska tipke. U Postavkama odvojeno namjesti glazbu, efekte i ambijent. Postavke ostaju u ovom pregledniku.',
-      'Tipka N uključuje ili isključuje sve zvukove. Možeš je promijeniti u Alatna traka i tipke. Kad je kartica skrivena, igra utihne.',
-      'Glazba se ponavlja bez stanke, uz kratak predah pri promjeni melodije. Noću svira sporije. Ujutro se čuju ptice, noću cvrčci, a za kiše kapi. Isključi Animacije okoliša za igru bez šuma vjetra.',
+    { id: 'day', icon: '🌙', title: 'Dan i noć', body: [
+      rows(
+        ['Trajanje dana', '10 minuta'],
+        ['Dan počinje', '06 h'],
+        ['Štand radi', hours(SHOP_OPEN, SHOP_CLOSE)],
+        ['Spavanje', `od ${hour(SLEEP_FROM)}`],
+        ['Farmer zaspi sam', '02 h'],
+      ),
+      'Spava se u kući. San završava dan, vraća svu energiju i sprema igru. Usjevi rastu ujutro, dok farmer spava.',
+      'Tko ostane budan do 02 h, zaspi na nogama i budi se s pola energije.',
+      'Dok je kartica preglednika skrivena, vrijeme stoji. To se može promijeniti u postavkama.',
+      see('energy', 'saving'),
     ] },
-    { id: 'difficulty', icon: '🌱', title: 'Težina farme', body: [
-      `Trenutačno · ${level.label}. ${level.description} Pragovi za zlato, srebro i broncu su ${level.medals.slice(0,3).join(', ')} bodova.`,
-      'Težina utječe na početni novac, prodaju, ulaganja, dnevnice, potrošnju energije, štetnike i kvarenje. Rast i datum sajma ostaju isti. U postavkama možeš prijeći samo na lakše. Zadržavaš saldo i već osvojenu medalju.',
+    { id: 'energy', icon: '⚡', title: 'Energija', body: [
+      `Farmer ima najviše ${MAX_ENERGY} ⚡. Hodanje je besplatno.`,
+      h('Što je troši'),
+      rows(
+        ['Sadnja', `${energy(ENERGY_COST.plant)} ⚡`],
+        ['Zalijevanje', `${energy(ENERGY_COST.water)} ⚡`],
+        ['Gnojenje i malčiranje', `${energy(ENERGY_COST.fertilize)} ⚡`],
+        ['Berba i čišćenje', `${energy(ENERGY_COST.harvest)} ⚡`],
+        ['Skupljanje jaja', `${energy(ENERGY_COST.harvest)} ⚡`],
+        ['Med iz jedne košnice', `${energy(ENERGY_COST.harvest)} ⚡`],
+        ['Pecanje, na sat', `${energy(FISHING.energyPerHour)} ⚡`],
+        ['Jedno stablo', `${energy(CHOP.energy)} ⚡`],
+        ['Udarac u kamenolomu', `${energy(QUARRY.energy)} ⚡`],
+        ['Honorarac, na sat', `${energy(GIG_ENERGY_PER_HOUR)} ⚡`],
+      ),
+      h('Što je vraća'),
+      rows(
+        ['Spavanje', 'sve'],
+        [`Kava u kući (${zl(COFFEE.price)})`, `+${COFFEE.energy} ⚡`],
+        ['Svaka obnova kuće, po kavi', `još +${COFFEE_BONUS} ⚡`],
+        ['Jaje', `+${EAT_ENERGY[2]} ⚡`],
+        ['Hrana iz torbe, po kg', `+${EAT_ENERGY[1]} do +${EAT_ENERGY[5]} ⚡`],
+        ['Maženje ljubimca, jednom dnevno', `+${PETS.pat} ⚡`],
+      ),
+      'Što je hrana bolje kvalitete, to vraća više.',
     ] },
-    { id: 'farmer', icon: '👒', title: 'Izgled farmera', body: [
-      'Prije prvog dana odaberi ime (1–16 znakova), frizuru, boju kose, odjeću i šešir. Za pregled frizure odaberi Bez šešira. Pregled prikazuje hod iz četiri smjera. „Nasumično“ mijenja izgled i predlaže ime dok ne upišeš svoje. Spremljeno ime ostaje isto. Za novi prijedlog izbriši ime pa odaberi „Nasumično“.',
-      'Ako dvostruki Esc zatvori prozor nove farme, igra prihvaća prikazano ime, izgled i težinu. Prazno ime moraš dopuniti.',
-      'Kasnije otvori Postavke → Izgled farmera. Spremi potvrđuje promjenu, a Odustani ili Esc vraćaju prethodni izgled. Dok biraš, vrijeme na farmi stoji.',
+    { id: 'roadmap', icon: '🏅', title: 'Roadmap i sajam', body: [
+      `Cilj igre je Seoski sajam ${FAIR.day}. dana. Do njega te vodi pet sprintova na mobitelu (Roadmap). Što napraviš ranije, vrijedi i kasnije.`,
+      h('Priprema za sajam'),
+      list(
+        `Ukupno zaradi ${FAIR.income} zl. Potrošeni novac se i dalje računa.`,
+        `Na Roadmapu izdvoji po 1 kg ${FAIR.fruit} različita usjeva ★★★★★.`,
+        `Izdvoji i ${FAIR.honey} kg meda ili ${FAIR.egg} jaja.`,
+        `Uredi farmu: svaka obnova kuće, ukras i kućica za ljubimca nosi bod, najviše ${FAIR.appearance}.`,
+      ),
+      'Izdvojena roba uzima se iz torbe i ne vraća se.',
+      h('Bodovi za medalju'),
+      rows(['Zlato', `${level.medals[0]}`], ['Srebro', `${level.medals[1]}`], ['Bronca', `${level.medals[2]}`]),
+      'Roadmap prije sajma pokazuje procjenu za svih šest kategorija. Sprintovi se ne boduju.',
+      h('Dan sajma'),
+      `Ujutro ${FAIR.day}. dana ideš na sajam bez obzira na napredak. Nakon toga odaberi Nastavi igrati i farma ostaje tvoja. Medalja stoji na kući.`,
+      h('Savjeti'),
+      'Ako tri dana ne završiš nijedan korak sprinta, stiže savjet, najviše jedan dnevno. Gumb na njemu vodi na pravo mjesto, a Kasnije ga skriva do sutra.',
+    ] },
+
+    { id: 'seeds', icon: '🌱', title: 'Sjeme', body: [
+      h('Kako se sadi'),
+      `Uzmi sjeme (tipka 2), odaberi vrstu i klikni praznu parcelu. Tipka P posadi sve slobodne parcele.`,
+      h('Odakle sjeme'),
+      list(
+        `Kuća: u ladici te čeka ${HOUSE_SEEDS.n} sjemenki rotkvice.`,
+        'Imanje: klikni divlju biljku sa žutim cvatom. Neko jutro nikne nova.',
+        `Radni stol: 1 plod daje ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki.`,
+        `Dostava: paket od ${SEED_PACK} sjemenki stiže sutra ujutro.`,
+      ),
+      'Skuplji usjevi pojave se u Dostavi kad ukupno dovoljno zaradiš.',
+      see('crops', 'delivery'),
+    ] },
+    { id: 'crops', icon: '🥕', title: 'Usjevi i cijene', body: [
+      { table: {
+        head: ['Usjev', 'Raste', 'Urod', 'Cijena/kg'],
+        rows: CROPS.map((c) => [c.name, `${c.days} d`, `${c.yield} kg`, sale(c.id)]),
+      } },
+      'Cijena je za ★★ na štandu.',
+      h('Rast'),
+      list(
+        'Usjevi rastu svako jutro. Zaliveni narastu cijeli dan, nezaliveni pola.',
+        'Zreo plod najbolji je isti dan. Čekanjem gubi zvjezdice.',
+        `${ROT_DAY}. jutro istrune. Klik očisti parcelu.`,
+      ),
+      h('Sjeme u Dostavi'),
+      `Cijena paketa od ${SEED_PACK} sjemenki i ukupna zarada koja ga otključava:`,
+      { table: {
+        head: ['Usjev', 'Paket', 'Od zarade'],
+        rows: CROPS.map((c) => [c.name, zl(c.pack), c.unlock ? zl(c.unlock) : 'odmah']),
+      } },
+      h('Staklenik'),
+      `Natkrije sva polja i sve dozrijeva dan brže, osim rotkvice i mrkve. Radni stol → Polje: ${plus(cost(UPGRADES.greenhouse.steps[0].price), matsText(UPGRADES.greenhouse.steps[0]))}.`,
+      see('quality', 'seeds'),
+    ] },
+    { id: 'quality', icon: '⭐', title: 'Kvaliteta', body: [
+      'Zvjezdice se zbrajaju. Plod ima najmanje ★, a najviše ★★★★★.',
+      rows(
+        ['Zaliven svaki dan', '★★'],
+        ['Nije zaliven svaki dan', '★'],
+        ['Gnojivo ★', '+1★'],
+        ['Gnojivo ★★', '+2★'],
+        ['Gnojivo ★★★', '+3★'],
+        ['Pčele u blizini', '+1★'],
+        ['Zreo čeka 1–2 dana', '−1★'],
+        ['Zreo čeka 3 dana', '−2★'],
+        ['Vrane', '−1★'],
+      ),
+      'Kartica parcele pokazuje isti zbroj.',
+      h('Kako do ★★★★★'),
+      list('voda svaki dan i gnojivo ★★★', 'voda svaki dan, gnojivo ★★ i pčele'),
+      h('Klase i cijena'),
+      'Cijena u odnosu na ★★:',
+      rows(...[1, 2, 3, 4, 5].map((t) => [`${stars(t)} ${TIER_NAMES[t]}`, `${Math.round((TIER_PRICE[t] / TIER_PRICE[2]) * 100)} %`])),
+      'Škart (★) kupci uzimaju samo kad nema boljeg. Od njega napravi gnojivo ili nahrani kokoši.',
+      see('fertilizer', 'water', 'bees'),
+    ] },
+    { id: 'fieldwork', icon: '🧑‍🌾', title: 'Rad na polju', body: [
+      'Jedan klik je jedna parcela. Za više parcela odjednom postoje tri načina.',
+      h('Povlačenje'),
+      'Drži lijevu tipku miša i povuci preko polja. Parcele na kojima alat ima posla dobiju žuti okvir, a farmer ih obiđe redom. Dok radi, možeš povući još i nove dolaze na kraj.',
+      h('Cijelo polje'),
+      'Klikni ▾ uz alat ili pritisni tipku: B bere, P sadi, Z zalijeva, G gnoji. „Poberi sve“ usput očisti trule parcele i skupi med i jaja.',
+      h('Serija'),
+      'Farmer na svakoj parceli pobere plod, posadi istu vrstu i zalije. Povuci rukama uz pritisnut Shift ili klikni ▾ uz ruke → Serija.',
+      list(
+        'Kad nema iste vrste, sadi onu iz vrećice.',
+        'Kad se kanta isprazni, sam ode po vodu.',
+        'Trule parcele očisti i posadi iznova.',
+      ),
+      h('Koliko posao traje'),
+      rows(
+        ['Sadnja i berba', secs(WORK_SECONDS.plant)],
+        ['Čišćenje trulog', secs(WORK_SECONDS.clear)],
+        ['Zalijevanje', secs(WORK_SECONDS.water)],
+        ['Gnojenje i malč', secs(WORK_SECONDS.fertilize)],
+        ['Punjenje kante', secs(WORK_SECONDS.refill)],
+      ),
+      'Energija se troši kad je posao gotov. Klik negdje drugdje prekida ga bez troška.',
+      see('energy', 'drone'),
+    ] },
+    { id: 'water', icon: '💧', title: 'Voda i zalijevanje', body: [
+      'Dovoljno je zaliti jednom dnevno. Zemlja presuši preko noći.',
+      steps(
+        'Uzmi kantu (tipka 3).',
+        'Napuni je klikom na ribnjak, ili na bunar kad ga sazidaš.',
+        'Klikni biljku. Tipka Z zalije cijelo polje i farmer sam ide po vodu.',
+      ),
+      h('Koliko stane u kantu'),
+      rows(['Obična kanta', `${CAN_SIZE} parcela`], ...up('can').map((n, k) => [k ? `Velika kanta, razina ${k + 1}` : 'Velika kanta', `${n} parcela`])),
+      see('well', 'irrigation', 'mulch'),
+    ] },
+    { id: 'fertilizer', icon: '🧪', title: 'Gnojivo', body: [
+      `Jedna vreća ima ${FERT_DOSES} doza, za ${FERT_DOSES} parcela.`,
+      h('Kako se koristi'),
+      'Uzmi gnojivo (tipka 4) i klikni biljku koja još raste. Tipka G pognoji cijelo polje.',
+      'Prvo se troši najbolje. Ako u izborniku sanduka odabereš jednu kvalitetu, troši se samo ona.',
+      h('Koliko pomaže'),
+      rows(...[1, 2, 3].map((t) => [`Gnojivo ${stars(t)}`, `+${STAR_FERT[t]}★ plodu`])),
+      'Uz vodu svaki dan gnojivo ★★★ daje plod ★★★★★.',
+      h('Kompost na radnom stolu'),
+      `${COMPOST_KG} kg jedne vrste ploda daje 1 vreću. Bolji plod daje bolje gnojivo:`,
+      rows(['Plod ★', 'gnojivo ★'], ['Plod ★★', 'gnojivo ★★'], ['Plod ★★★ i bolji', 'gnojivo ★★★']),
+      h('Kupnja'),
+      `Mobitel → Dostava: vreća ${stars(BOUGHT_FERT_TIER)} za ${zl(FERTILIZER_PRICE)}. Stiže sutra ujutro u škrinju, pa je prebaci u torbu.`,
+      see('quality', 'irrigation'),
+    ] },
+    { id: 'mulch', icon: '🪵', title: 'Malč', body: [
+      `Malč drži zemlju vlažnom ${MULCH_DAYS} dana, pa je dovoljno zaliti svaki drugi dan. Na parceli ostaje do berbe.`,
+      h('Kako se koristi'),
+      'Kad ga imaš u torbi, pojavi se kao alat 6. Klikni posađenu parcelu, ili ▾ za cijelo polje. Jedna doza je jedna parcela.',
+      h('Odakle'),
+      rows(
+        [`Radni stol, ${recipe('mulch').mats.wood} drva`, `${up('mulchMaker')[0]} doza`],
+        [`Dostava, ${zl(shop('mulch').price)}`, `${shop('mulch').n} doza`],
+      ),
+      ...upgrade('mulchMaker'),
+      ...upgrade('mulchDays'),
+    ] },
+    { id: 'weather', icon: '🌧️', title: 'Vrijeme i kiša', body: [
+      list(
+        `Kiša pada otprilike svaki ${Math.round(1 / RAIN_CHANCE)}. dan.`,
+        'Zalije sve posađeno, i ono što posadiš tog dana.',
+        `Na štand tada dolazi manje kupaca, oko ${Math.round(RAIN_CUSTOMERS * 100)} % uobičajenog broja.`,
+      ),
+      'Prognoza za sutra stiže svako jutro na mobitel. Vidiš je i kad mišem prijeđeš preko sata.',
+    ] },
+    { id: 'irrigation', icon: '🚿', title: 'Navodnjavanje', body: [
+      'Prskalice same zalijevaju svako jutro u 6 h. Jedna zalije četiri parcele oko sebe, pa za cijelo polje treba 12.',
+      h('Što trebaš'),
+      rows(
+        ['Bunar', 'sazidan'],
+        ['Vodena pumpa, jedna', zl(shop('pump').price)],
+        ['Prskalica', zl(shop('sprinkler').price)],
+        [`Crijevo, ${HOSE_PER_SPRINKLER} m po prskalici`, zl(shop('hose').price)],
+      ),
+      'Dijelove naručuješ u Dostavi. Crijevo i prskalice ponekad nađeš i u šumi.',
+      h('Postavljanje'),
+      steps(
+        'S pumpom u torbi klikni bunar i farmer je montira.',
+        'Klikni prskalicu u torbi pa „Postavi na križanje“.',
+        'Odaberi mjesto gdje se dodiruju četiri parcele.',
+      ),
+      'Klik na postavljenu prskalicu vraća nju i crijevo u torbu.',
+      ...upgrade('pump'),
+      ...upgrade('nozzles'),
+      'Plod dobiva ★★ za vodu tek kad mlaznice vrijede 100 %. Do tada za ★★ zalijevaj kantom.',
+      h('Gnojenje prskalicama'),
+      `Na 4. razini mlaznica kraj pumpe stoji spremnik za ${TANK_SIZE} doza. Klikni pumpu i farmer u njega ulije gnojivo iz torbe. Prskalice svako jutro pognoje ono što raste.`,
+      see('well', 'fertilizer'),
+    ] },
+    { id: 'drone', icon: '🛸', title: 'Dron', body: [
+      `Dron (harvest-drone) bere zrele usjeve i nosi ih u škrinju. Izrađuje se na radnom stolu: ${plus(cost(recipe('drone').price), matsText(recipe('drone').mats))}.`,
+      h('Što bere'),
+      `Bere plodove do razine svoje kamere, na početku do ${stars(up('droneTier')[0])}. Bolje ostavlja tebi. Ako ih ne obereš na vrijeme i kvaliteta im padne, pobere ih ipak.`,
+      h('Ponovna sadnja'),
+      `Uz replant.py (${cost(recipe('replant').price)}) dron nakon berbe posadi isto sjeme, ako ga imaš.`,
+      'Ne želiš to? Klikni drona dok stoji na krovu, ili isključi ponovnu sadnju na kartici replant.py. Dron i dalje bere, a parcela ostaje prazna.',
+      h('Plan sadnje'),
+      `Uz plan-sadnje.py (${cost(recipe('sowplan').price)}) sam određuješ što raste na kojoj parceli.`,
+      steps(
+        'Otvori laptop u kući.',
+        'Odaberi sjeme i povuci mišem preko parcela.',
+        'Uključi plan prekidačem.',
+      ),
+      'Dron po planu sadi i prazne parcele. Kad nema sjemena, parcela ostaje prazna, a dron javi što fali.',
+      see('upgrades'),
+    ] },
+
+    { id: 'woods', icon: '🌲', title: 'Šuma', body: [
+      'Uz rub šume svako jutro nikne nekoliko stvari. Klikni ih i farmer ih ubere (1 ⚡).',
+      rows(...FORAGE.map((f) => [f.name[0].toUpperCase() + f.name.slice(1),
+        f.item === 'wood' ? 'drva' : f.item === 'stone' ? 'kamen' : f.loot ? 'dijelovi za strojeve' : `${sale(f.id)}/kg`])),
+      'U odbačenim dijelovima nađe se crijevo, prskalica, željezo ili plastika. Gljive i kupine možeš prodati ili pojesti.',
+      see('materials'),
+    ] },
+    { id: 'fishing', icon: '🎣', title: 'Pecanje i pecaljka', body: [
+      `Pecaljku izradi na radnom stolu: ${plus(cost(recipe('rod').price), matsText(recipe('rod').mats))}.`,
+      h('Kako se peca'),
+      'Uzmi pecaljku (tipka 5) i klikni ribnjak. Farmer sjedne i peca sam. Prestane kad ga pozoveš, kad se torba napuni ili u ' + hour(FISHING.until) + '.',
+      `Ulov je stvar sreće: od 0 do ${FISHING.daily.length - 1} riba na dan.`,
+      h('Ribe'),
+      { table: {
+        head: ['Riba', 'Težina', 'Cijena/kg'],
+        rows: FISH.map((f) => [good(f.id).name + (f.weight <= 1 ? ' (rijetka)' : ''), `${f.kg[0]}–${f.kg[1]} kg`, sale(f.id)]),
+      } },
+      'Cijena je za ★★. Riba ima ★ do ★★★.',
+      ...upgrade('rodTier'),
+      ...upgrade('rodBait'),
+      ...upgrade('rodNet'),
+    ] },
+    { id: 'coop', icon: '🐔', title: 'Kokoši i jaja', body: [
+      h('Popravak kokošinjca'),
+      steps(
+        'Na radnom stolu skiciraj „Plan popravka kokošinjca“.',
+        `Klikni stari kokošinjac kod kuće. Popravak traži ${build(BUILDINGS.coop)}, i čekić.`,
+        `U Dostavi naruči kokoši, ${zl(shop('hen').price)} svaka. Stižu ujutro ravno u kokošinjac.`,
+      ),
+      h('Hranjenje'),
+      `Otvori kokošinjac i klikni plod u torbi. 1 kg nahrani ${Math.round(1 / COOP.feedPerHen)} kokoši na dan. Daj im škart (★).`,
+      h('Jaja'),
+      `Nahranjena kokoš svako jutro snese jaje. Skupi ih klikom na kokošinjac (${energy(ENERGY_COST.harvest)} ⚡). Jedno se prodaje za ${sale('egg')} ili vrati ${EAT_ENERGY[2]} ⚡.`,
+      ...upgrade('coopHens'),
+      ...upgrade('coopFeeder'),
+      ...upgrade('incubator'),
+      see('materials'),
+    ] },
+    { id: 'bees', icon: '🐝', title: 'Pčele i med', body: [
+      steps(
+        `Na radnom stolu izradi Košnicu: ${plus(cost(recipe('hive').price), matsText(recipe('hive').mats))}.`,
+        'Klikni je u torbi, odaberi „Postavi na travu“ pa klikni travu.',
+        `U Dostavi naruči tegle, ${shop('jar').n} kom za ${zl(shop('jar').price)}.`,
+        `S teglama u torbi klikni košnicu i farmer skupi med (${energy(ENERGY_COST.harvest)} ⚡).`,
+      ),
+      rows(
+        ['Med', `1 kg svaki ${HIVES.every}. dan`],
+        ['Stane u košnicu', `${HIVES.cap} kg`],
+        ['Tegle', '1 po kilogramu'],
+        ['Cijena', `${sale('honey')}/kg`],
+        ['Najviše košnica', `${HIVES.max}`],
+      ),
+      'Nadogradnje vrijede za sve košnice, i one već postavljene.',
+      ...upgrade('hiveCap'),
+      ...upgrade('hiveRate'),
+      ...upgrade('hivePollen'),
+      see('quality'),
+    ] },
+    { id: 'pet', icon: '🐕', title: 'Ljubimac', body: [
+      `Mobitel → Dostava → Ljubimac: udomi psa ili mačku za ${zl(PETS.adopt)}. Ondje mu mijenjaš i ime.`,
+      rows(['Pas', 'tjera vrane'], ['Mačka', 'lovi miševe']),
+      `Klik na ljubimca je maženje. Jednom dnevno daje +${PETS.pat} ⚡.`,
+      h('Dresura psa'),
+      'Klikni psa kad u torbi imaš jaje ili 1 kg bilo kojeg usjeva. To mu je poslastica, a uzima najslabiji plod. Vježba se jednom dnevno.',
+      rows(
+        [`Nakon ${DOG.days} dana`, `do ${DOG.limits[0]} drva ili kamena`],
+        [`Nakon ${DOG.days * 2} dana`, `do ${DOG.limits[1]}, ponekad gljiva`],
+      ),
+      'Pas ih donosi ujutro u škrinju. Ako u šumi nema ničega ili je škrinja puna, vrati se praznih šapa.',
+      see('pests'),
+    ] },
+    { id: 'pests', icon: '🐦', title: 'Vrane i miševi', body: [
+      `Od ${PESTS.from}. dana ponekad dođu štetnici.`,
+      h('Vrane'),
+      `Neka jutra u 6 h slete na ${PESTS.crows.plots[0]}–${PESTS.crows.plots[1]} biljke i kljucaju do 9 h. Biljka koju kljucaju gubi jednu zvjezdicu.`,
+      list(
+        'Priđi im i odletjet će.',
+        'Pas ih tjera.',
+        `Strašilo ih drži podalje do ${SCARECROW.reach} polja oko sebe. Dva, po jedno sa svake strane, čuvaju cijelo polje. Izradi ga na radnom stolu ili naruči u Dostavi.`,
+      ),
+      h('Miševi'),
+      `Neke noći u škrinji pojedu ${PESTS.mice.kg[0]}–${PESTS.mice.kg[1]} kg ploda. Mačka ih lovi.`,
+      see('pet', 'decor'),
+    ] },
+
+    { id: 'stand', icon: '🏪', title: 'Štand', body: [
+      steps('Klikni štand uz cestu.', 'Klikni plod u torbi. Biraš po 1, po 5 ili sve.', 'Kupci dolaze sami i odmah plaćaju.'),
+      rows(
+        ['Mjesta', `${STAND_SIZE}`],
+        ['Radno vrijeme', hours(SHOP_OPEN, SHOP_CLOSE)],
+        ['Kupac uzme', `${CUSTOMER_KG[0]}–${CUSTOMER_KG[1]} kg`],
+        ['Jaja', 'dvostruko više komada'],
+      ),
+      h('Što kupuju'),
+      'Od usjeva uzmu najbolje što vide. Ribu, med, jaja, gljive i kupine biraju jednako rado.',
+      h('Reklame'),
+      `Izradi „${recipe('ads').name}“ na radnom stolu (${cost(recipe('ads').price)}). Plakat otključava i narudžbe kupaca.`,
+      rows(...AD_NAMES.map((n, k) => [n[0].toUpperCase() + n.slice(1), `+${Math.round((up('ads')[k] - 1) * 100)} % kupaca`])),
+      see('requests', 'market'),
+    ] },
+    { id: 'requests', icon: '📝', title: 'Narudžbe kupaca', body: [
+      `Kupac ujutro nazove i naruči, npr. „${REQUESTS.kg[1]} kg mrkve ★★★ ili bolje do petka“. Za to trebaš Reklame i plakate s radnog stola.`,
+      steps('Otvori štand s robom u torbi.', 'Klikni „Predaj iz torbe“.'),
+      list(
+        `Plaćaju ${Math.round(REQUESTS.bonus * 100)} % više od cijene na štandu.`,
+        'Bolja klasa od tražene plaća se po svojoj cijeni. Prvo ide najslabija dovoljno dobra.',
+        'Ako zakasniš, kupac odustane.',
+      ),
+      h('Koliko ih može biti otvoreno'),
+      rows(['Plakat', '1'], ['Letci', '2'], ['Novine i dalje', `${REQUESTS.max}`]),
+      'Popis je na mobitelu (Narudžbe), zajedno s web narudžbama. Kartica Gotovo čuva današnje i jučerašnje.',
+      see('webshop', 'stand'),
+    ] },
+    { id: 'market', icon: '🧺', title: 'Tržnica i kombi', body: [
+      `Na tržnici je puno više kupaca nego na štandu i plaćaju ${Math.round(MARKET.markup * 100)} % više. U grad se ide preko parkinga (plavi znak P uz cestu).`,
+      rows(
+        ['Klupa, jednom', cost(MARKET.stall)],
+        ['Radno vrijeme', hours(MARKET.open, MARKET.close)],
+        ['Put pješice', `${MARKET.walk / 60} h`],
+        ['Put kombijem', `${MARKET.drive} min`],
+        ['Kupac uzme', `${MARKET.kg[0]}–${MARKET.kg[1]} kg`],
+      ),
+      h('Sam, s torbom'),
+      'Napuni torbu i na parkingu klikni „Idi na tržnicu s torbom“. Farmer se vraća kad sve proda ili kad se tržnica zatvori. Klik na 🧺 uz sat vraća ga ranije.',
+      h('Kombi i Joža'),
+      `Kombi stoji ${cost(MARKET.van)} i ima ${MARKET.vanSize} mjesta. Vozač ${MARKET.worker} svako jutro u 6 h odveze robu i vrati se s novcem.`,
+      'Klik na plod u torbi utovari ga u parkirani kombi, a klik na teret vraća ga u torbu.',
+      'Na gumbu za kupnju piše koliki dnevni promet trebaš da se kombi isplati do sajma.',
+      h('Ugled'),
+      `Ugled ide od 0 do ${REPUTATION.max} i donosi do ${Math.round(REPUTATION.bonus * 100)} % više kupaca. Piše na parkingu, uz klupu.`,
+      rows(['Prodaš ★★ ili bolje', 'raste'], ['Prodaš škart (★)', 'pada'], ['Dan bez tržnice', 'malo padne']),
+      see('staff', 'webshop'),
+    ] },
+    { id: 'webshop', icon: '🌐', title: 'Web shop', body: [
+      `Kupci s interneta plaćaju ${Math.round(ONLINE.markup * 100)} % više od cijene na štandu.`,
+      h('Od narudžbe do novca'),
+      steps(
+        'Na laptopu u kući izradi web shop.',
+        'Narudžbe stižu ujutro. Vidiš ih na mobitelu (Narudžbe) i na parkingu.',
+        `Na parkingu otvori kutiju za pakete i uz plodove u torbi klikni „Spakiraj“ (${energy(ONLINE.packEnergy)} ⚡).`,
+        `Klikni „Odnesi pakete na poštu“. Pošta radi do ${hour(ONLINE.postClose)}, a put traje ${MARKET.walk / 60} h.`,
+        'Novac stiže kad predaš paket.',
+      ),
+      'Pakete nosiš i kad ideš na tržnicu s torbom.',
+      h('Rok'),
+      `Paket moraš poslati za ${ONLINE.days[0]}–${ONLINE.days[1]} dana. Inače kupac odustane, a roba iz paketa vrati se u škrinju. Otvorenih narudžbi može biti ${ONLINE.max}.`,
+      h('Više narudžbi'),
+      'Svaki kanal izrađuje farmer na laptopu. Web shop je prvi.',
+      { table: {
+        head: ['Kanal', 'Rad', 'Energija', 'Šansa'],
+        rows: ONLINE.channels.map((c) => [c.name, `${c.hours} h`, `${energy(c.hours * GIG_ENERGY_PER_HOUR)} ⚡`, `${Math.round(c.chance * 100)} %`]),
+      } },
+      'Šansa je za novu narudžbu svako jutro.',
+      see('staff', 'market'),
+    ] },
+    { id: 'staff', icon: '👥', title: 'Joža i Kata', body: [
+      'Plaćaš ih samo na dane kad nešto naprave. Robu uzimaju iz škrinje, a robu za narudžbe ne diraju.',
+      h('Joža, vozač'),
+      'Zaposli ga na parkingu kad kupiš kombi. U 6 h utovari najbolju slobodnu robu, odnese pakete na poštu i ode na tržnicu.',
+      rows(['Dan na tržnici', wage(MARKET.wage)], ['Paketi na poštu', wage(MARKET.postWage)]),
+      h('Kata, pakiranje i štand'),
+      'Zaposli je kod kutije za pakete. U 6 h spakira nove narudžbe, a tijekom dana nosi robu iz škrinje i puni štand čim se oslobodi mjesto. Narudžbe kupaca predaje prve.',
+      rows(['Pakiranje', wage(ONLINE.packer.wage)], ['Punjenje štanda', wage(ONLINE.packer.standWage)]),
+      'Oboje dio mjesta čuvaju za ribu, med, jaja i šumske plodove.',
+      see('market', 'webshop', 'coldroom'),
+    ] },
+    { id: 'gigs', icon: '💼', title: 'Honorarci', body: [
+      'Svako jutro na mobitel (UpWerk) stigne nekoliko ponuda. Prihvaćeni posao farmer radi kod kuće za laptopom, a novac stiže čim završi.',
+      rows(
+        ['Trajanje', `${Math.min(...GIGS.map((g) => g.hours))}–${Math.max(...GIGS.map((g) => g.hours))} h`],
+        ['Energija na sat', `${energy(GIG_ENERGY_PER_HOUR)} ⚡`],
+        ['Najmanje', zl(Math.min(...GIGS.map((g) => g.pay[0])))],
+        ['Najviše', zl(Math.max(...GIGS.map((g) => g.pay[1])))],
+      ),
+      'Ako ga pozoveš van, napredak ostaje. Posao nastavi iz kuće ili s mobitela.',
+      h('Skrolanje'),
+      'Kad se dosađuje, farmer skrola po mobitelu i na UpWerku može naći još jedan posao dnevno. Skrolanje se isključuje u postavkama.',
+      see('story'),
+    ] },
+    { id: 'buyback', icon: '♻️', title: 'Otkup viška', body: [
+      `Mobitel → Dostava → Otkup. Za ono što ti ne treba dobiješ ${Math.round(BUYBACK * 100)} % nove cijene, odmah.`,
+      list('pumpa, crijevo i prskalice', 'gnojivo i malč', 'ukrasi'),
+      'Prodaje se paket po paket, prvo iz škrinje pa iz torbe.',
+    ] },
+
+    { id: 'workbench', icon: '🔧', title: 'Radni stol', body: [
+      steps(
+        'Klikni radni stol i odaberi ladicu, ili upiši ime nacrta.',
+        'Klikni pločicu. U detaljima vidiš što imaš, što treba i gdje to naći.',
+        'Kad imaš sve, izradi.',
+      ),
+      h('Oznake'),
+      list(
+        'Broj uz ladicu kaže koliko toga sada možeš napraviti.',
+        'ROADMAP označava ono što pomaže u ovom sprintu.',
+        'RAZ. 1/3 je razina nadogradnje. Nadogradnje su u istoj ladici kao i izum.',
+        '„Samo dostupno“ pokazuje što sada možeš napraviti.',
+      ),
+      h('Praćenje nacrta'),
+      'Prati prikazuje jedan nacrt u torbi, s količinama koje se same osvježavaju. Prestaje kad ga izradiš ili klikneš Ukloni.',
+      h('Uvijek možeš'),
+      list('izvaditi sjeme iz plodova', `od ${COMPOST_KG} kg ploda napraviti vreću gnojiva`, 'besplatno skicirati plan zgrade'),
+      see('recipes', 'upgrades', 'materials'),
+    ] },
+    { id: 'recipes', icon: '📐', title: 'Popis izuma', body: [
+      'Sve što se izrađuje na radnom stolu i što za to treba.',
+      ...RECIPES.flatMap((r) => {
+        const b = Object.values(BUILDINGS).find((x) => x.plan === r.id);
+        const price = b ? `Plan je besplatan. Gradnja: ${build(b)}.` : `Treba: ${plus(r.price && cost(r.price), matsText(r.mats)) || 'ništa'}.`;
+        return [h(r.name), r.desc, price];
+      }),
+    ] },
+    { id: 'upgrades', icon: '⬆️', title: 'Nadogradnje', body: [
+      'Kupuju se na radnom stolu, na kartici izuma, razinu po razinu. Materijal mora biti u torbi.',
+      ...Object.entries(UPGRADES).flatMap(([k, u]) => {
+        const owner = OWNER[u.of] ?? u.of;
+        return [h(owner === u.name ? u.name : `${owner} · ${u.name}`), line(k)];
+      }),
+    ] },
+    { id: 'materials', icon: '🪓', title: 'Alati i materijal', body: [
+      h('Alati'),
+      'Kupuju se jednom u Dostavi i stižu sutra ujutro.',
+      rows(...['axe', 'pickaxe', 'hammer'].map((id) => [shopItemById[id].name, zl(shopItemById[id].price)])),
+      h('Drva'),
+      list(
+        'Skupi grane uz rub šume.',
+        `Sjekirom klikni stablo: +${CHOP.wood} drva za ${energy(CHOP.energy)} ⚡. Farmer sam nastavlja na sljedeće stablo, a Esc ga prekida. Svako stablo daje drva jednom na dan.`,
+      ),
+      h('Kamen'),
+      list(
+        'Skupi kamenje uz rub šume.',
+        `Krampom klikni stijenu u kamenolomu na jugu mape: ${QUARRY.stone} po udarcu za ${energy(QUARRY.energy)} ⚡, najviše ${QUARRY.daily} na dan.`,
+      ),
+      h('Željezo i plastika'),
+      'Trebaju za strojeve. Naruči ih ili ih nađi među odbačenim dijelovima u šumi.',
+      h('Cijene u Dostavi'),
+      rows(...['wood', 'stone', 'iron', 'plastic', 'nails', 'paint'].map((id) => [`${shopItemById[id].name}, ${shopItemById[id].n} kom`, zl(shopItemById[id].price)])),
+      h('Gradnja'),
+      'Za bunar, kokošinjac i obnovu kuće trebaš čekić, a materijal mora biti u torbi.',
+      see('woods', 'delivery'),
+    ] },
+    { id: 'well', icon: '🪣', title: 'Bunar', body: [
+      'Bunar je voda blizu polja. Treba i za navodnjavanje.',
+      steps(
+        'Na radnom stolu skiciraj „Plan bunara“. Besplatan je.',
+        `Skupi što treba: ${build(BUILDINGS.well)}, i čekić.`,
+        'Klikni gradilište kod kuće i farmer zida.',
+      ),
+      'Plaćaš tek kad je gotovo. Ako farmer ode, zidanje stane.',
+      h(UPGRADES.tap.name),
+      `Slavina na ogradi prvog polja, pa farmer ne hoda do bunara. Radni stol → Voda: ${plus(cost(UPGRADES.tap.steps[0].price), matsText(UPGRADES.tap.steps[0]))}.`,
+      see('irrigation', 'materials'),
     ] },
     { id: 'renovation', icon: '🏡', title: 'Kuća i obnova', body: [
-      'Odaberi predmet u sobi ili karticu ispod nje. Moka kuha kavu, a krevet od 18 h nudi spavanje i spremanje. Pomazi ljubimca za energiju jednom dnevno. Klik ili Esc preskače prizor.',
-      'Na laptopu nastavi posao ili izradi web shop i ostale kanale prodaje. Esc ili klik izvan laptopa vraća te u sobu. Za obnovu otvori plavi plan na zidu.',
-      'Na radnom stolu skiciraj sljedeću razinu. S čekićem, kamenom i čavlima u torbi otvori kuću i odaberi Obnovi kuću. Plaćaš kad posao završi. Obnova ostaje dostupna i nakon sajma.',
-      'Dostava → Kuća nudi boje, sanduke za cvijeće, vjetrokaz, mačju i pseću kućicu i natpis s imenom farmera iznad vrata. Trajno se postavljaju idućeg jutra. Pas od 19 h leži pred svojom kućicom. Svaka kućica vrijedi jedan bod za izgled, i bez ljubimca.',
+      h('U sobi'),
+      list(
+        'Moka kuha kavu.',
+        `Krevet od ${hour(SLEEP_FROM)} nudi spavanje.`,
+        'Laptop je za honorarce, web shop i plan sadnje.',
+        'Plavi plan na zidu otvara obnovu.',
+      ),
+      'Klik ili Esc preskače prizor.',
+      h('Obnova'),
+      steps(
+        'Na radnom stolu skiciraj sljedeću razinu.',
+        'S čekićem, kamenom i čavlima u torbi otvori kuću.',
+        'Odaberi Obnovi kuću. Plaćaš kad je gotovo.',
+      ),
+      rows(...RENOVATIONS.map((id) => [BUILDINGS[id].name, cost(BUILDINGS[id].price)])),
+      h('Izgled kuće'),
+      'Dostava → Kuća nudi boje, cvijeće, vjetrokaz, kućice za ljubimce i natpis s imenom. Postavljaju se idućeg jutra i ostaju trajno.',
     ] },
-    { id: "roadmap", icon: "🏅", title: "Roadmap i sajam", body: [
-      "Roadmap prije sajma prikazuje procjenu za svih šest kategorija. Na sajmu vidiš konačne bodove i granicu svake kategorije. Sprintovi se ne boduju.",
-      "Nakon tri dana bez završenog koraka aktivnog sprinta stiže najviše jedan savjet dnevno. Gumb vodi do mjesta ili uputa. Kasnije skriva savjet do sutra. Tijekom pauze nema savjeta.",
-      "Mobitel → 🗺️ Roadmap prati pet sprintova. Raniji uspjesi vrijede i kasnije. Ujutro 60. dana ideš u grad na sajam bez obzira na napredak. Na staroj farmi imaš najmanje 20 dana za pripremu.",
-      `Za zadnji sprint ciljaj ukupnu zaradu od ${FAIR.income} zl. Kupnja opreme smanjuje saldo, ali sva dosadašnja zarada i dalje vrijedi za cilj.`,
-      "Na Roadmapu trajno izdvoji iz torbe po 1 kg triju različitih usjeva s pet zvjezdica te 3 kg meda ili 12 jaja. Izgled farme donosi do 3 boda od 100. Svaka razina obnove i svaki postavljeni ukras vrijede po bod. Od dodataka kući boduju se samo kućice za ljubimce. Na sajmu vidiš izloške i omjer zarade i potrošnje. Odaberi Nastavi igrati za povratak kući. Medalja ili vrpca ostaje na kući i u Roadmapu. U postavkama je Playtest log."
+    { id: 'decor', icon: '🌼', title: 'Uređenje farme', body: [
+      steps(
+        'Naruči ukras: Dostava → Uređenje farme.',
+        'Ujutro ga prebaci iz škrinje u torbu.',
+        'Klikni ga, odaberi „Postavi na travu“ pa klikni travu. Esc za kraj.',
+      ),
+      rows(...Object.values(DECOR).map((d) => [d.n > 1 ? `${d.name}, ${d.n} kom` : d.name, zl(d.price)])),
+      'Ograda, klupa i strašilo zaprečuju prolaz, ali igra ne da da zatvoriš put. Lampion noću svijetli.',
+      'Za micanje odaberi Dostava → „Ukloni košnicu ili ukras“ pa klikni ukras. Vraća se u torbu.',
     ] },
-    {
-      id: 'fertilizer', icon: '🧪', title: 'Gnojivo',
-      body: [
-        `Jedna vreća gnojiva ima ${FERT_DOSES} doza: dosta za ${FERT_DOSES} parcela. U torbi se gnojivo broji u dozama.`,
-        'Gnojivo ima kvalitetu (★ do ★★★). Dobiva se na dva načina:',
-        { list: [
-          `Kompost na radnom stolu: ${COMPOST_KG} kg jedne vrste ploda iz torbe daju 1 vreću (${FERT_DOSES} doza). Kompost je iste kvalitete kao plod: od škarta (★) je ★ gnojivo, od II. klase ★★, a od I. klase i boljeg ★★★.`,
-          `Mobitel → Dostava → Gnojivo: ${zl(FERTILIZER_PRICE)} za vreću (${FERT_DOSES} doza) gnojiva ${stars(BOUGHT_FERT_TIER)}. Stiže sutra ujutro u škrinju, a odande ga prebaci u torbu.`,
-        ] },
-        `Gnoji se biljka koja još raste (ne zrela). Uzmi gnojivo u ruku (tipka 4) i klikni biljku, ili ▾ uz gnojivo (tipka G) pognoji sve redom, koliko ima doza u torbi. Jedna doza = jedna biljka, ${energy(ENERGY_COST.fertilize)} ⚡. Prvo se troši najbolje gnojivo iz torbe, osim ako u izborniku sanduka (dok je gnojivo u ruci) odabereš jedno: tada se troši samo ono, a ostalo čuvaš, npr. ★★★ za skuplje usjeve.`,
-        `Gnojivo dodaje svoje zvjezdice plodu: ★ gnojivo +1★, ★★ +2★, ★★★ +3★. Zaliven plod (★★) s ★★★ gnojivom je ★★★★★ (${TIER_NAMES[5]}), a s ★★ gnojivom i pčelama također.`,
-      ],
-    },
-    {
-      id: 'seeds', icon: '🌱', title: 'Sjeme',
-      body: [
-        'Sjeme se broji i nije besplatno. Dobiva se ovako:',
-        { list: [
-          `U kući: pri prvom ulasku u ladici je ${HOUSE_SEEDS.n} sjemenki (rotkvica).`,
-          'Na imanju: ponegdje raste divlja ili samonikla biljka (žuti cvat). Klikni je i farmer uzme sjeme. Svako jutro može niknuti nova.',
-          `Iz plodova na radnom stolu: 1 plod iz torbe daje ${SEEDS_FROM_FRUIT[0]}–${SEEDS_FROM_FRUIT[1]} sjemenki, nasumično. Neprodani plod je najbolji izvor sjemena.`,
-          `Dostavom: mobitel → Dostava, paket od ${SEED_PACK} sjemenki stiže sutra ujutro ravno u vrećicu. Skuplji usjevi pojave se u katalogu kad ukupno dovoljno zaradiš.`,
-        ] },
-        `Sadnja: uzmi sjeme (tipka 2), u izborniku sanduka odaberi vrstu i klikni praznu parcelu (${energy(ENERGY_COST.plant)} ⚡). ▾ uz sjeme (tipka P) posadi sve slobodne parcele.`,
-      ],
-    },
-    {
-      id: 'crops', icon: '🥕', title: 'Usjevi: rast, urod i cijena',
-      body: [
-        'Pšenica i kukuruz daju mnogo kilograma. Prodaj ih izravno ili na radnom stolu izdvoji sjeme za iduću sjetvu.',
-        'Usjevi rastu svako jutro: cijeli dan ako su dan prije bili zaliveni, pola dana ako nisu. Što parcela više vrijedi, to dulje raste.',
-        { list: CROPS.map((c) => `${c.name}: ${days(c.days)} · ${c.yield} kg po parceli · ${sale(c.price)}/kg (★★) · sjeme ${zl(c.pack)}${c.unlock ? ` · u katalogu od ${zl(c.unlock)} ukupne zarade` : ''}`) },
-        `Zreo plod najbolji je isti dan. Svaki dan čekanja oduzima kvalitetu, a ${ROT_DAY}. jutro istrune (klik očisti parcelu).`,
-        `Staklenik (radni stol → Polje, ${cost(UPGRADES.greenhouse.steps[0].price)}, ${matsText(UPGRADES.greenhouse.steps[0])}) natkrije sva polja: sve dozrijeva dan brže, ali ništa brže od jednog dana (rotkvica i mrkva ostaju 1 dan).`,
-      ],
-    },
-    {
-      id: 'quality', icon: '⭐', title: 'Kvaliteta i cijena',
-      body: [
-        `Kvaliteta ploda ima pet klasa: ${tierList}. Zvjezdice se zbrajaju (najmanje ★, najviše ★★★★★):`,
-        { list: [
-          'zaliveno svaki dan rasta: ★★ (inače ★)',
-          'gnojivo: ★ +1★, ★★ +2★, ★★★ +3★',
-          'pčele (košnica s Rojem u blizini): +1★',
-          'zrelo čeka dan ili dva: −1★, tri dana: −2★; vrane: −1★',
-        ] },
-        'Kartica parcele pokazuje zbroj, npr. „voda 2★ + pčele 1★ = 3★”.',
-        `Cijena prema kvaliteti (u odnosu na tržišnu): ${[1, 2, 3, 4, 5].map((t) => `${stars(t)} ${Math.round(TIER_PRICE[t] * 100)} %`).join(', ')}. Kupci škart uzimaju samo kad nema boljeg.`,
-        `Dron bere samo plodove do razine svoje kamere (${stars(UPGRADES.droneTier.values[0])} na početku, nadogradnjama do ${stars(UPGRADES.droneTier.values.at(-1))}); bolje ostavlja tebi za ručnu berbu. Voda iz prskalice vrijedi ${Math.round(UPGRADES.nozzles.values[0] * 100)} % ručnog zalijevanja dok se mlaznice ne nadograde.`,
-        `Škart nije bačen: od njega je ★ gnojivo (${COMPOST_KG} kg = 1 vreća) ili hrana za kokoši.`,
-      ],
-    },
-    {
-      id: 'fieldwork', icon: '🧑‍🌾', title: 'Rad na polju: povlačenje i serija',
-      body: [
-        `Farmer hoda ${WALK_SPEED} polja u sekundi, kao i kupci, a svaki posao na parceli traje: sadnja ${secs(WORK_SECONDS.plant)}, berba ${secs(WORK_SECONDS.harvest)}, čišćenje trule parcele ${secs(WORK_SECONDS.clear)}, zalijevanje ${secs(WORK_SECONDS.water)}, gnojenje i malčiranje ${secs(WORK_SECONDS.fertilize)}, punjenje kante ${secs(WORK_SECONDS.refill)} (1 s je ${GAME_MIN_PER_SEC} minute u igri). Traka ispod farmera pokazuje koliko je ostalo; energija se troši kad je posao gotov, a klik negdje drugdje ga prekida bez troška.`,
-        'Povuci mišem preko polja (drži lijevu tipku): parcele na kojima alat ima posla dobiju žuti okvir, a kad pustiš tipku, farmer ih obiđe redom. Ruke beru, sjeme sadi vrstu iz vrećice, kanta zalijeva, gnojivo gnoji, malč malčira. Ako povučeš istim alatom dok farmer još radi, nove parcele dođu na kraj popisa.',
-        'Serija: ▾ uz ruke → „Serija: poberi, posadi, zalij“, ili povuci rukama uz pritisnut Shift. Na svakoj parceli farmer pobere plod, posadi istu vrstu (ako nje nema, onu iz vrećice; ako nema ni nje, parcela ostaje prazna) i zalije je. Kad se kanta isprazni, sam ode po vodu; na kišni dan ne zalijeva.',
-        `Trule parcele ne treba čistiti jednu po jednu: „Poberi sve“ (▾ uz ruke ili tipka B) i povlačenje rukama beru zrele i čiste trule parcele (${secs(WORK_SECONDS.clear)} i ${energy(ENERGY_COST.clear)} ⚡ po parceli), a serija trulu parcelu očisti, posadi istom vrstom i zalije.`,
-        'Ručni rad je spor, ali donosi najbolje plodove. Kad polje naraste, posao preuzimaju dron, replant.py i prskalice (vidi Nadogradnje izuma).',
-      ],
-    },
-    {
-      id: 'water', icon: '💧', title: 'Voda i zalijevanje',
-      body: [
-        `Kanta se puni na ribnjaku (ili na bunaru kad ga sazidaš) i drži ${CAN_SIZE} zalijevanja. Velika kanta s radnog stola drži ${UPGRADES.can.values.join(' → ')} (nadogradnje).`,
-        `Uzmi kantu (tipka 3) i klikni biljku (${energy(ENERGY_COST.water)} ⚡), ili ▾ uz kantu (tipka Z) zalije sve: farmer sam ode po vodu kad se kanta isprazni.`,
-        'Zemlja ostaje vlažna cijeli dan i presuši preko noći, pa je dovoljno zaliti jednom dnevno.',
-      ],
-    },
-    {
-      id: 'weather', icon: '🌧️', title: 'Vrijeme i kiša',
-      body: [
-        `Otprilike svaki ${Math.round(1 / RAIN_CHANCE)}. dan pada kiša. Kiša ujutro zalije sve posađeno, a i ono što se posadi tog dana: zalijevanje taj dan ne treba. Kiša vrijedi kao ručno zalijevanje.`,
-        `Po kiši na štand dolazi manje kupaca (oko ${Math.round(RAIN_CUSTOMERS * 100)} %).`,
-        'Prognoza za sutra stiže svako jutro na mobitel, a piše i kad mišem prijeđeš preko sata (☀️ ili 🌧️).',
-      ],
-    },
-    {
-      id: 'mulch', icon: '🪵', title: 'Malč',
-      body: [
-        `Malčirana zemlja ostaje vlažna ${MULCH_DAYS} dana umjesto jednog: dovoljno je zaliti svaki drugi dan, a biljka raste kao da je zalivena svaki dan.`,
-        { list: [
-          `Radni stol → „${recipe('mulch').name}“: ${recipe('mulch').mats.wood} drva → vreća malča (${up('mulchMaker')[0]} doza, s drobilicom ${up('mulchMaker').at(-1)}).`,
-          `Nadogradnja „Kora“: malč od kore drži zemlju vlažnom ${up('mulchDays').at(-1)} dana, pa je dovoljno zaliti svaki treći dan. Vrijedi za parcele malčirane nakon nadogradnje.`,
-          `Mobitel → Dostava → Malč: ${zl(shop('mulch').price)} za ${shop('mulch').n} doza.`,
-        ] },
-        'Malč je šesti alat (tipka 6), vidi se kad ga imaš u torbi. Klik na posađenu parcelu je malčira, a ▾ malčira sve. Jedna doza = jedna parcela; malč ostaje do berbe.',
-      ],
-    },
-    {
-      id: 'well', icon: '🪣', title: 'Bunar',
-      body: [
-        'Bunar se gradi u dva koraka:',
-        { list: [
-          'Radni stol → „Plan bunara“ (besplatno): skica.',
-          `Klikni gradilište kod kuće i farmer zida. Gradnja traži ${build(BUILDINGS.well)} (drva i kamen u torbi). Plaća se tek kad je gotovo, a ako farmer ode, zidanje stane.`,
-        ] },
-        'Nakon skice radni stol pokazuje popis s kvačicama: što imaš, a što još fali.',
-        'Bunar je izvor vode blizu polja i treba ga navodnjavanje (pumpa ide na bunar).',
-        `Nadogradnja „${UPGRADES.tap.name}“ (radni stol → Voda, ${cost(UPGRADES.tap.steps[0].price)}, ${matsText(UPGRADES.tap.steps[0])}): slavina na južnoj ogradi prvog polja. Kanta se puni ondje, s staze ili iz polja, pa farmer kod zalijevanja ne hoda do bunara.`,
-      ],
-    },
-    {
-      id: 'irrigation', icon: '🚿', title: 'Navodnjavanje (prskalice)',
-      body: [
-        'Prskalice same zalijevaju svako jutro u 6 h. Sustav se slaže od dijelova:',
-        { list: [
-          'sazidan bunar',
-          `vodena pumpa (Dostava, ${zl(shop('pump').price)}): klikni bunar s pumpom u torbi i farmer je montira; treba samo jedna`,
-          `crijevo: ${HOSE_PER_SPRINKLER} m po prskalici (Dostava, ${shop('hose').n} m za ${zl(shop('hose').price)})`,
-          `prskalice (Dostava, ${zl(shop('sprinkler').price)}); crijevo i prskalice ponekad se nađu u šumi`,
-        ] },
-        'Klikni prskalicu u torbi → „Postavi na križanje“ i odaberi mjesto gdje se dodiruju četiri parcele. Klik na postavljenu prskalicu vraća nju i crijevo u torbu.',
-        'Prskalica zalije četiri parcele oko križanja na kojem stoji, pa za cijelo polje od 48 parcela treba 12 prskalica.',
-        `Radni stol → Voda ima dvije nadogradnje. Pumpa: koliko prskalica radi (${UPGRADES.pump.values.join(' → ')}). Mlaznice: koliko njihova voda vrijedi za kvalitetu (${UPGRADES.nozzles.values.slice(0, 3).map((v) => `${Math.round(v * 100)} %`).join(' → ')} ručnog zalijevanja), a 4. razina je fertigacija: kraj pumpe stoji spremnik (${TANK_SIZE} doza). Klikni pumpu i farmer u njega ulije gnojivo iz torbe (ako je uz alat Gnojivo odabrana jedna kvaliteta, samo nju), a prskalice svako jutro pognoje ono što raste.`,
-      ],
-    },
-    {
-      id: 'woods', icon: '🌲', title: 'Šuma: drva, kamen, gljive',
-      body: [
-        'Uz rub šume svako jutro nikne nekoliko stvari. Klikni ih i farmer ubere (1 ⚡):',
-        { list: FORAGE.map((f) => `${f.name}${f.item === 'wood' ? ' → drva' : f.item === 'stone' ? ' → kamen' : f.loot ? ' → komad crijeva, prskalica, željezo ili plastika' : ' → za prodaju ili jelo'}`) },
-        'Drva i kamen su materijal za gradnju (bunar, kokošinjac, košnica) i moraju biti u torbi.',
-        `Za strojeve (dron, pumpa, mlaznice, kanta, hladnjača) trebaju željezo i plastika: naručuju se na mobitelu (Dostava → Materijal za strojeve, ${shop('iron').n} kom željeza ${zl(shop('iron').price)}, ${shop('plastic').n} kom plastike ${zl(shop('plastic').price)}) ili se nađu među odbačenim dijelovima u šumi.`,
-        `Za prodaju: ${GOODS.filter((g) => FORAGE.some((f) => f.id === g.id)).map((g) => `${g.name.toLowerCase()} ${sale(g.price)}/${g.unit}`).join(', ')}.`,
-      ],
-    },
-    {
-      id: 'fishing', icon: '🎣', title: 'Pecanje i pecaljka',
-      body: [
-        `Pecaljka se izrađuje na radnom stolu: ${recipe('rod').mats.wood} drva u torbi i ${cost(recipe('rod').price)} za najlon i udicu. Nakon toga je u alatima kao peti alat (tipka 5).`,
-        { list: [
-          'Uzmi pecaljku (5) i klikni ribnjak: farmer sjedne uz vodu i peca sam, bez tvoje pomoći.',
-          `Peca cijeli dan, sve dok ga ne pozoveš (klik bilo gdje na mapi ili Esc) ili dok ne padne mrak u ${hour(FISHING.until)}.`,
-          `Pecanje nije teško: troši samo ${energy(FISHING.energyPerHour)} ⚡ na sat.`,
-          'Ulov je u torbu. Kad se torba napuni, farmer prestane.',
-        ] },
-        `Ulov je nasumičan. Svako jutro ribnjak ima svoju sreću za taj dan, od 0 do ${FISHING.daily.length - 1} riba: neke dane farmer upeca nekoliko riba, a neke nijednu. Kad ima sreće, riba zagrize svakih ${FISHING.every[0] * GAME_MIN_PER_SEC} min do ${(FISHING.every[1] * GAME_MIN_PER_SEC) / 60} h (vrijeme u igri).`,
-        { list: FISH.map((f) => {
-          const g = GOODS.find((x) => x.id === f.id);
-          return `${g.name}: ${f.kg[0]}–${f.kg[1]} kg, ${sale(g.price)}/kg (★★)${f.weight <= 1 ? ', rijetka' : ''}`;
-        }) },
-        `Kvaliteta ribe je nasumična (★ do ★★★, s običnim štapom ${up('rodTier')[0]} % ★★★). Riba se prodaje na štandu i tržnici ili pojede.`,
-        { list: [
-          `Štap: ${upText('rodTier')}.`,
-          `Mamac: ${upText('rodBait')}.`,
-          `Mreža za ribu: ${upText('rodNet')} (dobri dani su bolji, a loš dan ostaje loš).`,
-        ] },
-      ],
-    },
-    {
-      id: 'coop', icon: '🐔', title: 'Kokošinjac i jaja',
-      body: [
-        { list: [
-          'Radni stol → „Plan popravka kokošinjca“.',
-          `Klikni stari kokošinjac kod kuće i farmer ga popravlja: ${build(BUILDINGS.coop)}.`,
-          `Kokoši se naručuju na mobitelu (Dostava → Kokoš nesilica, ${zl(shop('hen').price)}), jedna po jedna, najviše ${COOP.maxHens} (proširenjem ${up('coopHens').slice(1).join(' pa ')}). Stižu ujutro ravno u kokošinjac.`,
-        ] },
-        `Hranjenje: otvori kokošinjac i klikni plod u torbi, ide u hranilicu (${up('coopFeeder').join(' → ')} kg s nadogradnjama). Kokoš pojede oko ${COOP.feedPerHen * 1000} g na dan, pa 1 kg ploda nahrani ${Math.round(1 / COOP.feedPerHen)} kokoši. Najbolje za to je škart (★).`,
-        `Svako jutro svaka nahranjena kokoš snese jaje. Jaja se skupe klikom na kokošinjac i prodaju po ${sale(GOODS.find((g) => g.id === 'egg').price)} komad ili pojedu (+${EAT_ENERGY[2]} ⚡ po jajetu).`,
-        `Inkubator (radni stol → Kokošinjac): jedno jaje iz kokošinjca grije se ${up('incubator').at(-1)} jutra i izleže se nova kokoš, besplatno. Radi samo dok ima mjesta za još jednu kokoš.`,
-      ],
-    },
-    {
-      id: 'energy', icon: '⚡', title: 'Energija',
-      body: [
-        `Energije ima ${MAX_ENERGY}. Poslovi je troše (sadnja ${energy(ENERGY_COST.plant)}, zalijevanje, gnojenje i berba po ${energy(ENERGY_COST.harvest)}), a hodanje je besplatno.`,
-        { list: [
-          `kava u kući: ${zl(COFFEE.price)}, +${COFFEE.energy} ⚡ i još ${COFFEE_BONUS} ⚡ po razini obnove`,
-          `pojedi nešto iz torbe (plod, jaje, gljive, ribu): +${EAT_ENERGY[1]} do +${EAT_ENERGY[4]} ⚡ po kg ili komadu, ovisno o kvaliteti (jaje +${EAT_ENERGY[2]} ⚡)`,
-          `spavanje (od ${hour(SLEEP_FROM)}) vraća svu energiju`,
-        ] },
-        'Tko ostane budan do 02 h, zaspi na nogama i budi se s pola energije.',
-      ],
-    },
-    {
-      id: 'stand', icon: '🏪', title: 'Prodaja na štandu',
-      body: [
-        `Štand uz cestu ima ${STAND_SIZE} mjesta. Otvori ga i klikni plod u torbi (po 1, po 5 ili sve).`,
-        `Kupci dolaze cestom od ${hour(SHOP_OPEN)} do ${hour(SHOP_CLOSE)}, kupuju ${CUSTOMER_KG[0]}–${CUSTOMER_KG[1]} kg (jaja dvostruko više komada). Od usjeva uvijek uzmu najbolje što vide, a jednako rado kupuju ribu, med, jaja, gljive i kupine.`,
-        `Radni stol → „${recipe('ads').name}“ (${cost(recipe('ads').price)}): ${AD_NAMES.map((n, k) => `${n} +${Math.round((up('ads')[k] - 1) * 100)} %`).join(', ')} kupaca. Plakat otključava narudžbe unaprijed. Nadogradnje su na kartici reklama.`,
-        'Za veće količine postoji tržnica u gradu (vidi „Tržnica, kombi i zaposlenik“).',
-      ],
-    },
-    {
-      id: 'market', icon: '🧺', title: 'Tržnica, kombi i zaposlenik',
-      body: [
-        "Prijeđi mišem preko objekta za opis i radnju. Na parkingu su Tržnica, Paketi i Kombi. Klik na plod u torbi utovaruje ga u parkirani kombi, a klik na teret vraća ga u torbu. Za rok i zalihe zadrži miš nad narudžbom.",
-        "Na opisu gumba za kupnju kombija vidiš potreban dnevni promet do sajma i prosjek punih obračuna u zadnjih sedam dana. Promet je prije troškova. Ako sprint traži dron, vidiš koliko bi ti još nedostajalo nakon kupnje.",
-        `Privatni parking farme uz cestu (plavi znak P) je ujedno i put u grad. Ondje se jednom zakupi klupa na tržnici (${cost(MARKET.stall)}).`,
-        `Ugled na tržnici (0–${REPUTATION.max}) donosi više kupaca, do +${Math.round(REPUTATION.bonus * 100)} % kad je pun. Raste svaki put kad kupac dobije robu ★★ ili bolju (★★★★ i ★★★★★ najviše), pada od škarta (★), a svako jutro nakon dana bez prodaje na tržnici malo padne. Piše na parkingu, uz klupu.`,
-        `Tržnica radi ${hour(MARKET.open)}–${hour(MARKET.close)}, do grada je pješice ${MARKET.walk / 60} h, a kombijem ${MARKET.drive} min. Kupaca je puno više nego na štandu i uzimaju ${MARKET.kg[0]}–${MARKET.kg[1]} kg, a plaćaju ${Math.round(MARKET.markup * 100)} % više nego na štandu (klupa, put i dnevnica koštaju).`,
-        { list: [
-          'Sam: napuni torbu robom i na parkingu klikni „Idi na tržnicu s torbom“. Farmer se vraća kad sve proda ili kad se tržnica zatvori. Klik na 🧺 na papiriću sa satom vraća ga ranije.',
-          `Kombi (${cost(MARKET.van)}) i vozač ${MARKET.worker}: utovari robu u kombi (${MARKET.vanSize} mjesta). ${MARKET.worker} svako jutro u 6 h odveze sve na tržnicu i vrati se s novcem. Dnevnica je ${wage(MARKET.wage)}, samo na dane kad vozi.`,
-        ] },
-      ],
-    },
-    {
-      id: 'webshop', icon: '🌐', title: 'Web shop i online narudžbe',
-      body: [
-        "Narudžbe i kutija za pakete prikazuju rok, škrinju i očekivanu berbu do roka uz svakodnevno zalijevanje. Prednost ima bliži rok, zatim viša tražena klasa. Torba se računa zasebno pri pakiranju. 📦 označava traženo sjeme i zalihe u škrinji. Ručno premještanje ostaje dostupno.",
-        'Prodaja preko interneta radi se na laptopu u kući (klik na kuću). Farmer sve radi sam, kao honorarac bez plaće: troši vrijeme i energiju, a zauzvrat stižu online narudžbe.',
-        { list: ONLINE.channels.map((c, k) => `${c.name} (${c.hours} h, ${energy(c.hours * GIG_ENERGY_PER_HOUR)} ⚡): ${c.desc}${k ? '' : '. Prvi korak, ostalo traži web shop'}; donosi novu narudžbu otprilike ${Math.round(c.chance * 100)} % jutara.`) },
-        `Narudžbe stižu ujutro (najviše ${ONLINE.max} otvorenih) i plaćaju ono što je u paketu po cijeni na štandu, plus ${Math.round(ONLINE.markup * 100)} %. Bolja klasa od tražene plaća se po svojoj cijeni. Traže plodove iz kataloga, a kad imaš kokoši ili košnice, i jaja ili med.`,
-        `Pakiranje: na parkingu je kutija za pakete. Otvori je, i uz plodove u torbi klikni „Spakiraj“ (${energy(ONLINE.packEnergy)} ⚡). Uzima se najslabija dovoljno dobra klasa. Spakirani paketi stoje kraj parkinga.`,
-        `Slanje: „Odnesi pakete na poštu“ (pješice ${MARKET.walk / 60} h u jednom smjeru, pošta radi do ${hour(ONLINE.postClose)}). Pakete farmer odnese i kad ide na tržnicu s torbom. Plaća se kad su paketi predani na pošti.`,
-        `S kombijem i vozačem: ${MARKET.worker} u 6 h uzme sve spakirane pakete iz kutije i prvo ih preda na pošti, pa ide na tržnicu (ionako stigne prije otvaranja). To košta ${wage(MARKET.postWage)} povrh dnevnice. Ako u kombiju nema robe, vozi samo pakete na poštu, za ${wage(MARKET.postWage)}. Kupac plaća samo online cijenu.`,
-        'Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. Zaposlena Kata sama puni štand čim se oslobodi mjesto. Oboje dio mjesta čuvaju za ribu, med, jaja i šumske plodove. Kata ide do škrinje i nosi robu natrag do pulta. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.',
-        `Pakericu ${ONLINE.packer.name} zaposliš kod kutije za pakete: svako jutro u 6 h spakira nove narudžbe iz škrinje (najslabiju dovoljno dobru robu), pa ih ${MARKET.worker} odmah odveze. Dnevnica ${wage(ONLINE.packer.wage)}, samo na dane kad nešto spakira. Roba za nju mora biti u škrinji (hladnjača čuva klasu).`,
-        `Rok: narudžba se mora poslati do svog dana (${ONLINE.days[0]}–${ONLINE.days[1]} dana). Inače kupac odustane, a spakirani paket se vrati u škrinju.`,
-        'Popis online narudžbi je i na mobitelu (Narudžbe).',
-      ],
-    },
-    {
-      id: 'requests', icon: '📝', title: 'Narudžbe kupaca',
-      body: [
-        'Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.',
-        `Kad izradiš Reklame i plakate na radnom stolu, kupac te može ujutro nazvati s narudžbom, npr. „${REQUESTS.kg[1]} kg mrkve ★★★ ili bolje do petka“. Plakat omogućuje jednu otvorenu narudžbu, letci dvije, a novine, radio i jumbo plakat do ${REQUESTS.max}.`,
-        `Narudžba se predaje na štandu (gumb „Predaj iz torbe“), a kupac plaća predanu robu po cijeni na štandu, plus ${Math.round(REQUESTS.bonus * 100)} %. Bolja klasa od tražene također vrijedi i plaća se po svojoj cijeni; prvo se daje najslabija dovoljno dobra.`,
-        'Popis narudžbi je i na mobitelu (Narudžbe). Ako se ne preda do roka, kupac odustane.',
-      ],
-    },
-    {
-      id: 'gigs', icon: '💼', title: 'Honorarci',
-      body: [
-        `Mobitel → UpWerk: svako jutro stigne nekoliko ponuda. Prihvaćeni posao farmer radi kod kuće za laptopom (${Math.min(...GIGS.map((g) => g.hours))}–${Math.max(...GIGS.map((g) => g.hours))} h, ${energy(GIG_ENERGY_PER_HOUR)} ⚡ po satu) i odmah je plaćen (${zl(Math.min(...GIGS.map((g) => g.pay[0])))}–${zl(Math.max(...GIGS.map((g) => g.pay[1])))}).`,
-        'Kad se dosađuje, farmer skrola. Prvi oblačić stiže nakon 10 sekundi skrolanja, ostali svakih 25–40 sekundi. Na UpWerku može pronaći još jedan posao dnevno. Skrolanje možeš isključiti u postavkama.',
-        'Ako ga pozoveš van, napredak ostaje. Posao se nastavlja iz kuće ili s mobitela.',
-      ],
-    },
-    {
-      id: 'materials', icon: '🪓', title: 'Alati i građevinski materijal (drva, kamen, čavli, boja)',
-      body: [
-        `Alati se kupuju jednom, na mobitelu (Dostava → Alati), i stižu sutra ujutro: sjekira (${shopItemById.axe.price} zl), kramp (${shopItemById.pickaxe.price} zl) i čekić (${shopItemById.hammer.price} zl).`,
-        `Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva (+${CHOP.wood} drva, ${energy(CHOP.energy)} ⚡, ${secs(WORK_SECONDS.chop)}). Farmer zatim sam ide na sljedeće najbliže stablo dok ima snage i mjesta u torbi (Esc prekida). Jedno stablo daje drva jednom na dan, a stabala ima puno. Drva se mogu i naručiti (Dostava → Građevinski materijal, snop od ${shopItemById.wood.n} za ${shopItemById.wood.price} zl).`,
-        `Kamenolom je na jugu mape, uz šumu. S krampom klik na stijenu i farmer razbija kamen, ${QUARRY.stone} po udarcu (${energy(QUARRY.energy)} ⚡), dok ima snage ili do ${QUARRY.daily} na dan. Kamen se može i naručiti (vreća od ${shopItemById.stone.n} za ${shopItemById.stone.price} zl).`,
-        'Čavli i boja stižu samo Dostavom (Građevinski materijal). Grane i kamenje uz rub šume i dalje se skupljaju rukama.',
-        `Za svaku gradnju (bunar, kokošinjac, obnova kuće) treba čekić. Kokošinjac traži i ${BUILDINGS.coop.nails} čavala. Na radnom stolu se od drva i čavala rade ograda i klupa (klupa treba i boju).`,
-      ],
-    },
-    {
-      id: 'workbench', icon: '🔧', title: 'Radni stol: svi izumi',
-      body: [
-        'Klikni stol i odaberi ladicu ili upiši ime nacrta. Ladice idu po dijelovima farme, a svaka drži izum zajedno s njegovim nadogradnjama. Broj uz ladicu kaže koliko toga sada možeš napraviti. Žuta oznaka ROADMAP pokazuje što pomaže u ovom sprintu. „Samo dostupno“ prikazuje što sada možeš napraviti. Kod zgrada možeš besplatno skicirati plan prije nabave materijala.',
-        'Gumb Prati prikazuje jedan nacrt u torbi. Kad skupiš materijale, količine se osvježe. Odaberi Ukloni u torbi ili prati drugi nacrt. Praćenje zgrade završava nakon gradnje, a nadogradnje nakon jedne razine.',
-        'Odaberi pločicu za detalje i izradu. Usporedi količine u stupcu „Imaš / treba“ pa pod „Gdje naći“ provjeri što možeš skupiti ili naručiti. Na užem ekranu detalji su ispod mreže. Torba je na vrhu, a Esc zatvara stol. Ladica i sortiranje pamte se u pregledniku.',
-        `Na radnom stolu se izvadi sjeme iz plodova, od ${COMPOST_KG} kg ploda napravi vreća komposta (vidi „Gnojivo“) i izrađuje sve ovo:`,
-        { list: RECIPES.map((r) => {
-          const b = Object.values(BUILDINGS).find((x) => x.plan === r.id);
-          const materialCost = b ? `plan besplatno, gradnja ${build(b)}` : [r.price ? cost(r.price) : 'besplatno', matsText(r.mats)].filter(Boolean).join(' + ');
-          return `${r.name} (${materialCost}): ${r.desc}`;
-        }) },
-        'Nadogradnje su u istoj ladici kao i izum, s oznakom razine (npr. RAZ. 1/3).',
-        'Svaka kartica ima sličicu onoga što se radi i oznake za sve što treba: zeleno ✔ znači da to već imaš, crveno pokazuje koliko imaš od potrebnog (npr. 4/6 drva) i koliko novca fali. Ispod piše gdje se nabavlja ono što fali (drva i kamen uz rub šume ili u Dostavi, željezo i plastika u Dostavi ili među odbačenim dijelovima u šumi).',
-      ],
-    },
-    {
-      id: 'upgrades', icon: '⬆️', title: 'Nadogradnje izuma',
-      body: [
-        'Kad je izum napravljen, njegova kartica na radnom stolu pokazuje razinu i sljedeću nadogradnju. Plaća se novcem, a neke trebaju i materijal u torbi (drvo, kamen, željezo ili plastiku). Bunar, kokošinjac i polje imaju svoje kartice čim su sazidani ili popravljeni; malč i košnica se nadograđuju na svojoj kartici.',
-        { list: Object.keys(UPGRADES).map((k) => {
-          const u = UPGRADES[k];
-          return `${OWNER[u.of] ?? u.of} · ${u.name}: ${upText(k)} (${u.steps.map((st) => [cost(st.price), matsText(st)].filter(Boolean).join(' + ')).join('; ')})`;
-        }) },
-        'Dron nosi urod u košari i kad je puna leti do škrinje. Plodove bolje od svoje kamere ne dira; ako ih ne obereš na vrijeme, pa im kvaliteta padne, pobere ih ipak.',
-        'Ne želiš da replant.py ponovno posadi obrano? Klikni drona dok stoji na krovu kuće ili otvori replant.py na radnom stolu i isključi ponovnu sadnju. Dron i dalje bere, a parcela ostaje prazna.',
-        `Uz replant.py na radnom stolu možeš izraditi plan-sadnje.py (${cost(recipe('sowplan').price)}). Na laptopu u kući odaberi sjeme i povuci mišem preko parcela. Dron po planu sadi nakon berbe i na prazne parcele. Kad nema sjemena, parcela ostaje prazna, a dron ti javi što fali. Plan pališ i gasiš prekidačem; bez plana dron sadi isto što je pobrao.`,
-      ],
-    },
-    {
-      id: 'storage', icon: '🎒', title: 'Torba, škrinja i dostava',
-      body: [
-        `Ruksak na radnom stolu (Kuća i zalihe) daje ${up('backpack').join(' → ')} mjesta u torbi, škrinja kod kuće ${CHEST_SIZE}. Torba i mobitel su ikone desno na mapi (tipke T i M).`,
-        'Tipke u priručniku su zadane. Redoslijed alata na traci i sve tipke mijenjaju se u postavkama (⚙ → Alatna traka i tipke): ◀ ▶ pomiču alat, klik na tipku pa nova tipka je promijeni (ako je ta tipka već zauzeta, dvije se zamijene), „Vrati zadano“ vraća sve.',
-        'Gumb „Sortiraj“ iznad torbe, škrinje, štanda i kombija spoji hrpe iste stvari i složi sve po količini (najviše prvo), bez praznih mjesta između. Predmet povuci mišem kamo hoćeš: na prazno mjesto, na isti predmet (spoje se) ili na drugi (zamijene mjesta); povučen iz torbe u škrinju (ili obrnuto) ide točno na mjesto gdje ga pustiš. Klik i „po 1 / po 5 / sve“ i dalje rade.',
-        'Sve naručeno stiže sutra ujutro: sjeme u vrećicu, kokoši u kokošinjac, ostalo u škrinju. Svaki artikl ima cijenu i brojač − broj +: + naruči još jedan paket, − ga otkaže uz povrat novca (do jutra). Traka na vrhu Dostave pokazuje koliko stiže i koliko je plaćeno.',
-      ],
-    },
-    {
-      id: 'coldroom', icon: '❄️', title: 'Škrinja i hladnjača',
-      body: [
-        `Plodovi u škrinji polako gube kvalitetu: svako jutro svaka hrpa ploda ima ${Math.round(adjusted(s, 'risk', CHEST_DECAY) * 100)} % šanse pasti za jednu klasu (do škarta).`,
-        `Radni stol → „${recipe('coldroom').name}“ (${cost(recipe('coldroom').price)}, ${matsText(recipe('coldroom').mats)}): škrinja postaje hladnjača i plodovi u njoj više ne gube kvalitetu. Škrinja tada postane plava.`,
-        `Police u hladnjači (nadogradnja): ${up('coldSize').join(' → ')} mjesta.`,
-      ],
-    },
-    {
-      id: 'buyback', icon: '♻️', title: 'Otkup: prodaja viška',
-      body: [
-        `Mobitel → Dostava → Otkup: dijelovi (pumpa, crijevo, prskalice), gnojivo, malč i ukrasi koji ti ne trebaju prodaju se za ${Math.round(BUYBACK * 100)} % nove cijene, novac odmah.`,
-        'Prodaje se paket po paket (npr. 10 m crijeva ili vreća gnojiva), prvo iz škrinje pa iz torbe.',
-      ],
-    },
-    {
-      id: 'bees', icon: '🐝', title: 'Pčele i med',
-      body: [
-        `Radni stol → „Košnica“ (${cost(recipe('hive').price)}, ${recipe('hive').mats.wood} drva). Iz torbe: „Postavi na travu“, pa klik na travu. Najviše ${HIVES.max} košnica (zajedno s onima u torbi i škrinji). „Poberi sve” skupi i med i jaja.`,
-        `Svaki ${HIVES.every}. dan košnica napuni 1 kg meda (najviše ${HIVES.cap} kg). Klik na košnicu: farmer skupi med u tegle.`,
-        `Tegle: mobitel → Dostava → Tegle za med (${shop('jar').n} kom za ${zl(shop('jar').price)}). Za svaki kilogram treba jedna tegla u torbi; bez tegli med ostaje u košnici.`,
-        `Med se prodaje (${sale(GOODS.find((g) => g.id === 'honey').price)}/kg) ili pojede.`,
-        { list: [
-          `Nastavak: ${upText('hiveCap')}.`,
-          `Matica: ${upText('hiveRate')}.`,
-          `Roj: ${upText('hivePollen')}. Uz ★★ gnojivo, zalijevanje svaki dan i berbu na vrijeme to je ★★★★★.`,
-        ] },
-        'Nadogradnje košnice vrijede za sve košnice, i one već postavljene.',
-      ],
-    },
-    {
-      id: 'decor', icon: '🏡', title: 'Uređenje farme',
-      body: [
-        'Mobitel → Dostava → Uređenje farme. Ukrasi stižu u škrinju, a iz torbe se postave na travu („Postavi na travu“, pa klik, može više komada zaredom; Esc za kraj).',
-        { list: Object.values(DECOR).map((d) => `${d.name}: ${d.n} kom za ${zl(d.price)}${d.block ? ', zaprečuje prolaz' : ''}`) },
-        'Ograda i klupa zaprečuju prolaz, ali igra ne dopušta da zatvore put do kuće, polja, zgrada ili ceste. Lampion noću svijetli.',
-        'Za uklanjanje: Dostava → „Ukloni košnicu ili ukras“, pa klik na njega; vraća se u torbu. Višak se može prodati na otkupu.',
-      ],
-    },
-    {
-      id: 'pet', icon: '🐕', title: 'Ljubimac',
-      body: [
-        `Mobitel → Dostava → Ljubimac: udomi psa (${PETS.dog.name}) ili mačku (${PETS.cat.name}) iz skloništa za ${zl(PETS.adopt)}.`,
-        `Ljubimac prati farmera po farmi i sjedne kad farmer stane. Klik na njega: maženje, a jednom na dan i +${PETS.pat} ⚡.`,
-        `Dresura: klikni psa na farmi i pas uz maženje dobije poslasticu iz torbe, jaje ili 1 kg bilo kojeg usjeva bilo koje kvalitete (prvo ide najslabiji, pa ★★★ za sajam ostaje). Vježbajte jednom dnevno. Nakon ${DOG.days} dana pas ujutro donosi do ${DOG.limits[0]} komada drva ili kamena. Nakon još ${DOG.days} dana donosi do ${DOG.limits[1]} komada i ponekad gljivu.`,
-        'Ako na rubu šume nema prikladnog nalaza ili u škrinji nema mjesta, pas se vraća praznih šapa. Radi i dok je farmer na tržnici.',
-        'Ime ljubimca biraš: Dostava → Ljubimac → „Promijeni ime“.',
-        `Od ${PESTS.from}. dana neka jutra u 6 h slete vrane na ${PESTS.crows.plots[0]}–${PESTS.crows.plots[1]} biljke koje rastu i kljucaju do 9 h: svaka izgubi do ${PESTS.crows.points} bodova kvalitete. Priđi im i odletjet će, pa šteta stane. Strašilo (Dostava → Uređenje ili radni stol) ih drži dalje od parcela do ${SCARECROW.reach} polja oko sebe; dva, po jedno sa svake strane polja, čuvaju cijelo polje. Neke noći miševi u škrinji pojedu ${PESTS.mice.kg[0]}–${PESTS.mice.kg[1]} kg ploda. **Pas tjera vrane, mačka lovi miševe**, pa izbor ljubimca nešto znači.`.replace(/\*\*/g, ''),
-      ],
-    },
-    {
-      id: 'day', icon: '🌙', title: 'Dan, noć i spremanje',
-      body: [
-        'Dan traje 10 minuta (06 h do 02 h). Usjevi rastu ujutro, dok farmer spava.',
-        'Postavke → Preuzmi JSON sprema farmu u datoteku. Uvezi JSON prikazuje ime, dan i težinu prije potvrde. Vrati farmu prije uvoza vraća posljednju zamijenjenu farmu u istom pregledniku.',
-        'Na mobitelu otvori 📊 Obračuni. Uz svaki od posljednjih sedam zaključenih dana vidiš promjenu salda. Klikni dan za prihode po izvorima, nagrade, povrate i potrošnju, jedno ispod drugog, s ukupnim iznosom ispod crte. Starije farme počinju bez povijesti.',
-        'Jutarnja obavijest zbraja prodaju na štandu i tržnici, poslove, web shop i narudžbe kupaca. Ukupno ispod crte je zarada uvećana za nagrade i povrate, umanjena za potrošnju. Jutrošnje dnevnice i nagrade pripadaju novom danu.',
-        `Spava se u kući od ${hour(SLEEP_FROM)}: završava dan, vraća energiju i sprema igru. Igra se tiho sprema i svakih 30 s i kad zatvoriš tab.`,
-        'Dok je tab skriven, vrijeme stoji (osim ako u ⚙ postavkama uključiš da teče).',
-        '⚙ Postavke → „Obavijesti u browseru“: kad igra nije u fokusu, browser javi da je nešto sazrelo, da je štand prazan, da se kombi vratio ili da je stigla narudžba kupca.',
-      ],
-    },
-    {
-      id: 'notify', icon: '🔔', title: 'Obavijesti: mobitel i mapa',
-      body: [
-        'Na mobitel stiže samo ono što traži tebe: dronu fali sjeme ili gnojivo, škrinja je puna, štand je prazan, kokoši su gladne, nešto je istrunulo, spremnik gnojiva je prazan, plodovi u škrinji gube kvalitetu, nova ili propala narudžba kupca i jutarnji izvještaj. Takve poruke iskaču i u kutu mape.',
-        'Sitnice se pišu na mapi, iznad mjesta na koje se odnose, i nestanu za nekoliko sekundi:',
-        { list: [
-          'iznad štanda: tko je što kupio i za koliko, otvaranje i zatvaranje',
-          'iznad drona: koliko je ubrao i odnio u škrinju, koliko je ostavio tebi',
-          'iznad kokošinjca: jaja, nove kokoši, izlegla kokoš',
-          'iznad škrinje: što je stiglo dostavom',
-          'iznad parkinga: kombi, Joža i koliko je prodano na tržnici',
-          'iznad bunara: fertigacija; iznad kuće: kiša i plaćen honorarac',
-        ] },
-        'Upozorenje koje bi se moglo ponavljati (npr. dron bez sjemena) stiže na mobitel jednom na dan.',
-      ],
-    },
-    {
-      id: 'keys', icon: '⌨️', title: 'Tipke',
-      body: [
-        { list: [
-          '1–6: ruke, sjeme, kanta, gnojivo, pecaljka, malč',
-          'B, P, Z, G: poberi, posadi, zalij, pognoji sve',
-          'povlačenje mišem preko polja: posao alata na tim parcelama · Shift + povlačenje rukama: serija',
-          'T: torba · M: mobitel',
-          '+ / − ili kotačić: zoom',
-          'Esc: prekini posao i zatvori sve',
-        ] },
-      ],
-    },
+
+    { id: 'storage', icon: '🎒', title: 'Torba i škrinja', body: [
+      rows(...up('backpack').map((n, k) => [k ? `Ruksak, razina ${k + 1}` : 'Torba', `${n} mjesta`]), ['Škrinja', `${CHEST_SIZE} mjesta`]),
+      'Ruksak se nadograđuje na radnom stolu (Kuća i zalihe).',
+      h('Premještanje'),
+      list(
+        'Klikni predmet i biraj po 1, po 5 ili sve.',
+        'Ili ga povuci mišem na točno mjesto. Isti se predmeti spoje, a različiti zamijene mjesta.',
+      ),
+      h('Sortiraj'),
+      'Gumb Sortiraj spoji iste predmete i složi ih po količini. Imaju ga torba, škrinja, štand i kombi.',
+      see('coldroom', 'delivery'),
+    ] },
+    { id: 'delivery', icon: '📦', title: 'Dostava', body: [
+      'Mobitel → Dostava. Sve naručeno stiže sutra ujutro.',
+      rows(['Sjeme', 'u vrećicu'], ['Kokoši', 'u kokošinjac'], ['Ostalo', 'u škrinju']),
+      'Gumb + naruči još jedan paket. Gumb − ga otkaže i vrati novac, sve do jutra.',
+      'Traka na vrhu pokazuje koliko stiže i koliko je plaćeno.',
+      see('buyback'),
+    ] },
+    { id: 'coldroom', icon: '❄️', title: 'Hladnjača', body: [
+      `Plodovi u običnoj škrinji polako gube kvalitetu. Svako jutro svaka hrpa ima ${Math.round(adjusted(s, 'risk', CHEST_DECAY) * 100)} % šanse da padne za jednu klasu.`,
+      `Hladnjača to zaustavlja. Radni stol: ${plus(cost(recipe('coldroom').price), matsText(recipe('coldroom').mats))}. Škrinja tada postane plava.`,
+      ...upgrade('coldSize'),
+    ] },
+
+    { id: 'pause', icon: '⏸', title: 'Pauza', body: [
+      'Klikni ⏸ uz sat ili pritisni razmaknicu. Isto nastavlja igru.',
+      'Dok sat stoji, možeš pregledavati torbu, mobitel i nacrte.',
+      'Glavni izbornik sprema farmu. Odaberi Nastavi za povratak. Nova igra zamjenjuje staru farmu, ali tek nakon potvrde.',
+      see('keys'),
+    ] },
+    { id: 'notify', icon: '🔔', title: 'Obavijesti', body: [
+      h('Na mobitelu'),
+      'Stiže ono što traži tebe: prazan štand, puna škrinja, gladne kokoši, trule biljke, dron bez sjemena, prazan spremnik gnojiva, narudžbe i jutarnji izvještaj. Isto iskoči i u kutu mape.',
+      'Upozorenje koje se ponavlja stiže jednom na dan.',
+      h('Na mapi'),
+      'Sitnice pišu iznad mjesta na koje se odnose i nestanu za nekoliko sekundi, npr. iznad štanda tko je što kupio.',
+      h('U pregledniku'),
+      'U postavkama uključi „Obavijesti u browseru“. Javit će se kad igra nije u fokusu.',
+    ] },
+    { id: 'story', icon: '💬', title: 'Poruke i Marko', body: [
+      'Na mobitel (Poruke) stižu do dvije poruke dnevno, u 8 i 16 h. Stare možeš ponovno pročitati.',
+      h('Markova ponuda'),
+      'Nakon trećeg sprinta Marko nudi dvije smjene za laptopom. Drugu pokreni u Porukama od sljedećeg dana.',
+      rows(
+        ['Jedna smjena', `${STORY_JOB.hours} h`],
+        ['Energija po smjeni', `${energy(STORY_JOB.energy)} ⚡`],
+        ['Isplata nakon druge', zl(STORY_JOB.pay / 100)],
+        ['Ako odbiješ', `+${STORY_JOB.rest} ⚡`],
+      ),
+      'Prekinutu smjenu nastavi u UpWerku.',
+      'Nakon sajma ostani još nekoliko dana za epilog.',
+    ] },
+    { id: 'saving', icon: '💾', title: 'Spremanje i obračuni', body: [
+      h('Spremanje'),
+      'Igra se sprema sama: kad farmer ode spavati, svakih 30 sekundi i kad zatvoriš karticu.',
+      h('Kopija farme'),
+      rows(
+        ['Preuzmi JSON', 'spremi u datoteku'],
+        ['Uvezi JSON', 'učitaj iz datoteke'],
+        ['Vrati farmu', 'poništi zadnji uvoz'],
+      ),
+      'Sve troje je u postavkama. Prije uvoza vidiš ime, dan i težinu.',
+      h('Obračuni'),
+      'Mobitel → Obračuni čuva zadnjih sedam dana. Klikni dan za prihode i potrošnju. Jutrošnje dnevnice i nagrade pripadaju novom danu.',
+    ] },
+    { id: 'audio', icon: '🎵', title: 'Zvuk i glazba', body: [
+      'Zvuk počinje nakon prvog klika. Tipka N ga uključuje i isključuje.',
+      'U postavkama odvojeno namjesti glazbu, efekte i ambijent. Za igru bez šuma vjetra isključi Animacije okoliša.',
+      'Kad je kartica preglednika skrivena, igra utihne.',
+    ] },
+    { id: 'difficulty', icon: '🎚️', title: 'Težina', body: [
+      `Sada igraš: ${level.label}. ${level.description}`,
+      h('Što težina mijenja'),
+      list('početni novac i prodajne cijene', 'cijene izuma i dnevnice', 'potrošnju energije', 'štetnike i kvarenje', 'bodove za medalju'),
+      'Rast usjeva i dan sajma ostaju isti.',
+      'U postavkama možeš prijeći samo na lakše. Novac i osvojena medalja ostaju.',
+    ] },
+    { id: 'farmer', icon: '👒', title: 'Izgled farmera', body: [
+      'Prije prvog dana biraš ime (do 16 znakova), lik, frizuru, boju kose, odjeću i šešir. Nasumično predlaže izgled, a dok ne upišeš svoje i ime.',
+      'Kasnije otvori Postavke → Izgled farmera. Dok biraš, vrijeme na farmi stoji. Odustani ili Esc vraća prethodni izgled.',
+    ] },
   ];
+  const byId = new Map(topics.map((t) => [t.id, t]));
+  return GUIDE_GROUPS.flatMap((g) => g.ids.map((id) => byId.get(id)));
 }
 
+// The text of one body block, line by line.
+const blockLines = (b) => {
+  if (typeof b === 'string') return [b];
+  if (b.h) return [b.h];
+  if (b.list || b.steps) return b.list ?? b.steps;
+  if (b.rows) return b.rows.map((r) => r.join(': '));
+  if (b.table) return [b.table.head.join(' '), ...b.table.rows.map((r) => r.join(' · '))];
+  return []; // links to other topics
+};
+
 // Plain text of a topic, for searching.
-export const topicText = (t) => [t.title, ...t.body.map((b) => (typeof b === 'string' ? b : b.list.join(' ')))].join(' ');
+export const topicText = (t) => [t.title, ...t.body.flatMap(blockLines)].join(' ');
+
+const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+const wordsOf = (query) => fold(query).split(/\s+/).filter(Boolean);
 
 // Topics that match the search words (all words, any order, ignoring case and č/ć/š/ž/đ).
 export function searchGuide(query, topics = guideTopics()) {
-  const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const words = wordsOf(query);
   if (!words.length) return topics;
-  const hits = topics.filter((t) => {
-    const text = fold(topicText(t));
-    return words.every((w) => text.includes(w));
-  });
-  // topics with the words in the title come first ("gnojivo" → the Gnojivo topic)
-  const inTitle = (t) => words.some((w) => fold(t.title).includes(w));
-  return [...hits.filter(inTitle), ...hits.filter((t) => !inTitle(t))];
+  const has = (text) => words.some((w) => fold(text).includes(w));
+  // the title counts most ("gnojivo" → the Gnojivo topic), then a heading inside the topic
+  const rank = (t) => (has(t.title) ? 0 : t.body.some((b) => b.h && has(b.h)) ? 1 : 2);
+  return topics
+    .filter((t) => { const text = fold(topicText(t)); return words.every((w) => text.includes(w)); })
+    .sort((a, b) => rank(a) - rank(b));
+}
+
+// The line of a topic that a search found, shown under its title in the results.
+export function foundLine(t, query) {
+  const words = wordsOf(query);
+  const lines = t.body.filter((b) => !b.h).flatMap(blockLines);
+  const hits = (line) => words.filter((w) => fold(line).includes(w)).length;
+  return lines.reduce((best, line) => (hits(line) > hits(best) ? line : best), lines[0]);
 }

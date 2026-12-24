@@ -1231,8 +1231,7 @@ window.addEventListener('keydown', (e) => {
   if (ui.state.phoneOpen && ui.state.phoneTab !== 'home' && !document.querySelector('dialog[open]') &&
       (e.key === 'Escape' || (e.key === 'Backspace' && !e.target.matches?.('input,textarea')))) {
     e.preventDefault();
-    ui.state.phoneTab = 'home';
-    refresh();
+    ui.phoneBack();
     return;
   }
   if (isPaused(state) && e.key === 'Escape' && !document.querySelector('dialog[open]')) {

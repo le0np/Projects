@@ -401,7 +401,7 @@ export const RECIPES = [
   },
   {
     id: 'rod', name: 'Pecaljka', once: 'rod', price: 4, mats: { wood: 2 },
-    desc: 'Štap od drva, najlon i udica (4 zl). Peca se na ribnjaku: alat 5, klik na ribnjak, pa klik kad riba zagrize.',
+    desc: 'Štap od drva, najlon i udica (4 zl). Peca se na ribnjaku: alat 5 i klik na ribnjak, dalje farmer peca sam.',
   },
   {
     // how many doses one bag holds is the shredder's upgrade (UPGRADES.mulchMaker)
@@ -530,7 +530,7 @@ export const UPGRADES = {
   },
   hivePollen: {
     of: 'hive', name: 'Roj', values: [0, 5],
-    text: (v) => (v ? `pčele oprašuju parcele do ${v} polja od košnice (+${POLLEN_BONUS} boda kvalitete)` : 'mali roj: pčele ne stižu do polja'),
+    text: (v) => (v ? `pčele oprašuju parcele do ${v} polja od košnice (+1★)` : 'mali roj: pčele ne stižu do polja'),
     steps: [{ price: 80 }],
   },
   backpack: {

@@ -24,7 +24,7 @@ import {
 } from './sim.js';
 import { HOUSE, STAND, LOT, COOP_AREA, DRONE_HOME, QUARRY_AREA, idx, isPlotTile, OBJECTS, PLOT_ORDER, inFieldA, charAt } from './world.js';
 import { iconUrl } from './render.js';
-import { guideTopics, searchGuide } from './guide.js';
+import { GUIDE_GROUPS, foundLine, guideTopics, searchGuide } from './guide.js';
 import { ACTIONS, TOOL_ORDER, DEFAULT_KEYS, bindKey, canBind, keyLabel, moveTool } from './keys.js';
 
 const numberFormat = new Intl.NumberFormat('hr-HR');
@@ -496,7 +496,6 @@ export function createUI(cb) {
     app.append(badge);
     document.querySelector('.phone-tabs').append(app);
   }
-  $('phone-back').onclick = () => { ui.phoneTab = 'home'; cb.onChange(); };
   const els = {
     day: $('hud-day'), clock: $('hud-clock'), shop: $('hud-shop'), money: $('hud-money'), gold: $('hud-gold'), silver: $('hud-silver'),
     energyBar: $('hud-energy-bar'), energy: $('hud-energy'), hotbar: $('hotbar'), seeds: $('seeds'),
@@ -509,7 +508,7 @@ export function createUI(cb) {
   };
   els.trip.addEventListener('click', () => cb.onComeBack());
   const ui = {
-    panel: null, selected: -1, placing: false, phoneTab: 'home', orderFilter:'all', unread: 0, clock: 360, moveN: 1,
+    panel: null, selected: -1, placing: false, phoneTab: 'home', guideTopic: null, orderFilter:'all', unread: 0, clock: 360, moveN: 1,
     bagOpen: false, phoneOpen: false, // the bag and the phone float over the map when open
   };
   // buildings where the bag is needed next to the panel (moving things, seeds from fruit)
@@ -534,43 +533,91 @@ export function createUI(cb) {
   $('bag-close').addEventListener('click', () => { ui.bagOpen = false; if (BAG_PANELS.has(ui.panel)) ui.panel = null; cb.onChange(); });
   $('phone-close').addEventListener('click', () => toggle('phone', false));
 
-  // ---- the handbook (phone → Priručnik)
+  // ---- the handbook (phone → Priručnik): a list of topics in groups, each topic on its own page
   let topics = guideTopics();
   let guideLevel;
-  const openTopics = new Set();
-  function guideList(query) {
-    const found = searchGuide(query, topics);
-    renderIfChanged(els.guideList, JSON.stringify([query, [...openTopics]]), () => {
-      if (!found.length) return [el('p', 'guide-empty', `Ništa za „${query}“. Probaj drugu riječ.`)];
-      return found.map((t, k) => {
-        const d = el('details', 'guide-topic');
-        // a search opens the best match; otherwise topics stay as the player left them
-        d.open = openTopics.has(t.id) || (query.trim() !== '' && k === 0);
-        d.append(el('summary', '', `${t.icon} ${t.title}`));
-        for (const b of t.body) {
-          if (typeof b === 'string') d.append(el('p', '', b));
-          else {
-            const ul = el('ul');
-            for (const line of b.list) ul.append(el('li', '', line));
-            d.append(ul);
-          }
-        }
-        d.addEventListener('toggle', () => { if (d.open) openTopics.add(t.id); else openTopics.delete(t.id); });
-        return d;
-      });
+  let guideListTop = 0; // where the list was scrolled to when a topic was opened
+  const topicButton = (t, sub) => {
+    const b = el('button', 'guide-topic');
+    b.type = 'button';
+    b.onclick = () => showTopic(t.id);
+    b.append(el('span', 'guide-icon', t.icon), el('span', '', t.title));
+    if (sub) b.append(el('small', '', sub));
+    return b;
+  };
+  const whole = (text) => text.replace(/ ⚡/g, '\u00a0⚡'); // "4 ⚡" never breaks over two lines
+  function guideBlock(b) {
+    if (typeof b === 'string') return el('p', '', whole(b));
+    if (b.h) return el('h4', '', b.h);
+    if (b.list || b.steps) {
+      const node = el(b.steps ? 'ol' : 'ul');
+      for (const line of b.list ?? b.steps) node.append(el('li', '', whole(line)));
+      return node;
+    }
+    if (b.see) {
+      const node = el('div', 'guide-see');
+      node.append(el('span', '', 'Vidi i:'), ...b.see.map((id) => {
+        const b = el('button', '', topics.find((t) => t.id === id).title);
+        b.type = 'button';
+        b.onclick = () => showTopic(id);
+        return b;
+      }));
+      return node;
+    }
+    const table = el('table', b.rows ? 'guide-rows' : 'guide-table');
+    const tr = (cells, tag) => {
+      const row = el('tr');
+      row.append(...cells.map((c) => el(tag, '', whole(c))));
+      return row;
+    };
+    if (b.table) table.append(tr(b.table.head, 'th'));
+    table.append(...(b.rows ?? b.table.rows).map((r) => tr(r, 'td')));
+    return table;
+  }
+  function guideList() {
+    const query = els.guideSearch.value;
+    const topic = topics.find((t) => t.id === ui.guideTopic);
+    els.guideSearch.hidden = Boolean(topic);
+    renderIfChanged(els.guideList, JSON.stringify([query, topic?.id]), () => {
+      if (topic) return [el('h3', '', `${topic.icon} ${topic.title}`), ...topic.body.map(guideBlock)];
+      if (query.trim()) {
+        const found = searchGuide(query, topics);
+        if (!found.length) return [el('p', 'guide-empty', `Ništa za „${query}“. Probaj drugu riječ.`)];
+        return found.map((t) => topicButton(t, foundLine(t, query)));
+      }
+      return GUIDE_GROUPS.flatMap((g) => [el('h4', '', g.title), ...g.ids.map((id) => topicButton(topics.find((t) => t.id === id)))]);
     });
   }
-  els.guideSearch.addEventListener('input', () => guideList(els.guideSearch.value));
+  function showTopic(id) {
+    if (!ui.guideTopic) guideListTop = els.guideTab.scrollTop;
+    ui.guideTopic = id;
+    cb.onChange();
+    guideList();
+    els.guideTab.scrollTop = 0;
+  }
+  // one step back on the phone: from a topic to the list, from an app to the home screen
+  function phoneBack() {
+    const inTopic = ui.phoneTab === 'guide' && ui.guideTopic;
+    if (inTopic) ui.guideTopic = null;
+    else ui.phoneTab = 'home';
+    cb.onChange();
+    if (inTopic) {
+      guideList();
+      els.guideTab.scrollTop = guideListTop;
+    }
+  }
+  $('phone-back').onclick = phoneBack;
+  els.guideSearch.addEventListener('input', guideList);
+  els.guideSearch.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') els.guideList.querySelector('.guide-topic')?.click();
+  });
   // open the handbook at a topic, e.g. from what the farmer says
   function openGuide(id) {
     ui.phoneOpen = true;
     ui.phoneTab = 'guide';
     els.guideSearch.value = '';
-    openTopics.clear();
-    openTopics.add(id);
-    cb.onChange();
-    guideList('');
-    els.guideList.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
+    guideListTop = 0;
+    showTopic(id);
   }
 
   // ---- hotbar
@@ -761,6 +808,8 @@ export function createUI(cb) {
     tab.addEventListener('click', () => {
       ui.phoneTab = tab.dataset.tab;
       ui.orderFilter = 'all';
+      ui.guideTopic = null;
+      els.guideSearch.value = '';
       cb.onChange();
     });
   }
@@ -1617,7 +1666,7 @@ export function createUI(cb) {
     if (ui.phoneTab === "road") renderRoad(s);
     els.guideTab.hidden = ui.phoneTab !== 'guide';
     if (ui.phoneTab === 'gigs') gigsTab(s);
-    if (ui.phoneTab === 'guide') guideList(els.guideSearch.value);
+    if (ui.phoneTab === 'guide') guideList();
     setText(els.badge, badgeText(ui.unread));
     const offers = s.gigs.offers.length;
     setText(els.gigBadge, offers && ui.phoneTab !== 'gigs' ? String(offers) : '');
@@ -1997,6 +2046,7 @@ export function createUI(cb) {
     placeBubble,
     toggle,
     openGuide,
+    phoneBack,
     selectPlan(id) {
       group = 'all';
       available.checked = false;
