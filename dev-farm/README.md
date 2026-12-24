@@ -69,7 +69,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 - **Alati (tipke 1–6): ✋ ruke, 🌱 sjeme, 🪣 kanta, 🧪 gnojivo, 🎣 pecaljka, 🪵 malč.** Svaki alat ima dva dijela. Klik na sam alat radi jednu po jednu biljku: ruke beru, sjeme sadi (vrsta se bira u vrećici uz alate), kanta zalijeva (piše koliko je vode u njoj), gnojivo gnoji. ▾ uz alat radi isto na svim parcelama ili samo za jednu vrstu, a dok posao traje ▾ postaje ■ za prekid. Zrelu biljku ruke beru, a i bilo koji alat je bere klikom. Pecaljka (tipka 5) se pojavi kad je izradiš, a malč (tipka 6) kad ga imaš u torbi.
 - **Polje raste parcelu po parcelu (vlasnik, 19. 11.):** nova farma ima 8 otvorenih parcela uz ulaz u prvo polje, ostale su zarasle. Kupuju se na radnom stolu (kartica Polje → „Kupi parcelu“), redom od ulaza prema van: prva 10 zl, svaka sljedeća 10 % skuplja (zadnja oko 410 zl). Drugo polje se raščisti s „git clone polje“ (800 zl) i otvori isto 8 parcela, a ostale se kupuju po istoj krivulji. Farme iz ranijih verzija zadrže sve parcele.
 - **Alati i materijali:** sjekira (12 zl) i čekić (8 zl) kupuju se jednom (Dostava → Alati). Sjekira je alat 7: klik na stablo u šumi daje 2 drva (jednom na dan po stablu). Kamenolom na jugu mape s čekićem daje 2 kamena po kliku, najviše 12 na dan; kamen se može i naručiti. Čavli i boja stižu samo Dostavom. Svaka gradnja treba čekić, kokošinjac i 10 čavala, a na radnom stolu se od drva, čavala i boje rade ograda i klupa.
-- **Vrane i miševi:** od 4. dana neka jutra vrane kljucaju 1–3 biljke koje rastu (−1★), a neke noći miševi u škrinji pojedu 1–2 kg ploda. Pas tjera vrane, mačka lovi miševe.
+- **Vrane i miševi:** od 4. dana neka jutra vrane kljucaju 1–3 biljke koje rastu (−1★ ako ih ne otjeraš prije 9 h), a neke noći miševi u škrinji pojedu 1–2 kg ploda. Pas tjera vrane, mačka lovi miševe.
 - **Vlastiti raspored alata i tipki** (⚙ postavke → Alatna traka i tipke): ◀ ▶ pomiču alat na traci, klik na tipku pa nova tipka je promijeni (ako je zauzeta, dvije akcije se zamijene), „Vrati zadano“ vraća sve. Mijenjaju se tipke alata, skupnih poslova (P, B, Z, G), torbe, mobitela i zooma; Esc uvijek prekida i zatvara. Raspored se pamti u browseru, kao i ostale postavke. Tipke spomenute u ovom README-u i priručniku su zadane.
 - **Sjeme se broji i nije besplatno.** Na početku ga nema. Izbornik sanduka za sjeme pokazuje koliko kojeg imaš. Sjeme se dobiva na tri načina:
   - **Otkrivanjem:** u ladici u kući, a na imanju rastu stara rotkvica, divlja mrkva i divlji krumpir. Svako jutro nešto novo može niknuti samo od sebe.
@@ -85,7 +85,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
   - zaliveno svaki dan rasta: ★★ (inače ★)
   - gnojivo: ★ +1★, ★★ +2★, ★★★ +3★
   - pčele (košnica s Rojem do 5 polja): +1★
-  - zrelo čeka dan ili dva: −1★, tri dana −2★, četvrto jutro istrune; vrane −1★
+  - zrelo čeka dan ili dva: −1★, tri dana −2★, četvrto jutro istrune; vrane koje ne otjeraš do 9 h −1★
   - kartica parcele pokazuje zbroj, npr. „voda 2★ + pčele 1★ = 3★”
 - **Gnojivo:** jedna vreća ima 10 doza, dosta za 10 parcela, a u torbi se broji u dozama. Gnojivo ima kvalitetu ★ do ★★★: kompost na radnom stolu pravi se od 5 kg jedne vrste ploda i iste je kvalitete kao plod (škart daje ★, II. klasa ★★, I. klasa i bolje ★★★), a kupovno gnojivo je ★★. Gnoji se tipkom 4 ili ▾ uz gnojivo (G). Prvo se troši najbolje gnojivo iz torbe, osim ako dok je gnojivo u ruci u izborniku sanduka odabereš jedno (★, ★★ ili ★★★): tada se troši samo ono, a ostalo se čuva.
 

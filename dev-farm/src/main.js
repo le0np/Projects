@@ -426,7 +426,7 @@ function report(events) {
         else if (e.scarecrow) mapNote([23, 9], '🐦‍⬛ Vrane kruže, ali strašilo ih plaši', 'ok');
         else {
           const tips = [state.decor.some((d) => d.kind === 'scarecrow') ? '' : ' Strašilo ih drži podalje (Dostava → Uređenje ili radni stol).', state.pet ? '' : ' Pas bi ih tjerao (Dostava → Ljubimac).'].join('');
-          ui.notify(`🐦‍⬛ Vrane su sletjele na ${e.n} ${plots(e.n)} i kljucaju! Priđi im pa će odletjeti, inače do 9 h odnesu do −${PESTS.crows.points} bodova kvalitete po parceli.${tips}`, 'err');
+          ui.notify(`🐦‍⬛ Vrane su sletjele na ${e.n} ${plots(e.n)} i kljucaju! Otjeraj ih prije 9 h (samo im priđi), inače svaka ta biljka gubi 1★.${tips}`, 'err');
           mapNote(e.at[0], '🐦‍⬛ Vrane kljucaju!', 'err');
         }
         break;

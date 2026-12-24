@@ -328,7 +328,7 @@ export function qualityParts(p) {
   if (p.pollen) parts.push(['pčele', 1]);
   const late = STAR_LATE[Math.min(STAR_LATE.length - 1, p.ripeDays ?? 0)];
   if (late) parts.push(['prezrelo', -late]);
-  if (p.pecked) parts.push(['vrane', -1]);
+  if (p.pecked >= PESTS.crows.points) parts.push(['vrane', -1]);
   return parts;
 }
 export const plotStars = (p) => Math.max(1, Math.min(MAX_TIER, qualityParts(p).reduce((a, [, n]) => a + n, 0)));
@@ -2775,10 +2775,11 @@ export function scarecrowNear(s, i) {
 }
 
 // The crows that landed this morning keep pecking until PESTS.crows.until, up to PESTS.crows.points
-// a plot. When the farmer walks near, the crows close by fly off; a plot harvested or dug sends them off too.
+// a plot, which costs it 1★. When the farmer walks near in time, the crows close by fly off and the plot
+// keeps its stars; a plot harvested or dug sends them off too.
 function crowStep(s, events) {
   const c = s.crows;
-  if (!c || c.day !== s.day || s.clock >= PESTS.crows.until + 1) return;
+  if (!c || c.day !== s.day) return;
   const { first, points, until, scare } = PESTS.crows;
   const f = s.farmer;
   const sitting = c.at.filter((i) => c.fled[i] == null);
@@ -2788,10 +2789,14 @@ function crowStep(s, events) {
     const p = s.plots[i];
     const [x, y] = xy(i);
     if (!p.crop || p.progress >= 1) { c.fled[i] = s.clock; continue; }
-    if (s.clock >= until) continue; // they leave on their own at 9 h; what they pecked stays
+    if (s.clock >= until) { // they leave on their own at 9 h, and the damage is done
+      if (p.pecked) p.pecked = points;
+      c.fled[i] = until;
+      continue;
+    }
     if (Math.hypot(f.x - x, f.y - y) <= scare) { c.fled[i] = s.clock; scared.push(i); continue; }
     const t = Math.min(1, (s.clock - DAY_START) / (until - DAY_START));
-    p.pecked = Math.max(p.pecked ?? 0, Math.min(points, Math.round(first + (points - first) * t)));
+    p.pecked = Math.max(p.pecked ?? 0, Math.floor(first + (points - first) * t));
   }
   if (scared.length) {
     const left = c.at.filter((i) => c.fled[i] == null).length;

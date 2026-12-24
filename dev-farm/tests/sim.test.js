@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   createState as newFarm, command, plotAction, objectAction, advance, tick, sleep, craft, moveItem, eat,
-  coffee, addItem, qualityScore, tierOf, cropItem, makePlot, isSellable, ripeCount, extractSeeds,
+  coffee, addItem, qualityScore, qualityParts, tierOf, cropItem, makePlot, isSellable, ripeCount, extractSeeds,
   orderSeeds, packPrice, salePrice, startJob, sprinklerReach, upgrade, upgradeProblem, toggleReplant, fillTank, runningSprinklers, irrigationMissing, orderFertilizer,
   daysLeft, matCount, forageAt, feedHens, acceptGig, goWork, orderItem, countWhere,
   rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack, farmerTripProblem, cancelOrder, pumpStatus, makeCompost,
@@ -286,7 +286,8 @@ test('quality: stars add up — watered 2★, fertilizer +1–3★, bees +1★, 
   assert.equal(t({ fert: 3, ripeDays: 1 }), 4, 'a day late −1');
   assert.equal(t({ fert: 3, ripeDays: 3 }), 3, 'three days late −2');
   assert.equal(t({ fert: 3, wetDays: 2 }), 4, 'one dry day: only 1★ from water');
-  assert.equal(t({ fert: 1, pecked: 4 }), 2, 'crows −1');
+  assert.equal(t({ fert: 1, pecked: PESTS.crows.points }), 2, 'crows that stayed −1');
+  assert.equal(t({ fert: 1, pecked: PESTS.crows.points - 1 }), 3, 'crows chased off in time cost nothing');
   assert.equal(t({ fert: true }), 4, 'old saves: fertilized = ★★');
 });
 
@@ -2655,6 +2656,7 @@ test('crows: they keep pecking until 9 h, unless the farmer comes near', () => {
   for (const i of hit) assert.equal(s.plots[i].pecked, PESTS.crows.points);
   advance(s, 30);
   for (const i of hit) assert.equal(s.plots[i].pecked, PESTS.crows.points, 'no more after they left');
+  for (const i of hit) assert.ok(qualityParts(s.plots[i]).some(([what, n]) => what === 'vrane' && n === -1), 'the plot lost 1★');
 
   // the farmer walks up: the crows close by fly off and the damage stops there
   const near = crowMorning();
@@ -2672,6 +2674,20 @@ test('crows: they keep pecking until 9 h, unless the farmer comes near', () => {
   assert.ok(was < PESTS.crows.points);
   advance(t, 120);
   assert.equal(t.plots[t.crows.at[0]].pecked, was, 'gone for the day');
+  assert.ok(!qualityParts(t.plots[t.crows.at[0]]).some(([what]) => what === 'vrane'), 'chased in time: no star lost');
+});
+
+test('crows: chasing them just before 9 h still saves the star', () => {
+  const { s } = crowMorning();
+  const i = s.crows.at[0];
+  const [x, y] = xy(i);
+  s.farmer.path = [];
+  while (s.clock < PESTS.crows.until - 4) advance(s, 1);
+  Object.assign(s.farmer, { x, y: y - 1 });
+  advance(s, 1);
+  assert.ok(s.crows.fled[i] < PESTS.crows.until);
+  advance(s, 30);
+  assert.ok(!qualityParts(s.plots[i]).some(([what]) => what === 'vrane'));
 });
 
 test('crows: a scarecrow keeps them off the plots around it; it is sold and made at the bench', () => {
