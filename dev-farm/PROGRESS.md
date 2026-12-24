@@ -731,6 +731,8 @@ Leon: skupljanje meda nije trošilo energiju. Sada je to posao kao berba: 1 ⚡ 
 
 ## Zadnja automatizirana provjera
 
+Košara drona · 261 test, dron puni košaru u jednom letu na sve tri razine.
+
 plan-sadnje.py i prekidač za ponovnu sadnju · 259 testova, oba Chromium rasporeda, crtanje plana mišem i prekidač na 1400 i 1024 px bez JS grešaka.
 
 Kata i narudžbe · 244 testa, `npm run balance` prolazi.
@@ -1127,3 +1129,7 @@ Leon nije mogao spriječiti drona da ponovno posadi obrano. Klik na drona dok st
 ## 24. 12. 2026. · plan-sadnje.py
 
 Leon želi sam odrediti što dron sadi na koju parcelu, s prekidačem za plan. `plan-sadnje.py` (300 zl, nakon replant.py) izrađuje se na radnom stolu, a plan se crta na laptopu (`src/sowplan.js`). Pravila su u `sim.js`: `s.sowPlan = { on, plots }`, gdje parcela ima usjev ili `none`; parcela bez zapisa dobiva isto što je na njoj raslo. Dron po planu sadi nakon berbe i na prazne parcele, a sjeme koje fali javlja jednom na dan po vrsti. Prekidač na krovu („samo bere“) ima prednost pred planom, a paljenje plana vraća sadnju. Dio je spremanja v25. Cijena nije provjerena botom za ravnotežu, jer botovi ne kupuju plan.
+
+## 24. 12. 2026. · Dron puni košaru u jednom letu
+
+Leon: s košarom od 3 parcele dron je izgledao kao da skuplja jednu po letu. Dok je odmarao nakon svake parcele (`DRONE_COOLDOWN`), vraćao se na krov pa opet na polje. Istovar je i dalje čekao punu košaru. Sada između parcela lebdi na mjestu, a kući ide kad je košara puna ili nema više posla. Odmor od 3/2/1 s ostaje, ali berba je brža jer nema praznih letova.

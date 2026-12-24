@@ -661,6 +661,27 @@ test('replant.py plants the same seed again; v2 also waters, v3 also feeds from 
   assert.equal(countWhere(s.chest, (id) => id === 'fertilizer:3'), 0);
 });
 
+test('the drone fills its basket plot after plot before it flies home', () => {
+  for (const [level, plots] of [[1, 1], [2, 3], [3, 6]]) {
+    const s = createState();
+    s.upgrades.drone = true;
+    s.levels.droneLoad = level;
+    const [hx, hy] = [s.drone.x, s.drone.y];
+    for (const i of PLOTS_A.slice(0, 7)) s.plots[i] = ripePlot('radish', { wetDays: 1 });
+    const events = [];
+    let away = false;
+    let visits = 0;
+    for (let i = 0; i < 900 && !events.some((e) => e.type === 'unloaded'); i++) {
+      tick(s, 0.1, events);
+      const home = s.drone.x === hx && s.drone.y === hy;
+      if (home && away) visits++;
+      away = !home;
+    }
+    assert.equal(events.find((e) => e.type === 'unloaded').plots, plots);
+    assert.equal(visits, 1, `${plots} plots in one flight`);
+  }
+});
+
 test('replanting can be switched off: the drone still picks, the plot stays empty, and it is saved', () => {
   const s = withSeeds(3);
   assert.equal(toggleReplant(s).ok, false, 'nothing to switch before replant.py');

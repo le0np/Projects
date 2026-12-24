@@ -1780,8 +1780,11 @@ function runDrone(s, dt, events) {
   if (!s.upgrades.drone) return;
   const d = s.drone;
   d.cool = Math.max(0, d.cool - dt);
-  if (!d.target && d.cool <= 0 && !d.blocked && d.carried < levelValue(s, 'droneLoad')) {
-    d.target = findDroneJob(s) ?? (d.carried ? null : findSowJob(s, events));
+  if (!d.target && !d.blocked && d.carried < levelValue(s, 'droneLoad')) {
+    const next = findDroneJob(s) ?? (d.carried ? null : findSowJob(s, events));
+    // resting between two plots it hovers where it is; it goes home only with a full basket or no more work
+    if (next && d.cool > 0) return;
+    d.target = next;
   }
   const [gx, gy] = d.target ?? DRONE_HOME;
   const dx = gx - d.x;
