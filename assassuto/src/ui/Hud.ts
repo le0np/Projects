@@ -42,7 +42,7 @@ export class Hud {
       <div><kbd>Tab</kbd> Lock on &nbsp; <kbd>F</kbd> Finisher</div>
       <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Unarmed / Sword / Spear &nbsp; <kbd>X</kbd> Sheathe &nbsp; <kbd>G</kbd> Throw spear</div>
       <div><kbd>R</kbd> Elemental ability &nbsp; <kbd>Z</kbd> Imbue weapon (again at Lv 5: fuse) &nbsp; <kbd>V</kbd> Switch element</div>
-      <div><kbd>E</kbd> Interact &nbsp; <kbd>${defaultBindings.companion[0].replace(/^Key/, '')}</kbd> Companion &nbsp; <kbd>${defaultBindings.nextCompanion[0].replace(/^Key/, '')}</kbd> Next companion &nbsp; <kbd>T</kbd> Spirit Ward</div>
+      <div><kbd>E</kbd> Interact &nbsp; <kbd>${defaultBindings.companion[0].replace(/^Key/, '')}</kbd> Companion &nbsp; <kbd>${defaultBindings.nextCompanion[0].replace(/^Key/, '')}</kbd> Next companion &nbsp; <kbd>${defaultBindings.mount[0].replace(/^Key/, '')}</kbd> Mount &nbsp; <kbd>T</kbd> Spirit Ward</div>
       <div><kbd>H</kbd> Toggle help &nbsp; <kbd>F3</kbd> Debug</div>
       <div><kbd>Esc</kbd> Pause</div>
       <div class="help-passive" hidden></div>`;

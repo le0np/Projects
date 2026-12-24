@@ -11,6 +11,7 @@ export interface CylinderCollider {
 
 /** What the motor needs to know about the world. Kept tiny so physics can be swapped (e.g. Rapier) later. */
 export interface CollisionWorld {
+  indoorsAt?(x: number, z: number): boolean;
   heightAt(x: number, z: number): number;
   /** Uphill direction (dh/dx, dh/dz) at a point; used for the slope limit. */
   gradientAt?(x: number, z: number): [number, number];
@@ -63,8 +64,7 @@ export class CharacterMotor {
     return Math.hypot(this.vx, this.vz);
   }
 
-  step(dt: number, input: MotorInput, world: CollisionWorld): MotorEvent[] {
-    const cfg = this.cfg;
+  step(dt: number, input: MotorInput, world: CollisionWorld, cfg: PlayerConfig = this.cfg): MotorEvent[] {
     const events: MotorEvent[] = [];
 
     // Horizontal velocity approaches the wish velocity.
@@ -133,7 +133,7 @@ export class CharacterMotor {
       }
     }
 
-    this.resolveColliders(world);
+    this.resolveColliders(world, cfg);
     this.clampBounds(world);
 
     // Ground contact.
@@ -161,10 +161,10 @@ export class CharacterMotor {
     return events;
   }
 
-  private resolveColliders(world: CollisionWorld): void {
-    const r = this.cfg.capsuleRadius;
+  private resolveColliders(world: CollisionWorld, cfg: PlayerConfig): void {
+    const r = cfg.capsuleRadius;
     for (const c of world.collidersNear(this.x, this.z, r + 4)) {
-      if (this.y >= c.top || this.y + this.cfg.capsuleHeight <= c.bottom) continue;
+      if (this.y >= c.top || this.y + cfg.capsuleHeight <= c.bottom) continue;
       const dx = this.x - c.x;
       const dz = this.z - c.z;
       const min = r + c.radius;

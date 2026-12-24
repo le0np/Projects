@@ -382,6 +382,99 @@ async function checkCompanion() {
   check(await poll(together), 'companions: N returns to Emberfox and restores wild Mossback');
 }
 
+async function checkMount() {
+  // Continue from the two bonds in Thornwall. Approach the shrine and use its real unlock button.
+  const shrine = async () => {
+    await page.evaluate(() => {
+      const { region, player } = window.__fourfold;
+      const { x, z } = region.landmark;
+      player.motor.teleport(x + 3.5, region.collision.heightAt(x + 3.5, z + 3), z + 3);
+      player.syncRender();
+    });
+    await page.waitForSelector('.interact:not([hidden])');
+    await page.keyboard.press('KeyE');
+    await page.waitForSelector('[data-shrine=mount]');
+  };
+  await shrine();
+  await page.click('[data-shrine=mount]');
+  check(await poll(() => page.evaluate(() => window.__fourfold.saves.load().data.mount.selected === 'dunemane')),
+    'mount: shrine unlocks Dunemane after Bonded');
+
+  // Set up a clear approach. Cover the full stretch into the waystone radius using movement input.
+  const waystone = await page.evaluate(() => {
+    const { player, region, rig } = window.__fourfold;
+    const world = region.collision;
+    for (const w of region.waystones.filter(stone => !stone.lit)) {
+      for (let i = 0; i < 16; i++) {
+        const yaw = i * Math.PI / 8;
+        const dx = Math.sin(yaw), dz = Math.cos(yaw);
+        // Pass beside the solid monolith with room to brake and call again.
+        const x = w.pos.x - 21 * dx + 2.5 * dz, z = w.pos.z - 21 * dz - 2.5 * dx;
+        let clear = true;
+        for (let j = 0; j <= 29; j++) {
+          const a = x + dx * j, b = z + dz * j;
+          if (Math.hypot(...world.gradientAt(a, b)) > 0.55 ||
+              [...world.collidersNear(a, b, 2)].some(c => Math.hypot(c.x - a, c.z - b) < c.radius + 1.6)) clear = false;
+        }
+        if (!clear) continue;
+        player.spawn(player.renderPosition.clone().set(x, world.heightAt(x, z), z), yaw);
+        rig.snapBehind(yaw);
+        return w.id;
+      }
+    }
+    throw Error('No rideable waystone approach');
+  });
+  await page.keyboard.press('KeyM');
+  check(await poll(() => page.evaluate(() => {
+    const g = window.__fourfold;
+    return g.player.mount.riding && g.mountView?.object.visible && g.renderer.camera.fov > 60 &&
+      g.rig.distance > 6 && !g.player.view.weaponSocket.visible;
+  })), 'mount: M calls Dunemane, widens the view and stows the weapon');
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyW');
+  await page.waitForFunction(id => window.__fourfold.save.discoveries.includes(id), waystone);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  check(await page.evaluate(() => {
+    const g = window.__fourfold, p = g.player, s = g.saves.load().data;
+    const near = o => Math.hypot(o.x - p.motor.x, o.z - p.motor.z) < 6;
+    return p.mount.riding && p.mount.distance > 17 && p.mount.stamina.ratio < 1 &&
+      s.mount.riding && near(g.echo.object.position) && near(g.companion);
+  }), 'mount: gallop lights the waystone and saves riding with both followers nearby');
+  await shot('mount-waystone');
+  await page.keyboard.press('KeyM');
+  check(await poll(() => page.evaluate(() => {
+    const { player, mountView } = window.__fourfold;
+    return !player.mount.riding && !mountView.object.visible && player.view.weaponSocket.visible;
+  })), 'mount: M dismounts and restores the weapon');
+  await page.keyboard.press('KeyM');
+  await page.waitForFunction(() => window.__fourfold.player.mount.riding);
+  await page.keyboard.press('Escape');
+  await page.click('[data-action=menu]');
+  await waitMode('menu');
+  check(await page.evaluate(() => window.__fourfold.saves.load().data.mount.riding), 'mount: save and quit remembers riding');
+  await page.click('[data-menu=continue]');
+  await waitMode('playing');
+  check(await page.evaluate(() => {
+    const g = window.__fourfold;
+    return g.save.mount.selected === 'dunemane' && !g.player.mount.riding;
+  }), 'mount: Continue starts on foot with Dunemane unlocked');
+  await page.keyboard.press('KeyM');
+  await page.waitForFunction(() => window.__fourfold.player.mount.riding);
+  await shrine();
+  check(await page.evaluate(() => !window.__fourfold.player.mount.riding), 'mount: shrine automatically dismounts');
+  await page.click('[data-travel=emberreach]');
+  await page.waitForFunction(() => window.__fourfold.debugState().region === 'emberreach' && window.__fourfold.mode === 'playing');
+  await page.keyboard.press('KeyM');
+  check(await poll(() => page.evaluate(() => window.__fourfold.player.mount.riding && window.__fourfold.companion?.placed)),
+    'mount: Dunemane and companion available after travel');
+  await page.keyboard.press('KeyJ');
+  check(await poll(() => page.evaluate(() => {
+    const p = window.__fourfold.player;
+    return !p.mount.riding && !p.runner.busy;
+  })), 'mount: a strike dismounts instead of attacking from the saddle');
+}
+
 async function checkEcho() {
   const help = await page.locator('.help:not(.hidden)').count();
   if (help) await page.keyboard.press('KeyH');
@@ -992,6 +1085,7 @@ try {
 
   await checkEmberfox();
   await checkCompanion();
+  await checkMount();
   // Quit during an unfinished memory, including a third form and the menu's Continue path.
   await page.goto(base);
   await waitMode('menu');

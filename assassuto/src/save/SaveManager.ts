@@ -44,7 +44,10 @@ export class MemoryBackend implements SaveBackend {
 /** Upgrades raw save JSON from version N to N+1. Add an entry whenever SaveData changes shape. */
 export type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 export const migrations: Record<number, Migration> = {
-  // 1: (raw) => ({ ...raw, version: 2, newSection: {} }),
+  1: raw => ({
+    ...raw, version: 2,
+    mount: { ...(typeof raw.mount === 'object' && raw.mount), riding: false },
+  }),
 };
 
 export type LoadResult = { ok: true; data: SaveData; migratedFrom?: number } | { ok: false; reason: 'empty' | 'corrupt' | 'future' };

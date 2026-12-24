@@ -320,7 +320,14 @@ export class PlaceholderHumanoid implements CharacterView {
 
     const bob = (1 - Math.abs(Math.sin(ph))) * lerp(0.025, 0.06, rw) * mw;
     this.j.hips.position.y = this.hipsBaseY - 0.035 * mw * rw + bob - lw * 0.14 + breath * 0.004;
-    this.applyAction();
+    if (s.riding) {
+      this.j.thighL.rotation.set(-1, 0, 0.73);
+      this.j.thighR.rotation.set(-1, 0, -0.73);
+      this.j.kneeL.rotation.set(1.12, 0, -0.73);
+      this.j.kneeR.rotation.set(1.12, 0, 0.73);
+      this.j.shoulderL.rotation.x = this.j.shoulderR.rotation.x = -0.86;
+      this.j.spine.rotation.x = 0.16;
+    } else this.applyAction();
   }
 
   dispose(): void {

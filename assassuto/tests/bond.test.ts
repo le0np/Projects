@@ -127,13 +127,14 @@ describe('Emberfox save compatibility', () => {
     expect(stepBond(restored, hand, cfg.interactionCooldown).bond).toEqual(restored.bond);
   });
 
-  it('loads a v1 save without creature data and preserves the player and discoveries', () => {
+  it.each([1, 2])('loads a v%i save without creature data and preserves the player and discoveries', version => {
     const backend = new MemoryBackend();
-    const old = { ...saveGame(), version: 1, creatures: undefined, discoveries: ['shrine:emberreach'] };
+    const old = { ...saveGame(), version, creatures: undefined, discoveries: ['shrine:emberreach'] };
     backend.write('save.slot1', JSON.stringify(old));
     const result = new SaveManager(backend).load();
     if (!result.ok) throw Error(result.reason);
-    expect(result.migratedFrom).toBeUndefined();
+    if (version === 1) expect(result.migratedFrom).toBe(1);
+    else expect(result.migratedFrom).toBeUndefined();
     expect(loadBond(result.data)).toEqual(fresh());
     expect(result.data.creatures).toEqual({});
     expect(result.data.character.name).toBe('Aria');

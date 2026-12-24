@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validateName } from '../src/config/creator';
-import { MemoryBackend, migrate, SaveManager } from '../src/save/SaveManager';
+import { MemoryBackend, migrate, migrations, SaveManager } from '../src/save/SaveManager';
 import { defaultEcho, newSave, SAVE_VERSION, sanitizeSave } from '../src/save/SaveSchema';
 import { resolveLoadPosition } from '../src/save/restore';
 import { defaultAppearance } from '../src/entities/appearance';
@@ -62,9 +62,10 @@ describe('SaveManager', () => {
   });
 
   it('runs migrations in order up to the current version', () => {
-    const table = { 0: (r: Record<string, unknown>) => ({ ...r, renamed: r.old }) };
+    const table = { ...migrations, 0: (r: Record<string, unknown>) => ({ ...r, renamed: r.old }) };
     const out = migrate({ version: 0, old: 5 }, table);
-    expect(out.version).toBe(1);
+    expect(out.version).toBe(SAVE_VERSION);
+    expect(out.mount).toEqual({ riding: false });
     expect(out.renamed).toBe(5);
     expect(() => migrate({ version: -1 }, table)).toThrow();
   });

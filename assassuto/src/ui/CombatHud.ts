@@ -16,6 +16,9 @@ import { elementDodge, fusionName } from '../config/skills';
  */
 export class CombatHud {
   readonly root: HTMLElement;
+  private mountAction = h('strong');
+  private mount = h('div', { class: 'mount-status', attrs: { hidden: '' } },
+    h('kbd', { text: defaultBindings.mount[0].replace(/^Key/, '') }), this.mountAction);
   private companionAction = h('strong');
   private companionLevel = h('span');
   private nextCompanion = h('small', {}, h('kbd', { text: defaultBindings.nextCompanion[0].replace(/^Key/, '') }), 'Next');
@@ -82,7 +85,7 @@ export class CombatHud {
       h('div', { class: 'hp' }, this.nameEl, h('div', { class: 'hp-bar' }, this.hpFill, this.hpText), this.weaponEl),
       h('div', { class: 'echo-status' },
         h('div', { class: 'echo-rescue' }, h('i', { class: 'echo-star' }), "Guardian's Embrace ", this.embrace),
-        h('div', { class: 'echo-guard' }, h('kbd', { text: defaultBindings.spiritWard[0].replace(/^Key/, '') }), 'Spirit Ward ', this.ward), this.companion),
+        h('div', { class: 'echo-guard' }, h('kbd', { text: defaultBindings.spiritWard[0].replace(/^Key/, '') }), 'Spirit Ward ', this.ward), this.companion, this.mount),
       this.subtitle,
       this.bossBar,
       this.reticle,
@@ -91,6 +94,13 @@ export class CombatHud {
       this.defeat,
     );
     parent.append(this.root);
+  }
+
+  setMount(unlocked: boolean, riding: boolean) {
+    this.mount.hidden = !unlocked;
+    this.root.classList.toggle('riding', riding);
+    const label = riding ? 'Dismount · Shift to gallop' : 'Call Dunemane';
+    if (this.mountAction.textContent !== label) this.mountAction.textContent = label;
   }
 
   setCompanion(site: Creature | undefined, following: boolean, count: number): void {
@@ -158,7 +168,9 @@ export class CombatHud {
     this.hpFill.classList.toggle('low', ratio < 0.3);
     this.hpText.textContent = `${Math.ceil(c.health)} / ${c.opts.maxHealth}`;
     this.nameEl.textContent = playerName;
-    this.weaponEl.textContent = `${player.weapon.name}  ·  1 Unarmed  2 Sword  3 Spear  X Sheathe/Draw${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
+    this.weaponEl.textContent = player.mount.riding
+      ? 'Dunemane  ·  Ctrl Walk  ·  Space Jump'
+      : `${player.weapon.name}  ·  1 Unarmed  2 Sword  3 Spear  X Sheathe/Draw${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
     this.updateAbilities(player);
     this.updateEcho(dt, player);
 

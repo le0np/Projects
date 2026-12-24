@@ -3,6 +3,7 @@ import type { PoseOverlay } from './clipTools';
 
 /** Everything a view needs to animate locomotion. Produced by gameplay, consumed by rendering. */
 export interface LocomotionState {
+  riding?: boolean;
   grounded: boolean;
   /** Horizontal speed in m/s. */
   speed: number;

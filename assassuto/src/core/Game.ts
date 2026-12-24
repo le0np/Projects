@@ -8,6 +8,8 @@ import { CompanionFollow, changeCompanion, companionChoice } from '../creatures/
 import { isBonded, loadBond, saveBond } from '../creatures/bond';
 import { CreatureEncounter, interactionTarget } from '../creatures/encounter';
 import { creatureView, type CreatureView } from '../entities/CreatureView';
+import { dunemane } from '../config/mounts';
+import { MountView } from '../entities/MountView';
 import { playerConfig } from '../config/player';
 import { cameraConfig } from '../config/camera';
 import { echoDefaults, echoFollow as follow, echoIntroLines } from '../config/echo';
@@ -82,6 +84,7 @@ export class Game {
   private mode: Mode = 'menu';
   private region: Region | null = null;
   private atmosphere: Atmosphere | null = null;
+  private mountView: MountView | null = null;
   private player: Player | null = null;
   private rig: CameraRig | null = null;
   private companion: CompanionFollow | null = null;
@@ -160,6 +163,7 @@ export class Game {
     this.credits = new CreditsPanel(container);
     this.combatHud = new CombatHud(container);
     this.shrinePanel = new ShrinePanel(container, {
+      mount: () => this.unlockMount(),
       upgrade: (el) => this.upgradeSkill(el),
       attune: () => this.attune(),
       rest: () => this.rest(),
@@ -304,6 +308,8 @@ export class Game {
     this.wildView?.dispose();
     this.wildView = null;
     this.wild = null;
+    this.mountView?.dispose();
+    this.mountView = null;
     this.player?.view.dispose();
     this.player = null;
     this.preview?.dispose();
@@ -671,6 +677,7 @@ export class Game {
     if (this.wild) saveBond(this.save, this.wild.trust);
     return {
       ...this.save,
+      mount: { ...this.save.mount, riding: this.player.mount.riding },
       world: { regionId: this.region.def.id, position: { x: m.x, y: m.y, z: m.z }, facing: this.player.facing, cameraYaw: this.rig?.yaw ?? 0 },
       equipment: {
         ...this.save.equipment,
@@ -770,6 +777,15 @@ export class Game {
       for (let i = 0; i < steps; i++) {
         const now = this.time.elapsed;
         const camForward = rig.forward();
+        if (input.wasPressed('mount')) {
+          const message = player.mount.toggle({
+            selected: this.save!.mount.selected, motor: player.motor, world: this.region!.collision,
+            combat: this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget,
+            busy: player.busy || player.scripted || player.combatant.blocking || !player.combatant.alive,
+          });
+          if (message) toast(this.ui, message);
+          else if (player.mount.riding) player.view.stopAction(0);
+        }
         this.jumped = false;
         player.step(this.loop.step, input, { now, camForward, world: this.region!.collision, lockTarget: this.director.lockTarget, targets: this.director.enemies });
         if (player.combatant.alive && !player.scripted) {
@@ -784,6 +800,12 @@ export class Game {
       this.syncWeapon(player);
       if (this.wild) this.wildView!.update(dt, this.wild, this.region!.collision.heightAt(this.wild.x, this.wild.z));
       player.render(dt, alpha);
+      if (player.mount.riding && !this.mountView) {
+        this.mountView = new MountView(this.assets);
+        this.scene.add(this.mountView.object);
+      }
+      this.mountView?.update(dt, player);
+      player.view.weaponSocket.visible = !player.mount.riding;
       this.director.render(dt, alpha, player);
       if (this.deathTimer > 0) {
         this.deathTimer -= realDt;
@@ -798,7 +820,7 @@ export class Game {
     } else input.endStep();
     const lock = this.director.lockTarget;
     rig.lockTarget = lock ? lock.renderPosition : null;
-    rig.update(realDt, player.renderPosition, player.sprinting);
+    rig.update(realDt, player.renderPosition, player.sprinting, player.mount.riding);
     if (this.shot) {
       // Finisher camera: low side angle on both fighters.
       const cam = this.renderer.camera;
@@ -813,7 +835,9 @@ export class Game {
     this.atmosphere!.follow(player.renderPosition, this.time.realElapsed);
     this.combatHud.update(this.paused || this.shrinePanel.isOpen ? 0 : realDt, this.time.elapsed, this.renderer.camera, player, this.save!.character.name, this.director.enemies, lock, !!this.director.finisherCandidate(player), this.director.comboCount);
     const m = player.motor;
-    this.hud.update(realDt, player.stamina.ratio, player.stamina.exhausted, {
+    const stamina = player.mount.riding ? player.mount.stamina : player.stamina;
+    this.combatHud.setMount(this.save!.mount.selected === dunemane.id, player.mount.riding);
+    this.hud.update(realDt, stamina.ratio, stamina.exhausted, {
       fps: this.fps,
       region: this.region!.def.id,
       pos: `${m.x.toFixed(1)}, ${m.y.toFixed(1)}, ${m.z.toFixed(1)}`,
@@ -872,7 +896,7 @@ export class Game {
     const world = this.region!.collision;
     const view = this.companionView!;
     animal.step(dt, {
-      player: this.player!.renderPosition, forward: this.rig!.forward(), camera: this.renderer.camera.position,
+      riding: this.player!.mount.riding, player: this.player!.renderPosition, forward: this.rig!.forward(), camera: this.renderer.camera.position,
       echo: this.echo!.object.position, enemies: this.director.enemies.filter(e => e.engaged).map(e => e.motor), world,
     });
     view.object.visible = animal.visible && !this.shot;
@@ -889,7 +913,7 @@ export class Game {
       this.input.isDown('walk') || (site.stillOnly && m.horizontalSpeed <= playerConfig.walkSpeed) ? 'walk' : 'run';
     const { met, levelUp, offered } = animal.step(this.loop.step, {
       x: m.x, z: m.z, vx: m.vx, vz: m.vz, movement, combatNearby, offerHand, jumped: this.jumped,
-      available: player.combatant.alive && m.grounded && !player.busy && !player.combatant.blocking,
+      available: !player.mount.riding && player.combatant.alive && m.grounded && !player.busy && !player.combatant.blocking,
       attacking: player.runner.busy, casting: !!(player.cast || player.dash || player.edodge ||
         player.abilityEvent || player.imbueEvent || (this.input.wasPressed('spiritWard') && player.echoProtection.wardRemaining > 0)),
     }, this.region!.collision);
@@ -935,7 +959,7 @@ export class Game {
     const motion = this.echoFollow;
     const { initial, snapped, presence } = motion.step(dt, {
       player: p, forward: this.rig!.forward(), camera: this.renderer.camera.position,
-      fast: player.sprinting || !!player.dash, enemies, sights: region.sights, world: region.collision,
+      fast: player.mount.riding || player.sprinting || !!player.dash, enemies, sights: region.sights, world: region.collision,
     });
     const ground = region.collision.heightAt(motion.x, motion.z);
     const y = ground + follow.height + Math.sin(this.time.elapsed * follow.bobRate) * follow.bob;
@@ -961,8 +985,8 @@ export class Game {
     const p = player.motor;
     const nearShrine = Math.hypot(p.x - region.landmark.x, p.z - region.landmark.z) < discoveryConfig.shrineRadius;
     const el = elements[region.def.element];
-    const spear = !nearShrine && this.director.spearNearby(player);
-    const target = interactionTarget(nearShrine, spear, !!this.wild?.ready);
+    const spear = !player.mount.riding && !nearShrine && this.director.spearNearby(player);
+    const target = interactionTarget(nearShrine, spear, !player.mount.riding && !!this.wild?.ready);
     this.hud.setInteract(target === 'shrine' ? `Shrine of ${el.name}` :
       target === 'spear' ? 'Pick up spear' : target === 'hand' ? 'Offer a hand' : null);
     if (target === 'shrine' && interact) this.openShrine();
@@ -995,6 +1019,8 @@ export class Game {
     const save = this.save!;
     return {
       regionId: region.def.id,
+      hasMount: save.mount.selected === dunemane.id,
+      bonded: !!companionChoice(save).selected,
       attuned: save.discoveries.includes(shrineId(region.def.id)),
       unlocked: this.player!.abilities.list,
       attunedRegions: Object.keys(regions).filter((id) => save.discoveries.includes(shrineId(id))),
@@ -1010,7 +1036,16 @@ export class Game {
     };
   }
 
+  private unlockMount(): void {
+    if (!this.save || !this.shrinePanel.isOpen || !companionChoice(this.save).selected) return;
+    this.save.mount.selected = dunemane.id;
+    this.saveNow(false);
+    this.closeShrine();
+    this.hud.showBanner('Dunemane', 'Mount unlocked');
+  }
+
   private openShrine(): void {
+    this.player!.mount.dismount(this.player!.motor);
     this.hud.setInteract(null);
     this.input.exitPointerLock();
     this.shrinePanel.open(this.shrineView());

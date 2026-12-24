@@ -4,7 +4,7 @@ import { ageRange, heightRange } from '../config/creator';
 import { regions } from '../config/regions';
 import { defaultAppearance, type Appearance } from '../entities/appearance';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface EchoConfig {
   name: string;
@@ -49,7 +49,7 @@ export interface SaveData {
   /** `ability` is the selected elemental ability (by element). */
   equipment: { weapon: string; unlockedWeapons: string[]; ability: ElementId };
   creatures: Record<string, CreatureBond>;
-  mount: { selected: string | null };
+  mount: { selected: string | null; riding: boolean };
   /** Remaining seconds of game time (not wall-clock), so cooldowns survive save/load exactly. */
   cooldowns: Record<string, number>;
   discoveries: string[];
@@ -78,7 +78,7 @@ export function newSave(character: SaveData['character'], echo: EchoConfig, regi
     progression: { level: 1, xp: 0, skillPoints: 0, weaponMastery: { sword: 0 }, unlockedElements: [character.element], skills: { fire: 1, water: 1, earth: 1, air: 1 } },
     equipment: { weapon: 'sword', unlockedWeapons: ['sword'], ability: character.element },
     creatures: {},
-    mount: { selected: null },
+    mount: { selected: null, riding: false },
     cooldowns: { guardianEmbrace: 0, spiritWard: 0 },
     discoveries: [],
     flags: {},
@@ -176,7 +176,7 @@ export function sanitizeSave(raw: unknown): SaveData {
       ability: oneOf(eq.ability, unlockedElements, element),
     },
     creatures,
-    mount: { selected: typeof obj(r.mount).selected === 'string' ? (obj(r.mount).selected as string).slice(0, 48) : null },
+    mount: { riding: obj(r.mount).riding === true, selected: typeof obj(r.mount).selected === 'string' ? (obj(r.mount).selected as string).slice(0, 48) : null },
     cooldowns,
     discoveries: strList(r.discoveries, 1000),
     flags: Object.fromEntries(Object.entries(obj(r.flags)).filter(([, v]) => typeof v === 'boolean')) as Record<string, boolean>,

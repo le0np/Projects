@@ -8,7 +8,7 @@ import { buildScales, greyAmount, type CharacterModelConfig } from '../config/ch
 import type { Appearance } from '../entities/appearance';
 import { applyOverlay, sortOverlay, withMirroredClips, type PoseOverlay } from './clipTools';
 import { gripPose } from '../combat/WeaponModels';
-import { mirroredClips } from '../config/moves';
+import { mirroredClips, ridingPose } from '../config/moves';
 import { locomotionRef, type ActionOptions, type CharacterView, type LocomotionState } from './CharacterView';
 
 /** Where a held weapon points, in the R_Hand bone frame (see WeaponModels.gripPose: weapon +Y). */
@@ -272,7 +272,29 @@ export class GltfCharacter implements CharacterView {
     this.current = state;
   }
 
+  // The mixer can skip unchanged tracks. Restore the underlying pose before applying a new frame.
+  private ridingBones = new Map<THREE.Bone, THREE.Quaternion>();
+  private ridingApplied = false;
+
   update(dt: number, s: LocomotionState): void {
+    if (this.ridingApplied) {
+      for (const [bone, rotation] of this.ridingBones) bone.quaternion.copy(rotation);
+      this.ridingApplied = false;
+    }
+    if (s.riding) {
+      this.play('idle', 0);
+      this.mixer.update(dt);
+      if (!this.ridingBones.size) {
+        for (const key of ridingPose) {
+          const bone = this.bones.get(key.bone);
+          if (bone) this.ridingBones.set(bone, new THREE.Quaternion());
+        }
+      }
+      for (const [bone, rotation] of this.ridingBones) rotation.copy(bone.quaternion);
+      this.ridingApplied = true;
+      applyOverlay(this.model, this.bones, this.sorted(ridingPose), 0.5);
+      return;
+    }
     if (this.action) {
       this.actionTime += dt;
       if (this.actionTime >= this.actionEnd && !this.actionHold) this.stopAction();

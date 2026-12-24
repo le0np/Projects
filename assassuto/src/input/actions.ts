@@ -1,7 +1,7 @@
 /** Logical actions. Gameplay code only ever asks about actions, never raw keys, so rebinding is a config change. */
 export type Action =
   | 'moveForward' | 'moveBack' | 'moveLeft' | 'moveRight'
-  | 'sprint' | 'walk' | 'jump'
+  | 'sprint' | 'walk' | 'jump' | 'mount'
   | 'attackLight' | 'attackHeavy' | 'block' | 'dodge' | 'lockOn' | 'finisher' | 'weapon1' | 'weapon2' | 'weapon3' | 'sheathe' | 'throwWeapon' | 'imbue'
   | 'ability' | 'spiritWard' | 'cycleAbility' | 'interact' | 'companion' | 'nextCompanion'
   | 'toggleHelp' | 'toggleDebug' | 'pause';
@@ -15,6 +15,7 @@ export const defaultBindings: Record<Action, string[]> = {
   sprint: ['ShiftLeft', 'ShiftRight'],
   walk: ['ControlLeft'],
   jump: ['Space'],
+  mount: ['KeyM'],
   attackLight: ['Mouse0', 'KeyJ'],
   attackHeavy: ['Mouse2', 'KeyK'],
   block: ['KeyQ', 'KeyL'],

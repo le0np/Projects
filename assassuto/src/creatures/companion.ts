@@ -1,4 +1,5 @@
 import { creatures, companionConfig as cfg, type Creature } from '../config/creatures';
+import { dunemane } from '../config/mounts';
 import { echoFollow } from '../config/echo';
 import { playerConfig } from '../config/player';
 import { angleDelta, damp } from '../core/math';
@@ -8,6 +9,7 @@ import { isBonded, loadBond, saveBond, type BondSave, type BondState } from './b
 
 type Point = { x: number; z: number };
 interface Frame {
+  riding?: boolean;
   player: Point;
   forward: Point;
   camera: Point;
@@ -94,7 +96,8 @@ export class CompanionFollow {
       const direction = d > cfg.stop ? { x: goal.x - this.x, z: goal.z - this.z } : forward;
       this.yaw += angleDelta(this.yaw, Math.atan2(direction.x, direction.z)) * damp(cfg.turnRate, dt);
       if (d > cfg.stop) {
-        const gain = Math.min(1, dt * cfg.braking, dt * cfg.maxSpeed / d);
+        const speed = frame.riding ? dunemane.followerSpeed : cfg.maxSpeed;
+        const gain = Math.min(1, dt * (frame.riding ? dunemane.followerGain : cfg.braking), dt * speed / d);
         this.move(world, direction.x * gain, direction.z * gain);
       }
       this.stuck = d > cfg.stop && distance(goal, this) >= d ? this.stuck + dt : 0;

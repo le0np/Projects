@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { dunemane } from '../config/mounts';
 import { cameraConfig } from '../config/camera';
 import { clamp, damp } from '../core/math';
 
@@ -48,7 +49,8 @@ export class CameraRig {
     this.initialised = false;
   }
 
-  update(dt: number, target: THREE.Vector3, sprinting: boolean): void {
+  update(dt: number, target: THREE.Vector3, sprinting: boolean, riding = false): void {
+    const mount = dunemane.camera;
     if (this.lockTarget) {
       // Swing behind the player so both player and target are in view.
       const want = Math.atan2(target.x - this.lockTarget.x, target.z - this.lockTarget.z);
@@ -58,15 +60,15 @@ export class CameraRig {
       this.yaw += d * damp(5, dt);
       this.pitch += (0.32 - this.pitch) * damp(3, dt);
     }
-    const goal = new THREE.Vector3(target.x, target.y + cameraConfig.targetHeight, target.z);
+    const goal = new THREE.Vector3(target.x, target.y + cameraConfig.targetHeight + (riding ? mount.height : 0), target.z);
     if (!this.initialised) {
       this.focus.copy(goal);
       this.initialised = true;
     } else {
       this.focus.lerp(goal, damp(cameraConfig.followRate, dt));
     }
-    this.distance += (this.targetDistance - this.distance) * damp(cameraConfig.zoomRate, dt);
-    this.fovBoost += ((sprinting ? cameraConfig.sprintFovBoost : 0) - this.fovBoost) * damp(4, dt);
+    this.distance += (this.targetDistance + (riding ? mount.distance : 0) - this.distance) * damp(cameraConfig.zoomRate, dt);
+    this.fovBoost += ((riding ? mount.fov : sprinting ? cameraConfig.sprintFovBoost : 0) - this.fovBoost) * damp(4, dt);
 
     const cp = Math.cos(this.pitch);
     const dir = new THREE.Vector3(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp);

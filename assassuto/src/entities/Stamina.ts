@@ -1,6 +1,6 @@
 import { playerConfig } from '../config/player';
 
-type StaminaCfg = typeof playerConfig.stamina;
+type StaminaCfg = Record<keyof typeof playerConfig.stamina, number>;
 
 /** Stamina pool with regen delay and an exhausted lock-out (pure logic). */
 export class Stamina {

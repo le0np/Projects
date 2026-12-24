@@ -7,6 +7,7 @@ import { poses } from '../config/moves';
 import { passiveConfig } from '../config/passives';
 import { imbueConfig, mobilityConfig } from '../config/skills';
 import { EchoProtection } from '../combat/EchoProtection';
+import { resolveHit, type HitInfo } from '../combat/resolveHit';
 import { Combatant } from '../combat/Combatant';
 import type { AnyAbilityDef } from '../config/abilities';
 import type { ElementId } from '../config/elements';
@@ -17,6 +18,7 @@ import type { EventBus, GameEvents } from '../core/EventBus';
 import { angleDelta, damp } from '../core/math';
 import type { InputManager } from '../input/InputManager';
 import { CharacterMotor, type CollisionWorld } from '../physics/CharacterMotor';
+import { Mount } from './Mount';
 import { Stamina } from './Stamina';
 
 /** Something the player can aim at (enemies). */
@@ -66,6 +68,7 @@ let nextCast = 2_000_000;
 
 /** The protagonist: reads input, drives the motor (logic), combat state and the view (render). */
 export class Player {
+  readonly mount = new Mount();
   readonly motor = new CharacterMotor();
   readonly stamina = new Stamina();
   readonly combatant = new Combatant('player', {
@@ -204,8 +207,20 @@ export class Player {
     return weaponHitMods(this.abilities.imbue).speed;
   }
 
+  receiveHit(hit: HitInfo, now: number, fromFront: boolean) {
+    const result = resolveHit(this.combatant, hit, {
+      now, stamina: this.stamina.value, fromFront,
+      absorbHit: () => this.echoProtection.absorbHit(),
+      preventDeath: () => this.echoProtection.preventDeath(this.combatant),
+    });
+    // Even a non-staggering hit knocks the rider off. Apply knockback after the dismount.
+    if (result.outcome.result === 'hit') this.mount.dismount(this.motor);
+    return result;
+  }
+
   /** Hit, knocked down or respawned: drop whatever move was in progress. */
   interrupt(): void {
+    this.mount.dismount(this.motor);
     this.runner.cancel();
     this.dodgeT = -1;
     this.cast = null;
@@ -276,6 +291,31 @@ export class Player {
     const c = this.combatant;
     c.tick(dt);
     this.echoProtection.tick(dt);
+    this.abilities.tick(dt);
+    this.abilityEvent = this.imbueEvent = this.rushSpinEvent = this.dodgeEvent = this.throwEvent = null;
+    if (this.aegisT > 0) {
+      this.aegisT -= dt;
+      if (this.aegisT <= 0) this.endAegis();
+    }
+    if (this.mount.riding) {
+      if (input.wasPressed('attackLight') || input.wasPressed('attackHeavy') || input.wasPressed('ability') ||
+          input.wasPressed('throwWeapon') || input.wasPressed('finisher')) this.mount.dismount(this.motor);
+      c.blockPressedAt = -Infinity;
+      this.buffer.clear();
+      this.chargeStart = -1;
+      this.sprinting = c.blocking = c.heavySwing = false;
+      this.stamina.tick(dt, false);
+      const forward = Number(input.isDown('moveForward')) - Number(input.isDown('moveBack'));
+      const side = Number(input.isDown('moveRight')) - Number(input.isDown('moveLeft'));
+      const cam = ctx.camForward;
+      const yaw = forward || side ? Math.atan2(cam.x * forward - cam.z * side, cam.z * forward + cam.x * side) : null;
+      this.prev.copy(this.curr);
+      if (this.mount.riding) this.facing = this.mount.step(dt, this.motor, ctx.world, this.facing, yaw,
+        input.isDown('sprint'), input.isDown('walk'), input.wasPressed('jump'));
+      this.curr.set(this.motor.x, this.motor.y, this.motor.z);
+      return;
+    }
+    this.mount.stamina.tick(dt, false);
     if (!ctx.flashback && input.wasPressed('spiritWard') && c.free && !this.scripted) this.echoProtection.castWard();
     this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
     if (input.wasPressed('attackLight')) this.buffer.push('light', ctx.now);
@@ -288,16 +328,7 @@ export class Player {
     }
     if (input.wasPressed('sheathe')) this.setWeapon(this.intendedWeapon === 'fists' ? this.lastArmed : 'fists');
     if (this.pendingWeapon && !this.runner.busy) this.setWeapon(this.pendingWeapon);
-    this.abilities.tick(dt);
-    this.abilityEvent = null;
-    if (this.aegisT > 0) {
-      this.aegisT -= dt;
-      if (this.aegisT <= 0) this.endAegis();
-    }
     if (input.wasPressed('cycleAbility')) this.abilities.cycle();
-    this.imbueEvent = null;
-    this.rushSpinEvent = null;
-    this.dodgeEvent = null;
     if (this.gestureT > 0) this.gestureT = Math.max(0, this.gestureT - dt);
     if (input.wasPressed('imbue') && c.free && !this.scripted) {
       const r = this.abilities.tryImbue();
@@ -400,7 +431,6 @@ export class Player {
     }
 
     // ---- advance attack
-    this.throwEvent = null;
     const atk = this.runner.current;
     if (atk) {
       const before = atk.t;
@@ -715,7 +745,9 @@ export class Player {
       sprinting: this.sprinting,
       landing: this.landing,
     };
-    this.view.update(dt, state);
+    this.view.update(dt, this.mount.riding
+      ? { riding: true, grounded: true, speed: 0, vy: 0, sprinting: false, landing: 0 }
+      : state);
   }
 
   /** Snap render interpolation (after teleports/respawns). */

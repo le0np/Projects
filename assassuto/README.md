@@ -2,7 +2,7 @@
 
 Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Projekt se radi po GDD-u u fazama. Gotove su **faze 1–5 od 8** prvog igrivog vertical slicea.
 
-**Faza 6 je u tijeku.** Svaka od četiri regije ima svoje stvorenje. Nakon stjecanja povjerenja tipkom **B** pozovi ili otpusti [pratitelja](docs/emberfox-companion.png), a tipkom **N** odaberi sljedećeg.
+**Faza 6 je u tijeku.** Svaka od četiri regije ima svoje stvorenje. Nakon stjecanja povjerenja tipkom **B** pozovi ili otpusti [pratitelja](docs/emberfox-companion.png), a tipkom **N** odaberi sljedećeg. Kad se sprijateljiš s prvim stvorenjem, na svetištu otključaj [Dunemanea](docs/dunemane.jpg) za jahanje.
 
 ## Nova igra
 
@@ -22,7 +22,7 @@ Ostale naredbe:
 
 ```bash
 npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI
-npm run e2e          # Playwright: izbornik → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije i stvorenja → Bandit → Emberfox → promjena pratitelja, putovanje i Continue, screenshotovi u tools/e2e/out/
+npm run e2e          # Playwright: izbornik → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije i stvorenja → Bandit → Emberfox → promjena pratitelja, putovanje, jahanje do waystonea i Continue, screenshotovi u tools/e2e/out/
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
 
@@ -80,6 +80,11 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
   - Svako stvorenje može te pratiti u druge regije. Tamo se i dalje možeš sprijateljiti s lokalnim stvorenjem. Otpušteno stvorenje vraća se na svoje mjesto u matičnoj regiji.
   - Hoda po tlu s druge strane igrača od Echoa kad ima mjesta. Prati te do waystoneova i putuje s tobom preko shrinea. Ako odabereš Continue dok je pozvan, pojavit će se uz tebe.
   - U borbi se odmiče od neprijatelja. Pri pogotku odskoči pa se vrati. Ne napada, ne može poginuti i ne zaustavlja strijele.
+- **[Dunemane](docs/dunemane.jpg)** se otključava kad barem jedno stvorenje dosegne **Bonded** (55 bodova povjerenja). Na bilo kojem svetištu pritisni **E** i odaberi **Unlock mount · Dunemane**. Otključavanje vrijedi u svim regijama i ne troši bodove vještina.
+  - Pritisni **M** na otvorenom, na tlu i izvan borbe za poziv. Ponovno pritisni **M** za silazak. Uz tebe i dalje mogu putovati Echo i jedan pratitelj.
+  - Usmjeravaj Dunemanea tipkama **WASD** u odnosu na kameru. Pripazi na zalet i luk skretanja. Kas je 10 m/s, galop uz **Shift** 16 m/s, a sprint pješice 8,5 m/s. Traka izdržljivosti tijekom jahanja pripada Dunemaneu. Za sporiji hod drži **Ctrl**, za skok preko niske prepreke pritisni **Space**.
+  - Napad ili pogodak skidaju te iz sedla. Za udarac zatim ponovno pritisni tipku napada. Waystone se pali u prolazu, a pri otvaranju svetišta automatski silaziš. U drugoj regiji opet pritisni **M**.
+  - Spremanje v2 bilježi odabir i jesi li jahao. **Continue** počinje na tlu. Igra automatski nadograđuje spremanja v1.
 - **Echo** lebdi sa strane, obilazi stabla i stijene te prati sprint i Gale Rush. Dok istražuješ, povremeno odluta do obližnjeg shrinea, waystonea ili kristala. U borbi se povlači iza igrača na sigurniju stranu. Ispod zdravlja vidi se kada su obje zaštite spremne.
   - **Settings → Echo dialogue** određuje najkraći razmak između replika. Frequent je 6 s, Normal 16 s (zadano), Rare 45 s, a Off gasi sve replike tijekom igranja. Odabir se pamti i nakon ponovnog pokretanja. Intro zadržava titlove.
   - Replike ovise o osobnosti. Echo komentira prvi susret sa svakom vrstom i rast povjerenja, prvi ulazak u regiju, otkriće shrinea ili waystonea, ulazak u borbu, nisko zdravlje, pobjedu nad vođom i povratak preko Continue. Nakon 35 s mirovanja izvan borbe ponekad citira kratko sjećanje iz kreatora. Replika pri spašavanju ima prednost dok su replike uključene.
@@ -224,4 +229,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-U [planu faza 6–8](docs/PLAN.md) slijede mountovi, progresija i zvuk.
+U [planu faza 6–8](docs/PLAN.md) preostaju Sky Trial, zvuk, progresija i završne provjere.

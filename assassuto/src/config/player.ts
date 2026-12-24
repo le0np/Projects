@@ -31,4 +31,6 @@ export const playerConfig = {
   },
 } as const;
 
-export type PlayerConfig = typeof playerConfig;
+export type PlayerConfig = {
+  [K in keyof typeof playerConfig]: K extends 'stamina' ? typeof playerConfig.stamina : number;
+};

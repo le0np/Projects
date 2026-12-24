@@ -7,6 +7,8 @@ import { h } from './dom';
 
 export interface ShrineView {
   regionId: string;
+  hasMount: boolean;
+  bonded: boolean;
   attuned: boolean;
   /** Elements whose ability the player already has. */
   unlocked: ElementId[];
@@ -21,6 +23,7 @@ export interface ShrineView {
 
 export interface ShrineHandlers {
   upgrade(el: ElementId): void;
+  mount(): void;
   attune(): void;
   rest(): void;
   travel(regionId: string): void;
@@ -71,6 +74,14 @@ export class ShrinePanel {
     const actions = h('div', { class: 'shrine-actions' });
     if (!v.attuned) actions.append(h('button', { class: 'btn primary', text: `Attune to ${el.name}`, attrs: { 'data-shrine': 'attune' }, on: { click: () => this.handlers.attune() } }));
     actions.append(h('button', { class: 'btn ghost', text: 'Rest — restore health and abilities', attrs: { 'data-shrine': 'rest' }, on: { click: () => this.handlers.rest() } }));
+
+    const mount = h('button', {
+      class: 'btn ghost', attrs: { 'data-shrine': 'mount' },
+      text: v.hasMount ? 'Dunemane · Unlocked' : v.bonded ? 'Unlock mount · Dunemane' : 'Dunemane · Reach Bonded with a creature',
+      on: { click: () => this.handlers.mount() },
+    });
+    mount.disabled = v.hasMount || !v.bonded;
+    actions.append(mount);
 
     const travel = h('div', { class: 'shrine-travel' });
     for (const r of Object.values(regions)) {

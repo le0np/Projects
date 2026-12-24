@@ -196,3 +196,19 @@ export const poses = {
   pillarLaunch,
   glide,
 } satisfies Record<string, PoseOverlay>;
+
+/** Held over the looping idle. Open the thighs, bend the knees and reach for the reins. */
+export const ridingPose: PoseOverlay = [
+  { bone: 'Spine01', axis: 'pitch', deg: 10 },
+  ...(['L', 'R'] as const).flatMap((side): PoseOverlay => {
+    const sign = side === 'L' ? 1 : -1;
+    return [
+      { bone: side + '_Thigh', axis: 'roll', deg: sign * 46 },
+      { bone: side + '_Thigh', axis: 'pitch', deg: -58 },
+      { bone: side + '_Calf', axis: 'pitch', deg: 68 },
+      { bone: side + '_Calf', axis: 'roll', deg: -sign * 43 },
+      { bone: side + '_Upperarm', axis: 'pitch', deg: -36 },
+      { bone: side + '_Forearm', axis: 'pitch', deg: -27 },
+    ];
+  }),
+];

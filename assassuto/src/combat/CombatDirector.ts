@@ -308,7 +308,7 @@ export class CombatDirector {
 
   /** Enemy that can be finished right now, if any. */
   finisherCandidate(player: Player): Enemy | null {
-    if (this.finisher || !player.combatant.free || player.runner.busy) return null;
+    if (player.mount.riding || this.finisher || !player.combatant.free || player.runner.busy) return null;
     let best: Enemy | null = null;
     let bestD: number = combatConfig.finisher.range;
     for (const e of this.enemies) {
@@ -348,7 +348,8 @@ export class CombatDirector {
 
   step(dt: number, now: number, player: Player, input: InputManager, camForward: { x: number; z: number }, region: Region, pickUpSpear: boolean, companion: CompanionFollow | null): void {
     this.time = now;
-    if (input.wasPressed('lockOn')) this.toggleLock(player, camForward);
+    if (player.mount.riding) this.lockTarget = null;
+    else if (input.wasPressed('lockOn')) this.toggleLock(player, camForward);
     // F is buffered briefly, so a press during a hit reaction still triggers once the player recovers.
     if (input.wasPressed('finisher')) this.finisherPressedAt = now;
     if (now - this.finisherPressedAt <= combatConfig.finisher.buffer) {
@@ -881,11 +882,7 @@ export class CombatDirector {
     const skin = passiveDefense(player.abilities.passive);
     if (skin.damage !== 1) hit = { ...hit, damage: Math.max(1, Math.round(hit.damage * skin.damage)), knockback: hit.knockback * skin.knockback };
     const fromFront = isInFront({ x: player.motor.x, z: player.motor.z, facing: player.facing }, from);
-    const { outcome, staminaCost } = resolveHit(pc, hit, {
-      now, stamina: player.stamina.value, fromFront,
-      absorbHit: () => player.echoProtection.absorbHit(),
-      preventDeath: () => player.echoProtection.preventDeath(pc),
-    });
+    const { outcome, staminaCost } = player.receiveHit(hit, now, fromFront);
     const at = new THREE.Vector3(player.motor.x, player.motor.y + 1.2, player.motor.z);
     const push = new THREE.Vector3(player.motor.x - from.x, 0, player.motor.z - from.z);
     if (push.lengthSq() < 1e-6) push.set(-Math.sin(player.facing), 0, -Math.cos(player.facing));
