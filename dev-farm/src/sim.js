@@ -14,7 +14,7 @@ import {
   PUMP_INSTALL_SECONDS, SHOP_ITEMS, BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, COFFEE_BONUS,
   GOODS, FORAGE, FORAGE_START, FORAGE_DAILY, FORAGE_MAX, COOP, GIGS, GIG_OFFERS, GIG_ENERGY_PER_HOUR, MARKET, FISH, FISHING,
   FERT_BONUS, TIER_AT, MAX_TIER, FERT_DOSES, COMPOST_KG, fertId,
-  MATERIALS, MATERIAL_SOURCE, ONLINE, RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, REQUESTS, HIVES, DECOR, SCARECROW, PETS, DOG, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, HAND_TOOLS, CHOP, QUARRY, BUYBACK, DAY_NAMES, DAY_NAMES_GEN,
+  MATERIALS, MATERIAL_SOURCE, ONLINE, RAIN_CHANCE, RAIN_CUSTOMERS, MULCH_DAYS, CHEST_DECAY, FEED_ORDERS, REQUESTS, HIVES, DECOR, SCARECROW, PETS, DOG, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, HAND_TOOLS, CHOP, QUARRY, BUYBACK, DAY_NAMES, DAY_NAMES_GEN,
 } from './data.js';
 import {
   idx, xy, charAt, isWalkable, isPlotTile, objectAt, OBJECTS, PLOTS_A, PLOTS_B, inFieldA, PLOT_ORDER, PLOT_RANK, fieldOf,
@@ -800,7 +800,7 @@ export function startJob(s, kind, crop = null, events = []) {
       f.queue = [...targets.map(([x, y]) => jobTask(kind, x, y, crop)), ...extra];
       f.job = { kind, crop, done: 0, total: f.queue.length };
       f.task = null;
-      events.push({ type: 'jobstart', kind, total: f.queue.length });
+      events.push({ type: 'jobstart', kind, total: f.queue.length, pickups:extra.length });
       continueJob(s, null, events);
       return { ok: true, total: f.queue.length };
     }
@@ -2237,7 +2237,7 @@ export const orderPay = (o, s) => goodsPay(o.crop, o.items?.length ? o.items : [
 
 function rememberOrder(s, order, source, delivered) {
   const { who, crop, kg, tier } = order;
-  s.orderHistory.unshift({ day:s.day, source, who, crop, kg, tier, delivered });
+  s.orderHistory.unshift({ day:s.day, source, who, crop, kg, tier, delivered, ...(order.feed?{feed:true}:{}) });
 }
 
 // Every morning: orders not posted in time are lost (a packed parcel goes back to the chest),
@@ -2300,7 +2300,7 @@ export function hirePacker(s, hire = true, events = []) {
 // fill from the chest; what the rest still need stays in the chest too.
 function staffRequests(s, events) {
   let done = 0;
-  for (const r of [...s.requests]) {
+  for (const r of [...s.requests].sort((a,b)=>Number(!!a.feed)-Number(!!b.feed))) {
     const reserved = onlinePlan(s).reserved;
     const free = s.chest.map((it,i)=>it && {...it,n:it.n-reserved[i]});
     if (requestHave(s,r,free)<r.kg) continue;
@@ -2318,13 +2318,13 @@ function staffRequests(s, events) {
 
 // Chest stock kept back for customers' stand orders not yet filled (best classes kept first
 // would be wasteful: keep the worst that is still good enough, like orderPick).
-function requestReserve(s, reserved) {
-  const left = s.chest.map((it, i) => (it ? it.n - reserved[i] : 0));
-  for (const r of s.requests) {
+function requestReserve(s, reserved, slots=s.chest, orders=s.requests) {
+  const left = slots.map((it, i) => (it ? it.n - reserved[i] : 0));
+  for (const r of [...orders].sort((a,b)=>Number(!!a.feed)-Number(!!b.feed))) {
     let need = r.kg;
     for (let t = r.tier; t <= MAX_TIER && need; t++) {
       const id = cropItem(r.crop, t);
-      s.chest.forEach((it, i) => {
+      slots.forEach((it, i) => {
         if (!need || !it || it.id !== id || left[i] <= 0) return;
         const n = Math.min(need, left[i]);
         reserved[i] += n; left[i] -= n; need -= n;
@@ -2863,16 +2863,33 @@ export const dayNameGen = (day) => DAY_NAMES_GEN[(day - 1) % 7];
 export const goodsPay = (crop, items, extra, s) =>
   Math.round(items.reduce((a, it) => a + salePrice(crop, parseItem(it.id).tier, s) * it.n, 0) * (1 + extra));
 // A stand order pays for what is handed over plus the bonus; without items, the least it can pay.
-export const requestPay = (r, items = [{ id: cropItem(r.crop, r.tier), n: r.kg }], s) => goodsPay(r.crop, items, REQUESTS.bonus, s);
+export const requestPay = (r, items = [{ id: cropItem(r.crop, r.tier), n: r.kg }], s) => goodsPay(r.crop, items, r.feed ? 0 : REQUESTS.bonus, s);
 
 export const requestLimit = s => s.upgrades.ads ? Math.min(s.levels.ads, REQUESTS.max) : 0;
+
+export function offerFeedOrder(s, events) {
+  if (!FEED_ORDERS.chance || s.requests.some(r=>r.feed)) return;
+  const crops=FEED_ORDERS.crops.filter(crop=>
+    [s.bag,s.chest,s.stand].some(slots=>slots.some(it=>it && parseItem(it.id)?.crop===crop && isSellable(it.id))) ||
+    Object.values(s.plots).some(p=>p.crop===crop && !p.rotten));
+  if (!crops.length || rand(s)>=FEED_ORDERS.chance) return;
+  const pick=items=>items[Math.floor(rand(s)*items.length)];
+  const between=([lo,hi])=>lo+Math.floor(rand(s)*(hi-lo+1));
+  const crop=pick(crops);
+  const order={id:s.nextId++,feed:true,who:pick(FEED_ORDERS.buyers[crop]),crop,tier:1,
+    kg:between(s.upgrades.field2?FEED_ORDERS.expanded:FEED_ORDERS.lots)*FEED_ORDERS.lotKg,
+    due:s.day+between(FEED_ORDERS.days)};
+  s.requests.push(order);
+  events.push({type:'request',...order});
+}
 
 function customerRequests(s, events) {
   const missed = s.requests.filter((r) => r.due < s.day);
   s.requests = s.requests.filter((r) => r.due >= s.day);
   for (const r of missed) rememberOrder(s, r, 'stand', false);
   for (const r of missed) events.push({ type: 'requestmissed', ...r });
-  if (s.requests.length >= requestLimit(s) || rand(s) >= REQUESTS.chance) return;
+  offerFeedOrder(s,events);
+  if (s.requests.filter(r=>!r.feed).length >= requestLimit(s) || rand(s) >= REQUESTS.chance) return;
   const crops = CROPS.filter((c) => isUnlocked(s, c.id));
   const crop = crops[Math.floor(rand(s) * crops.length)];
   const pick = (arr) => arr[Math.floor(rand(s) * arr.length)];
@@ -2886,13 +2903,21 @@ function customerRequests(s, events) {
 }
 
 // What in the bag would fill the order: produce of that crop in that class or better.
-export const requestHave = (s, r, slots = s.bag) => countWhere(slots, (id) => {
+function feedAvailable(s,r,slots) {
+  if (!r.feed) return slots;
+  const priority=s.requests.filter(o=>!o.feed);
+  if (slots===s.bag) priority.push(...s.online.orders.filter(o=>!o.packed));
+  const reserved=requestReserve(s,slots.map(()=>0),slots,priority);
+  return slots.map((it,i)=>it && {...it,n:it.n-reserved[i]});
+}
+export const requestHave = (s, r, slots = s.bag) => countWhere(feedAvailable(s,r,slots), (id) => {
   const p = parseItem(id);
   return p?.kind === 'crop' && p.crop === r.crop && p.tier >= r.tier;
 });
 
 // What would go to the customer from the bag: the worst produce that is good enough, as [{ id, n }].
 export function orderPick(s, r, slots = s.bag) {
+  slots=feedAvailable(s,r,slots);
   const out = [];
   let left = r.kg;
   for (let t = r.tier; t <= MAX_TIER && left; t++) {

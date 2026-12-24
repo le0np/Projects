@@ -248,3 +248,5 @@ Bot uspoređuje saldo istog seeda sa i bez dodatne potrošnje. Za iduću fazu č
 **Pseća kućica.** U Dostavi pod Kuća kupi kućicu za 220 zl. Ujutro se pojavi lijevo, s imenom udomljenog psa. Od 19 h pas ondje spava. Obje kućice ulaze u postojeći limit od tri boda.
 
 **Mobitel.** Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.
+
+**Stočna hrana.** Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreban. Primaju sve klase po cijeni na štandu. Kata predaje iz škrinje, a ti iz torbe.

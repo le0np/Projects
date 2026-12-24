@@ -307,6 +307,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         'Tipka M otvara Danas i osam aplikacija. Narudžbe spajaju štand i web po roku i klasi. Gotovo čuva današnje i jučerašnje ishode. Honorarci su u UpWerku. Strelica, Esc ili Backspace vraćaju na početni ekran.',
         `Kad izradiš Reklame i plakate na radnom stolu, kupac te može ujutro nazvati s narudžbom, npr. „${REQUESTS.kg[1]} kg mrkve ★★★ ili bolje do petka“. Plakat omogućuje jednu otvorenu narudžbu, letci dvije, a novine, radio i jumbo plakat do ${REQUESTS.max}.`,
         `Narudžba se predaje na štandu (gumb „Predaj iz torbe“), a kupac plaća predanu robu po cijeni na štandu, plus ${Math.round(REQUESTS.bonus * 100)} %. Bolja klasa od tražene također vrijedi i plaća se po svojoj cijeni; prvo se daje najslabija dovoljno dobra.`,
+        'Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreban. Primaju sve klase po cijeni na štandu. Kata predaje iz škrinje, a ti iz torbe.',
         'Popis narudžbi je i na mobitelu (Narudžbe). Ako se ne preda do roka, kupac odustane.',
       ],
     },

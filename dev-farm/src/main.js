@@ -1,3 +1,4 @@
+import { FEED_ORDERS } from './data.js';
 import { launch } from './intro.js';
 import { answerStory, storyShift } from './sim.js';
 import { createAudio, soundFor, volume } from './audio.js';
@@ -276,6 +277,12 @@ function report(events) {
         ui.notify(`📦 Plodovi u škrinji gube kvalitetu (${e.n} ${e.n === 1 ? 'hrpa' : 'hrpe'} pale za klasu). Hladnjača s radnog stola ih čuva.`, 'err');
         break;
       case 'request':
+        if (e.feed) {
+          const note=e.who+' traži '+e.kg+' kg '+cropById[e.crop].gen+' za stočnu hranu. '+FEED_ORDERS.notes[e.who];
+          ui.notify(note,'info');
+          browserNote('🌾 Stočna hrana',note);
+          break;
+        }
         ui.notify(`📝 Narudžba: ${e.who} želi ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)} ili bolje do ${dayNameGen(e.due)}. Predaje se na štandu.`, 'info');
         browserNote('📝 Nova narudžba', `${e.who}: ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)}`);
         break;
@@ -488,6 +495,7 @@ function report(events) {
         ui.say({
           chop: `Idem sjeći drva: ${e.total} ${trees(e.total)}, dok ima snage i mjesta u torbi.`,
           quarry: `Idem razbijati kamen, do ${e.total * QUARRY.stone} komada.`,
+          harvest: e.pickups ? 'Krećem u zajedničku berbu. Broj mjesta za obilazak: '+e.total+'.' : undefined,
           plant: `Idem sijati: ${e.total} ${plots(e.total)}.`,
           water: `Idem zalijevati: ${e.total} ${plots(e.total)}.`,
           fertilize: `Idem gnojiti: ${e.total} ${plots(e.total)}.`,
