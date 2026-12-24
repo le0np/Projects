@@ -190,3 +190,23 @@ test('collecting honey and eggs costs energy like a harvest',async()=>{
   sim.objectAction(t,'coop',[]);
   assert.equal(t.coop.eggs,3,'too tired to collect');
 });
+
+test('Kata and Joža also take fish, honey and eggs when better crops could fill every slot',()=>{
+  const s=setup(), events=[];
+  s.online.orders=[];
+  s.cargo.length=6;
+  s.chest.fill(null);
+  ['tomato','carrot','radish','potato','cabbage','chard','wheat','corn'].forEach((crop,i)=>{ s.chest[i]={id:cropItem(crop,5),n:99}; });
+  ['honey','egg','carp'].forEach((crop,i)=>{ s.chest[8+i]={id:cropItem(crop,2),n:9}; });
+  const kinds=slots=>slots.filter(Boolean).map(it=>it.id.split(':')[1]);
+  const goods=slots=>kinds(slots).filter(c=>['honey','egg','carp'].includes(c));
+  sleep(s,events,true);
+  for(let i=0;i<5000 && s.joza;i++) tick(s,0.1,events);
+  assert.equal(goods(s.cargo).length,3,'Joža: '+kinds(s.cargo));
+  assert.equal(kinds(s.cargo).length,6);
+  ['honey','egg','carp'].forEach((crop,i)=>{ s.chest[8+i]={id:cropItem(crop,2),n:9}; });
+  s.clock=480;
+  for(let i=0;i<200 && !events.some(e=>e.target==='stand');i++) tick(s,0.5,events);
+  assert.ok(goods(s.stand).length>=2,'Kata: '+kinds(s.stand));
+  assert.ok(kinds(s.stand).length-goods(s.stand).length>=3,'crops keep half the stand');
+});

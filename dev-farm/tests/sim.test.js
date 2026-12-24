@@ -19,7 +19,7 @@ import {
 import { findPath } from '../src/path.js';
 import {
   BAG_SIZE, DAY_START, PASS_OUT, SHOP_OPEN, MAX_ENERGY, CAN_SIZE, UPGRADES, CROPS, START_FINDS, HOUSE_SEEDS,
-  RECIPES, zl, ROT_DAY, MATERIAL_SOURCE, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, SCARECROW, CHOP, QUARRY, WALK_SPEED, NPC_SPEED, FORAGE_START, FORAGE_MAX, MARKET, FISHING, CHEST_SIZE, COOP, POLLEN_BONUS, ONLINE, GIG_ENERGY_PER_HOUR, REQUESTS,
+  RECIPES, zl, ROT_DAY, MATERIAL_SOURCE, PET_NAME_MAX, FIELD_PLOTS, REPUTATION, PESTS, SCARECROW, CHOP, QUARRY, WALK_SPEED, NPC_SPEED, FORAGE_START, FORAGE_MAX, MARKET, FISHING, CHEST_SIZE, COOP, POLLEN_BONUS, ONLINE, GIG_ENERGY_PER_HOUR, REQUESTS, EGGS_PER_KG,
 } from '../src/data.js';
 
 // Most tests work on the whole first field, as it was before plots were bought one by one;
@@ -2902,3 +2902,36 @@ for (const [id, days, kg] of [['wheat', 3, 50], ['corn', 4, 72]]) {
     assert.ok(makeCompost(s, 0).ok);
   });
 }
+
+// owner, 24. 12.: nobody bought fish, honey or eggs while better graded crops lay beside them
+const soldAt = (place, goods) => {
+  const s = createState(11), events = [];
+  Object.assign(s.market, { stall: true, van: true, worker: true });
+  s.money = 100000;
+  const slots = place === 'stand' ? s.stand : s.cargo;
+  goods.forEach(([crop, tier], i) => { slots[i] = { id: cropItem(crop, tier), n: 99 }; });
+  s.clock = place === 'stand' ? 8 * 60 : 6 * 60;
+  if (place === 'market') assert.ok(sendVan(s, events).ok);
+  for (let k = 0; k < 20000 && s.clock < 19 * 60; k++) tick(s, 0.1, events);
+  return events.filter((e) => e.type === 'sale' || e.type === 'marketsale');
+};
+
+test('fish, honey and eggs sell beside better graded crops, on the stand and at the market', () => {
+  for (const place of ['stand', 'market']) {
+    const sales = soldAt(place, [['tomato', 5], ['carrot', 3], ['honey', 2], ['egg', 2], ['carp', 2]]);
+    const sold = new Set(sales.map((e) => e.crop));
+    for (const crop of ['tomato', 'honey', 'egg', 'carp']) assert.ok(sold.has(crop), `${place}: ${crop} sold`);
+    assert.ok(!sold.has('carrot'), `${place}: among crops the best class still goes first`);
+  }
+});
+
+test('customers take the best class of each fish; ★ fish only when nothing better is left', () => {
+  const sold = new Set(soldAt('market', [['tomato', 4], ['carp', 3], ['carp', 2], ['pike', 1]]).map((e) => `${e.crop}:${e.tier}`));
+  assert.ok(sold.has('carp:3'));
+  assert.ok(!sold.has('pike:1'));
+});
+
+test('eggs go by the piece, twice as many as kilos', () => {
+  const most = Math.max(...soldAt('market', [['egg', 2]]).map((e) => e.qty));
+  assert.ok(most > MARKET.kg[1] && most <= MARKET.kg[1] * EGGS_PER_KG, `${most}`);
+});
