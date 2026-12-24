@@ -88,7 +88,7 @@ Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokr
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
 | — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12, #19) | ✅ gotovo (Bandit na Leonovom Mixamo modelu, vođa na Raiderovom) |
 | 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
-| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox, #18 pratitelj, #140 ostala stvorenja), ground mount Dunemane (#141), zatim flying mount Skywing u Sky Trialu (plan u `docs/PLAN.md`) | 🔜 u tijeku |
+| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj, #140 ostala stvorenja), ground mount Dunemane (#141), zatim flying mount Skywing u Sky Trialu (plan u `docs/PLAN.md`) | 🔜 u tijeku |
 | 7 | Zvuk (#142), igrivi flashback na početku i priča (#143), ostatak progresije, polish | ⏳ |
 | 8 | Završna provjera vertical slicea | ⏳ |
 
@@ -96,7 +96,7 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 
 ## Redoslijed zadataka
 
-1. #17 susret s Emberfoxom
+1. #17 susret s Emberfoxom ✅
 2. #18 Emberfox kao pratitelj
 3. #143 igrivi flashback na početku igre (Leonova odluka, ima prednost pred #140 iako ima veći broj)
 4. #140 stvorenja ostalih regija
