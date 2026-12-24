@@ -76,7 +76,7 @@ Konceptni crteži likova su u [`concept/`](concept/). Bandit i vođa bandita su 
 
 **Project Fourfold** je third-person fantasy akcijski RPG za desktop browser (Vite + TypeScript strict + Three.js, Vitest, Playwright). Svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element (klasu) i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Radi se prvi igrivi **vertical slice u 8 faza** prema Leonovom GDD-u ("Project Fourfold Game Design Document v1.0").
 
-Pokretanje i sve naredbe su u [`README.md`](README.md). Detaljna povijest, odluke, ograničenja i mapa koda su u [`PROGRESS.md`](PROGRESS.md). Pročitaj oba prije prvog zadatka.
+Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokretanje i sve naredbe su u [`README.md`](README.md). Detaljna povijest, odluke, ograničenja i mapa koda su u [`PROGRESS.md`](PROGRESS.md). Pročitaj oba prije prvog zadatka.
 
 ## Plan (roadmap)
 
@@ -88,13 +88,24 @@ Pokretanje i sve naredbe su u [`README.md`](README.md). Detaljna povijest, odluk
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
 | — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12, #19) | ✅ gotovo (Bandit na Leonovom Mixamo modelu, vođa na Raiderovom) |
 | 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
-| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox, #18 pratitelj), zatim ground mount i flying mount u Sky Trialu | 🔜 u tijeku |
-| 7 | Tutorial, ostatak progresije (XP → bodovi vještina), zvuk, polish | ⏳ |
+| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox, #18 pratitelj, #140 ostala stvorenja), ground mount Dunemane (#141), zatim flying mount Skywing u Sky Trialu (čeka GDD) | 🔜 u tijeku |
+| 7 | Zvuk (#142), trening na početku i priča (čeka Leonovu odluku), ostatak progresije, polish | ⏳ |
 | 8 | Završna provjera vertical slicea | ⏳ |
 
 Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, luk za igrača i element na strijelama, posebni efekti spojeva elemenata, borbene animacije za muški lik (Tripo krediti).
 
+## Redoslijed zadataka
+
+1. #17 susret s Emberfoxom
+2. #18 Emberfox kao pratitelj
+3. #140 stvorenja ostalih regija
+4. #141 mount Dunemane
+5. #142 osnovni zvuk (P2)
+
+Nakon toga, ako PM nije otvorio nove zadatke, otvori "Prijedlog:" issue prema `docs/PLAN.md`.
+
 ## Otvorena pitanja
 
 - **Modeli likova:** Leon zasad ne plaća Tripo, nego šalje besplatne Tripo modele riggane u Mixamu (Greenhood Bandit je prvi, #19). Vođa bandita i ostali neprijatelji ostaju na Raiderovom modelu dok Leon ne pošalje njihove modele. Zamjena mora ostati samo promjena `assetId`.
-- **GDD** (Project Fourfold v1.0) još nije u repou. Faze 5 i 6 rađene su prema planu PM-a. Jahanje i Sky Trial čekaju GDD.
+- **GDD** (Project Fourfold v1.0) još nije u repou. Faze 5 i 6 rađene su prema planu PM-a (`docs/PLAN.md`). Sky Trial čeka GDD.
+- **Trening i priča na početku igre:** igrivi flashback Echove smrti ili trening u sadašnjosti s duhom? Čeka Leona, ne radi bez issuea.
