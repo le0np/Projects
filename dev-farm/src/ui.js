@@ -1184,7 +1184,7 @@ export function createUI(cb) {
       const tile = button('', () => { selected = i.id; drawDesk(s); }, {cls:'blueprint'});
       tile.dataset.id = i.id;
       tile.setAttribute('aria-pressed', i === active);
-      const status = i.problem === 'max' ? 'MAKS.' : i.locked ? 'ZAKLJUČANO' : i.problem ? 'FALI' : 'MOŽE';
+      const status = ['max','hivemax'].includes(i.problem) ? 'MAKS.' : i.locked ? 'ZAKLJUČANO' : i.problem === 'bagfull' ? 'PUNA TORBA' : i.problem ? 'FALI' : 'MOŽE';
       tile.append(icon(SKETCH[i.sketch] ?? i.sketch), el('b','',i.name),
         el('span','',i.id === 'water' ? 'water.sh' : i.price ? formatMoney(i.price) : '0 zl'),
         el('small', i.locked ? 'locked' : i.problem ? 'missing' : 'ready', status));
@@ -1267,7 +1267,7 @@ export function createUI(cb) {
           button('Natrag na mapu', cb.onClosePanel));
       } else {
         const requires = BUILDINGS[r.requires]?.name ?? RECIPES.find(v=>v.id === r.requires)?.name;
-        const label = problem === 'requires' ? 'Prvo → ' + requires : problem === 'bagfull' ? 'Torba je puna' :
+        const label = problem === 'requires' ? 'Prvo → ' + requires : problem === 'bagfull' ? 'Torba je puna' : problem === 'hivemax' ? 'Imaš najviše košnica' :
           building ? 'Skiciraj plan' : 'Izradi';
         detail.append(button(label, () => cb.onCraft(r.id), {disabled: Boolean(problem)}));
       }
@@ -1489,7 +1489,7 @@ export function createUI(cb) {
     for (const [ok, text] of [
       [s.upgrades.well, 'bunar'],
       [s.upgrades.pump, 'vodena pumpa na bunaru (Dostava)'],
-      [hose >= HOSE_PER_SPRINKLER, `crijevo: ${hose} m u torbi (${HOSE_PER_SPRINKLER} m po prskalici)`],
+      [hose >= HOSE_PER_SPRINKLER || s.sprinklers.length >= cap, `crijevo: ${hose} m u torbi (${HOSE_PER_SPRINKLER} m po prskalici)`],
       [matCount(s, 'sprinkler') > 0 || s.sprinklers.length > 0, `prskalice: ${matCount(s, 'sprinkler')} u torbi, ${s.sprinklers.length} od ${cap} postavljeno`],
     ]) parts.append(el('li', ok ? 'ok' : '', `${ok ? '✔' : '○'} ${text}`));
     const top = cardHead('sprinkler', 'Navodnjavanje · water.sh', s.upgrades.pump ? `${runningSprinklers(s).length} prskalica radi` : 'čeka pumpu');

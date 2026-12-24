@@ -1106,6 +1106,10 @@ Prvo pročitaj dev-farm/AGENTS.md. Radi preko PR-a u dev uz zeleni CI i traženi
 
 Zaposlena Kata vidi se za pultom od 8 do 19 h, s punđom i pregačom. Ovo pokriva prikaz prodavačice. Put do škrinje i punjenje nakon prodaje ostaju u #126.
 
+## 24. 12. 2026. · Oznaka MAKS. na radnom stolu
+
+Navodnjavanje s pumpom i mlaznicama na najvišoj razini ima oznaku MAKS. umjesto FALI. Isto vrijedi za najveći broj košnica, a puna torba ima svoju oznaku.
+
 ## 24. 12. 2026. · Markova smjena traje 8 h
 
 Smjena u „Vikend s Markom“ traje 8 h i troši 48 ⚡ (prije 2 h i 12 ⚡), po istoj cijeni od 6 ⚡ na sat kao ostali poslovi. Plaća ostaje 200 zl. Odrađena prva smjena iz starog spremanja se priznaje. `tools/story-balance.js`: sprintovi se pomiču najviše 2 dana.

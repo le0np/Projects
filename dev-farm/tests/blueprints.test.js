@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blueprints, drawers, filterPlans } from '../src/blueprints.js';
 import { createState, craft, canCraft, upgradeProblem } from '../src/sim.js';
-import { RECIPES, UPGRADES } from '../src/data.js';
+import { HIVES, RECIPES, UPGRADES } from '../src/data.js';
 
 test('the desk exposes every recipe, upgrade and special action', () => {
   const s = createState();
@@ -72,4 +72,19 @@ test('every plan has a drawer, together with what it upgrades', () => {
   const group = id => items.find(i => i.id === id).group;
   for (const [line, base] of [['up-coopHens','coopPlan'],['up-tap','wellPlan'],['up-can','bigCan'],['up-droneTier','drone'],
     ['up-rodBait','rod'],['up-hiveCap','hive'],['up-ads','ads'],['up-coldSize','coldroom'],['up-nozzles','water']]) assert.equal(group(line), group(base), line);
+});
+
+test('a finished irrigation and a full set of hives are at their maximum, nothing is missing', () => {
+  const s = createState();
+  s.money = 0;
+  s.upgrades.well = s.upgrades.pump = true;
+  const plan = id => blueprints(s).find(i => i.id === id);
+  assert.equal(plan('water').problem, 'parts', 'upgrades are left, but no money');
+  s.levels.pump = UPGRADES.pump.values.length;
+  assert.equal(plan('water').problem, 'parts', 'the nozzles are still left');
+  s.levels.nozzles = UPGRADES.nozzles.values.length;
+  assert.equal(plan('water').problem, 'max');
+  s.hives = Array.from({length:HIVES.max}, (_,i) => ({x:i,y:2,honey:0}));
+  assert.equal(plan('hive').problem, 'hivemax');
+  assert.ok(plan('hive').locked);
 });

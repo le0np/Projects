@@ -26,7 +26,7 @@ export function blueprints(s) {
     const needs = costNeeds(s, cost);
     const price = needs.find(n => n.what === 'money')?.need ?? 0;
     const roadmap = sprint?.tasks.some(([key]) => tasks[sketch] === key && !s.roadmap.tasks[key]);
-    const locked = ['requires', 'max', 'owned'].includes(problem);
+    const locked = ['requires', 'max', 'owned', 'hivemax'].includes(problem);
     items.push({ id, group, name, sketch, cost, price, needs, problem, roadmap, locked, ...extra });
   }
   for (const [key, b] of Object.entries(BUILDINGS)) {
@@ -49,8 +49,9 @@ export function blueprints(s) {
     add('plot-' + f, 'field', f === 'a' ? 'Prvo polje' : 'Drugo polje', 'field', {silver},
       full ? 'max' : s.money < silver ? 'coins' : null, { f });
   }
+  const irrigation = [upgradeProblem(s,'pump'), upgradeProblem(s,'nozzles')];
   add('water', 'water', 'Navodnjavanje', 'pump', {}, !s.upgrades.well ? 'requires' :
-    !upgradeProblem(s,'pump') || !upgradeProblem(s,'nozzles') ? null : 'parts');
+    irrigation.includes(null) ? null : irrigation.every(p => p === 'max') ? 'max' : 'parts');
   for (const [line, u] of Object.entries(UPGRADES)) {
     add('up-' + line, drawerOf(u.of), u.name, line === 'backpack' ? line : u.of, nextStep(s, line) ?? {}, upgradeProblem(s, line), { line });
   }
