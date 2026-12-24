@@ -1,6 +1,6 @@
 # Plan igre (rekonstrukcija PM-a, 24. prosinca 2026.)
 
-Leonov originalni GDD ("Project Fourfold Game Design Document v1.0") poslan je u chatu 20. studenoga 2026. i **nije u repou**. Ovaj plan je složen iz onoga što repo bilježi: poglavlja GDD-a koja kod i dokumentacija citiraju, `assets-src/manifest.json` (asseti po fazama), `PROGRESS.md` i Leonove poruke. Kad Leon ponovno pošalje GDD, spremit će se kao `docs/GDD.md` i ovaj plan se usklađuje s njim.
+Leonov originalni GDD ("Project Fourfold Game Design Document v1.0") poslan je u chatu 20. studenoga 2026. i **nije u repou**. Ovaj plan je složen iz onoga što repo bilježi: poglavlja GDD-a koja kod i dokumentacija citiraju, `assets-src/manifest.json` (asseti po fazama), `PROGRESS.md` i Leonove poruke. Nove odluke dopisuju se ovdje.
 
 ## Poglavlja GDD-a koja kod citira
 
@@ -22,10 +22,10 @@ Leonov originalni GDD ("Project Fourfold Game Design Document v1.0") poslan je u
 - Emberfox (vatra): susret (#17) i pratitelj (#18).
 - **Ostala tri stvorenja**, po jedno po regiji: Tidecrane (voda, plaha čaplja), Mossback (zemlja, mirna kornjača s mahovinom), Zephyrhare (zrak, razigrani zec s vrpcama).
 - **Ground mount Dunemane**: veliki vuku sličan jahaći zvijer s pješčanom grivom.
-- **Flying mount Skywing** (grifon) i **Sky Trial**. Detalji Sky Triala čekaju GDD.
+- **Flying mount Skywing** (grifon) i **Sky Trial**. Detalji nisu sačuvani: PM ih predlaže i potvrđuje s Leonom.
 
 ### Faza 7: tutorial, progresija, zvuk, polish
-- **Trening na početku i priča** (Leon, 4. 12.): nakon kreacije lika prvih nekoliko minuta je trening, imerzivniji nego sada, s pozadinom lika. Echo je mrtav i zato se lik bori protiv bandita. Njihov vođa je sadašnji vladar zemlje, koji iz zemlje vadi izmišljene minerale da osnaži sebe i vojsku. To truje zemlju, utječe na ekonomiju i geografiju (ponekad lomi tektonske ploče). Imena su još privremena. **Otvoreno pitanje:** igrivi flashback Echove smrti ili trening u sadašnjosti s duhom.
+- **Trening na početku i priča** (Leon, 4. 12.): nakon kreacije lika prvih nekoliko minuta je trening, imerzivniji nego sada, s pozadinom lika. Echo je mrtav i zato se lik bori protiv bandita. Njihov vođa je sadašnji vladar zemlje, koji iz zemlje vadi izmišljene minerale da osnaži sebe i vojsku. To truje zemlju, utječe na ekonomiju i geografiju (ponekad lomi tektonske ploče). Imena su još privremena. **Odluka (Leon, 24. 12.): igrivi flashback** u kojem igrač trenira uz živog Echoa, a flashback završava Echovom smrću (#143).
 - Ostatak progresije (XP se skuplja, bodovi vještina postoje).
 - **Zvuk** (postavka glasnoće postoji, zvuka nema).
 - Polish i poznata ograničenja iz `PROGRESS.md`.
