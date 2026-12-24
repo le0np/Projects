@@ -23,7 +23,7 @@ const strategies = ['savjet','oprezni', 'tržnica', 'roadmap'];
 const empty = () => Object.fromEntries([...income,...costs].map(k => [k,0]));
 const sum = (row, keys) => keys.reduce((n,k) => n + row[k], 0);
 
-export function play(strategy, seed, days = 60, difficulty = 'srednje', optional = true, storyChoice = null, dog = null) {
+export function play(strategy, seed, days = 60, difficulty = 'srednje', optional = true, storyChoice = null, dog = null, grains = []) {
   if (!Object.hasOwn(DIFFICULTY, difficulty)) throw Error('Odaberi --difficulty lagano, srednje ili teško.');
   if ((!strategies.includes(strategy) && !profiles.includes(strategy)) || !Number.isInteger(seed) || seed < 1 || seed >= 2147483647 ||
       !Number.isInteger(days) || days < 1 || days > 60) throw Error('Neispravna strategija, seed ili broj dana.');
@@ -34,7 +34,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
   const fishing = strategy === 'ribič', decorate = strategy === 'uređivač';
   const average = ['lagano','teško'].includes(strategy);
   const roadmap = strategy === 'roadmap' || web || auto || average;
-  const audit = { backpackDays:[], failures:{}, events:{}, flat:[], idle:[], poor:[], wages:0, van:0, vanSales:0, materials:[], drone:0, blocked:[], tools:{} };
+  const audit = { feedPaid:0, backpackDays:[], failures:{}, events:{}, flat:[], idle:[], poor:[], wages:0, van:0, vanSales:0, materials:[], drone:0, blocked:[], tools:{} };
   // Paired control run supplies both the comparison and next phase's actual costs.
   const control = optional && !roadmap && !guided ? play(strategy, seed, days, difficulty, false) : null;
   const market = roadmap || strategy === 'tržnica';
@@ -78,7 +78,7 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
           row[products.get(e.crop) ?? (e.type === 'sale' ? 'štand' : 'tržnica')] += e.money;
         if (e.type === 'tripstart' && e.who === 'van') row.dnevnice += e.wage;
         if (e.type === 'gigdone') row.honorarci += e.pay;
-        if (e.type === 'requestdone') { row.štand += e.pay; callsFilled++; }
+        if (e.type === 'requestdone') { row.štand += e.pay; callsFilled++; if (e.feed) audit.feedPaid+=e.pay; }
         if (e.type === 'posted') row.web += e.money;
         if (e.type === 'sprint') row.nagrade += zl(e.reward);
         if (e.type === 'built' && BUILDINGS[e.what]) row.zgrade += zl(sim.adjusted(s, 'cost', BUILDINGS[e.what].price));
@@ -206,6 +206,18 @@ export function play(strategy, seed, days = 60, difficulty = 'srednje', optional
         const tiles = sim.jobTargets(s,'plant',o.crop).slice(0,n);
         if (!tiles.length) continue;
         s.seed = o.crop;
+        if (action(null,sim.startJobOn,'plant',tiles)) wait();
+      }
+    }
+    for (const id of grains) {
+      if (!sim.isUnlocked(s,id)) continue;
+      const growing=Object.values(s.plots).filter(p=>p.crop===id).length;
+      const target=grains.length===1?3:(id===grains[0]?2:1);
+      if (growing>=target) continue;
+      if (!s.seeds[id]) action('sjeme',sim.orderSeeds,id);
+      const tiles=sim.jobTargets(s,'plant',id).slice(0,target-growing);
+      if (tiles.length && s.seeds[id]) {
+        s.seed=id;
         if (action(null,sim.startJobOn,'plant',tiles)) wait();
       }
     }

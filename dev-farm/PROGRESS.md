@@ -729,7 +729,13 @@ Leon: na mjestu 7 uvijek je stajala sjekira, i dok farmer kopa kamen. Slot 7 je 
 
 Leon: skupljanje meda nije trošilo energiju. Sada je to posao kao berba: 1 ⚡ (`ENERGY_COST.harvest`, uz težinu) za svaku košnicu s koje se skupi med i 1 ⚡ za jaja iz kokošinjca, i ručno i kroz „Sve zrelo + med i jaja”. Bez energije se ništa ne skupi (poruka „tired”), a skupni posao tada stane.
 
+## 23. 12. 2026. · #133 · Stočna hrana
+
+Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreban. Primaju sve klase po cijeni na štandu. Kata predaje iz škrinje, a ti iz torbe.
+
 ## Zadnja automatizirana provjera
+
+#133 · 270 testova, standardni balance prije i poslije identičan. Devet usporedbi u PR-u.
 
 Dnevni obračun u stupcu · 262 testa, obračun na mobitelu i jutarnja poruka provjereni u Chromiumu.
 
@@ -861,6 +867,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+#133 · Količine i šanse potvrđene na tri seeda.
+
 #119 · Gotovo prati događaje tek od ove verzije.
 
 #117 · Dostava psa ima prednost pred odmorom.
@@ -980,6 +988,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+#133 · Čeka PM pregled ekonomije.
+
 #119 · PM pregled aplikacija i narudžbi.
 
 #117 · Provjeriti čitljivost dugih imena na maloj pločici.
@@ -1015,6 +1025,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+#133 · Čeka PM pregled ekonomije.
 
 #119 · PM pregled aplikacija i narudžbi.
 
