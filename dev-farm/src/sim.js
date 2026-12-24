@@ -87,7 +87,7 @@ function baseState(seed, difficulty) {
     gigs: { offers: [], active: null, done: 0 },
     upgrades: {
       ...Object.fromEntries([...RENOVATIONS, ...RENOVATIONS.map(id => BUILDINGS[id].plan), ...HOUSE_EXTRAS.map(it => it.id)].map(id => [id, false])),
-      wellPlan: false, well: false, pump: false, coopPlan: false, bigCan: false, drone: false, replant: false, ads: false, field2: false, rod: false, coldroom: false, axe: false, hammer: false, pickaxe: false },
+      wellPlan: false, well: false, pump: false, coopPlan: false, bigCan: false, drone: false, replant: false, sowplan: false, ads: false, field2: false, rod: false, coldroom: false, axe: false, hammer: false, pickaxe: false },
     chopped: {}, // tree tile → the day it was last cut (a tree gives wood once a day)
     quarry: { day: 0, n: 0 }, // stone broken at the quarry today
     weather: 'sun', // today: 'sun' or 'rain'
@@ -118,6 +118,9 @@ function baseState(seed, difficulty) {
     // load: what the drone carries to the chest; carried: plots picked on this flight;
     // replant: replant.py is switched on (the player can turn it off, the drone then only picks)
     drone: { x: DRONE_HOME[0], y: DRONE_HOME[1], target: null, cool: 0, blocked: false, load: [], carried: 0, replant: true },
+    // plan-sadnje.py: plot → what the drone sows there: a crop, or 'none'. A plot not in it
+    // gets the same crop again. Only used while `on`.
+    sowPlan: { on: true, plots: {} },
     customers: [],
     customerTimer: 8,
     rng: seed,
@@ -1741,11 +1744,41 @@ function unloadDrone(s, events) {
 
 // The drone flies from its spot on the roof to ripe plots, picks as many as its basket
 // holds, and flies back to put the produce in the chest.
+// What the plan says for a plot: a crop, 'none' (leave it empty), or null (no plan for it).
+export const sowPlanOn = (s) => Boolean(s.upgrades.replant && s.upgrades.sowplan && s.sowPlan.on && s.drone.replant);
+const plannedCrop = (s, i) => (sowPlanOn(s) ? s.sowPlan.plots[i] ?? null : null);
+
+// The nearest empty plot the plan has a seed for. Missing seeds are reported once a day per crop.
+function findSowJob(s, events) {
+  if (!sowPlanOn(s)) return null;
+  const d = s.drone;
+  let best = null;
+  let bestD = Infinity;
+  for (const [key, crop] of Object.entries(s.sowPlan.plots)) {
+    const i = Number(key);
+    if (crop === 'none' || !s.plots[i] || s.plots[i].crop || !plotUnlocked(s, i)) continue;
+    if (s.seeds[crop] <= 0) {
+      if (d.shortDay !== s.day) { d.shortDay = s.day; d.short = []; }
+      if (!d.short.includes(crop)) {
+        d.short.push(crop);
+        events.push({ type: 'droneshort', what: 'seeds', crop });
+      }
+      continue;
+    }
+    const [x, y] = xy(i);
+    const dist = Math.hypot(x - d.x, y - d.y);
+    if (dist < bestD) { bestD = dist; best = [x, y]; }
+  }
+  return best;
+}
+
 function runDrone(s, dt, events) {
   if (!s.upgrades.drone) return;
   const d = s.drone;
   d.cool = Math.max(0, d.cool - dt);
-  if (!d.target && d.cool <= 0 && !d.blocked && d.carried < levelValue(s, 'droneLoad')) d.target = findDroneJob(s);
+  if (!d.target && d.cool <= 0 && !d.blocked && d.carried < levelValue(s, 'droneLoad')) {
+    d.target = findDroneJob(s) ?? (d.carried ? null : findSowJob(s, events));
+  }
   const [gx, gy] = d.target ?? DRONE_HOME;
   const dx = gx - d.x;
   const dy = gy - d.y;
@@ -1771,7 +1804,12 @@ function runDrone(s, dt, events) {
   d.cool = DRONE_COOLDOWN[s.levels.droneSpeed - 1];
   const i = idx(x, y);
   const p = s.plots[i];
-  if (!p || !p.crop || p.rotten || p.progress < 1) return; // someone was faster
+  if (p && !p.crop) { // an empty plot from the plan
+    const planned = plannedCrop(s, i);
+    if (planned && planned !== 'none') replantByDrone(s, i, planned, events);
+    return;
+  }
+  if (!p || p.rotten || p.progress < 1) return; // someone was faster
   const tier = tierOf(qualityScore(p));
   if (tier > droneTier(s)) return;
   const id = cropItem(p.crop, tier);
@@ -1786,7 +1824,8 @@ function runDrone(s, dt, events) {
   const crop = p.crop;
   s.plots[i] = makePlot();
   events.push({ type: 'harvest', crop, tier, kg, x, y, by: 'drone' });
-  if (s.upgrades.replant && d.replant) replantByDrone(s, i, crop, events);
+  const next = plannedCrop(s, i) ?? crop;
+  if (s.upgrades.replant && d.replant && next !== 'none') replantByDrone(s, i, next, events);
 }
 
 // Switch replanting off or on: when off, the drone still picks and the plot stays empty.
@@ -1795,6 +1834,39 @@ export function toggleReplant(s, events = []) {
   s.drone.replant = !s.drone.replant;
   events.push({ type: 'replantswitch', on: s.drone.replant });
   return { ok: true };
+}
+
+// The switch of the planting plan. Turning it on also wakes a drone that was told only to pick.
+export function toggleSowPlan(s, events = []) {
+  if (!s.upgrades.sowplan) return { ok: false };
+  const on = !sowPlanOn(s);
+  s.sowPlan.on = on;
+  if (on) s.drone.replant = true;
+  events.push({ type: 'sowplanswitch', on });
+  return { ok: true };
+}
+
+// Draw on the plan: a crop, 'none', or null for "the same as before". Only open plots.
+export function planPlots(s, plots, what) {
+  if (!s.upgrades.sowplan || (what && what !== 'none' && !cropById[what])) return { ok: false };
+  for (const i of plots) {
+    if (!plotUnlocked(s, i)) continue;
+    if (what) s.sowPlan.plots[i] = what;
+    else delete s.sowPlan.plots[i];
+  }
+  return { ok: true };
+}
+
+// Copy what grows now into the plan; empty plots keep what the plan already says.
+export function planFromField(s) {
+  for (const key of Object.keys(s.plots)) if (s.plots[key].crop) planPlots(s, [Number(key)], s.plots[key].crop);
+}
+
+// Seeds the whole plan needs, by crop.
+export function planNeeds(s) {
+  const needs = {};
+  for (const [i, crop] of Object.entries(s.sowPlan.plots)) if (crop !== 'none' && plotUnlocked(s, Number(i))) needs[crop] = (needs[crop] ?? 0) + 1;
+  return needs;
 }
 
 // replant.py: v1 plants the same seed, v2 also waters it, v3 also feeds it from the chest.

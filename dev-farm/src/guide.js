@@ -354,6 +354,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         }) },
         'Dron nosi urod u košari i kad je puna leti do škrinje. Plodove bolje od svoje kamere ne dira; ako ih ne obereš na vrijeme, pa im kvaliteta padne, pobere ih ipak.',
         'Ne želiš da replant.py ponovno posadi obrano? Klikni drona dok stoji na krovu kuće ili otvori replant.py na radnom stolu i isključi ponovnu sadnju. Dron i dalje bere, a parcela ostaje prazna.',
+        `Uz replant.py na radnom stolu možeš izraditi plan-sadnje.py (${cost(recipe('sowplan').price)}). Na laptopu u kući odaberi sjeme i povuci mišem preko parcela. Dron po planu sadi nakon berbe i na prazne parcele. Kad nema sjemena, parcela ostaje prazna, a dron ti javi što fali. Plan pališ i gasiš prekidačem; bez plana dron sadi isto što je pobrao.`,
       ],
     },
     {

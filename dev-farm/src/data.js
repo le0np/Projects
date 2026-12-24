@@ -441,6 +441,10 @@ export const RECIPES = [
     desc: 'Dron nakon berbe posadi isto sjeme, ako ga imaš.',
   },
   {
+    id: 'sowplan', name: 'plan-sadnje.py', once: 'sowplan', requires: 'replant', price: 300,
+    desc: 'Na laptopu u kući nacrtaš koje sjeme dron sadi na koju parcelu. Dron sadi i prazne parcele iz plana.',
+  },
+  {
     id: 'ads', name: 'Reklame i plakati', once: 'ads', price: 20,
     desc: 'Kupci te mogu nazvati i naručiti unaprijed. Plakat na stupu uz cestu: kupci na štandu dolaze 10 % češće. Nadogradnje: letci, novine, radio i jumbo plakat, svaka još +10 %.',
   },

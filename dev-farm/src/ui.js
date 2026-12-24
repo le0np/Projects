@@ -19,7 +19,7 @@ import {
   totalSeeds, daysLeft, goodById, forageAt, forageById, matCount,
   upgradeProblem, nextStep, levelValue, matsText, pumpCapacity, tankDoses, runningSprinklers, irrigationMissing, fishById, requestHave, requestPay, orderPick, orderPay, dayName, dayNameGen,
   buybackList, hiveAt, decorAt, farmerTripProblem, vanTripProblem, pumpStatus, orderPack, shopItemById,
-  owns, recipeAmount, hensMax, feederCap, hiveCap, hiveShare, chestSize, cropDays, objectOn, fertigation,
+  owns, recipeAmount, hensMax, feederCap, hiveCap, hiveShare, chestSize, cropDays, objectOn, fertigation, sowPlanOn,
   onlineProblem, parcelsReady, postTripProblem, hasWebshop, TOOL_JOB, rottenCount, costNeeds, vanPlan, usableFert, nextPlot, plotPrice, marketBoost, hasMats, quarryProblem, chopProblem, quarryToday,
 } from './sim.js';
 import { HOUSE, STAND, LOT, COOP_AREA, DRONE_HOME, QUARRY_AREA, idx, isPlotTile, OBJECTS, PLOT_ORDER, inFieldA, charAt } from './world.js';
@@ -176,7 +176,7 @@ function needChips(s, cost, label = '', quantities = false) {
 // The picture on each workbench card: what is being made (a little sketch, 16 × 16 pixels).
 const SKETCH = {
   coopPlan: 'coop', wellPlan: 'well', rod: 'rod', mulch: 'mulch', hive: 'hive', coldroom: 'coldroom', bigCan: 'can',
-  drone: 'drone', replant: 'script', ads: 'poster', field2: 'field', well: 'well', coop: 'coop', field: 'field',
+  drone: 'drone', replant: 'script', sowplan: 'script', ads: 'poster', field2: 'field', well: 'well', coop: 'coop', field: 'field',
   fenceKit: 'deco:fence', benchKit: 'deco:bench', scarecrowKit: 'deco:scarecrow',
 };
 // Trace each boundary once, using the original 16 × 16 sprite as the plan.
@@ -384,9 +384,9 @@ export function inspectTile(s, tile, corner) {
     return card('Kata','radi na štandu',activity[s.kata.phase],'otvori štand');
   }
   if (droneAt(s,tile)) {
-    const on=s.drone.replant;
-    return card('Dron',on?'bere i sadi':'samo bere',on?'Nakon berbe posadi isto':'Obrana parcela ostaje prazna',
-      (on?'isključi':'uključi')+' ponovnu sadnju',box({x:DRONE_HOME[0],y:DRONE_HOME[1]},-2,-24,36,32),on?'green':'gold');
+    const on=s.drone.replant, plan=sowPlanOn(s);
+    return card('Dron',on?'bere i sadi':'samo bere',plan?'Sadi po planu s laptopa':on?'Nakon berbe posadi isto':'Obrana parcela ostaje prazna',
+      (on?'isključi':'uključi')+(s.upgrades.sowplan?' sadnju':' ponovnu sadnju'),box({x:DRONE_HOME[0],y:DRONE_HOME[1]},-2,-24,36,32),on?'green':'gold');
   }
   if (s.joza && x===Math.round(s.joza.x) && y===Math.round(s.joza.y)) {
     const kg=s.cargo.reduce((a,it)=>a+(it?.n ?? 0),0);

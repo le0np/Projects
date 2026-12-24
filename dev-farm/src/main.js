@@ -13,7 +13,7 @@ import { exhibit, checkRoadmap } from "./sim.js";
 
 import {
   createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
-  toggleReplant, countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, orderItem, feedHens, acceptGig, sprinklerAt,
+  toggleReplant, toggleSowPlan, countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, orderItem, feedHens, acceptGig, sprinklerAt,
   goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
   placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, clickPet, parseItem, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
   buildOnline, packOrder, goToPost, channelById, TOOL_JOB, tilesBetween, dragTargets, startJobOn, sortSlots, dropItem, setFertTier, renamePet, hirePacker, buyPlot, costNeeds,
@@ -67,7 +67,7 @@ const ui = createUI({
   },
   onNotice: () => sound.play('notice'),
   onPat: () => act(ev => patPet(state, ev)), onTool, onSeed, onMove, onSort, onDrop, onEat, onPlace, onRenovate: () => act(ev => renovate(state, ev)), onSleep, onCoffee, onCraft, onReset, onExtract, onOrder, onZoom, onJob,
-  onUpgrade, onToggleReplant, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
+  onUpgrade, onToggleReplant, onToggleSowPlan: () => { act((ev) => toggleSowPlan(state, ev)); save(); }, onPlanDrawn: () => { save(); refresh(); }, onOrderItem, onAcceptGig, onGoWork, onSetting, onLayout, onFertTier, onRenamePet, onHirePacker, onBuyPlot,
   onRentStall, onBuyVan, onHire, onGoMarket, onSendVan, onComeBack, onCancelOrder, onCompost,
   onDeliver(id) {
     ui.closeAll();
@@ -594,7 +594,10 @@ function report(events) {
         else warnOnce(`droneseeds:${e.crop}`, `🚁 Dron nema sjemena (${name(e.crop)}): parcela ostaje prazna. Naruči ga ili izvadi iz plodova.`);
         break;
       case 'replantswitch':
-        mapNote('drone', e.on ? '🚁 Ponovna sadnja uključena' : '🚁 Ponovna sadnja isključena', 'ok');
+        mapNote('drone', e.on ? '🚁 Sadnja uključena' : '🚁 Sadnja isključena, samo berem', 'ok');
+        break;
+      case 'sowplanswitch':
+        mapNote('drone', e.on ? '🚁 Plan sadnje uključen' : '🚁 Plan sadnje isključen', 'ok');
         break;
       case 'unloaded':
         mapNote('drone', `🚁 ${e.plots} ${plots(e.plots)} · ${e.kg} kg u škrinju`, 'ok');
@@ -616,6 +619,8 @@ function report(events) {
           ui.notify('📞 Na plakatu je tvoj broj. Uskoro očekuj prve narudžbe na štandu.', 'ok');
         } else if (e.recipe === 'rod') {
           ui.say('Pecaljka je gotova! Uzmi je (tipka 5) i klikni ribnjak.', 'happy');
+        } else if (e.recipe === 'sowplan') {
+          ui.say('plan-sadnje.py je spreman! Plan crtam na laptopu u kući.', 'happy');
         } else ui.say(`Gotovo: ${r.name}!`, 'happy');
         break;
       }

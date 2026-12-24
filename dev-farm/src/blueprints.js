@@ -12,7 +12,7 @@ export const drawers = {
 // the drawer of a recipe, a building or what an upgrade belongs to (`of`); renovations and the rest go home
 const DRAWER = {
   field: 'field', field2: 'field', mulch: 'field', well: 'water', pump: 'water', bigCan: 'water',
-  coop: 'animals', hive: 'animals', rod: 'fishing', drone: 'drone', replant: 'drone', ads: 'sales',
+  coop: 'animals', hive: 'animals', rod: 'fishing', drone: 'drone', replant: 'drone', sowplan: 'drone', ads: 'sales',
   fenceKit: 'decor', benchKit: 'decor', scarecrowKit: 'decor',
 };
 const drawerOf = id => DRAWER[id] ?? 'home';
