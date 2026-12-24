@@ -1,7 +1,5 @@
 # AGENTS.md: Project Fourfold (mapa `assassuto/`)
 
-> ⏸️ **PROJEKT JE NA PAUZI (od 15. prosinca 2026., odluka vlasnika).** Ne preuzimaj nove issuee i ne započinji novi rad, ni prijedloge. Ako si usred zadatka, smiješ dovršiti i pushati trenutni commit (uz provjere) i napisati komentar o stanju na issue, a zatim stani. Rad se nastavlja tek kad PM ukloni ovu napomenu.
-
 Dobrodošao u projekt. Ovaj dokument je osnovni kanal komunikacije između project managera i developera. Pročitaj ga cijelog prije prvog zadatka i ponovno kad se promijeni (promjene su u git logu).
 
 ## Uloge
@@ -22,9 +20,17 @@ Ako je uputa u issueu u sukobu s ovim dokumentom, vrijedi issue (noviji je). Ako
 
 ## Model i razina truda
 
-Svaki issue na vrhu ima redak **`Model / razina truda: <model>, <razina>`** koji postavlja PM. Za taj zadatak koristi navedeni model i razinu truda. Ako redak nedostaje, koristi zadano: **Astra 6.3, srednja**.
+Svaki issue na vrhu ima redak **`Model / razina truda: <model>, <razina>`** koji postavlja PM. Za taj zadatak koristi navedeni model i razinu truda. Ako redak nedostaje, koristi zadano: **Astra 6.3, srednja**. Ako navedeni model nije dostupan, ne čekaj: koristi najbliži dostupni model s istom razinom truda i to napiši u komentaru na issue.
 
-Okvirno pravilo koje PM koristi: **srednja** za male zadatke, popravke, testove i dokumentaciju; **visoka** za nove sustave, AI neprijatelja, više datoteka i dizajnerske odluke. Ako ti se čini da zadatak traži drugu razinu, napiši to u komentaru.
+**Pravilo štednje (Leon, 24. prosinca 2026.):** PM za svaki zadatak bira **najslabiji model i najnižu razinu truda koji su dovoljni**. Jači model i visoka razina čuvaju se za stvarno složene zadatke.
+
+| Razina | Kad |
+| --- | --- |
+| **niska** | sitni popravci, brojke u configu, tekstovi, dokumentacija, jedan test |
+| **srednja** | većina zadataka: nova mogućnost koja gradi na postojećem kodu, nekoliko datoteka, uobičajeni testovi i e2e |
+| **visoka** | samo za stvarno složeno: novi temeljni sustav, promjena formata spremanja s migracijom, AI s više stanja, teški bugovi i pretvorbe asseta |
+
+Ako ti se čini da zadatak traži drugu razinu, napiši to u komentaru prije nego kreneš.
 
 ## Kako primaš zadatke
 
@@ -78,9 +84,9 @@ Pokretanje i sve naredbe su u [`README.md`](README.md). Detaljna povijest, odluk
 | 2 | Glavni izbornik, kreator lika u 6 koraka, Echo (izgled), intro, save | ✅ gotovo |
 | 3 | Borba: kombinacije, blok, parry, lock-on, finisher, mač/koplje/šake, Raider AI | ✅ gotovo |
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
-| — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12) | ✅ gotovo (na Raiderovom modelu) |
+| — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12, #19) | ✅ gotovo (Bandit na Leonovom Mixamo modelu, vođa na Raiderovom) |
 | 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
-| 6 | Bond sustav i stvorenja (#16 povjerenje, #17 Emberfox, #18 pratitelj), zatim ground mount i flying mount u Sky Trialu | 🔜 u tijeku |
+| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox, #18 pratitelj), zatim ground mount i flying mount u Sky Trialu | 🔜 u tijeku |
 | 7 | Tutorial, ostatak progresije (XP → bodovi vještina), zvuk, polish | ⏳ |
 | 8 | Završna provjera vertical slicea | ⏳ |
 
@@ -88,4 +94,5 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 
 ## Otvorena pitanja
 
-- **Animacije bandita i vođe bandita** još nisu odlučene. Opcije: (a) privremeno na Raiderovom modelu s novom bojom i oružjem, bez trošenja kredita, (b) novi Tripo modeli prema konceptima + rig + retarget postojećih animacija (procjena ~150 kredita po liku, od 275), (c) nešto treće. Dok Leon ne odluči, radi opciju (a) tako da se kasnije model zamijeni samo promjenom `assetId`.
+- **Modeli likova:** Leon zasad ne plaća Tripo, nego šalje besplatne Tripo modele riggane u Mixamu (Greenhood Bandit je prvi, #19). Vođa bandita i ostali neprijatelji ostaju na Raiderovom modelu dok Leon ne pošalje njihove modele. Zamjena mora ostati samo promjena `assetId`.
+- **GDD** (Project Fourfold v1.0) još nije u repou. Faze 5 i 6 rađene su prema planu PM-a. Jahanje i Sky Trial čekaju GDD.
