@@ -1094,7 +1094,7 @@ export function createUI(cb) {
         });
         return [
           head(),
-          el('p', 'muted', `Kupci dolaze ${formatClock(SHOP_OPEN)}–${formatClock(SHOP_CLOSE)} i uvijek uzmu najbolje što vide. Cijena ovisi o kvaliteti: ★ ide za pola cijene i samo kad nema boljeg.`),
+          el('p', 'muted', `Kupci dolaze ${formatClock(SHOP_OPEN)}–${formatClock(SHOP_CLOSE)} i od usjeva uzmu najbolje što vide, a rado kupuju i ribu, med, jaja i šumske plodove. Cijena ovisi o kvaliteti: ★ ide za pola cijene i samo kad nema boljeg.`),
           sortButton('stand'),
           grid,
           el('p', shopOpen(s.clock) ? 'muted small' : 'warning', shopOpen(s.clock) ? 'Štand je otvoren.' : 'Štand je sada zatvoren.'),

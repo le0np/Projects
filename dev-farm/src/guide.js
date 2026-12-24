@@ -266,7 +266,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       id: 'stand', icon: '🏪', title: 'Prodaja na štandu',
       body: [
         `Štand uz cestu ima ${STAND_SIZE} mjesta. Otvori ga i klikni plod u torbi (po 1, po 5 ili sve).`,
-        `Kupci dolaze cestom od ${hour(SHOP_OPEN)} do ${hour(SHOP_CLOSE)}, kupuju ${CUSTOMER_KG[0]}–${CUSTOMER_KG[1]} kg i uvijek uzmu najbolje što vide.`,
+        `Kupci dolaze cestom od ${hour(SHOP_OPEN)} do ${hour(SHOP_CLOSE)}, kupuju ${CUSTOMER_KG[0]}–${CUSTOMER_KG[1]} kg (jaja dvostruko više komada). Od usjeva uvijek uzmu najbolje što vide, a jednako rado kupuju ribu, med, jaja, gljive i kupine.`,
         `Radni stol → „${recipe('ads').name}“ (${cost(recipe('ads').price)}): ${AD_NAMES.map((n, k) => `${n} +${Math.round((up('ads')[k] - 1) * 100)} %`).join(', ')} kupaca. Plakat otključava narudžbe unaprijed. Nadogradnje su na kartici reklama.`,
         'Za veće količine postoji tržnica u gradu (vidi „Tržnica, kombi i zaposlenik“).',
       ],
@@ -295,7 +295,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
         `Pakiranje: na parkingu je kutija za pakete. Otvori je, i uz plodove u torbi klikni „Spakiraj“ (${energy(ONLINE.packEnergy)} ⚡). Uzima se najslabija dovoljno dobra klasa. Spakirani paketi stoje kraj parkinga.`,
         `Slanje: „Odnesi pakete na poštu“ (pješice ${MARKET.walk / 60} h u jednom smjeru, pošta radi do ${hour(ONLINE.postClose)}). Pakete farmer odnese i kad ide na tržnicu s torbom. Plaća se kad su paketi predani na pošti.`,
         `S kombijem i vozačem: ${MARKET.worker} u 6 h uzme sve spakirane pakete iz kutije i prvo ih preda na pošti, pa ide na tržnicu (ionako stigne prije otvaranja). To košta ${wage(MARKET.postWage)} povrh dnevnice. Ako u kombiju nema robe, vozi samo pakete na poštu, za ${wage(MARKET.postWage)}. Kupac plaća samo online cijenu.`,
-        'Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. Zaposlena Kata sama puni štand čim se oslobodi mjesto. Kata ide do škrinje i nosi robu natrag do pulta. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.',
+        'Nakon pakiranja Joža u 6 h utovari najbolju slobodnu robu iz škrinje. Zaposlena Kata sama puni štand čim se oslobodi mjesto. Oboje dio mjesta čuvaju za ribu, med, jaja i šumske plodove. Kata ide do škrinje i nosi robu natrag do pulta. Dodatnu dnevnicu plaćaš samo jednom na dan kad prenese robu. Rezervacije ostaju u škrinji.',
         `Pakericu ${ONLINE.packer.name} zaposliš kod kutije za pakete: svako jutro u 6 h spakira nove narudžbe iz škrinje (najslabiju dovoljno dobru robu), pa ih ${MARKET.worker} odmah odveze. Dnevnica ${wage(ONLINE.packer.wage)}, samo na dane kad nešto spakira. Roba za nju mora biti u škrinji (hladnjača čuva klasu).`,
         `Rok: narudžba se mora poslati do svog dana (${ONLINE.days[0]}–${ONLINE.days[1]} dana). Inače kupac odustane, a spakirani paket se vrati u škrinju.`,
         'Popis online narudžbi je i na mobitelu (Narudžbe).',

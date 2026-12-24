@@ -8,7 +8,7 @@ import {
   GAME_MIN_PER_SEC, DAY_START, NIGHT_START, PASS_OUT, SLEEP_FROM, SHOP_OPEN, SHOP_CLOSE,
   WALK_SPEED, NPC_SPEED, DRONE_COOLDOWN, DRY_RATE,
   CAN_SIZE, UPGRADES, TANK_SIZE, ENERGY_COST, WORK_SECONDS, COFFEE, EAT_ENERGY,
-  TIER_PRICE, CUSTOMER_INTERVAL, CUSTOMER_KG, POLLEN_BONUS,
+  TIER_PRICE, CUSTOMER_INTERVAL, CUSTOMER_KG, EGGS_PER_KG, POLLEN_BONUS,
   CROPS, RECIPES, RIPE_PENALTY, STAR_FERT, STAR_LATE, ROT_DAY, SEEDS_FROM_FRUIT, SEED_PACK, HOUSE_SEEDS, START_FINDS,
   DAILY_FIND_CHANCE, FERTILIZER_PRICE, WELL_BUILD, HOSE_PER_SPRINKLER,
   PUMP_INSTALL_SECONDS, SHOP_ITEMS, BUILDINGS, RENOVATIONS, HOUSE_EXTRAS, COFFEE_BONUS,
@@ -1926,18 +1926,27 @@ function moveAlong(c, speed, dt) {
   }
 }
 
-// One customer buys from these slots: the best quality on offer, ★ only when nothing
-// better is left. Returns what was sold, or null when there is nothing to sell.
+// Forage, eggs, fish and honey: their class does not come from care for a plot, so they
+// cannot be compared with crops (honey and eggs are always ★★).
+const isGoods = (crop) => !cropById[crop];
+
+// One customer buys from these slots: the best crop on offer or one of the goods beside it
+// (each in its best class); ★ only when nothing better is left. Returns what was sold, or null when there is nothing to sell.
 function sellOne(s, slots, [lo, hi], events, extra = 0) {
   const stocked = [];
   slots.forEach((it, i) => { if (it && isSellable(it.id)) stocked.push(i); });
   if (!stocked.length) return null;
-  const best = Math.max(...stocked.map((i) => parseItem(slots[i].id).tier));
-  const choice = stocked.filter((i) => parseItem(slots[i].id).tier === best);
+  const best = {}; // 'crops' or the goods' id → the best class on offer
+  const kind = (i) => { const { crop } = parseItem(slots[i].id); return isGoods(crop) ? crop : 'crops'; };
+  const tierAt = (i) => parseItem(slots[i].id).tier;
+  for (const i of stocked) best[kind(i)] = Math.max(best[kind(i)] ?? 0, tierAt(i));
+  const onlyScrap = stocked.every((i) => tierAt(i) === 1);
+  const choice = stocked.filter((i) => tierAt(i) === best[kind(i)] && (onlyScrap || tierAt(i) > 1));
   const slot = choice[Math.floor(rand(s) * choice.length)];
   const it = slots[slot];
   const { crop, tier } = parseItem(it.id);
-  const qty = Math.min(it.n, lo + Math.floor(rand(s) * (hi - lo + 1)));
+  const pieces = goodById[crop].unit === 'kom' ? EGGS_PER_KG : 1;
+  const qty = Math.min(it.n, (lo + Math.floor(rand(s) * (hi - lo + 1))) * pieces);
   const money = Math.round(salePrice(crop, tier, s) * qty * (1 + extra));
   it.n -= qty;
   if (it.n === 0) slots[slot] = null;
@@ -2182,7 +2191,7 @@ function onlineGoods(s) {
   // Customers are more likely to order produce they can see growing on the farm.
   const growing = new Set(Object.values(s.plots).map(p => p.crop));
   out.push(...out.filter(g => growing.has(g.crop)));
-  if (s.coop.built && s.coop.hens) out.push({ crop: 'egg', n: [ONLINE.kg[0] * 2, ONLINE.kg[1] * 2], tier: 2 });
+  if (s.coop.built && s.coop.hens) out.push({ crop: 'egg', n: ONLINE.kg.map((n) => n * EGGS_PER_KG), tier: 2 });
   if (s.hives.length) out.push({ crop: 'honey', n: [1, 3], tier: 2 });
   return out;
 }
@@ -2330,13 +2339,21 @@ function restock(s, target, events) {
   if (kg || pcs) events.push({type:'staffload',target,kg,pcs,wage:0});
 }
 
-function collectFree(s, destination) {
+// Best class first, but crops and goods (fish, honey, eggs…) share the slots, so a full chest
+// of good crops does not keep the goods from ever being put on sale. beside: what is already there.
+function collectFree(s, destination, beside = []) {
   const reserved = requestReserve(s, onlinePlan(s).reserved);
   const stock = s.chest.flatMap((it, i) => it && isSellable(it.id) && it.n > reserved[i]
     ? [{ it, i, ...parseItem(it.id) }] : []).sort((a,b) => b.tier - a.tier);
   let kg = 0, pcs = 0;
-  for (const { it, i, crop, tier } of stock) {
-    if (tier === 1 && stock[0].tier > 1) break;
+  const left = stock.filter(({ tier }) => tier > 1 || stock[0].tier === 1);
+  while (left.length) {
+    const shown = [...beside, ...destination].filter(Boolean).map((x) => parseItem(x.id).crop);
+    const wantGoods = shown.filter(isGoods).length < shown.filter((c) => !isGoods(c)).length;
+    // goods not on show yet go before more of the same
+    let k = left.findIndex(({ crop }) => isGoods(crop) === wantGoods && (!wantGoods || !shown.includes(crop)));
+    if (k < 0) k = left.findIndex(({ crop }) => isGoods(crop) === wantGoods);
+    const [{ it, i, crop }] = left.splice(Math.max(k, 0), 1);
     const moved = addItem(destination, it.id, it.n - reserved[i]);
     if (goodById[crop].unit === 'kom') pcs += moved;
     else kg += moved;
@@ -2429,7 +2446,7 @@ function walkKata(s, dt, events) {
     if (open && s.online.autoStand && s.money>=wage) {
       staffRequests(s,events);
       const capacity=emptySlots(s.stand.filter(it=>!it).length);
-      collectFree(s,capacity);
+      collectFree(s,capacity,s.stand);
       for (const it of capacity) if(it) addItem(tote,it.id,it.n);
     }
     k.phase='return';

@@ -267,6 +267,7 @@ export const PET_NAME_MAX = 16; // letters in a pet's name, chosen by the player
 
 export const CUSTOMER_INTERVAL = [18, 36]; // seconds between customers
 export const CUSTOMER_KG = [1, 4]; // a customer buys 1–4 kg
+export const EGGS_PER_KG = 2; // eggs go by the piece: a customer takes twice as many eggs as kilos of other produce
 // Advertising for the stand (workbench → Reklame i plakati): each level brings 10 % more customers.
 export const AD_NAMES = ['plakat', 'letci', 'oglas u novinama', 'reklama na radiju', 'jumbo plakat'];
 
