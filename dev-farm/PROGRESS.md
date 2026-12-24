@@ -1163,3 +1163,9 @@ Mjereno botom: strategija roadmap kroz 40 sjemena 7324 → 7307 zl do sajma, a u
 ## 24. 12. 2026. · #131 · Provjere plana i zajedničke berbe
 
 Chromium otvara plan na laptopu, označi mrkvu, ponovno učita farmu i provjeri prikaz prije nego dron pobere rotkvicu i na isto mjesto posadi mrkvu. U drugoj provjeri farmer s dvije energije ubere plod i pokupi tri meda. Jaja ostaju u kokošinjcu, a farmer kaže da su dovršena dva od tri mjesta. Početna poruka za mješovitu berbu ubrajala je košnicu i kokošinjac u parcele. Sada govori o mjestima za obilazak.
+
+## 24. 12. 2026. · Čitljiviji priručnik
+
+Leon: priručnik treba biti čitljiviji. Popis tema je bio bez reda, a tekst sitan i u dugim odlomcima. Teme su sada u sedam skupina i svaka se otvara na svojoj stranici, s većim slovima (14 px) i višim ekranom mobitela. Tekst je skraćen: upute su numerirani koraci, a brojke su u recima i tablicama. Strelica, Esc i Backspace s teme vraćaju na popis, na isto mjesto. Tražilica daje popis tema s retkom u kojem je riječ. Na dnu teme su poveznice na srodne.
+
+Usput ispravljeno: cijene usjeva i robe za ★★ (priručnik je pokazivao osnovicu, a kupac plaća 1,3 puta više), štetnici i pčele u zvjezdicama umjesto u bodovima, jedna ⚡ za jaja i med, alat 7, i mlaznice ispod 100 % koje daju samo ★. Blokove teksta (`h`, `list`, `steps`, `rows`, `table`, `see`) opisuje `src/guide.js`, a test čuva da odlomci ostanu kraći od 240 znakova. `tools/layout.mjs` otvara svaku temu na obje širine. Spremanje se ne mijenja.

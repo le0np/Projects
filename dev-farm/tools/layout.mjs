@@ -106,6 +106,20 @@ export async function checkLayout(browser, url) {
       assert.ok(await page.locator('#phone-orders').evaluate(n=>n.scrollWidth<=n.clientWidth+1 && n.scrollHeight>n.clientHeight));
       await page.locator('.phone-order').last().scrollIntoViewIfNeeded();
       await page.keyboard.press('Escape');
+      await page.click('[data-tab=guide]');
+      const topics=await page.locator('.guide-topic').count();
+      for (let i=0;i<topics;i++) {
+        await page.locator('.guide-topic').nth(i).click();
+        const title=await page.innerText('#guide-list h3');
+        assert.ok(await page.evaluate(()=>['#phone-guide','.overlays'].every(q=>{
+          const n=document.querySelector(q);
+          return n.scrollWidth<=n.clientWidth+1 && (q==='#phone-guide' || n.scrollHeight<=n.clientHeight+1);
+        }) && document.querySelector('#phone-guide').scrollTop===0),width+' handbook '+title);
+        await page.keyboard.press('Escape');
+        await visible('#phone-back');
+        assert.ok(await page.locator('.guide-topic').nth(i).isVisible(),'Esc goes back to the list');
+      }
+      await page.keyboard.press('Escape');
       await page.click('[data-tab=gigs]');
       await panel('#phone','.phone-title','#phone-close');
       await page.click('#phone-close');
