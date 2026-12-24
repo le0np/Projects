@@ -25,7 +25,7 @@ Leonov originalni GDD ("Project Fourfold Game Design Document v1.0") poslan je u
 - **Flying mount Skywing** (grifon) i **Sky Trial**. Detalji nisu sačuvani: PM ih predlaže i potvrđuje s Leonom.
 
 ### Faza 7: tutorial, progresija, zvuk, polish
-- **Trening na početku i priča** (Leon, 4. 12.): nakon kreacije lika prvih nekoliko minuta je trening, imerzivniji nego sada, s pozadinom lika. Echo je mrtav i zato se lik bori protiv bandita. Njihov vođa je sadašnji vladar zemlje, koji iz zemlje vadi izmišljene minerale da osnaži sebe i vojsku. To truje zemlju, utječe na ekonomiju i geografiju (ponekad lomi tektonske ploče). Imena su još privremena. **Odluka (Leon, 24. 12.): igrivi flashback** u kojem igrač trenira uz živog Echoa, a flashback završava Echovom smrću (#143).
+- **Trening na početku i priča** (Leon, 4. 12.): nakon kreacije lika prvih nekoliko minuta je trening, imerzivniji nego sada, s pozadinom lika. Echo je mrtav i zato se lik bori protiv bandita. Njihov vođa je sadašnji vladar zemlje, koji iz zemlje vadi izmišljene minerale da osnaži sebe i vojsku. To truje zemlju, utječe na ekonomiju i geografiju (ponekad lomi tektonske ploče). Imena su još privremena. **Odluka (Leon, 24. 12.): igrivi flashback** u kojem igrač trenira uz živog Echoa, a flashback završava Echovom smrću (#143, gotovo 24. 12.: devet vježbi, potres s Lumenite pukotinom, borba s vojnicima, Echova žrtva). Privremena imena u `src/config/story.ts`: vladar **King Veyr**, mineral **Lumenite**.
 - Ostatak progresije (XP se skuplja, bodovi vještina postoje).
 - **Zvuk** (postavka glasnoće postoji, zvuka nema).
 - Polish i poznata ograničenja iz `PROGRESS.md`.
