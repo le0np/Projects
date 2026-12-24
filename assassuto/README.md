@@ -2,7 +2,7 @@
 
 Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Projekt se radi po GDD-u u fazama. Gotove su **faze 1–5 od 8** prvog igrivog vertical slicea.
 
-**Faza 6 je u tijeku.** U Emberreachu se možeš sprijateljiti s [Emberfoxom](docs/emberfox.png). Poziv pratitelja slijedi u #18.
+**Faza 6 je u tijeku.** U Emberreachu se možeš sprijateljiti s [Emberfoxom](docs/emberfox.png). Kad dosegneš Bonded, tipkom **B** pozovi [Emberfoxa kao pratitelja](docs/emberfox-companion.png).
 
 ## Pokretanje
 
@@ -16,7 +16,7 @@ Ostale naredbe:
 
 ```bash
 npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI
-npm run e2e          # Playwright: izbornik → kreator → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije → Bandit → Emberfox i Continue, screenshotovi u tools/e2e/out/
+npm run e2e          # Playwright: izbornik → kreator → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije → Bandit → Emberfox → pratitelj, putovanje i Continue, screenshotovi u tools/e2e/out/
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
 
@@ -66,6 +66,10 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
   - Drži lijevi Ctrl i hodaj strelicama prema njemu pa stani. Kad se pojavi **Offer a hand**, pritisni **E**. Možeš spremiti mač tipkom X prije prilaska. Podizanje koplja ima prednost pred pružanjem ruke, a shrine pred oboje. Waystone se aktivira sam.
   - Prvi miran prilaz donosi 10 bodova, a pružanje ruke 15 svakih 12 sekundi igre. Iskre i natpis označavaju porast povjerenja od Wary preko Curious i Friendly do Bonded. Za Bonded su dovoljni jedan prilaz i tri uspješne interakcije.
   - Sprint, napad ili sposobnost u blizini preplaše Emberfoxa. Izgubit ćeš 5 bodova do razine Bonded. Daj mu barem 5 sekundi mira da se počne vraćati. Continue čuva bodove i preostalo čekanje.
+- **[Pratitelj](docs/emberfox-companion.png)** se otključava na 55 bodova povjerenja (Bonded). U gornjem lijevom kutu uz Echoove sposobnosti pojave se ikona lisice, tipka i razina povjerenja.
+  - Pritisni **B** za poziv ili ponovno **B** za otpuštanje. Tipku možeš promijeniti u `src/input/actions.ts`. Odabir se odmah sprema. Emberfox se može pozvati u sve četiri regije. Nakon otpuštanja opet ga možeš naći na čistini u Emberreachu.
+  - Hoda po tlu s druge strane igrača od Echoa kad ima mjesta. Prati te do waystoneova i putuje s tobom preko shrinea. Ako odabereš Continue dok je pozvan, pojavit će se uz tebe.
+  - U borbi se odmiče od neprijatelja. Pri pogotku odskoči pa se vrati. Ne napada, ne može poginuti i ne zaustavlja strijele.
 - **Echo** lebdi sa strane, obilazi stabla i stijene te prati sprint i Gale Rush. Dok istražuješ, povremeno odluta do obližnjeg shrinea, waystonea ili kristala. U borbi se povlači iza igrača na sigurniju stranu. Ispod zdravlja vidi se kada su obje zaštite spremne.
   - **Settings → Echo dialogue** određuje najkraći razmak između replika. Frequent je 6 s, Normal 16 s (zadano), Rare 45 s, a Off gasi sve replike tijekom igranja. Odabir se pamti i nakon ponovnog pokretanja. Intro zadržava titlove.
   - Replike ovise o osobnosti. Echo komentira prvi susret s Emberfoxom i rast povjerenja, prvi ulazak u regiju, otkriće shrinea ili waystonea, ulazak u borbu, nisko zdravlje, pobjedu nad vođom i povratak preko Continue. Nakon 35 s mirovanja izvan borbe ponekad citira kratko sjećanje iz kreatora. Replika pri spašavanju ima prednost dok su replike uključene.
@@ -154,6 +158,7 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
 | V | promjena elementa |
 | T | Spirit Ward, Echoov štit |
 | E | shrine (attune, odmor, putovanje), podizanje koplja ili pružanje ruke Emberfoxu |
+| B | pozovi ili otpusti Emberfoxa kad dosegne Bonded |
 | H, F3, Esc | pomoć, debug, pauza |
 
 ## Kako je napravljeno
@@ -189,7 +194,7 @@ assassuto/
 │   ├── render/      Renderer (post-processing), CameraRig (lock-on, shake), Atmosphere, SkyDome, ToonMaterials, SpiritMaterial, Fx, AbilityFx
 │   ├── animation/   CharacterView, PlaceholderHumanoid, GltfCharacter, characterFactory, SpiritCreatures
 │   ├── entities/    Player, Enemy (+ AI), Stamina, Appearance, EchoView, EchoFollow, EchoDialogue, EmberfoxView
-│   ├── creatures/   bond (povjerenje i spremanje), encounter (ponašanje i prioritet interakcija)
+│   ├── creatures/   bond (povjerenje i spremanje), encounter (susret), companion (poziv i praćenje)
 │   ├── assets/      AssetRegistry, runtime manifest
 │   ├── combat/      AttackRunner, Combatant, resolveHit, InputBuffer, CombatDirector, WeaponModels, Abilities, Status, Projectiles
 │   ├── ai/          AttackTokens
@@ -208,4 +213,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-U [planu faza 6–8](docs/PLAN.md) slijede pratitelj, igrivi flashback, ostala stvorenja, mountovi, progresija i zvuk.
+U [planu faza 6–8](docs/PLAN.md) slijede igrivi flashback, ostala stvorenja, mountovi, progresija i zvuk.

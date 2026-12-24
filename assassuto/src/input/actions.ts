@@ -3,7 +3,7 @@ export type Action =
   | 'moveForward' | 'moveBack' | 'moveLeft' | 'moveRight'
   | 'sprint' | 'walk' | 'jump'
   | 'attackLight' | 'attackHeavy' | 'block' | 'dodge' | 'lockOn' | 'finisher' | 'weapon1' | 'weapon2' | 'weapon3' | 'sheathe' | 'throwWeapon' | 'imbue'
-  | 'ability' | 'spiritWard' | 'cycleAbility' | 'interact'
+  | 'ability' | 'spiritWard' | 'cycleAbility' | 'interact' | 'companion'
   | 'toggleHelp' | 'toggleDebug' | 'pause';
 
 /** Mouse buttons use the codes Mouse0 (left), Mouse1 (middle), Mouse2 (right). */
@@ -31,6 +31,7 @@ export const defaultBindings: Record<Action, string[]> = {
   spiritWard: ['KeyT'],
   cycleAbility: ['KeyV'],
   interact: ['KeyE'],
+  companion: ['KeyB'],
   toggleHelp: ['F1', 'KeyH'],
   toggleDebug: ['F3'],
   pause: ['Escape'],

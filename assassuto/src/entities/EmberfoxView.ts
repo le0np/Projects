@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { ellipsoid, spiritWolf } from '../animation/SpiritCreatures';
 import { clearing } from '../config/creatures';
 import { damp } from '../core/math';
-import type { EmberfoxEncounter } from '../creatures/encounter';
 import { toonMaterial } from '../render/ToonMaterials';
+
+interface FoxPose {
+  x: number; z: number; yaw: number; travelled: number; mode: string;
+}
 
 /** A solid, smaller cousin of the wolf with a white bib, dark stockings and a luminous brush. */
 export class EmberfoxView {
@@ -64,7 +67,7 @@ export class EmberfoxView {
     this.object.traverse(o => { if (o instanceof THREE.Mesh) o.castShadow = o.receiveShadow = true; });
   }
 
-  update(dt: number, fox: EmberfoxEncounter, ground: number) {
+  update(dt: number, fox: FoxPose, ground: number) {
     this.time += dt;
     const t = this.time;
     const { head, legs, tail } = this.shape;

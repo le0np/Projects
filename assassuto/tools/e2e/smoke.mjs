@@ -117,6 +117,99 @@ async function checkEmberfox() {
   }), 'Emberfox: Continue keeps trust, first encounter and the interaction cooldown');
 }
 
+async function checkCompanion() {
+  await page.goto(play('fire'));
+  await waitMode('playing');
+  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  const together = () => page.evaluate(() => {
+    const g = window.__fourfold, fox = g.companion;
+    if (!fox?.placed || !g.foxView?.object.visible || g.fox) return false;
+    const p = g.player.motor, e = g.echo.object.position;
+    return Math.hypot(fox.x - p.x, fox.z - p.z) < 4 &&
+      Math.hypot(fox.x - e.x, fox.z - e.z) > 1 &&
+      Math.abs(g.region.collision.heightAt(fox.x, fox.z) - g.foxView.object.position.y) < 0.02 &&
+      g.scene.children.filter(o => o.name === 'Emberfox').length === 1;
+  });
+  await page.keyboard.press('KeyB');
+  // Start one interaction short of Bonded. Earn the unlock through the regular E handler.
+  await page.evaluate(() => {
+    const { fox, player, region } = window.__fourfold;
+    Object.assign(fox.trust.bond, { bondPoints: 40, bondLevel: 2 });
+    fox.trust.bond.flags.approached = true;
+    player.motor.teleport(fox.x, region.collision.heightAt(fox.x, fox.z + 2), fox.z + 2);
+    player.syncRender();
+  });
+  await page.waitForSelector('.interact:not([hidden])');
+  check(await page.locator('.companion').isHidden() && !(await together()), 'companion: unavailable before Bonded');
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('.companion:not([hidden])');
+  await page.keyboard.press('KeyB');
+  check(await poll(together) && (await page.textContent('.companion.following')).includes('Bonded'),
+    'companion: B calls a single bonded fox opposite Echo');
+  await page.keyboard.press('KeyB');
+  check(await poll(() => page.evaluate(() => {
+    const g = window.__fourfold;
+    return !!g.fox && !g.companion && !g.fox.trust.bond.companion &&
+      g.scene.children.filter(o => o.name === 'Emberfox').length === 1;
+  })), 'companion: dismissal in Emberreach restores exactly one wild fox');
+  await page.keyboard.press('KeyB');
+  await page.waitForSelector('.companion.following');
+  const start = await page.evaluate(() => window.__fourfold.companion.z);
+  await page.keyboard.down('KeyW');
+  const moved = await poll(() => page.evaluate(z => window.__fourfold.companion.z < z - 3, start));
+  await page.keyboard.up('KeyW');
+  check(moved && await poll(together), 'companion: follows movement on the terrain');
+
+  // An enemy arrow crossing the companion causes a hop, without killing or dismissing it.
+  await page.evaluate(() => {
+    const { companion: fox, director, region } = window.__fourfold;
+    director.projectiles.spawn({ owner: 'archer', team: 'enemy', instance: 180001, x: fox.x,
+      y: region.collision.heightAt(fox.x, fox.z) + 0.4, z: fox.z - 0.35, vx: 0, vy: 0, vz: 16,
+      gravity: 0, life: 1, damage: 20, poise: 10, knockback: 1 });
+  });
+  check(await poll(() => page.evaluate(() => window.__fourfold.companion.lift > 0.1), 20, 30) && await poll(together),
+    'companion: recoils from an arrow and returns');
+  await page.evaluate(() => {
+    const { region, player } = window.__fourfold;
+    const { x, z } = region.waystones[0].pos;
+    player.motor.teleport(x + 1.5, region.collision.heightAt(x + 1.5, z), z);
+    player.syncRender();
+  });
+  check(await poll(async () => (await state()).discoveries.some(id => id.startsWith('waystone:emberreach')) && await together()),
+    'companion: catches up at a newly lit waystone');
+  await page.evaluate(() => {
+    const { region, player } = window.__fourfold;
+    const { x, z } = region.landmark;
+    player.motor.teleport(x + 3.5, region.collision.heightAt(x + 3.5, z + 3), z + 3);
+    player.syncRender();
+  });
+  await page.waitForSelector('.interact:not([hidden])');
+  await page.keyboard.press('KeyE');
+  await page.click('[data-travel=thornwall]');
+  await page.waitForFunction(() => window.__fourfold.debugState().region === 'thornwall' && window.__fourfold.player);
+  await waitMode('playing');
+  check(await poll(together), 'companion: travels with the player through a shrine');
+  await page.evaluate(() => {
+    const { rig } = window.__fourfold;
+    rig.pitch = 0.34;
+    rig.zoom(-1);
+  });
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible'));
+  await shot('42-companion');
+  await page.keyboard.press('Escape');
+  await page.click('[data-action=menu]');
+  await waitMode('menu');
+  await page.goto(base);
+  await page.click('[data-menu=continue]');
+  await waitMode('playing');
+  check((await state()).region === 'thornwall' && await poll(together), 'companion: restored on Continue in Thornwall');
+  await page.keyboard.press('KeyB');
+  check(await poll(() => page.evaluate(() => !window.__fourfold.foxView && !window.__fourfold.companion &&
+    !document.querySelector('.companion.following'))), 'companion: B dismisses the fox away from home');
+  await page.keyboard.press('KeyB');
+  check(await poll(together), 'companion: can be recalled away from home');
+}
+
 async function checkEcho() {
   const help = await page.locator('.help:not(.hidden)').count();
   if (help) await page.keyboard.press('KeyH');
@@ -718,6 +811,7 @@ try {
   check(await clipPlaying('death'), 'bandit: finisher plays the death clip');
 
   await checkEmberfox();
+  await checkCompanion();
   check(errors.length === 0, `no console errors${errors.length ? ':\n  ' + errors.join('\n  ') : ''}`);
 } catch (e) {
   console.error(e);

@@ -29,3 +29,11 @@ export const clearing = {
   stillSpeed: 0.12, turnRate: 12, stride: 1.6,
   sparkHeight: 0.65, sparks: 24, sparkSpeed: 2.6, glow: 0xffba38,
 } as const;
+
+/** Companion spacing in metres, speed in m/s and reaction time in seconds. */
+export const companionConfig = {
+  side: 1.7, trail: 0.65, combatSide: 3, combatTrail: 2.8, enemyClearance: 5,
+  echoClearance: 1.35, cameraClearance: 0.8, bodyHeight: 0.95,
+  maxSpeed: 11, braking: 5, stop: 0.09, turnRate: 10, catchUp: 11, stuckTime: 1.4,
+  hopSeconds: 0.48, hopDistance: 1.55, hopHeight: 0.55,
+} as const;

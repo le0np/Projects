@@ -32,6 +32,8 @@ export interface CapsuleTarget {
   z: number;
   radius: number;
   height: number;
+  /** Non-blocking contacts let a companion react without swallowing the player's hit. */
+  onPass?: (arrow: Projectile) => void;
 }
 
 let nextId = 1;
@@ -75,6 +77,10 @@ export class Projectiles {
           if (t.team === p.team) continue;
           if (p.y < t.y || p.y > t.y + t.height) continue;
           if (Math.hypot(p.x - t.x, p.z - t.z) > t.radius) continue;
+          if (t.onPass) {
+            t.onPass(p);
+            continue;
+          }
           hits.push({ projectile: p, target: t });
           p.dead = true;
           break;

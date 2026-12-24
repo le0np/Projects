@@ -258,6 +258,11 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
 .echo-status span { margin-left: auto; font-variant-numeric: tabular-nums; color: #ffdaab; }
 .echo-status .ready, .echo-status .active { color: var(--echo); font-weight: 800; }
 .echo-status .active { text-shadow: 0 0 7px var(--echo); }
+.companion { border-top: 1px solid #ffe3ba40; padding-top: 5px; }
+.companion strong { font-weight: 600; }
+.fox-icon { width: 18px; height: 18px; background: linear-gradient(#ffcd66, #fa691c 62%, #fff1bf 63%); clip-path: polygon(4% 4%, 37% 29%, 63% 29%, 96% 4%, 89% 48%, 100% 63%, 50% 98%, 0 63%, 11% 48%); }
+.companion.following span { font-weight: 800; color: #ffcd70; }
+.companion:not(.following) .fox-icon { filter: grayscale(1); }
 .echo-star { width: 18px; height: 18px; background: var(--echo); clip-path: polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%); }
 .echo-status kbd { margin: 0; padding: 0 3px; text-align: center; min-width: 18px; }
 .echo-line {

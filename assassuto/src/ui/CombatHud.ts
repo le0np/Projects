@@ -15,6 +15,11 @@ import { elementDodge, fusionName } from '../config/skills';
  */
 export class CombatHud {
   readonly root: HTMLElement;
+  private companionAction = h('strong');
+  private companionLevel = h('span');
+  private companion = h('div', { class: 'companion', attrs: { hidden: '' } },
+    h('i', { class: 'fox-icon' }), h('kbd', { text: defaultBindings.companion[0].replace(/^Key/, '') }),
+    this.companionAction, this.companionLevel);
   private embrace = h('span', { class: 'echo-embrace' });
   private ward = h('span', { class: 'echo-ward' });
   private speaker = h('strong');
@@ -75,7 +80,7 @@ export class CombatHud {
       h('div', { class: 'hp' }, this.nameEl, h('div', { class: 'hp-bar' }, this.hpFill, this.hpText), this.weaponEl),
       h('div', { class: 'echo-status' },
         h('div', { class: 'echo-rescue' }, h('i', { class: 'echo-star' }), "Guardian's Embrace ", this.embrace),
-        h('div', { class: 'echo-guard' }, h('kbd', { text: defaultBindings.spiritWard[0].replace(/^Key/, '') }), 'Spirit Ward ', this.ward)),
+        h('div', { class: 'echo-guard' }, h('kbd', { text: defaultBindings.spiritWard[0].replace(/^Key/, '') }), 'Spirit Ward ', this.ward), this.companion),
       this.subtitle,
       this.bossBar,
       this.reticle,
@@ -84,6 +89,13 @@ export class CombatHud {
       this.defeat,
     );
     parent.append(this.root);
+  }
+
+  setCompanion(level: string | null, following: boolean): void {
+    this.companion.hidden = !level;
+    this.companion.classList.toggle('following', following);
+    this.companionAction.textContent = following ? 'Dismiss Emberfox' : 'Call Emberfox';
+    this.companionLevel.textContent = level ?? '';
   }
 
   setEchoHue(hue: number): void {

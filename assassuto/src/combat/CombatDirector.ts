@@ -8,6 +8,8 @@ import { aiConfig, campRoster, chiefCamp, enemyDefs, type EnemyDef } from '../co
 import { abilities, type AnyAbilityDef } from '../config/abilities';
 import { elements, type ElementId } from '../config/elements';
 import type { EventBus, GameEvents } from '../core/EventBus';
+import type { CompanionFollow } from '../creatures/companion';
+import { companionConfig } from '../config/creatures';
 import { AttackTokens } from '../ai/AttackTokens';
 import { GltfCharacter } from '../animation/GltfCharacter';
 import { PlaceholderHumanoid } from '../animation/PlaceholderHumanoid';
@@ -318,7 +320,7 @@ export class CombatDirector {
 
   // ------------------------------------------------------------------ simulation
 
-  step(dt: number, now: number, player: Player, input: InputManager, camForward: { x: number; z: number }, region: Region, pickUpSpear: boolean): void {
+  step(dt: number, now: number, player: Player, input: InputManager, camForward: { x: number; z: number }, region: Region, pickUpSpear: boolean, companion: CompanionFollow | null): void {
     this.time = now;
     if (input.wasPressed('lockOn')) this.toggleLock(player, camForward);
     // F is buffered briefly, so a press during a hit reaction still triggers once the player recovers.
@@ -344,8 +346,9 @@ export class CombatDirector {
     this.statusTicks(dt, now);
     this.fireArrows(player);
     this.stepSpear(dt, player, now, pickUpSpear);
-    this.stepProjectiles(dt, player, now);
-    if (pAlive) this.enemyHits(player, now);
+    const follower = companion?.placed ? companion : null;
+    this.stepProjectiles(dt, player, now, follower);
+    if (pAlive) this.enemyHits(player, now, follower);
     this.separate(player);
 
     // Finisher completion.
@@ -782,9 +785,14 @@ export class CombatDirector {
     }
   }
 
-  private stepProjectiles(dt: number, player: Player, now: number): void {
+  private stepProjectiles(dt: number, player: Player, now: number, fox: CompanionFollow | null): void {
     if (!this.projectiles.list.length) return;
     const targets: CapsuleTarget[] = [];
+    if (fox) targets.push({
+      id: 'companion', team: 'player', x: fox.x, z: fox.z, y: this.groundAt(fox.x, fox.z) + fox.lift,
+      radius: fox.radius, height: companionConfig.bodyHeight,
+      onPass: p => fox.recoil({ x: p.x - p.vx, z: p.z - p.vz }),
+    });
     if (player.combatant.alive) targets.push({ id: 'player', team: 'player', x: player.motor.x, y: player.motor.y, z: player.motor.z, radius: PLAYER_RADIUS + 0.1, height: 1.75 });
     for (const e of this.enemies) if (e.alive) targets.push({ id: e.id, team: 'enemy', x: e.motor.x, y: e.motor.y, z: e.motor.z, radius: e.def.radius + 0.1, height: 1.8 * e.def.look.scale });
     for (const { projectile: p, target } of this.projectiles.step(dt, this.groundAt, targets)) {
@@ -810,20 +818,18 @@ export class CombatDirector {
 
   // ------------------------------------------------------------------ enemy attacks
 
-  private enemyHits(player: Player, now: number): void {
+  private enemyHits(player: Player, now: number, fox: CompanionFollow | null): void {
     const pc = player.combatant;
     for (const e of this.enemies) {
       const atk = e.attack;
-      if (!atk || !e.hitActive || pc.alreadyHitBy(atk.instance)) continue;
+      if (!atk || !e.hitActive) continue;
       const def = atk.def;
-      if (def.aoe) {
-        const c = e.aoeCenter();
-        if (Math.hypot(player.motor.x - c.x, player.motor.z - c.z) > def.aoe + PLAYER_RADIUS) continue;
-        // The ground slam: debris and a shockwave whether it connects or not.
-      } else {
-        const pPos = { x: player.motor.x, z: player.motor.z, radius: PLAYER_RADIUS };
-        if (!inArc({ x: e.motor.x, z: e.motor.z, facing: e.facing }, pPos, def.reach, def.arc)) continue;
-      }
+      const origin = def.aoe ? e.aoeCenter() : e.motor;
+      const hits = (target: { x: number; z: number; radius: number }) => def.aoe
+        ? Math.hypot(target.x - origin.x, target.z - origin.z) <= def.aoe + target.radius
+        : inArc({ x: origin.x, z: origin.z, facing: e.facing }, target, def.reach, def.arc);
+      if (fox && hits(fox)) fox.recoil(origin);
+      if (pc.alreadyHitBy(atk.instance) || !hits({ x: player.motor.x, z: player.motor.z, radius: PLAYER_RADIUS })) continue;
       this.damagePlayer(player, { instance: atk.instance, damage: def.damage, poise: def.poise, knockback: def.knockback, knockdown: def.knockdown, kind: 'melee', unblockable: def.unblockable }, e.motor, now, e);
     }
     // Slam impact effects (once per swing, at the start of the hit window).
