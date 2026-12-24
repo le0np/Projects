@@ -800,7 +800,7 @@ export function startJob(s, kind, crop = null, events = []) {
       f.queue = [...targets.map(([x, y]) => jobTask(kind, x, y, crop)), ...extra];
       f.job = { kind, crop, done: 0, total: f.queue.length };
       f.task = null;
-      events.push({ type: 'jobstart', kind, total: f.queue.length });
+      events.push({ type: 'jobstart', kind, total: f.queue.length, pickups:extra.length });
       continueJob(s, null, events);
       return { ok: true, total: f.queue.length };
     }

@@ -495,6 +495,7 @@ function report(events) {
         ui.say({
           chop: `Idem sjeći drva: ${e.total} ${trees(e.total)}, dok ima snage i mjesta u torbi.`,
           quarry: `Idem razbijati kamen, do ${e.total * QUARRY.stone} komada.`,
+          harvest: e.pickups ? 'Krećem u zajedničku berbu. Broj mjesta za obilazak: '+e.total+'.' : undefined,
           plant: `Idem sijati: ${e.total} ${plots(e.total)}.`,
           water: `Idem zalijevati: ${e.total} ${plots(e.total)}.`,
           fertilize: `Idem gnojiti: ${e.total} ${plots(e.total)}.`,
