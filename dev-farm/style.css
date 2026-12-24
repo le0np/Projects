@@ -632,6 +632,18 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #phone-ledgers .loss { color:#ffaaa0; }
 #phone-ledgers .gain { color:#96e8ae; }
 #phone-ledgers p { line-height:1.5; margin:6px 0; }
+/* a day's sum: label, gold, silver; every coin under the one above it */
+.day-sum { display:grid; grid-template-columns:1fr auto auto; row-gap:3px; margin:8px 0 4px; font-variant-numeric:tabular-nums; }
+.day-sum > span { white-space:nowrap; text-align:right; padding-left:10px; }
+.day-sum > span:nth-of-type(3n+1) { white-space:normal; text-align:left; padding-left:0; }
+.day-sum > .total { border-top:2px solid currentColor; padding-top:4px; margin-top:2px; font-weight:bold; }
+.day-sum > .day-head { grid-column:1/-1; }
+.day-sum > .total ~ .day-head { margin-top:8px; }
+.note > .day-sum { grid-column:2; max-width:260px; }
+.note > .day-sum .loss { color:#ffaaa0; }
+.note > .day-sum .gain { color:#96e8ae; }
+/* the pinned note stays one line high and opens on hover */
+.recent > div:not(:hover) > .day-sum { display:none; }
 
 .purchase-note { margin:8px 0; padding:7px 9px; background:#081a3070; border-left:3px solid #91cef1; }
 .purchase-note > * + * { margin-top:5px; }

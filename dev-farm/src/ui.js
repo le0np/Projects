@@ -35,22 +35,31 @@ export function formatMoney(sr) {
   if (!gold) return `${silver} sr`;
   return silver ? `${numberFormat.format(gold)} zl ${silver} sr` : `${numberFormat.format(gold)} zl`;
 }
-export function dailyReport({ yesterday: d, morningWages, morningRewards }, label = 'Jučer') {
-  const labels = { stand: 'štand', market: 'tržnica', jobs: 'poslovi', online: 'web shop', requests: 'narudžbe kupaca' };
-  const sources = Object.entries(labels).filter(([key]) => d[key])
-    .map(([key, name]) => name + ' ' + formatMoney(d[key]));
-  const sign = d.change < 0 ? '−' : d.change > 0 ? '+' : '';
-  const lines = [
-    (d.partial ? label + ' od učitavanja' : label) + ' · zarada ' + formatMoney(d.earned) +
-      (sources.length ? ' (' + sources.join(', ') + ')' : ''),
-    'potrošnja ' + formatMoney(d.spent),
-    'nagrade ' + formatMoney(d.rewards),
-  ];
-  if (d.refunds) lines.push('povrati ' + formatMoney(d.refunds));
-  lines.push('promjena salda ' + sign + formatMoney(Math.abs(d.change)));
-  if (morningWages) lines.push('jutrošnje dnevnice ' + formatMoney(morningWages));
-  if (morningRewards) lines.push('jutrošnje nagrade ' + formatMoney(morningRewards));
-  return lines.join(' · ') + '.';
+// owner, 24. 12.: the day's sum reads top to bottom, each amount under the other, the total under a line
+export function dailyRows({ yesterday: d, morningWages = 0, morningRewards = 0 }) {
+  const labels = { stand: 'štand', market: 'tržnica', jobs: 'poslovi', online: 'web shop', requests: 'narudžbe kupaca', rewards: 'nagrade', refunds: 'povrati' };
+  const rows = Object.entries(labels).filter(([key]) => d[key]).map(([key, name]) => [name, d[key]]);
+  rows.push(['potrošnja', -d.spent]);
+  // paid after waking up, so it counts towards the new day and stays out of the total
+  const morning = [['dnevnice', -morningWages], ['nagrade', morningRewards]].filter(([, n]) => n);
+  return { rows, total: d.change, morning };
+}
+function dailyTable(summary, title = '') {
+  const { rows, total, morning } = dailyRows(summary);
+  const box = el('div', 'day-sum');
+  const line = (name, n, cls = '') => {
+    const sign = n < 0 ? '−' : cls && n > 0 ? '+' : '';
+    const abs = Math.abs(n);
+    box.append(el('span', cls, name),
+      el('span', cls, `${sign}${numberFormat.format(Math.floor(abs / 100))} zl`),
+      el('span', cls, `${abs % 100} sr`));
+  };
+  if (title) box.append(el('b', 'day-head', title));
+  for (const [name, n] of rows) line(name, n);
+  line('ukupno', total, 'total ' + (total < 0 ? 'loss' : 'gain'));
+  if (morning.length) box.append(el('b', 'day-head', 'Jutros'));
+  for (const [name, n] of morning) line(name, n);
+  return box;
 }
 
 // 3.4 → "3,4"
@@ -1558,7 +1567,7 @@ export function createUI(cb) {
         const head = el('summary', '', 'Dan ' + d.day);
         const sign = d.change < 0 ? '−' : d.change > 0 ? '+' : '';
         head.append(el('span', d.change < 0 ? 'loss' : 'gain', sign + formatMoney(Math.abs(d.change))));
-        card.append(head, el('p', 'small', dailyReport({ yesterday: d }, 'Dan ' + d.day)));
+        card.append(head, dailyTable({ yesterday: d }, d.partial ? 'Od učitavanja' : ''));
         return card;
       })];
     });
@@ -1810,15 +1819,22 @@ export function createUI(cb) {
 
   // key: a notice about a state that can end (an empty stand); retract(key) takes it off the
   // pinned note and the map once the problem is gone. The phone feed keeps it as history.
-  function notify(text, kind = '', key = '') {
+  // summary: a finished day, shown as a column of amounts under the text
+  function notify(text, kind = '', key = '', summary = null) {
+    const report = () => dailyTable(summary, summary.yesterday.partial ? 'Jučer od učitavanja' : 'Jučer');
     cb.onNotice?.();
     const atBottom = els.feed.scrollHeight - els.feed.scrollTop - els.feed.clientHeight < 24;
     const line = el('div', `note ${kind}`);
     line.append(el('span', 'note-time', formatClock(ui.clock)), el('span', 'note-text', text));
+    if (summary) line.append(report());
     coinify(line);
     els.feed.append(line);
     const entry = el('div', '', text);
     entry.title = text;
+    if (summary) {
+      entry.append(report());
+      coinify(entry);
+    }
     if (key) entry.dataset.key = key;
     $('recent').append(entry);
     while ($('recent').childElementCount > 5) $('recent').firstElementChild.remove(); // owner, 23. 12.: the last five
