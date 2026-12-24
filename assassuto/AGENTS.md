@@ -7,7 +7,7 @@ Dobrodošao u projekt. Ovaj dokument je osnovni kanal komunikacije između proje
 | Tko | Uloga |
 | --- | --- |
 | **Leon** (`le0np`) | Vlasnik igre. Odlučuje o smjeru, stilu, budžetu (krediti za Tripo i Higgsfield) i prihvaća gotove stvari. Piše na hrvatskom. |
-| **Claude** | Project manager. Drži plan i GDD, piše zadatke kao GitHub issues, pregledava tvoje commitove, odgovara na pitanja i ažurira ovaj dokument. |
+| **Claude** | Project manager. Drži plan (`docs/PLAN.md`), piše zadatke kao GitHub issues, pregledava tvoje commitove, odgovara na pitanja i ažurira ovaj dokument. |
 | **Codex** (ti) | Glavni developer. Implementira zadatke iz issuea, piše testove, provjerava da igra radi i javlja napredak. |
 
 Ako je uputa u issueu u sukobu s ovim dokumentom, vrijedi issue (noviji je). Ako Leon nešto napiše izravno, to vrijedi iznad svega.
