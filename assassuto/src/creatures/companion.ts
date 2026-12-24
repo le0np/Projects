@@ -1,10 +1,10 @@
-import { clearing, companionConfig as cfg } from '../config/creatures';
+import { creatures, companionConfig as cfg, type Creature } from '../config/creatures';
 import { echoFollow } from '../config/echo';
 import { playerConfig } from '../config/player';
 import { angleDelta, damp } from '../core/math';
 import type { CollisionWorld } from '../physics/CharacterMotor';
 import { pathClear, segmentDistance } from '../physics/path';
-import { isBonded, type BondState } from './bond';
+import { isBonded, loadBond, saveBond, type BondSave, type BondState } from './bond';
 
 type Point = { x: number; z: number };
 interface Frame {
@@ -35,7 +35,8 @@ export class CompanionFollow {
   yaw = 0;
   travelled = 0;
   readonly mode = 'follow';
-  readonly radius = clearing.radius;
+  constructor(readonly site: Creature = creatures[0]) {}
+  get radius() { return this.site.radius; }
   placed = false;
   visible = false;
   lift = 0;
@@ -115,4 +116,25 @@ export class CompanionFollow {
       return;
     }
   }
+}
+
+/** The active choice takes precedence when reading older saves with no selection flag. */
+export function companionChoice(save: BondSave) {
+  const unlocked = creatures.map(site => loadBond(save, site)).filter(state => isBonded(state.bond));
+  const selected = unlocked.find(s => s.bond.companion) ?? unlocked.find(s => s.bond.flags.selected) ?? unlocked[0];
+  return { unlocked, selected };
+}
+
+/** B calls/dismisses. N changes the selection, transferring the active slot if already called. */
+export function changeCompanion(save: BondSave, cycle: boolean): boolean {
+  const { unlocked, selected } = companionChoice(save);
+  if (!selected || (cycle && unlocked.length < 2)) return false;
+  const next = cycle ? unlocked[(unlocked.indexOf(selected) + 1) % unlocked.length] : selected;
+  const active = cycle ? selected.bond.companion : toggleCompanion(selected).bond.companion;
+  for (const state of unlocked) {
+    const chosen = state === next;
+    state.bond = { ...state.bond, companion: chosen && active, flags: { ...state.bond.flags, selected: chosen } };
+    saveBond(save, state);
+  }
+  return true;
 }

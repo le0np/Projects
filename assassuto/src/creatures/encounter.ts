@@ -1,4 +1,3 @@
-import { bondConfig, clearing as cfg } from '../config/creatures';
 import { angleDelta, damp } from '../core/math';
 import type { CollisionWorld } from '../physics/CharacterMotor';
 import { pathClear } from '../physics/path';
@@ -16,21 +15,28 @@ export function interactionTarget(shrine: boolean, spear: boolean, hand: boolean
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** Fixed-step encounter on a bounded clearing. Only the bond survives a scene change. */
-export class EmberfoxEncounter {
-  x: number = cfg.home.x;
-  z: number = cfg.home.z;
+export class CreatureEncounter {
+  x: number;
+  z: number;
   yaw = 0;
   travelled = 0;
   ready = false;
   nearby = false;
   mode: 'sniff' | 'roam' | 'approach' | 'flee' | 'return' = 'sniff';
-  private sniff: number = cfg.sniffTime;
-  private target: Point = cfg.home;
+  private sniff: number;
+  private target: Point;
   private angle = 0;
 
-  constructor(public trust: BondState) {}
+  constructor(public trust: BondState) {
+    const { home, sniffTime } = trust.site;
+    this.target = home;
+    this.x = home.x;
+    this.z = home.z;
+    this.sniff = sniffTime;
+  }
 
   step(dt: number, p: Visitor, world: CollisionWorld) {
+    const cfg = this.trust.site;
     const d = distance(this, p);
     const dx = p.x - this.x, dz = p.z - this.z;
     const before = this.trust.bond;
@@ -40,26 +46,34 @@ export class EmberfoxEncounter {
       creatureCalm: p.available && this.mode !== 'return' && this.mode !== 'flee' && !p.combatNearby,
     };
     this.trust = stepBond(this.trust, input, dt);
-    if (p.combatNearby) this.trust.calmRemaining = bondConfig.calmDelay;
+    if (p.combatNearby) this.trust.calmRemaining = cfg.calmDelay;
     const bond = this.trust.bond;
     this.nearby = p.available && d <= cfg.notice && !this.trust.calmRemaining;
     const met = this.nearby && !bond.flags.met;
     if (met) this.trust.bond = { ...bond, flags: { ...bond.flags, met: true } };
-    const calm = this.nearby && (p.movement === 'walk' || p.movement === 'still');
+    const calm = this.nearby && ((!cfg.stillOnly && p.movement === 'walk') || p.movement === 'still');
     if (this.trust.calmRemaining > 0) {
       this.mode = 'flee';
-      if (d < bondConfig.frightRadius || p.combatNearby) this.move(dt, world, -dx, -dz, cfg.retreatSpeed);
+      if (d < cfg.frightRadius || p.combatNearby) this.move(dt, world, -dx, -dz, cfg.retreatSpeed);
     } else if (this.mode === 'flee' || this.mode === 'return') {
       this.mode = 'return';
       if (distance(this, cfg.home) <= cfg.tolerance || (calm && d <= cfg.stop[bond.bondLevel])) {
         this.mode = 'sniff';
         this.sniff = cfg.sniffTime;
       } else this.move(dt, world, cfg.home.x - this.x, cfg.home.z - this.z, cfg.returnSpeed);
+    } else if (this.nearby && cfg.stillOnly && !calm) {
+      this.mode = 'sniff';
+      this.face(dt, dx, dz);
     } else if (calm) {
       this.mode = 'approach';
       const gap = d - cfg.stop[bond.bondLevel];
       if (gap > cfg.tolerance) this.move(dt, world, dx, dz, cfg.approachSpeed);
-      else {
+      else if (cfg.orbitSpeed && d >= cfg.personalSpace) {
+        // Tangential motion with a small radial correction keeps the hand prompt in reach.
+        const turn = Math.atan2(-dz, -dx) + dt * cfg.orbitSpeed / d;
+        const radius = cfg.stop[bond.bondLevel];
+        this.move(dt, world, dx + Math.cos(turn) * radius, dz + Math.sin(turn) * radius, cfg.orbitSpeed);
+      } else {
         if (d < cfg.personalSpace) this.move(dt, world, -dx, -dz, cfg.approachSpeed, true);
         this.face(dt, dx, dz);
       }
@@ -86,10 +100,11 @@ export class EmberfoxEncounter {
   }
 
   private face(dt: number, x: number, z: number) {
-    this.yaw += angleDelta(this.yaw, Math.atan2(x, z)) * damp(cfg.turnRate, dt);
+    this.yaw += angleDelta(this.yaw, Math.atan2(x, z)) * damp(this.trust.site.turnRate, dt);
   }
 
   private move(dt: number, world: CollisionWorld, dx: number, dz: number, speed: number, backward = false) {
+    const cfg = this.trust.site;
     const length = Math.hypot(dx, dz);
     const step = Math.min(length, speed * dt);
     if (!step) return;

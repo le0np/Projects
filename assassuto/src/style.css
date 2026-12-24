@@ -276,3 +276,7 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
 @media (max-height: 600px) {
   .echo-status { left: auto; right: 15px; top: 15px; }
 }
+.companion small { margin-left: 4px; color: #ecf4ff; white-space: nowrap; }
+.companion[data-species=tidecrane] .fox-icon { background: linear-gradient(#a5faff, #26abc3); clip-path: polygon(0 12%, 55% 23%, 100% 0, 72% 67%, 17% 100%, 38% 52%); }
+.companion[data-species=mossback] .fox-icon { background: linear-gradient(#d0f682, #588739); clip-path: polygon(25% 7%, 75% 7%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
+.companion[data-species=zephyrhare] .fox-icon { background: linear-gradient(#a4ffe7, #fff); clip-path: polygon(3% 0, 27% 8%, 50% 44%, 73% 8%, 97% 0, 75% 60%, 81% 84%, 50% 100%, 19% 84%, 25% 60%); }

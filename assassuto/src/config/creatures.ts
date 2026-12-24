@@ -37,3 +37,34 @@ export const companionConfig = {
   maxSpeed: 11, braking: 5, stop: 0.09, turnRate: 10, catchUp: 11, stuckTime: 1.4,
   hopSeconds: 0.48, hopDistance: 1.55, hopHeight: 0.55,
 } as const;
+
+/** One site per starting region. Keep the original Emberfox key for all v1 saves. */
+const common = {
+  ...bondConfig, ...clearing,
+  stillOnly: false, fearRunning: false, jumpPoints: 0, orbitSpeed: 0, hopHeight: 0,
+} as const;
+
+export const creatures = [
+  { ...common, ...emberfox, name: 'Emberfox' },
+  {
+    ...common, species: 'tidecrane', name: 'Tidecrane', region: 'glacemere', site: 'shore',
+    home: { x: 19, z: -8 }, stillOnly: true, fearRunning: true,
+    frightRadius: 12, frightPenalty: 8, calmDelay: 7, approachSpeed: 1.1,
+    stride: 1.35, sparkHeight: 0.9, glow: 0x57e9ff,
+  },
+  {
+    ...common, species: 'mossback', name: 'Mossback', region: 'thornwall', site: 'meadow',
+    home: { x: 15, z: 10 }, approachPoints: 5, interactionPoints: 10, interactionCooldown: 15,
+    frightRadius: 4, frightPenalty: 2, calmDelay: 3, approachSpeed: 0.75,
+    roamSpeed: 0.45, retreatSpeed: 1.45, returnSpeed: 0.9, stride: 0.95, radius: 0.46, glow: 0xabe451,
+  },
+  {
+    ...common, species: 'zephyrhare', name: 'Zephyrhare', region: 'galecrest', site: 'knoll',
+    home: { x: 0, z: 25 }, stride: 1.25, hopHeight: 0.24, orbitSpeed: 1.55,
+    jumpPoints: 10, approachSpeed: 2.8, roamSpeed: 1.8, sparkHeight: 0.45, glow: 0x9fffe9,
+  },
+] as const;
+
+export type Creature = typeof creatures[number];
+export type Species = Creature['species'];
+export const creatureId = (site: Creature) => `${site.species}:${site.region}:${site.site}`;

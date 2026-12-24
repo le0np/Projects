@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bondConfig, clearing as cfg, emberfox } from '../src/config/creatures';
 import { regions } from '../src/config/regions';
 import { loadBond } from '../src/creatures/bond';
-import { EmberfoxEncounter, interactionTarget } from '../src/creatures/encounter';
+import { CreatureEncounter, interactionTarget } from '../src/creatures/encounter';
 import { Region } from '../src/world/Region';
 
 const world = { boundsRadius: 200, heightAt: () => 0, collidersNear: () => [] };
@@ -13,8 +13,8 @@ const visitor = {
   available: true, combatNearby: false, attacking: false, casting: false, offerHand: false,
 };
 const far = { ...visitor, z: home.z + 30 };
-const fresh = () => new EmberfoxEncounter(loadBond({ creatures: {}, cooldowns: {} }));
-const offset = (fox: EmberfoxEncounter) => Math.hypot(fox.x - home.x, fox.z - home.z);
+const fresh = () => new CreatureEncounter(loadBond({ creatures: {}, cooldowns: {} }));
+const offset = (fox: CreatureEncounter) => Math.hypot(fox.x - home.x, fox.z - home.z);
 
 describe('Emberfox in the clearing', () => {
   it('keeps the entire home range clear of obstacles and away from camp', () => {

@@ -150,3 +150,25 @@ export const echoFollow = {
   visitRange: 10, visitNear: 3, visitStop: 1.8, visitDuration: 3.8,
   firstVisit: 5, visitInterval: 18, visitSpeed: 2.5,
 };
+
+/** The original two Emberfox greetings stay in echoLines for existing saves. */
+export const firstMeeting = {
+  tidecrane: {
+    warm: 'A Tidecrane, {player}! Stand still and let it find its courage.',
+    stern: 'Tidecrane ahead. Stop moving. Even a run will scare it off.',
+    playful: 'Let’s play statues, {player}. The Tidecrane gets to be the judge.',
+    wise: 'Be still as the lake, and the Tidecrane will come to you.',
+  },
+  mossback: {
+    warm: 'See those flowers, {player}? A Mossback carries its garden everywhere.',
+    stern: 'Mossback. Be patient. You’ll have to earn its trust slowly.',
+    playful: 'That garden just blinked at us! Hello, little Mossback.',
+    wise: 'A Mossback takes its time. Give its trust a chance to grow.',
+  },
+  zephyrhare: {
+    warm: 'Look at that Zephyrhare! Try jumping with it, {player}.',
+    stern: 'A Zephyrhare. Match its jump and it’ll pay attention.',
+    playful: 'A Zephyrhare! Bet you can’t jump as high as those ears.',
+    wise: 'The Zephyrhare speaks in leaps. Answer it with one of your own.',
+  },
+} as const;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Enemy } from '../entities/Enemy';
 import type { Player } from '../entities/Player';
 import { echoDefaults } from '../config/echo';
+import type { Creature } from '../config/creatures';
 import { defaultBindings } from '../input/actions';
 import { abilities } from '../config/abilities';
 import { elementOrder, elements } from '../config/elements';
@@ -17,9 +18,10 @@ export class CombatHud {
   readonly root: HTMLElement;
   private companionAction = h('strong');
   private companionLevel = h('span');
+  private nextCompanion = h('small', {}, h('kbd', { text: defaultBindings.nextCompanion[0].replace(/^Key/, '') }), 'Next');
   private companion = h('div', { class: 'companion', attrs: { hidden: '' } },
     h('i', { class: 'fox-icon' }), h('kbd', { text: defaultBindings.companion[0].replace(/^Key/, '') }),
-    this.companionAction, this.companionLevel);
+    this.companionAction, this.companionLevel, this.nextCompanion);
   private embrace = h('span', { class: 'echo-embrace' });
   private ward = h('span', { class: 'echo-ward' });
   private speaker = h('strong');
@@ -91,11 +93,14 @@ export class CombatHud {
     parent.append(this.root);
   }
 
-  setCompanion(level: string | null, following: boolean): void {
-    this.companion.hidden = !level;
+  setCompanion(site: Creature | undefined, following: boolean, count: number): void {
+    this.companion.hidden = !site;
+    if (!site) return;
+    this.companion.dataset.species = site.species;
     this.companion.classList.toggle('following', following);
-    this.companionAction.textContent = following ? 'Dismiss Emberfox' : 'Call Emberfox';
-    this.companionLevel.textContent = level ?? '';
+    this.companionAction.textContent = (following ? 'Dismiss ' : 'Call ') + site.name;
+    this.companionLevel.textContent = 'Bonded';
+    this.nextCompanion.hidden = count < 2;
   }
 
   setEchoHue(hue: number): void {

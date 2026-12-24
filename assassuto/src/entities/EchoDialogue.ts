@@ -1,7 +1,10 @@
-import { echoDialogue as cfg, echoIntervals, echoLines, type EchoCue, type EchoFrequency } from '../config/echo';
+import { echoDialogue as cfg, echoIntervals, echoLines, firstMeeting, type EchoCue, type EchoFrequency } from '../config/echo';
 import type { EchoConfig } from '../save/SaveSchema';
 
+import type { Species } from '../config/creatures';
+
 interface Context {
+  species?: Species;
   player: string;
   echo: EchoConfig;
   place: string;
@@ -18,6 +21,9 @@ export function chooseEchoLine(cue: EchoCue, ctx: Context, previous: string, ela
   const quote = `“${memory}”`;
   if (cue === 'idle' && memory && memory.length <= cfg.memoryLimit && roll < cfg.memoryChance && quote !== previous) return quote;
   const values: Record<string, string> = { player, echo: echo.name, place };
+  if (cue === 'creature' && ctx.species && ctx.species !== 'emberfox') {
+    return firstMeeting[ctx.species][echo.personality].replace('{player}', () => player);
+  }
   const lines = echoLines[echo.personality][cue].map(line =>
     line.replace(/\{(player|echo|place)\}/g, (_, key: string) => values[key]));
   const first = cue === 'rescue' ? 0 : Math.floor(roll * lines.length);

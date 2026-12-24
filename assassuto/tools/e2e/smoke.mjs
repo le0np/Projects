@@ -215,14 +215,14 @@ async function checkEmberfox() {
   // Place the player at the edge of the clearing, then use real movement and interaction input.
   await page.evaluate(() => {
     const g = window.__fourfold;
-    const x = g.fox.x, z = g.fox.z + 6.5;
+    const x = g.wild.x, z = g.wild.z + 6.5;
     g.player.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
     g.player.syncRender();
     g.rig.snapBehind(Math.PI);
     g.rig.zoom(-5);
     g.rig.pitch = 0.47;
   });
-  const points = () => page.evaluate(() => window.__fourfold.fox.trust.bond.bondPoints);
+  const points = () => page.evaluate(() => window.__fourfold.wild.trust.bond.bondPoints);
   await page.keyboard.down('ControlLeft');
   await page.keyboard.down('ArrowUp');
   const approached = await poll(async () => (await points()) === 10);
@@ -242,7 +242,7 @@ async function checkEmberfox() {
   await page.keyboard.down('KeyS');
   const scared = await poll(() => page.evaluate(() => {
     const g = window.__fourfold;
-    return g.fox.mode === 'flee' && g.fox.trust.bond.bondPoints === 20 && !g.fox.ready;
+    return g.wild.mode === 'flee' && g.wild.trust.bond.bondPoints === 20 && !g.wild.ready;
   }));
   await page.keyboard.up('KeyS');
   await page.keyboard.up('ShiftLeft');
@@ -256,7 +256,7 @@ async function checkEmberfox() {
   await page.click('[data-menu=continue]');
   await waitMode('playing');
   check(await page.evaluate(() => {
-    const { bond, interactionRemaining } = window.__fourfold.fox.trust;
+    const { bond, interactionRemaining } = window.__fourfold.wild.trust;
     return bond.bondPoints === 20 && bond.flags.met && bond.flags.approached && interactionRemaining > 0;
   }), 'Emberfox: Continue keeps trust, first encounter and the interaction cooldown');
 }
@@ -267,17 +267,17 @@ async function checkCompanion() {
   if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
   const together = () => page.evaluate(() => {
     const g = window.__fourfold, fox = g.companion;
-    if (!fox?.placed || !g.foxView?.object.visible || g.fox) return false;
+    if (!fox?.placed || !g.companionView?.object.visible || g.wild?.trust.site.species === 'emberfox') return false;
     const p = g.player.motor, e = g.echo.object.position;
     return Math.hypot(fox.x - p.x, fox.z - p.z) < 4 &&
       Math.hypot(fox.x - e.x, fox.z - e.z) > 1 &&
-      Math.abs(g.region.collision.heightAt(fox.x, fox.z) - g.foxView.object.position.y) < 0.02 &&
+      Math.abs(g.region.collision.heightAt(fox.x, fox.z) - g.companionView.object.position.y) < 0.02 &&
       g.scene.children.filter(o => o.name === 'Emberfox').length === 1;
   });
   await page.keyboard.press('KeyB');
   // Start one interaction short of Bonded. Earn the unlock through the regular E handler.
   await page.evaluate(() => {
-    const { fox, player, region } = window.__fourfold;
+    const { wild: fox, player, region } = window.__fourfold;
     Object.assign(fox.trust.bond, { bondPoints: 40, bondLevel: 2 });
     fox.trust.bond.flags.approached = true;
     player.motor.teleport(fox.x, region.collision.heightAt(fox.x, fox.z + 2), fox.z + 2);
@@ -293,7 +293,7 @@ async function checkCompanion() {
   await page.keyboard.press('KeyB');
   check(await poll(() => page.evaluate(() => {
     const g = window.__fourfold;
-    return !!g.fox && !g.companion && !g.fox.trust.bond.companion &&
+    return !!g.wild && !g.companion && !g.wild.trust.bond.companion &&
       g.scene.children.filter(o => o.name === 'Emberfox').length === 1;
   })), 'companion: dismissal in Emberreach restores exactly one wild fox');
   await page.keyboard.press('KeyB');
@@ -348,10 +348,38 @@ async function checkCompanion() {
   await waitMode('playing');
   check((await state()).region === 'thornwall' && await poll(together), 'companion: restored on Continue in Thornwall');
   await page.keyboard.press('KeyB');
-  check(await poll(() => page.evaluate(() => !window.__fourfold.foxView && !window.__fourfold.companion &&
+  check(await poll(() => page.evaluate(() => !window.__fourfold.companionView && !window.__fourfold.companion &&
     !document.querySelector('.companion.following'))), 'companion: B dismisses the fox away from home');
   await page.keyboard.press('KeyB');
   check(await poll(together), 'companion: can be recalled away from home');
+  // The visiting fox must not replace or reset the local animal. Finish the second bond via E.
+  check(await page.evaluate(() => {
+    const { wild, wildView, companion, player, region } = window.__fourfold;
+    if (wild?.trust.site.name !== 'Mossback' || !wildView.object.visible || companion.site.name !== 'Emberfox') return false;
+    Object.assign(wild.trust.bond, { bondPoints: 45, bondLevel: 2 });
+    const z = wild.z + 2;
+    player.motor.teleport(wild.x, region.collision.heightAt(wild.x, z), z);
+    player.syncRender();
+    return true;
+  }), 'companions: wild Mossback and visiting Emberfox coexist');
+  await page.waitForFunction(() => window.__fourfold.wild.ready);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__fourfold.wild.trust.bond.bondLevel === 3);
+  await page.keyboard.press('KeyN');
+  const switched = () => page.evaluate(() => {
+    const g = window.__fourfold;
+    return !g.wild && g.companion?.site.species === 'mossback' && g.companion.placed &&
+      g.scene.children.filter(o => ['Mossback', 'Emberfox'].includes(o.name)).length === 1 &&
+      Object.values(g.saves.load().data.creatures).filter(c => c.companion).length === 1;
+  });
+  check(await poll(switched), 'companions: N switches to exactly one Mossback and saves the choice');
+  await page.keyboard.press('Escape');
+  await page.click('[data-action=menu]');
+  await page.click('[data-menu=continue]');
+  await waitMode('playing');
+  check(await poll(switched), 'companions: Continue restores the selected Mossback');
+  await page.keyboard.press('KeyN');
+  check(await poll(together), 'companions: N returns to Emberfox and restores wild Mossback');
 }
 
 async function checkEcho() {
@@ -863,6 +891,12 @@ try {
     await page.waitForTimeout(2000);
     const a = await state();
     check(a.grounded === true, `${element}: spawns grounded in ${a.region}`);
+    const expected = { fire: 'Emberfox', air: 'Zephyrhare', earth: 'Mossback', water: 'Tidecrane' }[element];
+    check(await page.evaluate(name => {
+      const { region, wild, wildView, scene } = window.__fourfold;
+      return wild?.trust.site.region === region.def.id && wildView?.object.name === name &&
+        wildView.object.visible && scene.children.filter(o => o.name === name).length === 1;
+    }, expected), `${element}: ${expected} is present in ${a.region}`);
     await shot(`20-${element}`);
     await page.keyboard.press('Space');
     check(await poll(async () => (await state()).grounded === false, 40, 30), `${element}: jump leaves the ground`);

@@ -3,11 +3,12 @@ import { AssetRegistry } from '../assets/AssetRegistry';
 import { canApplyLive, createPlayerView } from '../animation/characterFactory';
 import type { CharacterView } from '../animation/CharacterView';
 import { GltfCharacter } from '../animation/GltfCharacter';
-import { bondConfig, bondLevels, clearing, emberfox } from '../config/creatures';
-import { CompanionFollow, toggleCompanion } from '../creatures/companion';
-import { isBonded, loadBond, saveBond, type BondState } from '../creatures/bond';
-import { EmberfoxEncounter, interactionTarget } from '../creatures/encounter';
-import { EmberfoxView } from '../entities/EmberfoxView';
+import { bondLevels, creatures } from '../config/creatures';
+import { CompanionFollow, changeCompanion, companionChoice } from '../creatures/companion';
+import { isBonded, loadBond, saveBond } from '../creatures/bond';
+import { CreatureEncounter, interactionTarget } from '../creatures/encounter';
+import { creatureView, type CreatureView } from '../entities/CreatureView';
+import { playerConfig } from '../config/player';
 import { cameraConfig } from '../config/camera';
 import { echoDefaults, echoFollow as follow, echoIntroLines } from '../config/echo';
 import { elementOrder, elements, type ElementId } from '../config/elements';
@@ -84,8 +85,10 @@ export class Game {
   private player: Player | null = null;
   private rig: CameraRig | null = null;
   private companion: CompanionFollow | null = null;
-  private fox: EmberfoxEncounter | null = null;
-  private foxView: EmberfoxView | null = null;
+  private wild: CreatureEncounter | null = null;
+  private wildView: CreatureView | null = null;
+  private companionView: CreatureView | null = null;
+  private jumped = false;
   private echo: EchoView | null = null;
   private echoFollow = new EchoFollow();
   private dialogue = new EchoDialogue();
@@ -175,6 +178,7 @@ export class Game {
       popup: (at, text, kind) => { if (!this.memory) this.combatHud.popup(at, text, kind); },
       cinematic: (shot) => (this.shot = shot),
     });
+    this.bus.on('playerJumped', () => { this.jumped = true; });
     this.bus.on('enemyKilled', ({ xp, boss }) => {
       if (this.memory) return;
       if (boss) this.dialogue.cue('victory');
@@ -295,9 +299,11 @@ export class Game {
     this.memory?.overlay.root.remove();
     this.memory = null;
     this.companion = null;
-    this.foxView?.dispose();
-    this.foxView = null;
-    this.fox = null;
+    this.companionView?.dispose();
+    this.companionView = null;
+    this.wildView?.dispose();
+    this.wildView = null;
+    this.wild = null;
     this.player?.view.dispose();
     this.player = null;
     this.preview?.dispose();
@@ -502,7 +508,7 @@ export class Game {
       this.input.endStep();
       return;
     }
-    this.placeFox(loadBond(save));
+    this.placeCreatures();
     this.setEcho(save.echo);
     this.echoFollow.reset();
     this.dialogue.resetScene();
@@ -662,7 +668,7 @@ export class Game {
     // Continue always loads the present, even after Save & quit halfway through a memory.
     if (this.memory) return this.save;
     const m = this.player.motor;
-    if (this.fox) saveBond(this.save, this.fox.trust);
+    if (this.wild) saveBond(this.save, this.wild.trust);
     return {
       ...this.save,
       world: { regionId: this.region.def.id, position: { x: m.x, y: m.y, z: m.z }, facing: this.player.facing, cameraYaw: this.rig?.yaw ?? 0 },
@@ -764,15 +770,19 @@ export class Game {
       for (let i = 0; i < steps; i++) {
         const now = this.time.elapsed;
         const camForward = rig.forward();
+        this.jumped = false;
         player.step(this.loop.step, input, { now, camForward, world: this.region!.collision, lockTarget: this.director.lockTarget, targets: this.director.enemies });
-        if (input.wasPressed('companion') && player.combatant.alive && !player.scripted) this.callFox();
+        if (player.combatant.alive && !player.scripted) {
+          if (input.wasPressed('companion')) this.chooseCompanion(false);
+          else if (input.wasPressed('nextCompanion')) this.chooseCompanion(true);
+        }
         const pressed = input.wasPressed('interact');
         this.director.step(this.loop.step, now, player, input, camForward, this.region!, pressed && target === 'spear', this.companion);
-        if (this.fox) this.stepFox(this.fox, pressed && target === 'hand');
+        if (this.wild) this.stepEncounter(this.wild, pressed && target === 'hand');
         input.endStep();
       }
       this.syncWeapon(player);
-      if (this.fox) this.foxView!.update(dt, this.fox, this.region!.collision.heightAt(this.fox.x, this.fox.z));
+      if (this.wild) this.wildView!.update(dt, this.wild, this.region!.collision.heightAt(this.wild.x, this.wild.z));
       player.render(dt, alpha);
       this.director.render(dt, alpha, player);
       if (this.deathTimer > 0) {
@@ -816,55 +826,69 @@ export class Game {
     });
   }
 
-  /** A single physical fox is either on the clearing or beside the player, even on return travel. */
-  private placeFox(trust: BondState): void {
-    const region = this.region!;
-    const bonded = isBonded(trust.bond);
-    this.companion = bonded && trust.bond.companion ? new CompanionFollow() : null;
-    this.fox = !this.companion && region.def.id === emberfox.region ? new EmberfoxEncounter(trust) : null;
-    this.combatHud.setCompanion(bonded ? bondLevels[trust.bond.bondLevel].name : null, !!this.companion);
-    this.foxView?.dispose();
-    this.foxView = null;
-    if (!this.fox && !this.companion) return;
-    const view = new EmberfoxView();
-    this.foxView = view;
-    this.scene.add(view.object);
-    if (this.fox) view.update(0, this.fox, region.collision.heightAt(this.fox.x, this.fox.z));
-    else view.object.visible = false;
+  private refreshCompanionHud() {
+    const choice = companionChoice(this.save!);
+    this.combatHud.setCompanion(choice.selected?.site, !!choice.selected?.bond.companion, choice.unlocked.length);
+    return choice.selected;
   }
 
-  private callFox(): void {
-    const trust = this.fox?.trust ?? loadBond(this.save!);
-    const next = toggleCompanion(trust);
-    if (next === trust) {
-      toast(this.ui, 'Reach Bonded with Emberfox to call it.');
+  /** A visiting companion and the local animal can coexist, but never duplicate the same creature. */
+  private placeCreatures(): void {
+    const region = this.region!;
+    const selected = this.refreshCompanionHud();
+    const active = selected?.bond.companion ? selected.site : null;
+    this.companionView?.dispose();
+    this.companion = active ? new CompanionFollow(active) : null;
+    this.companionView = active ? creatureView(active) : null;
+    if (this.companionView) {
+      this.companionView.object.visible = false;
+      this.scene.add(this.companionView.object);
+    }
+    const local = creatures.find(c => c.region === region.def.id && c !== active);
+    if (local && this.wild?.trust.site === local) {
+      this.wild.trust = loadBond(this.save!, local);
       return;
     }
-    saveBond(this.save!, next);
-    this.placeFox(next);
+    this.wildView?.dispose();
+    this.wild = local ? new CreatureEncounter(loadBond(this.save!, local)) : null;
+    this.wildView = local ? creatureView(local) : null;
+    if (this.wild && this.wildView) {
+      this.scene.add(this.wildView.object);
+      this.wildView.update(0, this.wild, region.collision.heightAt(this.wild.x, this.wild.z));
+    }
+  }
+
+  private chooseCompanion(cycle: boolean): void {
+    if (this.wild) saveBond(this.save!, this.wild.trust);
+    if (!changeCompanion(this.save!, cycle)) {
+      toast(this.ui, cycle ? 'Bond with a second creature to switch companions.' : 'Reach Bonded with a creature to call it.');
+      return;
+    }
+    this.placeCreatures();
     this.saveNow(false);
   }
 
-  private updateCompanion(dt: number, fox: CompanionFollow): void {
+  private updateCompanion(dt: number, animal: CompanionFollow): void {
     const world = this.region!.collision;
-    const view = this.foxView!;
-    fox.step(dt, {
+    const view = this.companionView!;
+    animal.step(dt, {
       player: this.player!.renderPosition, forward: this.rig!.forward(), camera: this.renderer.camera.position,
       echo: this.echo!.object.position, enemies: this.director.enemies.filter(e => e.engaged).map(e => e.motor), world,
     });
-    view.object.visible = fox.visible && !this.shot;
-    view.update(dt, fox, world.heightAt(fox.x, fox.z) + fox.lift);
+    view.object.visible = animal.visible && !this.shot;
+    view.update(dt, animal, world.heightAt(animal.x, animal.z) + animal.lift);
   }
 
-  private stepFox(fox: EmberfoxEncounter, offerHand: boolean): void {
+  private stepEncounter(animal: CreatureEncounter, offerHand: boolean): void {
     const player = this.player!;
     const m = player.motor;
+    const site = animal.trust.site;
     const combatNearby = this.director.enemies.some(e => e.engaged &&
-      Math.hypot(fox.x - e.motor.x, fox.z - e.motor.z) <= bondConfig.frightRadius);
-    const movement = player.sprinting ? 'sprint' : m.horizontalSpeed < clearing.stillSpeed ? 'still' :
-      this.input.isDown('walk') ? 'walk' : 'run';
-    const { met, levelUp, offered } = fox.step(this.loop.step, {
-      x: m.x, z: m.z, vx: m.vx, vz: m.vz, movement, combatNearby, offerHand,
+      Math.hypot(animal.x - e.motor.x, animal.z - e.motor.z) <= site.frightRadius);
+    const movement = player.sprinting ? 'sprint' : m.horizontalSpeed < site.stillSpeed ? 'still' :
+      this.input.isDown('walk') || (site.stillOnly && m.horizontalSpeed <= playerConfig.walkSpeed) ? 'walk' : 'run';
+    const { met, levelUp, offered } = animal.step(this.loop.step, {
+      x: m.x, z: m.z, vx: m.vx, vz: m.vz, movement, combatNearby, offerHand, jumped: this.jumped,
       available: player.combatant.alive && m.grounded && !player.busy && !player.combatant.blocking,
       attacking: player.runner.busy, casting: !!(player.cast || player.dash || player.edodge ||
         player.abilityEvent || player.imbueEvent || (this.input.wasPressed('spiritWard') && player.echoProtection.wardRemaining > 0)),
@@ -872,12 +896,16 @@ export class Game {
     if (met) this.dialogue.cue('creature');
     if (levelUp) {
       this.dialogue.cue('trust');
-      if (isBonded(fox.trust.bond)) this.combatHud.setCompanion(bondLevels[fox.trust.bond.bondLevel].name, false);
-      this.hud.showBanner(bondLevels[fox.trust.bond.bondLevel].name, 'Emberfox · Trust');
+      if (isBonded(animal.trust.bond)) {
+        saveBond(this.save!, animal.trust);
+        this.refreshCompanionHud();
+        this.saveNow(false);
+      }
+      this.hud.showBanner(bondLevels[animal.trust.bond.bondLevel].name, site.name + ' · Trust');
     }
     if (offered || levelUp) {
-      const at = new THREE.Vector3(fox.x, this.region!.collision.heightAt(fox.x, fox.z) + clearing.sparkHeight, fox.z);
-      this.fx.burst(at, clearing.glow, clearing.sparks, clearing.sparkSpeed);
+      const at = new THREE.Vector3(animal.x, this.region!.collision.heightAt(animal.x, animal.z) + site.sparkHeight, animal.z);
+      this.fx.burst(at, site.glow, site.sparks, site.sparkSpeed);
     }
   }
 
@@ -888,8 +916,8 @@ export class Game {
     const save = this.save!;
     const enemies = this.director.enemies.filter(e => e.engaged).map(e => e.motor);
     const line = this.dialogue.step(dt, {
-      echo: save.echo, player: save.character.name, place: region.def.name, frequency: this.settings.echoFrequency,
-    }, enemies.length > 0, player.combatant.health / player.combatant.opts.maxHealth, player.motor.horizontalSpeed, Math.random(), this.fox?.nearby);
+      echo: save.echo, player: save.character.name, place: region.def.name, species: this.wild?.trust.site.species, frequency: this.settings.echoFrequency,
+    }, enemies.length > 0, player.combatant.health / player.combatant.opts.maxHealth, player.motor.horizontalSpeed, Math.random(), this.wild?.nearby);
     if (line) this.bus.emit('echoLine', { speaker: save.echo.name, text: line });
 
     const p = player.renderPosition;
@@ -934,7 +962,7 @@ export class Game {
     const nearShrine = Math.hypot(p.x - region.landmark.x, p.z - region.landmark.z) < discoveryConfig.shrineRadius;
     const el = elements[region.def.element];
     const spear = !nearShrine && this.director.spearNearby(player);
-    const target = interactionTarget(nearShrine, spear, !!this.fox?.ready);
+    const target = interactionTarget(nearShrine, spear, !!this.wild?.ready);
     this.hud.setInteract(target === 'shrine' ? `Shrine of ${el.name}` :
       target === 'spear' ? 'Pick up spear' : target === 'hand' ? 'Offer a hand' : null);
     if (target === 'shrine' && interact) this.openShrine();
