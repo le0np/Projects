@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+U fazi 7 dodani su zvukovi borbe, kretanja, sposobnosti i izbornika te ambijent za svaku od četiri regije (#142). Zvuk kreće nakon prvog klika.
+
 Nakon kreatora nova igra počinje igrivim sjećanjem na trening uz Echoa (#143). U fazi 6 dovršena su pravila povjerenja za Emberfoxa i spremanje napretka (#16). Nakon susreta u Emberreachu (#17) i stjecanja razine Bonded, tipka B poziva ili otpušta Emberfoxa u bilo kojoj regiji (#18). Svaka regija sada ima svoje stvorenje. N mijenja odabranog pratitelja (#140). Dunemane se otključava na svetištu i poziva tipkom M (#141).
 
 Faze 1–5 od 8 su gotove, uz proširenje borbe (kombinacije, parry po tajmingu, bacanje koplja, mobilnost, element na oružju, razine vještina) i razradu elementalnih vještina (lebdenje, Gale Rush, elementalna izmicanja, zaleđivanje, eksplozije, kameni šiljci, koplje bumerang, spajanje elemenata). Igra ima glavni izbornik, kreator lika u 6 koraka s 3D previewom, intro cinematic, kretanje u četiri regije, verzionirano spremanje i borbu. Borba obuhvaća combo napade, izmicanje, blok i parry s counterom, lock-on, finisher, mač, koplje i borbu bez oružja. Faza 4 je dodala četiri elementalne sposobnosti, Archera i Brutea uz Raidere u kampu, shrineove (attune, odmor, putovanje među regijama) i 3 waystonea po regiji. Oba lika i Raider su Tripo modeli. U Emberreachu je prvi mini-boss Bandit Chief. On, Archer i Brute koriste Raiderov model. Greenhood Bandit sada ima Leonov model sa sedam Mixamo animacija. U fazi 5 Echo prati igrača, istražuje okolinu, reagira na događaje i štiti igrača sposobnostima Spirit Ward i Guardian’s Embrace. Ostalo je 275 Tripo kredita, a vlasnik ih zasad čuva. Jahanje je provjereno na oba modela lika.
@@ -343,19 +345,30 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - [Lik u sedlu](docs/dunemane.jpg) koristi pozu preko postojeće animacije mirovanja. Kukovi prate sedlo. [Drugi model lika](docs/dunemane-male.jpg) koristi istu pozu. Vuk ima proceduralnu grivu, sedlo, uzde i animirane noge. Nema novih troškova za Tripo ili Higgsfield.
 - Pogodak ili pokušaj napada prekida jahanje. Echo i pratitelj prate galop, a waystone se aktivira u prolazu. Otvaranje svetišta automatski spušta igrača na tlo radi sigurnog putovanja. Iz istog razloga Continue uvijek kreće pješice. Spremanje v2 čuva `mount.selected` i `mount.riding`. Migracija iz v1 zadržava odabir i postavlja `riding` na false.
 
+## Napravljeno 26. prosinca 2026.
+
+### Zvuk igre i ambijent regija (#142)
+
+- Jedan `AudioManager` sluša `EventBus`. Preglednik otvara Web Audio tek na prvi korisnikov klik. Ako Web Audio nije dostupan, igra ostaje upravljiva. Pauza utišava izlaz, a nastavak vraća trenutačne postavke.
+- Klizači Master, SFX i Ambient počinju na 80 %, 85 % i 55 %. Niži ambijent ostavlja prostor za važne signale poput pariranja. Postojeća glasnoća ostaje u `masterVolume`. Dva nova polja dobivaju zadane vrijednosti kad ih nema u postavkama. Spremanje lika ostaje na v2.
+- Zamah prati početak aktivnog dijela napada, a udarac stvarni kontakt. Blok i pariranje imaju različite efekte. Koraci ovise o udaljenosti na tlu i o regiji. Čuju se skok, doskok, izmicanje, četiri elementa, Spirit Ward, Guardian’s Embrace, klik i prelazak mišem preko kontrola.
+- Pucketanje vatre, valovi, šuma i vjetar prelaze jedan u drugi tijekom 1,3 s. Sinteza u memoriji i ponovna uporaba kratkih zvukova i petlji od 12 s izbjegavaju dodatna preuzimanja. Ograničenje od 16 istodobnih efekata i razmak od 45 ms između ponavljanja istog efekta ublažavaju nagle skokove glasnoće u borbi. Potrošeno je 0 Tripo i 0 Higgsfield kredita.
+- Chromium može zaustaviti promjenu glasnoće kad kanal nema aktivnih izvora. Zato se na tihom SFX kanalu odmah postavlja točna vrijednost, a kad zvuk svira, glasnoća se mijenja postupno.
+
 ## Zadnja automatizirana provjera
 
-24. prosinca 2026. (#141)
+26. prosinca 2026. (#142)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 219/219 u 21 datoteci. Pokriveni su uvjeti poziva, silazak, šteta, ubrzanje, kočenje, skretanje, izdržljivost, preskakanje zapreke i migracija v1 u v2. |
+| `npm test` | 227/227 u 22 datoteke. Osam testova zvuka pokriva događaje, kanale, prijelaze, učitavanje datoteka, stare postavke i promjenu glasnoće dok nema aktivnih efekata. |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 151/151 u Chromiumu bez grešaka u konzoli. Nakon dvaju prijateljstava provjereni su otključavanje, poziv, kamera, galop do waystonea uz Echoa i Emberfoxa, silazak, spremanje u sedlu, Continue, putovanje i pokušaj napada. |
-| Produkcijski build u Chromiumu | Na visokoj kvaliteti provjereni su položaj kukova u sedlu, nogu i šaka na oba modela lika u Thornwallu. |
+| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 157/157 u Chromiumu bez grešaka u konzoli. Provjereni su tišina prije prvog klika, klizači, izlazni signal, pauza, spremljene glasnoće, ambijent Glacemerea nakon nastavka i Emberreacha nakon putovanja. |
 
 ## Poznata ograničenja
+
+- Proceduralni efekti i ambijent su mono, bez prostornog pozicioniranja i glazbe. Mjerenje signala u pregledniku ne provjerava subjektivni odnos glasnoća na zvučnicima i slušalicama.
 
 - Dunemane je kopneni proceduralni model. Nema borbe iz sedla. Sudare rješava proširena kapsula, pa se njuška i rep mogu preklopiti s rubom prepreke. Sadašnje regije nemaju prohodne interijere. Blizina prepreka blokira poziv, a za buduće interijere predviđen je `CollisionWorld.indoorsAt`.
 
@@ -390,7 +403,7 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140. Nakon #141 po redu su #142 (zvuk), #144 (progresija), #145 (kamera) i #146 (efekti pasiva).
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140 i #141. Nakon #142 po redu su #144 (progresija), #145 (kamera) i #146 (efekti pasiva).
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -401,7 +414,7 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
 8. Isprobati razmak između replika pri istraživanju, položaj Echoa u kampu i ravnotežu zaštite (T i automatsko spašavanje).
 9. U fazi 6 preostaje Skywing u Sky Trialu nakon dogovora s vlasnikom.
-10. Faza 7: igrivi tutorial je dovršen, slijede ostatak progresije (XP već daje bodove vještina), zvuk i polish. Faza 8: završna provjera.
+10. U fazi 7 dovršeni su igrivi tutorial i osnovni zvuk. Slijede ostatak progresije (XP već daje bodove vještina) i dorade. Faza 8 donosi završnu provjeru.
 11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
 
 ## Handoff za novi chat
@@ -426,3 +439,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 18. Za #143 vidi `src/story/Flashback.ts` (redoslijed, uvjeti i pomoć), `Game.updateFlashback`, `FlashbackStage` i `FlashbackOverlay`. Samo nova igra s uvodom ulazi u sjećanje. Nakon završetka ponovno se učitava izvorni svijet. Playwright u `checkFlashback` ubrzava simulaciju između unosa bez mijenjanja redoslijeda priče, a `checkReplay` provjerava preskakanje.
 19. Za #140 vidi `creatures` i `creatureId` u `src/config/creatures.ts`. `CreatureEncounter` i `loadBond` primaju podatke o staništu. U `Game` stari `placeFox` i `stepFox` sada su `placeCreatures` i `stepEncounter`. `wildView` i `companionView` odvojeni su kako bi gostujući pratitelj mogao biti uz lokalno stvorenje. Provjere su u `tests/creatures.test.ts` i `tools/e2e/smoke.mjs`.
 20. Za #141 vidi `src/config/mounts.ts`, `src/entities/Mount.ts` i `MountView.ts`. Kad postoji pripremljen model u runtime manifestu, postavi `dunemane.assetId` na `mount_dunemane`. Do tada se koristi proceduralni prikaz. Poza je u `config/moves.ts`. `Player.receiveHit` obrađuje silazak prije odbačaja. U `tests/mount.test.ts` su uvjeti, kretanje, šteta i spremanje, a `checkMount` u `tools/e2e/smoke.mjs` koristi stvarne tipke i putovanje.
+21. Za #142 vidi `src/config/audio.ts` (efekti, elementi, podloge, ambijenti), `src/audio/synthesis.ts` i `src/audio/AudioManager.ts`. Za snimku iz `public/audio/` zamijeni pojedini opis zvuka s `{ file: 'audio/primjer.ogg' }`. `tests/audio.test.ts` provjerava i predmemoriju dekodiranih snimki. U `tools/e2e/smoke.mjs` funkcija `checkAudioSettings` mjeri signal na izlazu Master preko `AnalyserNode`.

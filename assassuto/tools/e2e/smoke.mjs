@@ -63,6 +63,40 @@ async function poll(fn, tries = 40, ms = 200) {
   return false;
 }
 
+async function checkAudioSettings() {
+  const sliders = [['Master volume', 0.65], ['SFX volume', 0.75], ['Ambient volume', 0.45]];
+  for (const [label, value] of sliders) {
+    await page.getByLabel(label).evaluate((el, v) => {
+      el.value = String(v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+  }
+  check(await poll(() => page.evaluate(() => {
+    const g = window.__fourfold.audio.graph;
+    return g?.ctx.state === 'running' && Math.abs(g.master.gain.value - 0.65) < 0.001 &&
+      Math.abs(g.sfx.gain.value - 0.75) < 0.001 && Math.abs(g.ambient.gain.value - 0.45) < 0.001;
+  })), 'audio: first click activates Web Audio and all three sliders control live gains');
+  // Tap the real output without adding another route to the speakers.
+  const detected = await page.evaluate(async () => {
+    const graph = window.__fourfold.audio.graph;
+    if (!graph) return false;
+    const meter = graph.ctx.createAnalyser();
+    const data = new Float32Array(meter.fftSize);
+    graph.master.connect(meter);
+    try {
+      for (let i = 0; i < 24; i++) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        meter.getFloatTimeDomainData(data);
+        if (data.some(x => Math.abs(x) > 0.0001)) return true;
+      }
+      return false;
+    } finally {
+      graph.master.disconnect(meter);
+    }
+  });
+  check(detected, 'audio: non-silent samples reach the master output');
+}
+
 async function checkFlashback() {
   await waitMode('flashback');
   // Advance the same fixed-step game loop between inputs, without waiting on software WebGL for five minutes.
@@ -615,8 +649,10 @@ try {
   await page.waitForTimeout(2000);
   await shot('01-menu');
   check(await page.locator('[data-menu=continue]').isDisabled(), 'menu: Continue is disabled without a save');
+  check(await page.evaluate(() => !window.__fourfold.audio.graph), 'audio: silent before the first click');
   await page.click('[data-menu=settings]');
   await page.waitForSelector('.modal:not([hidden]) h2');
+  await checkAudioSettings();
   const frequency = page.getByLabel('Echo dialogue');
   check(await frequency.inputValue() === 'normal', 'Echo: dialogue defaults to Normal');
   await frequency.selectOption('frequent');
@@ -699,6 +735,8 @@ try {
   // ---- Pause, save, quit, continue
   await page.keyboard.press('Escape');
   await page.waitForSelector('.pause:not([hidden])');
+  check(await poll(() => page.evaluate(() => window.__fourfold.audio.graph.master.gain.value < 0.001)),
+    'audio: pause mutes the master output');
   await shot('11-pause');
   await page.click('[data-action=save]');
   check(await poll(async () => (await page.locator('.toast').count()) > 0, 10, 100), 'pause: "Game saved" toast');
@@ -717,6 +755,12 @@ try {
   check(drift < 0.5 && s2.region === 'glacemere', `continue: restored position after reload (drift ${drift.toFixed(2)} m)`);
   check(await page.evaluate(() => window.__fourfold.settings.echoFrequency === 'frequent' &&
     /back on duty|There you are/.test(document.querySelector('.echo-line').textContent)), 'Echo: Continue greets the player and restores dialogue settings');
+  check(await page.evaluate(() => {
+    const { graph, loop, element } = window.__fourfold.audio;
+    return graph?.ctx.state === 'running' && loop?.source.loop && element === 'water' &&
+      Math.abs(graph.master.gain.value - 0.65) < 0.001 && Math.abs(graph.sfx.gain.value - 0.75) < 0.001 &&
+      Math.abs(graph.ambient.gain.value - 0.45) < 0.001;
+  }), 'audio: all three volumes survive reload and Continue starts the Glacemere loop');
   await shot('12-continued');
   await checkEchoReload();
   await checkReplay();
@@ -971,6 +1015,10 @@ try {
   await page.keyboard.press('KeyE');
   await poll(async () => (await state()).shrineOpen, 20, 150);
   await page.click('[data-shrine=attune]');
+  check(await page.evaluate(() => {
+    const audio = window.__fourfold.audio;
+    return audio.element === 'fire' && audio.loop?.source.loop && audio.graph?.ctx.state === 'running';
+  }), 'audio: Emberreach ambience plays after shrine travel');
   const af = await state();
   check(af.ability.unlocked.includes('fire') && af.ability.selected === 'fire', 'travel: Emberreach shrine teaches Ember Burst');
   await page.keyboard.press('KeyV');

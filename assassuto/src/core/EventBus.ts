@@ -1,3 +1,6 @@
+import type { ElementId } from '../config/elements';
+import type { Settings } from '../save/Settings';
+
 /** Typed publish/subscribe bus. Gameplay systems talk through events instead of direct references. */
 export type Handler<T> = (payload: T) => void;
 
@@ -27,6 +30,17 @@ export class EventBus<Events extends Record<string, unknown>> {
 
 /** Events used by the game. Extend as systems are added. */
 export type GameEvents = {
+  userActivated: Record<string, never>;
+  settingsChanged: Settings;
+  pauseChanged: { paused: boolean };
+  environmentChanged: { element: ElementId };
+  uiClick: Record<string, never>;
+  uiHover: Record<string, never>;
+  weaponSwing: Record<string, never>;
+  blocked: Record<string, never>;
+  dodged: Record<string, never>;
+  footstep: Record<string, never>;
+  spiritWard: Record<string, never>;
   regionEntered: { regionId: string };
   playerLanded: { fallSpeed: number };
   playerJumped: Record<string, never>;
@@ -37,7 +51,7 @@ export type GameEvents = {
   guardianEmbrace: Record<string, never>;
   echoLine: { speaker: string; text: string };
   playerDied: Record<string, never>;
-  abilityCast: { element: string };
+  abilityCast: { element: ElementId };
   spearPickedUp: Record<string, never>;
   weaponImbued: { element: string };
   discovered: { id: string; name: string };

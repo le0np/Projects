@@ -39,7 +39,7 @@ export class SettingsPanel {
 
   private render(): void {
     const s = this.settings;
-    const slider = (label: string, key: 'masterVolume' | 'mouseSensitivity', min: number, max: number, step: number, fmt: (v: number) => string) => {
+    const slider = (label: string, key: 'masterVolume' | 'sfxVolume' | 'ambientVolume' | 'mouseSensitivity', min: number, max: number, step: number, fmt: (v: number) => string) => {
       const out = h('span', { class: 'value', text: fmt(s[key]) });
       const input = h('input', { attrs: { type: 'range', min: String(min), max: String(max), step: String(step), value: String(s[key]), 'aria-label': label } });
       input.addEventListener('input', () => {
@@ -70,7 +70,8 @@ export class SettingsPanel {
     frequency.addEventListener('change', () => this.set('echoFrequency', frequency.value as Settings['echoFrequency']));
     this.body.replaceChildren(
       slider('Master volume', 'masterVolume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`),
-      h('div', { class: 'hint', text: 'Audio arrives in a later phase; the level is already saved.' }),
+      slider('SFX volume', 'sfxVolume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`),
+      slider('Ambient volume', 'ambientVolume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`),
       slider('Mouse sensitivity', 'mouseSensitivity', 0.2, 3, 0.05, (v) => `${v.toFixed(2)}×`),
       toggle('Invert camera Y axis', 'invertY'),
       h('label', { class: 'field' }, h('span', { text: 'Graphics quality' }), quality),

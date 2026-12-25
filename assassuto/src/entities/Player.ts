@@ -13,6 +13,7 @@ import type { AnyAbilityDef } from '../config/abilities';
 import type { ElementId } from '../config/elements';
 import { InputBuffer } from '../combat/InputBuffer';
 import { combatConfig, weapons, type AttackInput, type WeaponDef } from '../config/combat';
+import { dunemane } from '../config/mounts';
 import { playerConfig } from '../config/player';
 import type { EventBus, GameEvents } from '../core/EventBus';
 import { angleDelta, damp } from '../core/math';
@@ -91,6 +92,7 @@ export class Player {
   /** Parry presses before this time are ignored (anti-mash). */
   parryLockUntil = -Infinity;
   private landing = 0;
+  private stride = 0;
   private prev = new THREE.Vector3();
   private curr = new THREE.Vector3();
   readonly renderPosition = new THREE.Vector3();
@@ -191,6 +193,7 @@ export class Player {
   }
 
   spawn(p: THREE.Vector3, facing = 0): void {
+    this.stride = 0;
     this.motor.teleport(p.x, p.y, p.z);
     this.facing = facing;
     this.prev.copy(p);
@@ -284,6 +287,19 @@ export class Player {
     }
   }
 
+  /** Count actual ground travel, excluding teleports, lunges and motion against a wall. */
+  private stepFootfalls(walking: boolean, spacing: number) {
+    if (!walking || !this.motor.grounded) {
+      this.stride = 0;
+      return;
+    }
+    this.stride += Math.hypot(this.motor.x - this.prev.x, this.motor.z - this.prev.z);
+    if (this.stride >= spacing) {
+      this.stride %= spacing;
+      this.bus.emit('footstep', {});
+    }
+  }
+
   /** Fixed-step logic. */
   step(dt: number, input: InputManager, ctx: PlayerStepContext): void {
     const cfg = playerConfig;
@@ -312,11 +328,13 @@ export class Player {
       this.prev.copy(this.curr);
       if (this.mount.riding) this.facing = this.mount.step(dt, this.motor, ctx.world, this.facing, yaw,
         input.isDown('sprint'), input.isDown('walk'), input.wasPressed('jump'));
+      this.stepFootfalls(this.mount.riding && yaw !== null, dunemane.stride / 2);
       this.curr.set(this.motor.x, this.motor.y, this.motor.z);
       return;
     }
     this.mount.stamina.tick(dt, false);
-    if (!ctx.flashback && input.wasPressed('spiritWard') && c.free && !this.scripted) this.echoProtection.castWard();
+    if (!ctx.flashback && input.wasPressed('spiritWard') && c.free && !this.scripted && this.echoProtection.castWard())
+      this.bus.emit('spiritWard', {});
     this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
     if (input.wasPressed('attackLight')) this.buffer.push('light', ctx.now);
     if (input.wasPressed('attackHeavy')) this.buffer.push('heavy', ctx.now);
@@ -435,6 +453,7 @@ export class Player {
     if (atk) {
       const before = atk.t;
       const ev = this.runner.step(dt * this.attackSpeed);
+      if (ev.opened) this.bus.emit('weaponSwing', {});
       const rel = atk.def.release;
       if (rel !== undefined && before < rel && atk.t >= rel && this.weapon.id === 'spear') {
         this.throwEvent = { x: this.motor.x, y: this.motor.y + 1.55, z: this.motor.z, facing: this.facing };
@@ -551,6 +570,8 @@ export class Player {
       }
     }
     this.highJumpPending = false;
+    this.stepFootfalls(moving && !this.busy && !this.scripted,
+      this.sprinting ? cfg.sprintStepDistance : speed === cfg.walkSpeed ? cfg.walkStepDistance : cfg.stepDistance);
     this.curr.set(this.motor.x, this.motor.y, this.motor.z);
 
     // ---- facing
@@ -663,6 +684,7 @@ export class Player {
     // Blast Hop always leaps back from where you face; the others go where you steer.
     const dir = ed.el === 'fire' ? { x: -fwd.x, z: -fwd.z } : (moveDir ?? fwd);
     if (ed.el === 'water' && moveDir) this.facing = Math.atan2(moveDir.x, moveDir.z);
+    this.bus.emit('dodged', {});
     this.edodge = { el: ed.el, def: ed.def, t: 0, dir, instance: nextCast++, damageScale: ed.damageScale, area: ed.area };
     this.dodgeEvent = { ...this.edodge, x: this.motor.x, y: this.motor.y, z: this.motor.z };
     if (ed.el !== 'water') {
@@ -686,6 +708,7 @@ export class Player {
 
   private startDodge(dir: { x: number; z: number }): void {
     this.runner.cancel();
+    this.bus.emit('dodged', {});
     this.dodgeT = 0;
     this.dodgeDir = dir;
     this.facing = Math.atan2(dir.x, dir.z);

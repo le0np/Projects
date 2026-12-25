@@ -2,6 +2,9 @@
 export const playerConfig = {
   capsuleRadius: 0.4,
   capsuleHeight: 1.8,
+  stepDistance: 1.36,
+  sprintStepDistance: 1.85,
+  walkStepDistance: 0.9,
   walkSpeed: 2.2,
   runSpeed: 5.5,
   sprintSpeed: 8.5,

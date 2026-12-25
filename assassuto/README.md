@@ -21,8 +21,8 @@ npm run dev          # igra na http://localhost:5173
 Ostale naredbe:
 
 ```bash
-npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI
-npm run e2e          # Playwright: izbornik → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije i stvorenja → Bandit → Emberfox → promjena pratitelja, putovanje, jahanje do waystonea i Continue, screenshotovi u tools/e2e/out/
+npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI, zvuk
+npm run e2e          # Playwright: izbornik i zvuk → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije i stvorenja → Bandit → Emberfox → promjena pratitelja, putovanje, jahanje do waystonea i Continue, screenshotovi u tools/e2e/out/
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
 
@@ -67,7 +67,7 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
   6. Sažetak.
 - **Intro cinematic** (~15 s, preskače se sa Space, Enter ili Esc): široki kadar regije, Echo se materijalizira uz igrača i izgovara replike ovisne o osobnosti, a na kraju se prikazuje sjećanje koje je igrač upisao.
 - **Spremanje** (GDD 14): verzionirani JSON u localStorageu, autosave svake minute, ručno spremanje u pauzi, spremanje pri izlasku i zatvaranju taba. Continue vraća igrača na ispravnu poziciju (ako je pozicija nevaljana, na spawn). Postavke se spremaju zasebno.
-- **Pauza** (Esc): Resume, Save game, Settings, Save & quit. **Postavke**: glasnoća (zvuk dolazi kasnije), osjetljivost miša, invertiranje Y osi, kvaliteta grafike (mijenja se odmah), prikaz kontrola.
+- **Pauza** (Esc): Resume, Save game, Settings, Save & quit. **Postavke**: glasnoća igre, efekata i ambijenta, osjetljivost miša, invertiranje Y osi, kvaliteta grafike (mijenja se odmah), prikaz kontrola.
 - **[Emberfox](docs/emberfox.png)** luta čistinom u Emberreachu. Na početnom položaju okreni se prema shrineu. Idi oko 18 m udesno i 4 m naprijed. Prepoznat ćeš ga po sjajnim ušima i repu.
   - Drži lijevi Ctrl i hodaj strelicama prema njemu pa stani. Kad se pojavi **Offer a hand**, pritisni **E**. Možeš spremiti mač tipkom X prije prilaska. Podizanje koplja ima prednost pred pružanjem ruke, a shrine pred oboje. Waystone se aktivira sam.
   - Prvi miran prilaz donosi 10 bodova, a pružanje ruke 15 svakih 12 sekundi igre. Iskre i natpis označavaju porast povjerenja od Wary preko Curious i Friendly do Bonded. Za Bonded su dovoljni jedan prilaz i tri uspješne interakcije.
@@ -177,6 +177,14 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
 | N | prijeđi na sljedećeg otključanog pratitelja |
 | H, F3, Esc | pomoć, debug, pauza |
 
+## Zvuk
+
+Prvi klik u igri uključuje zvuk. Otvori **Settings** u glavnom izborniku i prijeđi mišem preko gumba **Done** kako bi čuo zvuk izbornika. **Master volume** (80 %) upravlja cijelom igrom, **SFX volume** (85 %) efektima, a **Ambient volume** (55 %) pozadinom. Postavke se odmah spremaju u pregledniku. Pauza utiša sve kanale, a **Resume** vraća odabrane glasnoće.
+
+U Emberreachu pucketa vatra, u Glacemereu se čuju valovi, u Thornwallu šušti lišće, a u Galecrestu puše vjetar. Putuj sa svetišta tipkom **E** i poslušaj prijelaz između regija. Mijenja se i zvuk koraka. Isprobaj skok, izmicanje, zamah i pogodak, pa usporedi blok s metalnim zvukom pravodobnog pariranja. Svaki element ima poseban efekt za **R**. Čuju se i Spirit Ward (**T**) i Guardian’s Embrace.
+
+Web Audio API sintetizira efekte i ambijent pri prvoj upotrebi. Za zamjenu pojedinog zvuka stavi datoteku u `public/audio/` i u `src/config/audio.ts` zamijeni njegov opis objektom `{ file: 'audio/primjer.ogg' }`. Veze s događajima u igri ostaju iste.
+
 ## Kako je napravljeno
 
 - **TypeScript + Three.js + Vite**, prema GDD-u. Bez game enginea i bez fizičkog enginea. Kretanje je kinematička kapsula nad heightfieldom s cilindričnim colliderima, što je za ovu fazu jednostavnije i potpuno predvidljivo. Sučelje `CollisionWorld` dopušta da se kasnije ubaci Rapier.
@@ -203,7 +211,8 @@ assassuto/
 ├── index.html
 ├── src/
 │   ├── core/        Game (orkestracija), FixedLoop, EventBus, Time, math
-│   ├── config/      player, camera, elements, regions, creator, echo, characters, combat, enemies, abilities, discovery, creatures — sve podesive vrijednosti
+│   ├── audio/       AudioManager, sinteza efekata i ambijenta
+│   ├── config/      audio, player, camera, elements, regions, creator, echo, characters, combat, enemies, abilities, discovery, creatures — sve podesive vrijednosti
 │   ├── input/       InputManager, akcije i tipke
 │   ├── physics/     CharacterMotor (kapsula, skok, kolizije, strmina)
 │   ├── world/       Heightfield, Region (teren, voda, propsi, trava, shrine, waystoneovi, kamp), CollisionGrid, noise
@@ -229,4 +238,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-U [planu faza 6–8](docs/PLAN.md) preostaju Sky Trial, zvuk, progresija i završne provjere.
+U [planu faza 6–8](docs/PLAN.md) preostaju Sky Trial, progresija i završne provjere.

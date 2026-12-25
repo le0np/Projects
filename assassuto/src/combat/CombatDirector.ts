@@ -915,10 +915,11 @@ export class CombatDirector {
         this.feedback.shake(0.35);
         this.feedback.popup(at, hit.kind === 'projectile' ? 'DEFLECT' : 'PARRY', 'info');
         this.wardFlash = 1;
-        if (attacker) this.bus.emit('parry', { enemy: attacker.id });
+        this.bus.emit('parry', { enemy: attacker?.id ?? 'projectile' });
         break;
       }
       case 'blocked':
+        this.bus.emit('blocked', {});
         player.stamina.value = Math.max(0, player.stamina.value - staminaCost);
         player.motor.vx = push.x * kb * 0.6;
         player.motor.vz = push.z * kb * 0.6;

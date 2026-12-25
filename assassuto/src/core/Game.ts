@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { AudioManager } from '../audio/AudioManager';
 import { AssetRegistry } from '../assets/AssetRegistry';
 import { canApplyLive, createPlayerView } from '../animation/characterFactory';
 import type { CharacterView } from '../animation/CharacterView';
@@ -65,6 +66,7 @@ const INTRO_LENGTH = 15;
 export class Game {
   readonly bus = new EventBus<GameEvents>();
   readonly time = new Time();
+  readonly audio = new AudioManager(this.bus);
   readonly assets = new AssetRegistry();
   private storage = new LocalStorageBackend();
   readonly saves = new SaveManager(this.storage);
@@ -138,6 +140,17 @@ export class Game {
     canvas.className = 'game-canvas';
     container.append(canvas);
     this.ui = container;
+    // Capture before a menu action can replace the clicked control.
+    const control = (target: EventTarget | null) => target instanceof Element
+      ? target.closest('button:enabled, select:enabled, input:enabled, [role="button"]') : null;
+    container.addEventListener('click', e => {
+      if (e.isTrusted) this.bus.emit('userActivated', {});
+      if (control(e.target)) this.bus.emit('uiClick', {});
+    }, true);
+    container.addEventListener('pointerover', e => {
+      const next = control(e.target);
+      if (next && next !== control(e.relatedTarget)) this.bus.emit('uiHover', {});
+    });
     const params = new URLSearchParams(location.search);
     const q = params.get('quality');
     if (q === 'low' || q === 'medium' || q === 'high') this.settings.quality = q;
@@ -275,6 +288,7 @@ export class Game {
   private applySettings(s: Settings, persist = true): void {
     const qualityChanged = s.quality !== this.settings.quality;
     this.settings = s;
+    this.bus.emit('settingsChanged', s);
     if (s.echoFrequency === 'off') this.combatHud.silence();
     if (persist) saveSettings(this.storage, s);
     if (qualityChanged || !persist) this.renderer.setQuality(s.quality, this.scene);
@@ -291,6 +305,7 @@ export class Game {
     this.atmosphere?.dispose();
     const def = flashback ? { ...base, atmosphere: { ...base.atmosphere, ...training.atmosphere } } : base;
     this.region = new Region(def);
+    this.bus.emit('environmentChanged', { element: def.element });
     this.scene.add(this.region.group);
     this.atmosphere = new Atmosphere(this.scene, this.renderer.renderer, def, this.renderer.renderer.shadowMap.enabled);
     this.renderer.exposure = def.atmosphere.exposure;
@@ -571,10 +586,17 @@ export class Game {
       }
       stage.step(step, now, story, p, this.director);
       const moved = Math.min(Math.hypot(p.motor.x - x, p.motor.z - z), p.motor.horizontalSpeed * step);
+      const hit = stage.field.targets.visible ? stage.dummyHit(p) : undefined;
+      if (hit && hit !== 'miss') this.bus.emit('hit', { attacker: 'player', target: 'dummy', damage: 0 });
+      if (story.sparring && story.untilHit <= step && p.combatant.blocking) {
+        if (story.chapter === 'parry' && now - p.combatant.blockPressedAt <= combatConfig.block.parryWindow)
+          this.bus.emit('parry', { enemy: 'trainer' });
+        else this.bus.emit('blocked', {});
+      }
       const changed = story.step(step, {
         moved, looked: i === 0 ? Math.hypot(mouse.dx, mouse.dy) : 0, sprinted: p.sprinting ? moved : 0,
         jumped: grounded && !p.motor.grounded && p.motor.vy > 0,
-        hit: stage.field.targets.visible ? stage.dummyHit(p) : undefined,
+        hit,
         blocking: p.combatant.blocking, sinceGuard: now - p.combatant.blockPressedAt,
         dodged: p.dodgeT >= 0 || !!p.edodge, cast: !!p.abilityEvent,
         next: input.wasPressed('interact'), cleared: this.director.enemies.every(e => !e.alive),
@@ -706,6 +728,7 @@ export class Game {
 
   private setPaused(p: boolean): void {
     this.paused = p;
+    this.bus.emit('pauseChanged', { paused: p });
     if (this.memory) {
       this.hud.root.hidden = !p;
       this.memory.overlay.root.hidden = p;
