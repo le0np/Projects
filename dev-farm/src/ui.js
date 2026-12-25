@@ -1134,7 +1134,7 @@ export function createUI(cb) {
           el('p', 'small muted', s.upgrades.coldroom ? `❄️ Hladnjača (${chestSize(s)} mjesta): plodovi u njoj ne gube kvalitetu.` : 'Plodovi u škrinji polako gube kvalitetu (klasu na otprilike svako drugo jutro). Hladnjača s radnog stola ih čuva.')];
       });
     } else if (ui.panel === 'stand') {
-      const reqSig = s.requests.map((r) => [r.id, requestHave(s, r)]);
+      const reqSig = s.requests.map((r) => [r.id, requestHave(s, r), r.feed && grainTotal(s,r)]);
       renderIfChanged(els.panel, JSON.stringify(['stand', s.stand, shopOpen(s.clock), reqSig, requestLimit(s), s.day]), () => {
         const grid = el('div', 'slots');
         s.stand.forEach((it, i) => {
@@ -1357,6 +1357,11 @@ export function createUI(cb) {
 
   // Online orders at the parcel box: pack from the bag, then take the parcels to the post office.
   // Customers' orders: what, by when, the extra pay, and a button to hand it over from the bag.
+  const grainTotal = (s, r) => countWhere(s.bag, id => isSellable(id) && parseItem(id).crop === r.crop);
+  const grainStock = (s, r, free) => 'U torbi ukupno '+grainTotal(s,r)+' kg · slobodno za predaju '+free+' kg';
+  function feedClass() {
+    return el('small','feed-class','bilo koja klasa');
+  }
   function requestCards(s) {
     if (!s.requests.length) return [el('p', 'small muted', s.upgrades.ads ?
       'Narudžbi kupaca trenutno nema. Ponekad se jave ujutro.' :
@@ -1367,10 +1372,11 @@ export function createUI(cb) {
       const card = el('div', 'recipe');
       const when = r.due === s.day ? 'danas' : `do ${dayNameGen(r.due)} (dan ${r.due})`;
       card.append(
-        el('div', 'small', `${r.who}: ${r.kg} kg ${cropById[r.crop].gen} ${r.feed?'🌾 stočna hrana · bilo koja klasa':stars(r.tier)+' ili bolje'}, ${when}`),
-        el('div', 'small muted', `${r.feed?"Plaća cijenu na štandu":"Plaća vrijednost robe +"+Math.round(REQUESTS.bonus * 100)+" %"}, najmanje ${formatMoney(requestPay(r, undefined, s))}. U torbi: ${have} kg${have >= r.kg ? ` → ${formatMoney(requestPay(r, orderPick(s, r), s))}` : ''}.`),
+        el('div', 'small', `${r.who}: ${r.kg} kg ${cropById[r.crop].gen} ${r.feed?'🌾 stočna hrana':stars(r.tier)+' ili bolje'}, ${when}`),
+        el('div', 'small muted', `${r.feed?"Plaća cijenu na štandu":"Plaća vrijednost robe +"+Math.round(REQUESTS.bonus * 100)+" %"}, najmanje ${formatMoney(requestPay(r, undefined, s))}. ${r.feed ? grainStock(s,r,have) : "U torbi: "+have+" kg"}${have >= r.kg ? ` → ${formatMoney(requestPay(r, orderPick(s, r), s))}` : ''}.`),
         button(have >= r.kg ? 'Predaj iz torbe' : `Fali još ${r.kg - have} kg`, () => cb.onFulfill(r.id), { disabled: have < r.kg }),
       );
+      if (r.feed) card.firstElementChild.append(feedClass());
       out.push(card);
     }
     return out;
@@ -1821,8 +1827,9 @@ export function createUI(cb) {
         const price = web ? o.pay : requestPay(o,ready?orderPick(s,o):undefined,s);
         const title = el('strong','', (web?'🌐 Web':o.feed?'🌾 Stočna hrana':'🏪 Štand')+' · '+o.who);
         row.append(title,el('b',days?'deadline':'deadline urgent',due),
-          el('div','',o.kg+' '+good.unit+' '+good.name+' '+(o.feed?'bilo koja klasa':stars(o.tier)+'+')),el('b','price',formatMoney(price)));
-        const status = o.carried==='van'?'U kombiju':o.carried?'Nosiš na poštu':o.packed?'📦 Spakirano':ready?'✓ Imaš u torbi':
+          el('div','',o.kg+' '+good.unit+' '+good.name+' '+(o.feed?'':stars(o.tier)+'+')),el('b','price',formatMoney(price)));
+        if (o.feed) row.children[2].append(feedClass());
+        const status = o.feed ? grainStock(s,o,have) : o.carried==='van'?'U kombiju':o.carried?'Nosiš na poštu':o.packed?'📦 Spakirano':ready?'✓ Imaš u torbi':
           have+'/'+o.kg+' '+good.unit+' u torbi · '+(web && plan[o.id]?webStock(o,plan[o.id]):'čeka berbu');
         row.append(el('small',ready || o.packed?'ready':'muted',status));
         if (o.packed && !post && !o.carried) row.append(button('Na poštu',()=>{ ui.phoneOpen=false; cb.onGoPost(); }));
