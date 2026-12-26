@@ -1,0 +1,128 @@
+/* Keep the phone's own screen and the blueprint drawing surface independent. */
+.overlays {
+  top:118px; z-index:4; bottom:calc(var(--crate) + 24px); padding:6px; gap:14px;
+  width:min(386px,calc(100% - 84px)); scrollbar-width:thin;
+}
+.map-buttons { z-index:5; }
+.overlays > .card {
+  flex:0 1 auto; min-height:min(140px,32%); overflow:auto; overscroll-behavior:contain;
+  scrollbar-gutter:stable; scroll-padding-top:54px;
+}
+.overlays:has(> #phone:not([hidden])) > .card { flex-shrink:0; max-height:65%; }
+.overlays > #bag-card { flex-shrink:0; max-height:46%; }
+.overlays:has(#panel[hidden]) > #bag-card { max-height:100%; }
+:is(#panel,#bag-card,#settings,#creator,#road-dialog:not(.travelling)) {
+  --muted:#624329; --text:var(--ink); --green:#28532d; --red:#852912;
+  --line:#925e35; --card-2:#e7d2a6; --yellow:#834510;
+  color:var(--ink); background:var(--sheet); border:3px solid var(--ink); border-radius:0;
+  box-shadow:0 0 0 3px #b47943,0 0 0 5px var(--ink),inset 0 -5px #d8bc87,5px 7px #301b0c66;
+  font:500 15px/1.3 Terminal,monospace; scrollbar-color:#81532d #e1c898;
+}
+:is(#panel,#bag-card) { padding:0 12px 14px; }
+#panel { grid-template-columns:minmax(0,1fr); }
+:is(#panel,#bag-card) > .panel-head {
+  position:sticky; top:0; z-index:2; margin:0 -12px 5px; padding:8px 10px;
+  background:#704126; color:#fff3ce; border-bottom:3px solid var(--ink);
+  box-shadow:inset 0 3px #a56b3e,inset 0 -3px #52311c;
+}
+:is(#panel,#bag-card) > .panel-head :is(h2,.card-title) {
+  font:700 19px/1.1 Terminal,monospace; color:inherit; text-transform:capitalize;
+}
+:is(#panel,#bag-card,#settings,#creator,#road-dialog) button:not(.slot) {
+  color:#fff5d7; background:#774327; border:2px solid var(--ink);
+  border-radius:0; padding:5px 9px; font:600 14px/1.15 Terminal,monospace;
+  box-shadow:inset 0 -3px #0003;
+}
+:is(#panel,#bag-card,#settings) button:is(.primary,.on),#creator #start-farm,
+#road-dialog:not(.travelling) button:last-child { color:#fff9e4; background:#316040; }
+:is(#panel,#bag-card,#settings,#creator,#road-dialog) button:enabled:hover { filter:brightness(1.15); }
+:is(#panel,#bag-card,#settings,#creator,#road-dialog) button:focus-visible { outline:3px solid #b74b13; outline-offset:1px; }
+:is(#panel,#bag-card,#settings,#creator) button:disabled:not(.slot) { background:#e1cba0; color:#604129; box-shadow:none; opacity:1; }
+:is(#panel,#bag-card) :is(.recipe,.purchase-note,#tracked-plan) {
+  background:#fdf3d5; color:var(--ink); border:2px solid #ab7948; border-radius:0; padding:8px;
+}
+:is(#panel,#bag-card) :is(.web-key,.web-stock,.ok) { color:#274e25; }
+:is(#panel,#bag-card) :is(p,.small,.bag-info) { font-size:14px; }
+:is(#panel,#bag-card) :is(.warning,.purchase-note strong,.need.miss,.need-where) {
+  color:#5c2b0c; background:#ffdf88; border:0; border-left:4px solid #ab5e20; padding:5px 7px;
+}
+#bag-card .need.ok { background:#dbe7b4; }
+#panel .meter span { background:#d8bc86; }
+#panel .meter span.on { background:#35643c; }
+:is(#panel,#bag-card) button.slot {
+  border:2px solid #5d351c; border-radius:0; padding:0; color:#fff4ce;
+  background:repeating-linear-gradient(#996334 0 13px,#845124 13px 15px);
+  box-shadow:inset 0 0 0 2px #ca9050;
+}
+:is(#panel,#bag-card) .slot.empty { background:#dabe89; opacity:1; box-shadow:inset 2px 3px #b98d55; }
+:is(#panel,#bag-card) .slot:is(.selected,.drop-target,:enabled:hover) { border-color:#254c2a; box-shadow:inset 0 0 0 3px #ffdc64; }
+:is(#panel,#bag-card) .slot :is(.tier,.count) { background:#36200f; padding:0 2px; }
+#settings { position:fixed; top:135px; right:90px; max-height:calc(100dvh - 175px); }
+#settings :is(select,fieldset), #creator :is(input,fieldset) { background:#fff6dc; border:2px solid #93653d; border-radius:0; color:var(--ink); }
+#creator #level-options label { background:#e7d2a6; border-radius:0; }
+#creator #level-options label:has(:checked) { color:#fff9e4; background:#316040; outline:1px solid var(--ink); }
+#creator h2,#road-dialog h2 { font-family:Terminal,monospace; }
+#road-dialog[data-fair] strong { color:#65320e; }
+#road-dialog .fair-row { background:#fff7de; border-color:#41693a; }
+#road-dialog .fair-row small { color:#543820; font-size:13px; }
+#road-dialog td,#road-dialog th { border-bottom:1px solid #be9866; }
+#road-dialog[data-fair] p { font-size:14px; }
+
+#creator { width:min(94vw,620px); font:500 16px Terminal,monospace }
+#creator .look-preview { display:grid; grid-template-columns:32% 1fr; gap:14px }
+#creator .portrait { display:grid; place-items:center; border:3px solid var(--ink); border-radius:0; margin:0; padding:0 }
+#creator .portrait canvas { width:min(24vw,144px); height:auto }
+#creator #body-options { display:flex; gap:12px; padding:10px; margin:0; min-width:0 }
+#creator #body-options button { flex:1; background:#e6cc96; color:var(--ink); font-size:17px; padding:4px }
+#creator #body-options canvas { display:block; width:min(16vw,96px); margin:0 auto 6px; image-rendering:pixelated }
+#creator #body-options [aria-pressed=true] { background:#bdd47c; box-shadow:inset 0 0 0 4px #ffda42 }
+#creator #choices button { padding:3px; color:var(--ink); background:#e5c787 }
+#creator #choices output { background:#fff6dc; border:2px solid #93653d; padding:3px }
+#creator #choices>div { margin:4px 0 }
+#creator .creator-actions button { padding:9px 3px }
+
+/* Town and the eight bag slots share one centred stack. */
+.overlays:has(> #panel[data-place=market]:not([hidden])) {
+  inset:0; margin:auto; width:min(1120px,95%); height:fit-content; max-height:98%; padding:10px;
+  z-index:10; gap:12px;
+}
+#panel[data-place=market], #panel[data-place=market] + #bag-card {
+  flex:none; min-height:0; max-height:none; scrollbar-gutter:auto; padding:0 10px 10px;
+}
+#panel[data-place=market] > .panel-head {
+  background:#60351f; color:#ffefc3; margin:0 -10px; padding:6px 12px; gap:14px;
+  font:500 14px Terminal,monospace;
+}
+#panel[data-place=market] h2 { color:inherit; flex:none }
+#panel[data-place=market] .close { width:auto; margin-left:auto }
+.town { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+.town section {
+  display:flex; flex-direction:column; gap:7px; padding:10px; border:2px solid #8f623b;
+  background:#fff2cf; font:500 14px/1.25 Terminal,monospace; min-width:0;
+}
+.town h3,.town-line { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 }
+.town-line strong { text-align:right; min-width:0; overflow-wrap:anywhere }
+.town h3 { border-bottom:2px solid #ad8152; padding-bottom:7px; font-size:18px }
+.town h3 small:not(:empty) { font-size:12px; color:#fff8de; background:#416339; padding:3px 6px }
+.town progress { width:100%; accent-color:#47733c }
+.town .slots { grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px }
+.town .slot img { max-width:80%; height:auto }
+#panel .town button:not(.primary,.slot) { font-size:12px; width:fit-content; padding:4px 7px }
+#panel .town .primary { margin-top:auto; padding:9px 4px }
+.parcel { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:13px; border-bottom:1px dashed #b59465; padding-bottom:3px }
+.parcel .web-stock { grid-column:1/-1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+#panel[data-place=market] + #bag-card { display:grid; grid-template-columns:420px 1fr; gap:4px 18px; align-items:center }
+#panel[data-place=market] + #bag-card .panel-head { grid-column:1/-1; padding:3px 10px; margin:0 -10px 3px; min-height:0 }
+#panel[data-place=market] + #bag-card #bag { grid-template-columns:repeat(8,1fr) }
+#panel[data-place=market] + #bag-card #bag-info { margin:0; padding:0; grid-column:2; grid-row:2 }
+#panel[data-place=market] + #bag-card #tracked-plan { grid-column:1/-1 }
+#panel[data-place=market] + #bag-card p { margin:3px 0 }
+@media (max-height:800px) {
+  .town section { gap:4px; padding:8px }
+  .parcel { padding-bottom:1px }
+}
+
+#bag:has(.slot:nth-child(9)) { grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px }
+#bag:has(.slot:nth-child(9)) .slot { min-width:0; width:100%; aspect-ratio:auto; height:38px; padding:0 }
+#bag:has(.slot:nth-child(9)) .slot img { width:27px; height:27px; margin:0 }
+#bag-card:has(.slot:nth-child(9)) { padding-bottom:7px }

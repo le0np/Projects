@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kasa · Verona</title>
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/kasa/kasa.css">
+</head>
+<body>
+<section class="login" data-login hidden>
+  <form class="login-box" data-login-form>
+    <h1>Kasa · Bistro Verona</h1>
+    <label>Zaporka<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <p class="err" data-login-error hidden></p>
+    <button type="submit">Prijava</button>
+  </form>
+</section>
+
+<section class="app" data-app hidden>
+  <header class="bar">
+    <strong class="title">Online narudžbe</strong>
+    <span class="conn" data-conn>Spajanje…</span>
+    <label class="switch">
+      <input type="checkbox" data-manual>
+      <span class="switch-ui"></span>
+      <span data-accepting>…</span>
+    </label>
+    <button type="button" class="ghost" data-sound-btn>🔔 Zvuk: isključen</button>
+    <button type="button" class="ghost" data-logout>Odjava</button>
+  </header>
+  <div class="banner" data-banner hidden></div>
+  <main class="board">
+    <section>
+      <h2>Aktivne <span class="count" data-active-count>0</span></h2>
+      <div class="orders" data-active></div>
+      <p class="empty" data-empty>Nema aktivnih narudžbi.</p>
+    </section>
+    <details class="finished">
+      <summary>Danas završeno i odbijeno (<span data-finished-count>0</span>)</summary>
+      <div class="orders" data-finished></div>
+    </details>
+  </main>
+</section>
+
+<div class="gate" data-gate hidden>
+  <div class="gate-box">
+    <h2>Uključite zvuk</h2>
+    <p>Preglednik dopušta zvuk tek nakon jednog klika. Kliknite da kasa može zvoniti za nove narudžbe.</p>
+    <button type="button" data-gate-btn>🔔 Uključi zvuk i obavijesti</button>
+  </div>
+</div>
+
+<dialog class="reject" data-reject>
+  <form method="dialog" data-reject-form>
+    <h2>Odbij narudžbu <span data-reject-num></span></h2>
+    <div class="presets">
+      <button type="button" data-reason>Prevelika gužva</button>
+      <button type="button" data-reason>Ne dostavljamo na tu adresu</button>
+      <button type="button" data-reason>Artikl nije dostupan</button>
+    </div>
+    <label>Razlog (gost ga vidi)<input name="reason" maxlength="200" required></label>
+    <div class="row">
+      <button type="button" class="ghost" data-reject-cancel>Odustani</button>
+      <button type="submit" class="danger">Odbij narudžbu</button>
+    </div>
+  </form>
+</dialog>
+
+<audio data-alert src="/static/sounds/alert.wav" loop preload="auto"></audio>
+<script src="/static/kasa/kasa.js" defer></script>
+</body>
+</html>

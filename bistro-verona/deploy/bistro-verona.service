@@ -1,0 +1,22 @@
+[Unit]
+Description=Bistro Verona web stranica i online narudzbe
+After=network.target
+
+[Service]
+Type=simple
+User=verona
+Group=verona
+WorkingDirectory=/opt/bistro-verona
+EnvironmentFile=/opt/bistro-verona/.env
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/bistro-verona/data
+
+[Install]
+WantedBy=multi-user.target

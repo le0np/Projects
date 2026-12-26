@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="os.css"><link rel="stylesheet" href="ab.css">
+<style>
+.room{position:absolute;left:14px;right:14px;top:62px;bottom:14px}
+.fh{position:relative}
+.bed{left:38px;top:239px;width:318px;height:191px}.kav{left:954px;top:150px;width:242px;height:267px}.pln{left:719px;top:4px;width:203px;height:159px}
+.hot .act{position:absolute;left:50%;bottom:-62px;transform:translateX(-50%);white-space:nowrap;box-shadow:inset 0 -4px 0 #0004,4px 4px 0 #0007}
+.note{position:absolute;z-index:2;left:930px;top:14px;width:250px;background:#f3e6c4;color:#3b2412;border:4px solid #3a2414;box-shadow:4px 4px 0 #0007;padding:8px 10px;font-size:12px}
+.note b{display:block}
+.need{display:flex;gap:8px;margin:4px 0}.need .ok{color:#3c6e2a;font-weight:bold}.need .no{color:#c0463a;font-weight:bold}
+.yb{background:#e9dcc0;color:#8a5a34;border:3px solid #3a2414;font-weight:bold;padding:4px;width:100%}
+.lap2{position:absolute;z-index:3;left:380px;top:170px;width:560px;height:505px}
+.lap2 .lid{inset:0 0 26px 0;padding:14px 14px 12px}
+.lap2 .base{height:30px;left:-24px;right:-24px}
+.lap2 .screen{height:100%}
+.d2{position:absolute;inset:34px 10px 62px;z-index:2;display:flex;flex-direction:column;gap:8px}
+.d2 .win{position:relative;left:auto;top:auto}
+.d2 .c{padding:7px 10px}.d2 .st{padding:4px 0}.d2 .st .n{width:22px;height:22px}.d2 .st:not(:last-child):after{top:26px}
+.lap2 .dock{bottom:8px;padding:5px 8px}.lap2 .app{width:52px;height:36px}.lap2 .dock{bottom:6px}
+.glow{position:absolute;z-index:2;left:330px;top:150px;width:660px;height:560px;background:radial-gradient(#8fd3ff33,transparent 65%)}
+.cat{position:absolute;z-index:2;left:200px;top:220px;background:#1a100b;color:#f3e6c4;font-size:11px;padding:2px 6px;border:1px solid #6b4224}
+</style>
+<div class="frame">
+<div class="fh"><strong>KUĆA</strong><span class="lvl">🏡 FASADA ✔ · SLJEDEĆE: TRIJEM S LAMPIONIMA</span><button class="hb">Torba</button><button class="hb">Priručnik</button><button class="hb">✕ Esc</button></div>
+<div class="room"><img src="room2.svg">
+ <div class="hot bed"><span>🛏 Krevet</span><button class="act sleep">🌙 Spavaj do 06:00 i spremi<small>dan 23 završava · mačka se mora pomaknuti</small></button></div>
+ <div class="hot kav"><span>☕ Moka</span><button class="act cof" style="bottom:-56px">☕ Skuhaj kavu<small>1,50 zl · +37 ⚡</small></button></div>
+ <div class="hot pln"><span>📐 Plan obnove</span></div>
+ <div class="note"><b>Obnova 2/3 · Trijem s lampionima</b><div class="need"><span class="ok">750/750 zl</span><span class="no">🪨 3/6</span><span class="ok">📌 10/10</span></div><button class="yb">Fali 3 kamena · 10 ⚡</button></div>
+ <div class="glow"></div>
+ <div class="lap2"><div class="lid"><i class="cam"></i><div class="screen">
+  <div class="bar"><b>FarmOS 0.6</b><span>dev@farma</span><span class="sp">📶 Susjed_Mara_5G</span><span class="batt">⚡<i></i>46</span></div>
+  <div class="d2">
+   <div class="win"><div class="t">💼 posao.ticket<i></i></div><div class="c">
+    <div class="tk"><span class="id">LOV-12</span><b>Excel tablica za lovačko društvo</b></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="prog" style="flex:1;margin:0"><b></b></div><span class="mut">1/2 h · 8–12 zl</span><button class="y" style="padding:5px 8px">▶ Nastavi · 6 ⚡</button></div></div></div>
+   <div class="win"><div class="t">🌐 prodaja-online — pipeline<i></i></div><div class="c"><div class="pipe">
+    <div class="st done"><span class="n">✔</span><span>Web shop</span><span class="mut">radi</span></div>
+    <div class="st done"><span class="n">✔</span><span>Google Business profil</span><span class="mut">radi</span></div>
+    <div class="st next"><span class="n">3</span><span>SEO za web shop</span><button class="g">Pokreni · 3 h · 18 ⚡</button></div>
+    <div class="st"><span class="n">4</span><span>Društvene mreže</span><button class="g">2 h · 12 ⚡</button></div></div>
+    <div style="margin-top:6px;border-top:2px dashed #b8bec7;padding-top:5px;font-size:12px">📦 <b>3 narudžbe</b>, 1 spakirana</div></div></div>
+  </div>
+  <div class="dock"><div class="app on">💼<span>posao</span></div><div class="app on">🌐<span>shop</span></div><div class="app">📧<span>pošta</span></div><div class="app">🗑️<span>stari job</span></div></div>
+ </div></div><div class="base"><span class="sticker" style="bottom:4px">I ♥ KRUMPIR</span></div></div>
+</div>
+</div>
+<script src="px.js"></script>
