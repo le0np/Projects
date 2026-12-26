@@ -93,14 +93,6 @@ export const mobilityConfig = {
 /** Cost in skill points to reach a level (level 1 comes with the element). */
 export const levelCost = (level: number): number => Math.max(0, level - 1);
 
-export const progressionConfig = {
-  /** Experience for one skill point. */
-  xpPerPoint: 100,
-  /** Bonus points for discoveries. */
-  shrinePoints: 1,
-  waystonePoints: 0,
-};
-
 /**
  * Weapon imbue (Z): the selected element coats the weapon (or fists) for 20-30 s by level. A perfect
  * parry or the last hit of a combo string adds time. At level 5, Z with a second element while one is

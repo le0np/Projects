@@ -1,6 +1,7 @@
 import { elements, type ElementId } from '../config/elements';
 import { echoConnections, echoForms, echoHues, echoPersonalities, echoRelationships, type EchoConnection, type EchoForm, type EchoPersonality, type EchoRelationship } from '../config/echo';
 import { ageRange, heightRange } from '../config/creator';
+import { levelForXp } from '../entities/Progression';
 import { regions } from '../config/regions';
 import { defaultAppearance, type Appearance } from '../entities/appearance';
 
@@ -75,7 +76,7 @@ export function newSave(character: SaveData['character'], echo: EchoConfig, regi
     echo,
     world: { regionId, position: { x: NaN, y: NaN, z: NaN }, facing: 0, cameraYaw: 0 },
     tutorial: { completedSteps: [], completed: false },
-    progression: { level: 1, xp: 0, skillPoints: 0, weaponMastery: { sword: 0 }, unlockedElements: [character.element], skills: { fire: 1, water: 1, earth: 1, air: 1 } },
+    progression: { level: 1, xp: 0, skillPoints: 0, weaponMastery: { sword: 0, spear: 0, fists: 0 }, unlockedElements: [character.element], skills: { fire: 1, water: 1, earth: 1, air: 1 } },
     equipment: { weapon: 'sword', unlockedWeapons: ['sword'], ability: character.element },
     creatures: {},
     mount: { selected: null, riding: false },
@@ -146,8 +147,9 @@ export function sanitizeSave(raw: unknown): SaveData {
   }
   const cooldowns: Record<string, number> = { ...base.cooldowns };
   for (const [k, v] of Object.entries(obj(r.cooldowns))) cooldowns[k.slice(0, 48)] = num(v, 0, 0, 86400);
+  const xp = num(pr.xp, 0, 0, 1e9);
   const mastery: Record<string, number> = {};
-  for (const [k, v] of Object.entries(obj(pr.weaponMastery))) mastery[k.slice(0, 32)] = num(v, 0, 0, 1e6);
+  for (const [k, v] of Object.entries(obj(pr.weaponMastery))) mastery[k.slice(0, 32)] = Math.floor(num(v, 0, 0, 1e6));
   const unlockedElements = [...new Set([element, ...strList(pr.unlockedElements).filter((x): x is ElementId => elementIds.includes(x as ElementId))])];
   return {
     ...base,
@@ -161,8 +163,8 @@ export function sanitizeSave(raw: unknown): SaveData {
     },
     tutorial: { completedSteps: strList(t.completedSteps, 100), completed: t.completed === true },
     progression: {
-      level: Math.round(num(pr.level, 1, 1, 99)),
-      xp: num(pr.xp, 0, 0, 1e9),
+      level: levelForXp(xp),
+      xp,
       skillPoints: Math.round(num(pr.skillPoints, 0, 0, 999)),
       weaponMastery: { ...base.progression.weaponMastery, ...mastery },
       unlockedElements,

@@ -36,6 +36,7 @@ export type GameEvents = {
   environmentChanged: { element: ElementId };
   uiClick: Record<string, never>;
   uiHover: Record<string, never>;
+  weaponHit: { weapon: string };
   weaponSwing: Record<string, never>;
   blocked: Record<string, never>;
   dodged: Record<string, never>;

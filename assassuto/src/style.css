@@ -148,9 +148,20 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); }
 .fatal { position: absolute; inset: auto 16px 16px 16px; padding: 12px; background: #5a1a1a; border-radius: 10px; }
 
 /* Combat HUD */
-.combat-hud { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.hp { position: absolute; left: 22px; top: 18px; width: min(320px, 60vw); }
-.hp-name { font: 700 15px var(--font-display); letter-spacing: .08em; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.combat-hud { isolation: isolate; position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hp { z-index: 1; position: absolute; left: 22px; top: 18px; width: min(320px, 60vw); }
+.hp-heading { margin: -3px -6px; padding: 3px 6px; background: linear-gradient(90deg, #12132280, #121322ed); border-radius: 6px; display: flex; gap: 8px; align-items: center; text-shadow: 0 1px 4px #090919; }
+.xp-level, .help-mastery { color: var(--gold-strong); font-weight: 800; }
+.xp-level, .xp-text { flex: none; font-size: 12px; font-variant-numeric: tabular-nums; }
+.xp-track { width: 66px; min-width: 32px; height: 5px; border-radius: 4px; overflow: hidden; background: #090919a6; }
+.xp-track i { display: block; height: 100%; background: linear-gradient(90deg, #dfaa58, #fff1b8); transform-origin: left; transition: transform .25s; }
+.level-up { position: absolute; z-index: 1; top: 7%; left: 50%; width: min(420px, 60vw); padding: 8px 0; background: linear-gradient(90deg, transparent, #0c1425dc 32% 68%, transparent); transform: translate(-50%, -8px); transition: opacity .24s, transform .24s; text-align: center; opacity: 0; color: var(--gold-strong); text-shadow: 0 2px 5px #090919, 0 0 15px #ffd879a8; }
+.level-up.visible { opacity: 1; transform: translate(-50%, 0); }
+.level-up strong { display: block; font: 700 26px var(--font-display); letter-spacing: .12em; }
+.level-up span { font: 700 13px var(--font-ui); color: var(--ink); }
+.help-mastery { border-top: 1px solid var(--line); margin-top: 5px; padding-top: 4px; }
+.mastery-note { color: var(--ink-dim); font-size: 12px; line-height: 1.25; }
+.hp-name { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px var(--font-display); letter-spacing: .08em; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
 .hp-bar { position: relative; height: 12px; margin-top: 6px; border-radius: 8px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.18); overflow: hidden; }
 .hp-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #6fe08a, #c8f59a); transform-origin: left center; transition: transform .15s; }
 .hp-fill.low { background: linear-gradient(90deg, #ff5a4a, #ff9a7a); }

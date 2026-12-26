@@ -3,6 +3,8 @@ import type { Enemy } from '../entities/Enemy';
 import type { Player } from '../entities/Player';
 import { echoDefaults } from '../config/echo';
 import type { Creature } from '../config/creatures';
+import { progressionConfig } from '../config/progression';
+import { xpProgress, type ProgressionState } from '../entities/Progression';
 import { defaultBindings } from '../input/actions';
 import { abilities } from '../config/abilities';
 import { elementOrder, elements } from '../config/elements';
@@ -34,6 +36,11 @@ export class CombatHud {
   private hpFill: HTMLElement;
   private hpText: HTMLElement;
   private nameEl: HTMLElement;
+  private level = h('span', { class: 'xp-level' });
+  private xpFill = h('i');
+  private xpText = h('span', { class: 'xp-text' });
+  private noticeTime = 0;
+  private notice = h('div', { class: 'level-up', attrs: { role: 'status' } });
   private weaponEl: HTMLElement;
   private bars = new Map<string, { el: HTMLElement; fill: HTMLElement }>();
   private bossName = h('span', { class: 'boss-name' });
@@ -82,7 +89,11 @@ export class CombatHud {
       'div',
       { class: 'combat-hud' },
       h('div', { class: 'abilities' }, h('div', { class: 'ab-row' }, ...slots), this.abilityName, this.imbueEl, h('div', { class: 'ab-keys' }, h('kbd', { text: 'R' }), 'cast ', h('kbd', { text: 'V' }), 'switch ', this.dodgeEl)),
-      h('div', { class: 'hp' }, this.nameEl, h('div', { class: 'hp-bar' }, this.hpFill, this.hpText), this.weaponEl),
+      h('div', { class: 'hp' },
+        h('div', { class: 'hp-heading' }, this.nameEl, this.level,
+          h('div', { class: 'xp-track' }, this.xpFill), this.xpText),
+        h('div', { class: 'hp-bar' }, this.hpFill, this.hpText), this.weaponEl),
+      this.notice,
       h('div', { class: 'echo-status' },
         h('div', { class: 'echo-rescue' }, h('i', { class: 'echo-star' }), "Guardian's Embrace ", this.embrace),
         h('div', { class: 'echo-guard' }, h('kbd', { text: defaultBindings.spiritWard[0].replace(/^Key/, '') }), 'Spirit Ward ', this.ward), this.companion, this.mount),
@@ -148,6 +159,20 @@ export class CombatHud {
     this.defeat.hidden = !v;
   }
 
+  setProgress(p: ProgressionState): void {
+    const next = progressionConfig.thresholds[p.level];
+    this.level.textContent = `Lv ${p.level}`;
+    this.xpFill.style.transform = `scaleX(${xpProgress(p)})`;
+    this.xpText.textContent = next === undefined ? 'MAX' : `${p.xp} / ${next} XP`;
+  }
+
+  levelUp(level: number, points: number): void {
+    this.notice.replaceChildren(h('strong', { text: `Level Up · ${level}` }),
+      h('span', { text: `+${points} skill point${points === 1 ? '' : 's'} · Spend at a shrine` }));
+    this.noticeTime = progressionConfig.levelFx.noticeSeconds;
+    this.notice.classList.add('visible');
+  }
+
   popup(at: THREE.Vector3, text: string, kind: 'damage' | 'crit' | 'player' | 'info'): void {
     const el = h('div', { class: `pop ${kind}`, text });
     this.root.append(el);
@@ -160,6 +185,10 @@ export class CombatHud {
   }
 
   update(dt: number, now: number, camera: THREE.Camera, player: Player, playerName: string, enemies: Enemy[], lock: Enemy | null, finisherReady: boolean, combo: number): void {
+    if (this.noticeTime > 0) {
+      this.noticeTime -= dt;
+      if (this.noticeTime <= 0) this.notice.classList.remove('visible');
+    }
     const w = this.root.clientWidth || window.innerWidth;
     const hgt = this.root.clientHeight || window.innerHeight;
     const c = player.combatant;
@@ -278,6 +307,9 @@ export class CombatHud {
   }
 
   clear(): void {
+    this.noticeTime = 0;
+    this.notice.classList.remove('visible');
+    this.notice.replaceChildren();
     for (const b of this.bars.values()) b.el.remove();
     this.bars.clear();
     this.bossBar.hidden = true;

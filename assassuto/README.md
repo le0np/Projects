@@ -21,7 +21,7 @@ npm run dev          # igra na http://localhost:5173
 Ostale naredbe:
 
 ```bash
-npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI, zvuk
+npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI, zvuk, progresija
 npm run e2e          # Playwright: izbornik i zvuk → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije i stvorenja → Bandit → Emberfox → promjena pratitelja, putovanje, jahanje do waystonea i Continue, screenshotovi u tools/e2e/out/
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
@@ -126,7 +126,7 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
     - **Blast Hop** (vatra): eksplozija na mjestu i salto unatrag.
     - **Ice Slide** (voda): nisko klizanje po ledenom tragu. Lik je nedodirljiv, a neprijatelje na putu sapliće, smoči i ohladi.
     - **Rock Pillar** (zemlja): kameni stup izbaci lika visoko u zrak, uz udarni val koji ruši.
-  - **Razine vještina**: svaka elementalna vještina ima 5 razina koje jačaju sposobnost, izmicanje i element na oružju (šteta, doseg, cooldown, trajanje). Wind po razinama dodaje visoki skok, lebdenje, još jedan skok u zraku i duži, jači Gale Rush. Bodovi se dobivaju iskustvom od neprijatelja (1 bod na 100 XP) i attuneom shrinea, a troše se na shrineu (razina 2 košta 1 bod, 3 košta 2, 4 košta 3, 5 košta 4).
+  - **Razine vještina**: svaka elementalna vještina ima 5 razina koje jačaju sposobnost, izmicanje i element na oružju (šteta, doseg, cooldown, trajanje). Wind po razinama dodaje visoki skok, lebdenje, još jedan skok u zraku i duži, jači Gale Rush. Bodove dobivaš prelaskom na novu razinu lika i prvim povezivanjem sa svakim svetištem. Trošiš ih na svetištu (razina 2 košta 1 bod, 3 košta 2, 4 košta 3, 5 košta 4).
   - Cooldowni se prikazuju u HUD-u (dolje desno) i spremaju u save kao preostalo vrijeme igre.
 - **Pet vrsta neprijatelja** (GDD 10)
   - **Dune Raider**: uravnotežen borac s mačem.
@@ -147,8 +147,20 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
 - Stilizirani izgled: toon sjenčanje s rim svjetlom, trava i krošnje na vjetru, anime nebo s oblacima, magla, bloom i meke sjene.
 - Oba lika (ženski i muški) i Raider su Tripo modeli s rigom i animacijama. Ženski lik ima 20 animacija (kretanje i borba), muški 5 (samo kretanje), Raider 10.
 - Tripo pipeline: manifest svih ~20 asseta, API skripta (model, rig, animacije), optimizacija GLB-ova i automatska zamjena placeholdera pravim modelom.
-- HUD: stamina, naziv regije pri ulasku, kontrole (H), debug (F3), pauza (Esc).
+- HUD: razina, traka XP-a, zdravlje, stamina, naziv regije pri ulasku, kontrole (H), debug (F3), pauza (Esc).
 - Tripo pipeline: manifest asseta, generiranje preko API-ja, optimizacija GLB-ova.
+
+## Napredovanje lika i oružja
+
+Uz zdravlje vidiš razinu lika, ukupni XP i prag sljedeće razine. Traka prati napredak između dvaju pragova. Pobjede donose XP, a prvo paljenje svakog waystonea vrijedi 20 XP. Trenutno postoji deset razina.
+
+| Razina | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ukupni XP | 0 | 100 | 230 | 390 | 580 | 800 | 1050 | 1330 | 1640 | 1980 |
+
+Uz [**Level Up**](docs/level-up.jpg) dobivaš **1 bod vještine**, **3 zdravlja** i **2 izdržljivosti**. Maksimumi rastu za isti iznos. Primjerice, ako svladaš Bandit Chiefa s početnih 0 XP, njegovih 180 XP podiže te na drugu razinu, 163 zdravlja i 102 izdržljivosti. Tipkom **E** na svetištu otvori nadogradnje. Pri učitavanju starog lika razina se ponovno izračuna iz ukupnog XP-a. Već kupljene vještine i nepotrošeni bodovi ostaju.
+
+Pritisni **H** za pregled vještine sa šakama, mačem i kopljem. Svako oružje napreduje zasebno. Nakon **6, 18 i 36** izravnih pogodaka napadi tim oružjem troše **3 %, 6 % i 9 %** manje izdržljivosti. Računaju se i završni udarci te pogoci bačenim kopljem. Trening u sjećanju, promašaji i dodatna šteta od elemenata ne povećavaju brojač.
 
 ## Kontrole
 
@@ -212,13 +224,13 @@ assassuto/
 ├── src/
 │   ├── core/        Game (orkestracija), FixedLoop, EventBus, Time, math
 │   ├── audio/       AudioManager, sinteza efekata i ambijenta
-│   ├── config/      audio, player, camera, elements, regions, creator, echo, characters, combat, enemies, abilities, discovery, creatures — sve podesive vrijednosti
+│   ├── config/      audio, progression, player, camera, elements, regions, creator, echo, characters, combat, enemies, abilities, discovery, creatures — sve podesive vrijednosti
 │   ├── input/       InputManager, akcije i tipke
 │   ├── physics/     CharacterMotor (kapsula, skok, kolizije, strmina)
 │   ├── world/       Heightfield, Region (teren, voda, propsi, trava, shrine, waystoneovi, kamp), CollisionGrid, noise
 │   ├── render/      Renderer (post-processing), CameraRig (lock-on, shake), Atmosphere, SkyDome, ToonMaterials, SpiritMaterial, Fx, AbilityFx
 │   ├── animation/   CharacterView, PlaceholderHumanoid, GltfCharacter, characterFactory, SpiritCreatures
-│   ├── entities/    Player, Enemy (+ AI), Stamina, Appearance, EchoView, EchoFollow, EchoDialogue, EmberfoxView, CreatureView
+│   ├── entities/    Player, Progression, Enemy (+ AI), Stamina, Appearance, EchoView, EchoFollow, EchoDialogue, EmberfoxView, CreatureView
 │   ├── creatures/   bond (povjerenje i spremanje), encounter (susret), companion (poziv i praćenje)
 │   ├── assets/      AssetRegistry, runtime manifest
 │   ├── combat/      AttackRunner, Combatant, resolveHit, InputBuffer, CombatDirector, WeaponModels, Abilities, Status, Projectiles
@@ -238,4 +250,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-U [planu faza 6–8](docs/PLAN.md) preostaju Sky Trial, progresija i završne provjere.
+U [planu faza 6–8](docs/PLAN.md) preostaju Sky Trial, dorade kamere i pasivnih sposobnosti te završne provjere.

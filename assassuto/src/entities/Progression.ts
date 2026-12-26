@@ -1,4 +1,4 @@
-import { progressionConfig } from '../config/skills';
+import { progressionConfig as cfg } from '../config/progression';
 
 export interface ProgressionState {
   level: number;
@@ -6,20 +6,36 @@ export interface ProgressionState {
   skillPoints: number;
 }
 
-/** Adds experience; every `xpPerPoint` earns a skill point and a character level. Returns points gained. */
+function reached(thresholds: number[], value: number): number {
+  const next = thresholds.findIndex(threshold => threshold > value);
+  return next < 0 ? thresholds.length : next;
+}
+
+/** The same cumulative thresholds apply on load and in play. */
+export function levelForXp(xp: number): number {
+  return Math.max(1, reached(cfg.thresholds, xp));
+}
+
+/** Returns levels earned. Rebuilding an old level from XP never awards points again. */
 export function gainXp(p: ProgressionState, xp: number): number {
-  if (!(xp > 0)) return 0;
-  const per = progressionConfig.xpPerPoint;
-  const before = Math.floor(p.xp / per);
+  if (!Number.isFinite(xp) || xp <= 0) return 0;
+  const before = levelForXp(p.xp);
   p.xp += xp;
-  const gained = Math.floor(p.xp / per) - before;
-  p.skillPoints += gained;
-  p.level += gained;
+  p.level = levelForXp(p.xp);
+  const gained = p.level - before;
+  p.skillPoints += gained * cfg.pointsPerLevel;
   return gained;
 }
 
-/** Progress towards the next skill point, 0..1. */
 export function xpProgress(p: ProgressionState): number {
-  const per = progressionConfig.xpPerPoint;
-  return (p.xp % per) / per;
+  const start = cfg.thresholds[p.level - 1], next = cfg.thresholds[p.level];
+  return next === undefined ? 1 : (p.xp - start) / (next - start);
+}
+
+export function masteryRank(hits: number): number {
+  return reached(cfg.masteryHits, hits);
+}
+
+export function attackCost(cost: number, hits: number): number {
+  return cost * (1 - masteryRank(hits) * cfg.discountPerRank);
 }

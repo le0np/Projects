@@ -1,4 +1,7 @@
 import type { ElementId } from '../config/elements';
+import { masteryRank } from '../entities/Progression';
+import { progressionConfig } from '../config/progression';
+import { weaponOrder } from '../config/combat';
 import { defaultBindings } from '../input/actions';
 import { passives } from '../config/passives';
 /** In-game DOM overlay: stamina, region banner, controls help and debug readout. */
@@ -24,6 +27,14 @@ export class Hud {
     line.innerHTML = `<b>Passive · ${p.name}</b> ${p.summary}`;
   }
 
+  setMastery(hits: Record<string, number>): void {
+    const ranks = weaponOrder.map(id => {
+      const rank = masteryRank(hits[id] ?? 0);
+      return `${id[0].toUpperCase() + id.slice(1)} Lv ${rank}`;
+    });
+    this.helpEl.querySelector('.help-mastery')!.textContent = ranks.join('  ·  ');
+  }
+
   constructor(parent: HTMLElement) {
     this.root = el('div', 'hud');
     this.staminaEl = el('div', 'stamina');
@@ -45,6 +56,8 @@ export class Hud {
       <div><kbd>E</kbd> Interact &nbsp; <kbd>${defaultBindings.companion[0].replace(/^Key/, '')}</kbd> Companion &nbsp; <kbd>${defaultBindings.nextCompanion[0].replace(/^Key/, '')}</kbd> Next companion &nbsp; <kbd>${defaultBindings.mount[0].replace(/^Key/, '')}</kbd> Mount &nbsp; <kbd>T</kbd> Spirit Ward</div>
       <div><kbd>H</kbd> Toggle help &nbsp; <kbd>F3</kbd> Debug</div>
       <div><kbd>Esc</kbd> Pause</div>
+      <div class="help-mastery"></div>
+      <div class="mastery-note">${progressionConfig.masteryHits.join(' / ')} hits · −${progressionConfig.discountPerRank * 100}% attack stamina per rank</div>
       <div class="help-passive" hidden></div>`;
     this.debugEl = el('div', 'debug');
     this.debugEl.hidden = true;

@@ -5,17 +5,18 @@ type StaminaCfg = Record<keyof typeof playerConfig.stamina, number>;
 /** Stamina pool with regen delay and an exhausted lock-out (pure logic). */
 export class Stamina {
   value: number;
+  max: number;
   exhausted = false;
   private sinceUse = 0;
   /** Multiplier on regeneration (Flow passive). */
   regenScale = 1;
 
   constructor(private readonly cfg: StaminaCfg = playerConfig.stamina) {
-    this.value = cfg.max;
+    this.value = this.max = cfg.max;
   }
 
   get ratio(): number {
-    return this.value / this.cfg.max;
+    return this.value / this.max;
   }
 
   canSprint(): boolean {
@@ -40,7 +41,7 @@ export class Stamina {
     }
     if (holdRegen) return;
     this.sinceUse += dt;
-    if (this.sinceUse >= this.cfg.regenDelay) this.value = Math.min(this.cfg.max, this.value + this.cfg.regenPerSec * this.regenScale * dt);
+    if (this.sinceUse >= this.cfg.regenDelay) this.value = Math.min(this.max, this.value + this.cfg.regenPerSec * this.regenScale * dt);
     if (this.exhausted && this.value >= this.cfg.exhaustedThreshold) this.exhausted = false;
   }
 }

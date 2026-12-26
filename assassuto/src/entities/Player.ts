@@ -14,6 +14,8 @@ import type { ElementId } from '../config/elements';
 import { InputBuffer } from '../combat/InputBuffer';
 import { combatConfig, weapons, type AttackInput, type WeaponDef } from '../config/combat';
 import { dunemane } from '../config/mounts';
+import { attackCost } from './Progression';
+import { progressionConfig } from '../config/progression';
 import { playerConfig } from '../config/player';
 import type { EventBus, GameEvents } from '../core/EventBus';
 import { angleDelta, damp } from '../core/math';
@@ -149,6 +151,23 @@ export class Player {
     if (element === 'water') this.stamina.regenScale = passiveConfig.water.staminaRegen;
     this.runner = new AttackRunner(weapons[weaponId] ?? weapons.sword);
     if (weaponId !== 'fists' && weapons[weaponId]) this.lastArmed = weaponId;
+  }
+
+  weaponMastery: Record<string, number> = {};
+
+  /** Preserve missing health and stamina when a level raises the caps. */
+  applyLevel(level: number): void {
+    const health = combatConfig.player.maxHealth + (level - 1) * progressionConfig.healthPerLevel;
+    const stamina = playerConfig.stamina.max + (level - 1) * progressionConfig.staminaPerLevel;
+    const gained = health - this.combatant.opts.maxHealth;
+    this.combatant.opts.maxHealth = health;
+    this.combatant.heal(gained);
+    this.stamina.value += stamina - this.stamina.max;
+    this.stamina.max = stamina;
+  }
+
+  private spendAttack(cost: number): boolean {
+    return this.stamina.spend(attackCost(cost, this.weaponMastery[this.weapon.id] ?? 0));
   }
 
   get weapon(): WeaponDef {
@@ -430,7 +449,7 @@ export class Player {
       if (picked) {
         const plan = this.runner.resolve(picked, { airborne, counterReady })!;
         const def = this.weapon.attacks[plan.id];
-        if (this.stamina.spend(def.stamina) || def.stamina === 0) {
+        if (this.spendAttack(def.stamina) || def.stamina === 0) {
           if (plan.id === this.weapon.counter) this.counterUntil = -Infinity;
           this.beginAttack(plan, ctx, moving ? Math.atan2(mx, mz) : null);
         }
@@ -440,7 +459,7 @@ export class Player {
     // ---- spear throw (G)
     if (canAct && input.wasPressed('throwWeapon') && this.weapon.id === 'spear' && !this.spearAway && !this.cast && this.dodgeT < 0 && this.runner.cancelable) {
       const def = this.weapon.attacks.sp_throw;
-      if (this.stamina.spend(def.stamina)) {
+      if (this.spendAttack(def.stamina)) {
         this.buffer.clear();
         const t = ctx.lockTarget?.alive ? ctx.lockTarget.position() : null;
         const yaw = t ? Math.atan2(t.x - this.motor.x, t.z - this.motor.z) : Math.atan2(ctx.camForward.x, ctx.camForward.z);

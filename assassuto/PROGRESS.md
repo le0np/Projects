@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+Lik napreduje kroz deset razina. Šake, mač i koplje zasebno dobivaju po tri stupnja vještine (#144). Razina i XP vide se uz zdravlje, a tipka H prikazuje napredak oružja.
+
 U fazi 7 dodani su zvukovi borbe, kretanja, sposobnosti i izbornika te ambijent za svaku od četiri regije (#142). Zvuk kreće nakon prvog klika.
 
 Nakon kreatora nova igra počinje igrivim sjećanjem na trening uz Echoa (#143). U fazi 6 dovršena su pravila povjerenja za Emberfoxa i spremanje napretka (#16). Nakon susreta u Emberreachu (#17) i stjecanja razine Bonded, tipka B poziva ili otpušta Emberfoxa u bilo kojoj regiji (#18). Svaka regija sada ima svoje stvorenje. N mijenja odabranog pratitelja (#140). Dunemane se otključava na svetištu i poziva tipkom M (#141).
@@ -355,18 +357,29 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - Pucketanje vatre, valovi, šuma i vjetar prelaze jedan u drugi tijekom 1,3 s. Sinteza u memoriji i ponovna uporaba kratkih zvukova i petlji od 12 s izbjegavaju dodatna preuzimanja. Ograničenje od 16 istodobnih efekata i razmak od 45 ms između ponavljanja istog efekta ublažavaju nagle skokove glasnoće u borbi. Potrošeno je 0 Tripo i 0 Higgsfield kredita.
 - Chromium može zaustaviti promjenu glasnoće kad kanal nema aktivnih izvora. Zato se na tihom SFX kanalu odmah postavlja točna vrijednost, a kad zvuk svira, glasnoća se mijenja postupno.
 
+### Razina lika i vještina oružja (#144)
+
+- XP je jedini izvor razine. Stari kod već je povećavao polje `level` svakih 100 XP. Zato `sanitizeSave` pri učitavanju izračuna razinu iz ukupnog XP-a, bez naknadnog dodavanja ili oduzimanja bodova. Format ostaje v2. Stari brojači oružja ostaju, a oni koji nedostaju kreću od nule.
+- Prvi prag ostaje 100 XP. Svaka iduća razina traži 30 XP više od prethodne kako bi prve pobjede brzo donijele nagradu. Deseta razina počinje na 1980 XP. Svaki prijelaz donosi bod vještine, +3 maksimalnog zdravlja i +2 maksimalne izdržljivosti. Igraču ostaje jednaka količina pretrpljene štete. Odmor, waystone i povratak nakon poraza koriste nove maksimume. Izdržljivost Dunemanea ostaje zasebna.
+- Prvo paljenje waystonea donosi 20 XP, malo manje od pobjede nad Raiderom. Ranije su samo neprijatelji davali XP. Prvo povezivanje sa svetištem i dalje daje zaseban bod. Uz zdravlje se prikazuju razina, ukupni XP, prag i traka do sljedeće razine. Zlatni prsten, iskre i natpis **Level Up** označavaju prelazak.
+- Nakon 6, 18 i 36 izravnih pogodaka napadi odgovarajućim oružjem troše 3 %, 6 % i 9 % manje izdržljivosti. Time su sačuvani ritam animacija i prozori pogodaka. Povratno koplje donosi pogodak koplju i dok su ruke prazne. Elementalna šteta i trening ne povećavaju brojače. Razine su u pomoći na H.
+- U zasebnoj provjeri u Chromiumu pobjeda nad Bandit Chiefom donijela je 180 XP. Nakon Save & quit i Continue sačuvani su razina 2, bod vještine i tri pogotka mačem. Nisu potrošeni Tripo ni Higgsfield krediti.
+
 ## Zadnja automatizirana provjera
 
-26. prosinca 2026. (#142)
+26. prosinca 2026. (#144)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 227/227 u 22 datoteke. Osam testova zvuka pokriva događaje, kanale, prijelaze, učitavanje datoteka, stare postavke i promjenu glasnoće dok nema aktivnih efekata. |
+| `npm test` | 237/237 u 23 datoteke. Deset novih testova pokriva pragove, dodjelu bodova, učitavanje v1 i v2, povećanje maksimuma te troškove napada i bacanja koplja. |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 157/157 u Chromiumu bez grešaka u konzoli. Provjereni su tišina prije prvog klika, klizači, izlazni signal, pauza, spremljene glasnoće, ambijent Glacemerea nakon nastavka i Emberreacha nakon putovanja. |
+| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 161/161 u Chromiumu bez grešaka u konzoli. Provjereni su jednokratni XP za waystone, poraz vođe, rast razine, nagrade, prikaz XP-a i brojači oružja. |
+| Produkcijska verzija u Chromiumu | [Snimka iz Galecresta](docs/level-up.jpg) prikazuje pobjedu nad Raiderom. Učitavanje testnog lika s 375 XP i 2 boda dalo je razinu 3. Šesti pogodak mačem podigao je lika na razinu 4 s 400 XP, 3 boda, 169 zdravlja i 106 izdržljivosti. |
 
 ## Poznata ograničenja
+
+- U jednom kadru završnog udarca na vođi bandita geometrija je zaklonila pogled na likove. Razina i XP ostali su čitljivi. Pri provjeri kamere treba razlikovati taj zasebni filmski kadar od obične kamere za kretanje.
 
 - Proceduralni efekti i ambijent su mono, bez prostornog pozicioniranja i glazbe. Mjerenje signala u pregledniku ne provjerava subjektivni odnos glasnoća na zvučnicima i slušalicama.
 
@@ -390,7 +403,7 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - Tripo nema preset animacije za avian rig, a quadruped ima samo `walk`. Animacije stvorenja i mountova bit će dijelom proceduralne.
 - Svaki Tripo lik ima samo jednu frizuru. Dodatne frizure trebaju zasebne Tripo meshe kose (krediti).
 - Headless Chromium sa softverskim GL-om vrti igru na nekoliko FPS-a, pa e2e koristi polling i traje nekoliko minuta. Na pravom GPU-u igra je glatka.
-- XP od neprijatelja i otkrića se još ne troši (progresija je u fazi 7).
+- Na razini 10 XP se i dalje bilježi. Traka je puna i daljnji XP ne dodjeljuje bodove. Novi lik zasad može dobiti devet bodova iz razina i četiri na svetištima, pa mora birati koje elemente želi razvijati.
 - Nove kretnje su sastavljene od postojećih Tripo clipova (zrcaljenje, dijelovi, overlay kostiju), pa nisu glatke kao pravi mocap. Najslabiji su kroše (ruka ne ide u pravi luk) i udarci mačem, jer je osnovni `slash` nizak, dvoručni rez. Overlayi se lako mijenjaju u `config/moves.ts`.
 - Muški lik nema borbene clipove, pa za njega kombinacije padaju na proceduralne zamjene.
 - Bandit i vođa povezuju dva zamaha. Ostali neprijatelji biraju pojedinačne napade.
@@ -403,7 +416,7 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140 i #141. Nakon #142 po redu su #144 (progresija), #145 (kamera) i #146 (efekti pasiva).
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141 i #142. Nakon #144 po redu su #145 (kamera) i #146 (efekti pasiva).
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -414,7 +427,7 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
 8. Isprobati razmak između replika pri istraživanju, položaj Echoa u kampu i ravnotežu zaštite (T i automatsko spašavanje).
 9. U fazi 6 preostaje Skywing u Sky Trialu nakon dogovora s vlasnikom.
-10. U fazi 7 dovršeni su igrivi tutorial i osnovni zvuk. Slijede ostatak progresije (XP već daje bodove vještina) i dorade. Faza 8 donosi završnu provjeru.
+10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk i progresija. Slijede dorade kamere i efekata pasivnih sposobnosti. Faza 8 donosi završnu provjeru.
 11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
 
 ## Handoff za novi chat
@@ -440,3 +453,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 19. Za #140 vidi `creatures` i `creatureId` u `src/config/creatures.ts`. `CreatureEncounter` i `loadBond` primaju podatke o staništu. U `Game` stari `placeFox` i `stepFox` sada su `placeCreatures` i `stepEncounter`. `wildView` i `companionView` odvojeni su kako bi gostujući pratitelj mogao biti uz lokalno stvorenje. Provjere su u `tests/creatures.test.ts` i `tools/e2e/smoke.mjs`.
 20. Za #141 vidi `src/config/mounts.ts`, `src/entities/Mount.ts` i `MountView.ts`. Kad postoji pripremljen model u runtime manifestu, postavi `dunemane.assetId` na `mount_dunemane`. Do tada se koristi proceduralni prikaz. Poza je u `config/moves.ts`. `Player.receiveHit` obrađuje silazak prije odbačaja. U `tests/mount.test.ts` su uvjeti, kretanje, šteta i spremanje, a `checkMount` u `tools/e2e/smoke.mjs` koristi stvarne tipke i putovanje.
 21. Za #142 vidi `src/config/audio.ts` (efekti, elementi, podloge, ambijenti), `src/audio/synthesis.ts` i `src/audio/AudioManager.ts`. Za snimku iz `public/audio/` zamijeni pojedini opis zvuka s `{ file: 'audio/primjer.ogg' }`. `tests/audio.test.ts` provjerava i predmemoriju dekodiranih snimki. U `tools/e2e/smoke.mjs` funkcija `checkAudioSettings` mjeri signal na izlazu Master preko `AnalyserNode`.
+22. Za #144 pragovi i bonusi su u `src/config/progression.ts`. `entities/Progression.ts` računa razine i popust, `Game.awardXp` obrađuje nagrade, a `Player.applyLevel` postavlja maksimume. `CombatDirector` šalje `weaponHit` samo za uspješne izravne pogotke. `CombatHud.setProgress` prikazuje XP, a `Hud.setMastery` prikazuje vještine oružja. Za provjere vidi `tests/progression.test.ts` i `checkChief` u `tools/e2e/smoke.mjs`.

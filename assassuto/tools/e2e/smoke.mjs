@@ -568,6 +568,11 @@ async function checkEchoReload() {
 }
 
 async function checkChief() {
+  const before = await page.evaluate(() => {
+    const { save, player } = window.__fourfold;
+    return { xp: save.progression.xp, points: save.progression.skillPoints, health: player.combatant.opts.maxHealth,
+      stamina: player.stamina.max, sword: save.progression.weaponMastery.sword };
+  });
   const bossBar = page.locator('.boss-bar');
   check(await bossBar.isHidden(), 'chief: no boss bar before aggro');
   if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
@@ -583,7 +588,7 @@ async function checkChief() {
     rig.snapBehind(Math.PI);
     rig.zoom(-4);
     rig.pitch = 0.13;
-    return { id: chief.id, guards: director.enemies.filter(e => e.def.id === 'bandit').length };
+    return { id: chief.id, xp: chief.def.xp, guards: director.enemies.filter(e => e.def.id === 'bandit').length };
   });
   await bossBar.waitFor({ state: 'visible' });
   check(leader.guards === 3 && await bossBar.locator('.boss-name').textContent() === 'Bandit Chief', 'chief: three guards and a named boss bar');
@@ -630,6 +635,25 @@ async function checkChief() {
   await page.keyboard.press('KeyF');
   check(await poll(async () => (await state()).enemies.some(e => e.id === leader.id && e.state === 'dead'), 90, 100), 'chief: finisher wins the fight');
   check(await bossBar.isHidden(), 'chief: bar disappears on victory');
+  check(await page.evaluate(({ before, reward }) => {
+    const { save, player } = window.__fourfold;
+    const p = save.progression;
+    return p.xp === before.xp + reward && p.level === 2 && p.skillPoints === before.points + 1 &&
+      player.combatant.opts.maxHealth > before.health && player.stamina.max > before.stamina;
+  }, { before, reward: leader.xp }), 'progression: defeating the chief grants XP, a skill point and both stat increases');
+  check(await page.evaluate(() => {
+    const xp = window.__fourfold.save.progression.xp;
+    return document.querySelector('.xp-level').textContent === 'Lv 2' &&
+      document.querySelector('.xp-text').textContent.startsWith(xp + ' / ') &&
+      document.querySelector('.level-up.visible strong')?.textContent.includes('Level Up') &&
+      document.querySelector('.xp-track i').getBoundingClientRect().width > 0;
+  }), 'progression: HUD shows level, XP progress and Level Up');
+  check(await page.evaluate(previous => {
+    const hits = window.__fourfold.save.progression.weaponMastery;
+    return hits.sword >= previous + 3 && hits.spear === 0 && hits.fists === 0 &&
+      ['Sword', 'Spear', 'Fists'].every(name => document.querySelector('.help-mastery').textContent.includes(name + ' Lv'));
+  }, before.sword), 'progression: sword strikes and finisher count for sword only, H lists all three ranks');
+  await shot('24-level-up');
   await page.waitForFunction(() => !window.__fourfold.player.scripted);
   check(await page.evaluate(async () => {
     const { director, region } = window.__fourfold;
@@ -980,6 +1004,7 @@ try {
   await shot('18-shrine');
   await page.click('[data-shrine=attune]');
   check(await poll(async () => (await state()).discoveries.includes('shrine:thornwall'), 20, 150), 'shrine: attuning records the discovery');
+  const xpBeforeWaystone = (await state()).skills.xp;
   await page.evaluate(() => {
     const g = window.__fourfold;
     const w = g.region.waystones[0];
@@ -990,6 +1015,7 @@ try {
   });
   check(await poll(async () => (await state()).discoveries.some((d) => d.startsWith('waystone:thornwall')), 30, 150), 'waystone: walking up to it lights it');
   await shot('19-waystone');
+  check((await state()).skills.xp === xpBeforeWaystone + 20, 'progression: first waystone awards XP once');
   await page.evaluate(() => {
     const g = window.__fourfold;
     const r = g.region;

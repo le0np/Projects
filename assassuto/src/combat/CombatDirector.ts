@@ -492,6 +492,7 @@ export class CombatDirector {
       const landed = this.hitEnemy(e, hit, player.motor, now, { sparks: isFinisher || execute ? 80 : 14, hitstop: shatter ? 0.12 : def.hitstop, shake: shatter ? 0.45 : def.shake, label, color: glow });
       if (shatter) this.abilityFx.iceShards(new THREE.Vector3(e.motor.x, e.motor.y + 1, e.motor.z), elements.water.glow);
       if (!landed) continue;
+      this.bus.emit('weaponHit', { weapon: player.weapon.id });
       this.applyImbue(e, im);
       if (isFinisher) this.fx.ring(new THREE.Vector3(e.motor.x, e.motor.y, e.motor.z), elements[this.element].glow, 7, 0.8);
       if (im.explode && !this.explodedBy.has(atk.instance)) {
@@ -784,7 +785,10 @@ export class CombatDirector {
     const imbue = player.abilities.imbue;
     const im = weaponHitMods(imbue, scale >= 1);
     const hit: HitInfo = { instance: this.spear.instance, damage: Math.round(cfg.damage * im.damage * scale), poise: cfg.poise * im.poise * scale, knockback: cfg.knockback * im.knockback, kind: 'projectile' };
-    if (this.hitEnemy(e, hit, from, now, { hitstop: 0.1, shake: 0.3, sparks: 24, color: imbue ? elements[imbue.element].glow : undefined })) this.applyImbue(e, { ...im, explode: false });
+    if (this.hitEnemy(e, hit, from, now, { hitstop: 0.1, shake: 0.3, sparks: 24, color: imbue ? elements[imbue.element].glow : undefined })) {
+      this.bus.emit('weaponHit', { weapon: 'spear' });
+      this.applyImbue(e, { ...im, explode: false });
+    }
   }
 
   /** Is the thrown spear lying within reach of E? (HUD prompt) */

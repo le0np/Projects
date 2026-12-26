@@ -45,7 +45,8 @@ import { Fx } from '../render/Fx';
 import { CombatHud } from '../ui/CombatHud';
 import { ShrinePanel } from '../ui/ShrinePanel';
 import { abilities } from '../config/abilities';
-import { progressionConfig, skills } from '../config/skills';
+import { progressionConfig } from '../config/progression';
+import { skills } from '../config/skills';
 import { gainXp } from '../entities/Progression';
 import { discoveryConfig, shrineId } from '../config/discovery';
 import { EventBus, type GameEvents } from './EventBus';
@@ -199,9 +200,13 @@ export class Game {
     this.bus.on('enemyKilled', ({ xp, boss }) => {
       if (this.memory) return;
       if (boss) this.dialogue.cue('victory');
-      if (!this.save) return;
-      const gained = gainXp(this.save.progression, xp);
-      if (gained > 0) toast(this.ui, `Skill point earned (${this.save.progression.skillPoints} unspent) — spend it at a shrine`, 3600);
+      this.awardXp(xp);
+    });
+    this.bus.on('weaponHit', ({ weapon }) => {
+      if (this.memory || !this.save) return;
+      const hits = this.save.progression.weaponMastery;
+      hits[weapon] = (hits[weapon] ?? 0) + 1;
+      this.hud.setMastery(hits);
     });
     this.bus.on('guardianEmbrace', () => this.dialogue.cue('rescue'));
     this.bus.on('discovered', ({ id }) => this.dialogue.cue(id.startsWith('shrine:') ? 'shrine' : 'waystone'));
@@ -497,6 +502,10 @@ export class Game {
     const look: CharacterLook = { element: save.character.element, appearance: save.character.appearance };
     const view = await createPlayerView(look, this.assets);
     this.player = new Player(view, this.bus, save.equipment.weapon, save.character.element, save.progression.unlockedElements, save.equipment.ability, save.progression.skills);
+    this.player.applyLevel(save.progression.level);
+    this.player.weaponMastery = save.progression.weaponMastery;
+    this.hud.setMastery(save.progression.weaponMastery);
+    this.combatHud.setProgress(save.progression);
     this.player.abilities.loadCooldowns(save.cooldowns);
     this.player.echoProtection.loadCooldowns(save.cooldowns);
     this.director.echoShield.setHue(save.echo.hue);
@@ -1020,7 +1029,7 @@ export class Game {
       // A waystone restores the traveller.
       player.combatant.heal(player.combatant.opts.maxHealth);
       player.abilities.resetCooldowns();
-      player.stamina.value = 100;
+      player.stamina.value = player.stamina.max;
       this.fx.ring(w.pos.clone(), el.glow, 5, 0.9);
       this.fx.burst(w.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), el.glow, 50, 6);
       const lit = region.waystones.filter((x) => x.lit).length;
@@ -1031,9 +1040,25 @@ export class Game {
     return target;
   }
 
+  private awardXp(xp: number): void {
+    if (!this.player || !this.save || this.memory) return;
+    const progress = this.save.progression;
+    const gained = gainXp(progress, xp);
+    this.combatHud.setProgress(progress);
+    if (!gained) return;
+    this.player.applyLevel(progress.level);
+    const fx = progressionConfig.levelFx;
+    const at = this.player.renderPosition.clone();
+    this.fx.ring(at, fx.glow, fx.radius, fx.duration);
+    at.y += fx.height;
+    this.fx.burst(at, fx.glow, fx.sparks, fx.speed);
+    this.combatHud.levelUp(progress.level, gained * progressionConfig.pointsPerLevel);
+  }
+
   private discover(id: string, name: string): void {
     if (!this.save || this.save.discoveries.includes(id)) return;
     this.save.discoveries.push(id);
+    if (id.startsWith('waystone:')) this.awardXp(progressionConfig.waystoneXp);
     this.bus.emit('discovered', { id, name });
   }
 
@@ -1117,7 +1142,7 @@ export class Game {
     const player = this.player!;
     player.combatant.heal(player.combatant.opts.maxHealth);
     player.abilities.resetCooldowns();
-    player.stamina.value = 100;
+    player.stamina.value = player.stamina.max;
     this.saveNow(false);
     toast(this.ui, 'You rest at the shrine. Health and abilities restored.');
     this.closeShrine();
@@ -1152,7 +1177,7 @@ export class Game {
     player.interrupt();
     player.endAegis();
     player.scripted = false;
-    player.stamina.value = 100;
+    player.stamina.value = player.stamina.max;
     const facing = Math.atan2(region.landmark.x - region.spawn.x, region.landmark.z - region.spawn.z);
     player.spawn(region.spawn, facing);
     player.view.stopAction(0);
