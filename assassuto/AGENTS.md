@@ -89,7 +89,7 @@ Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokr
 | — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12, #19) | ✅ gotovo (Bandit na Leonovom Mixamo modelu, vođa na Raiderovom) |
 | 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
 | 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj ✅, #140 ostala stvorenja ✅), ground mount Dunemane (#141 ✅), zatim flying mount Skywing u Sky Trialu (plan u `docs/PLAN.md`) | 🔜 u tijeku |
-| 7 | Zvuk (#142), progresija (#144), polish (#145, #146), igrivi flashback na početku i priča (#143 ✅), ostatak progresije, polish | ⏳ |
+| 7 | Zvuk (#142 ✅), progresija (#144), polish (#145, #146), igrivi flashback na početku i priča (#143 ✅), ostatak progresije, polish | ⏳ |
 | 8 | Završna provjera vertical slicea | ⏳ |
 
 Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, luk za igrača i element na strijelama, posebni efekti spojeva elemenata, borbene animacije za muški lik (Tripo krediti).
@@ -101,7 +101,7 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 3. #143 igrivi flashback na početku igre ✅
 4. #140 stvorenja ostalih regija ✅
 5. #141 mount Dunemane ✅
-6. #142 osnovni zvuk (P2)
+6. #142 osnovni zvuk (P2) ✅
 7. #144 razina lika iz XP-a i vještina oružja (P2)
 8. #145 kamera izbjegava drveće i stijene (P2)
 9. #146 vizualni efekti pasiva klase (P2, niska)
