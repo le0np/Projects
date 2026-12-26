@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+Svaka klasa sada ima svoj vizualni znak za pasiv (#146). Efekt ovisi o klasi odabranoj pri izradi lika, čak i kad igrač na svetištu nauči drugi element.
+
 Kamera pri kretanju i završnim udarcima sada provjerava čvrste prepreke u blizini lika (#145).
 
 Lik napreduje kroz deset razina. Šake, mač i koplje zasebno dobivaju po tri stupnja vještine (#144). Razina i XP vide se uz zdravlje, a tipka H prikazuje napredak oružja.
@@ -377,18 +379,30 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - U istom Chromiumu sa softverskim iscrtavanjem na niskoj kvaliteti izmjenjivale su se verzije s `b17f107` i #145. Po verziji je mjereno deset blokova po osam kadrova. Prosjek je bio 2,73 FPS prije i 2,67 nakon izmjene. Medijan po bloku bio je 2,73 i 2,81 FPS. Zbog oscilacija nema jasnog trenda. Medijan izdvojenog izračuna kamere u šest serija po 20 000 ažuriranja bio je 2,71 µs prije i 4,05 µs poslije. Fizička grafička kartica nije testirana.
 - Prvi prolazak kroz igru zastao je na jahanju. U ponovljenom pokusu smjer prije polaska odstupao je za 1,408 radijana nakon izlaska iz svetišta. U pripremi testa sada se kamera poravnava nakon uzjahivanja. Galop do kamena, udaljenost, pratitelji i spremanje i dalje se provjeravaju uz stvarne unose.
 
+### Vizualni efekti pasiva klase (#146)
+
+- **Ember Heart** koristi isti prag kao bonus štete. Ispod 40 % zdravlja lik tinja, a iskre se pojavljuju uz tijelo i ruku. Aktivni premaz ima prednost pri odabiru boje oštrice ili šake, pa se i dalje vidi kojim elementom igrač napada.
+- **Flow** ostavlja plavi trag pri kolutanju i elementarnom izmicanju. Koristi geometriju traga zamaha s prozirnošću po vrhu kako bi se plava vidjela i na snijegu. Trag blijedi kroz 0,3 s.
+- **Stoneskin** pri izravnom pogotku koji nanese štetu na 0,3 s obavija igrača kamenom ljuskom. Izmicanje, blok, pariranje i udarci koje zaustavi Echo ne izazivaju bljesak.
+- **Windborn** pri skoku iz zraka zamjenjuje obični krug [vrtlogom ispod nogu](docs/windborn.jpg) koji traje 0,46 s. Visoki skok s tla zadržava dosadašnji efekt.
+- Ponovno se koriste postojeće čestice, aura i trag zamaha. Pravila borbe i zapis igre ostali su isti. Nisu potrošeni krediti za Tripo ili Higgsfield.
+
 ## Zadnja automatizirana provjera
 
-26. prosinca 2026. (#145)
+26. prosinca 2026. (#146)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 246/246 u 24 datoteke. Devet testova kamere pokriva najbližu prepreku, visinu stijene, rub debla, teren, povratak pri različitim brzinama iscrtavanja, minimalnu udaljenost i izbor filmskog kadra. |
+| `npm test` | 246/246 u 24 datoteke |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 164/164 u Chromiumu bez grešaka u konzoli. Provjereni su pogled ispred hrasta u Thornwallu, povratak na odabrani zoom, oba borca u kadru završnog udarca i jahanje do waystonea. |
+| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 164/164 u Chromiumu bez grešaka u konzoli. Prošli su i dupli skok, premaz oružja te izmicanje. |
+
+Zasebno su pregledane snimke sva četiri efekta u Chromiumu. U razvojnoj igri provjerene su granice Ember Hearta (39 % i 40 %), boja vodenog premaza uz aktivni žar, gašenje efekta nakon smrti te Flow pri klizanju i običnom kolutanju. Logika igre nije mijenjana pa za #146 nisu dodani novi testovi u repozitorij.
 
 ## Poznata ograničenja
+
+- Pri klizanju uvodni titl Echoa može nakratko prekriti trag pri nogama lika na 1280 × 720. Snimke pasiva pregledane su na niskoj kvaliteti bez blooma.
 
 - Kamera koristi približne oblike prepreka. Rubovi krošnji i sitno raslinje mogu nakratko zakloniti dio kadra. Borac koji naknadno uđe u već odabrani kadar završnog udarca može proći ispred kamere.
 
@@ -422,11 +436,10 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - Ledena ljuska je jednostavan prozirni ikosaedar oko neprijatelja, a ne led koji prati oblik tijela.
 - Spajanje elemenata zbraja učinke oba elementa. Spojevi nemaju posebne efekte (npr. Flame Vortex nema vlastiti vrtlog vatre), samo ime i izmjenu boja.
 - Neprijatelji ne koriste elemente. Bandit se izmiče nakon oporavka od udarca, a Archer kad mu se igrač približi.
-- Pasivi nemaju vlastiti vizualni efekt (npr. žar oko lika dok je Ember Heart aktivan). Vide se samo kroz brojke i tekst.
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Nakon #145 slijedi #146 (efekti pasiva).
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Sljedeće zadatke određuje PM.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -437,7 +450,7 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
 8. Isprobati razmak između replika pri istraživanju, položaj Echoa u kampu i ravnotežu zaštite (T i automatsko spašavanje).
 9. U fazi 6 preostaje Skywing u Sky Trialu nakon dogovora s vlasnikom.
-10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk, progresija i kamera. Slijede efekti pasivnih sposobnosti. Faza 8 donosi završnu provjeru.
+10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk, progresija, kamera i efekti pasivnih sposobnosti. Faza 8 donosi završnu provjeru.
 11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
 
 ## Handoff za novi chat
@@ -465,3 +478,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 21. Za #142 vidi `src/config/audio.ts` (efekti, elementi, podloge, ambijenti), `src/audio/synthesis.ts` i `src/audio/AudioManager.ts`. Za snimku iz `public/audio/` zamijeni pojedini opis zvuka s `{ file: 'audio/primjer.ogg' }`. `tests/audio.test.ts` provjerava i predmemoriju dekodiranih snimki. U `tools/e2e/smoke.mjs` funkcija `checkAudioSettings` mjeri signal na izlazu Master preko `AnalyserNode`.
 22. Za #144 pragovi i bonusi su u `src/config/progression.ts`. `entities/Progression.ts` računa razine i popust, `Game.awardXp` obrađuje nagrade, a `Player.applyLevel` postavlja maksimume. `CombatDirector` šalje `weaponHit` samo za uspješne izravne pogotke. `CombatHud.setProgress` prikazuje XP, a `Hud.setMastery` prikazuje vještine oružja. Za provjere vidi `tests/progression.test.ts` i `checkChief` u `tools/e2e/smoke.mjs`.
 23. Za #145 vidi `src/physics/cameraCollision.ts` za presjek dužine i konačnog cilindra te upit u mrežu. Postavke su u `src/config/camera.ts`. `CameraRig.update` vodi orbitu, a `CameraRig.finisher` bira filmski kadar pri rezu. Provjere su u `tests/camera.test.ts` i `checkForestCamera` u `tools/e2e/smoke.mjs`.
+24. Za #146 postavke efekata su u `passiveFx` u `src/config/passives.ts`. `CombatDirector.damagePlayer` pokreće Stoneskin, a `CombatDirector.render` povezuje ostale pasive s `AbilityFx` i `ImbueVisuals`. Prozirnost traga vode određuje `SwingTrail`.

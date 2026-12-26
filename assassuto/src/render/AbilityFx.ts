@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { elements } from '../config/elements';
+import { passiveFx } from '../config/passives';
+import { SwingTrail } from './ImbueVisuals';
 
 interface Transient {
   obj: THREE.Object3D;
@@ -17,6 +20,8 @@ const additive = (color: number, opacity = 0.8) =>
 export class AbilityFx {
   readonly group = new THREE.Group();
   private items: Transient[] = [];
+  private flow = new SwingTrail(THREE.NormalBlending);
+  private ember = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), additive(elements.fire.color));
   private aegis: THREE.Group;
   private arrowGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.75, 4);
   private arrowHeadGeo = new THREE.ConeGeometry(0.03, 0.12, 4);
@@ -27,6 +32,12 @@ export class AbilityFx {
 
   constructor() {
     this.group.name = 'abilityFx';
+    this.flow.clear();
+    this.ember.visible = false;
+    this.ember.material.side = THREE.FrontSide;
+    const { radius, height } = passiveFx.fire;
+    this.ember.scale.set(radius, height, radius);
+    this.group.add(this.flow.mesh, this.ember);
     // Stone Aegis: a ring of orbiting rock shards plus a faint shell.
     this.aegis = new THREE.Group();
     const rock = new THREE.MeshStandardMaterial({ color: 0x9a8a68, roughness: 0.9, flatShading: true, emissive: 0x3a2a10 });
@@ -47,6 +58,51 @@ export class AbilityFx {
   private add(obj: THREE.Object3D, dur: number, update: (k: number, dt: number) => void): void {
     this.group.add(obj);
     this.items.push({ obj, t: 0, dur, update });
+  }
+
+  emberHeart(at: THREE.Vector3, time: number, active: boolean): void {
+    this.ember.visible = active;
+    if (!active) return;
+    const cfg = passiveFx.fire;
+    this.ember.position.copy(at).y += cfg.height;
+    this.ember.material.opacity = cfg.opacity + cfg.pulse * Math.sin(time * cfg.frequency);
+  }
+
+  flowTrail(dt: number, at: THREE.Vector3, facing: number, active: boolean): void {
+    const cfg = passiveFx.water;
+    if (active && dt > 0) {
+      const x = Math.cos(facing) * cfg.halfWidth, z = -Math.sin(facing) * cfg.halfWidth;
+      const y = at.y + cfg.height;
+      this.flow.push(new THREE.Vector3(at.x - x, y, at.z - z), new THREE.Vector3(at.x + x, y + cfg.crest, at.z + z));
+    }
+    this.flow.update(dt, elements.water.color, cfg.strength, cfg.life);
+  }
+
+  stoneskin(at: THREE.Vector3): void {
+    const cfg = passiveFx.earth;
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1), new THREE.MeshStandardMaterial({
+      color: elements.earth.glow, emissive: elements.earth.color, flatShading: true, transparent: true, depthWrite: false,
+    }));
+    rock.scale.set(cfg.radius, cfg.height, cfg.radius);
+    this.add(rock, cfg.life, (k) => {
+      rock.position.copy(at).y += cfg.height;
+      rock.material.opacity = cfg.opacity * (1 - k);
+    });
+  }
+
+  windborn(at: THREE.Vector3): void {
+    const cfg = passiveFx.air;
+    for (let i = 0; i < cfg.arcs; i++) {
+      const phase = i / cfg.arcs;
+      const arc = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 36, 1, 0, Math.PI * 1.35), additive(elements.air.color));
+      arc.position.copy(at);
+      this.add(arc, cfg.life, (k) => {
+        arc.rotation.set(-Math.PI / 2, (phase + k * cfg.turns) * Math.PI * 2, 0, 'YXZ');
+        arc.position.y = at.y + (phase + k) * cfg.rise;
+        arc.scale.setScalar(cfg.radius * (0.4 + phase * 0.5 + k * 0.4));
+        arc.material.opacity = cfg.opacity * (1 - k);
+      });
+    }
   }
 
   /** Ember Burst: a flash dome of flame and a scorched ring. */
@@ -251,6 +307,8 @@ export class AbilityFx {
   clear(): void {
     for (const it of this.items) it.obj.removeFromParent();
     this.items = [];
+    this.flow.clear();
+    this.ember.visible = false;
     for (const g of this.arrows.values()) g.removeFromParent();
     this.arrows.clear();
     for (const m of this.warnings.values()) m.visible = false;

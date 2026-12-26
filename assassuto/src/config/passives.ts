@@ -34,6 +34,14 @@ export const passiveConfig = {
   },
 };
 
+/** Cosmetic only. Durations are in seconds, distances in metres. */
+export const passiveFx = {
+  fire: { opacity: 0.09, pulse: 0.035, frequency: 6, bladeOpacity: 0.22, sparksPerSecond: 15, speed: 2.2, radius: 0.48, height: 0.95 },
+  water: { life: 0.3, strength: 0.95, halfWidth: 0.35, height: 0.1, crest: 0.16 },
+  earth: { life: 0.3, opacity: 0.65, radius: 0.56, height: 1 },
+  air: { life: 0.46, opacity: 0.85, arcs: 3, radius: 1.1, rise: 0.65, turns: 0.85 },
+};
+
 /** Ember Heart: multiplier on the player's weapon damage. */
 export function passiveDamage(passive: ElementId, healthRatio: number): number {
   return passive === 'fire' && healthRatio < passiveConfig.fire.healthBelow ? passiveConfig.fire.damage : 1;

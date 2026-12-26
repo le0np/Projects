@@ -112,10 +112,10 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
     - **Lebdenje** (od razine 3): drži Space pritisnut u zraku dok padaš i vjetar te spušta polako.
     - **Gale Rush** (R): svaki iskorak odmah pokreće **cooldown od točno 10 s** (ne skraćuju ga ni affinity ni razina, a nema ni naboja). To je iskorak na vjetru kroz neprijatelje: nedodirljiv si, pogođene odbacuje u stranu i ostavlja trag vjetra, a završava okretnim udarcem oko lika. Radi i u skoku.
 - **Pasivne vještine klase**: element odabran pri izradi lika je klasa i nosi pasiv koji je uvijek uključen (bez tipke i cooldowna). Elementi naučeni kasnije na shrineu ne daju pasiv. Pasiv piše na karticama elemenata u kreatoru, u pomoći (H) i na shrineu. Brojke su u `config/passives.ts`.
-  - **Windborn** (zrak): dupli skok od početka (trostruki s Wind razinom 4), lakši pad (gravitacija ×0,88), 1,8× bolje upravljanje u zraku, a Gale Rush u zraku vraća potrošeni skok, pa se skok, iskorak i opet skok mogu ulančati.
-  - **Ember Heart** (vatra): ispod 40 % zdravlja udarci oružjem i šakama nanose 25 % više štete.
-  - **Flow** (voda): stamina se puni 40 % brže, a kolutanje i izmicanje troše 30 % manje stamine.
-  - **Stoneskin** (zemlja): 15 % manje primljene štete i 40 % manje odbacivanja.
+  - **Windborn** (zrak): dupli skok od početka (trostruki s Wind razinom 4), lakši pad (gravitacija ×0,88), 1,8× bolje upravljanje u zraku, a Gale Rush u zraku vraća potrošeni skok, pa se skok, iskorak i opet skok mogu ulančati. Pri dodatnom skoku ispod nogu se zavrti [vrtlog zraka](docs/windborn.jpg).
+  - **Ember Heart** (vatra): ispod 40 % zdravlja udarci oružjem i šakama nanose 25 % više štete. Dok bonus traje, oko lika i oružja vide se žar i iskre. Aktivni premaz zadržava svoju boju.
+  - **Flow** (voda): stamina se puni 40 % brže, a kolutanje i izmicanje troše 30 % manje stamine. Iza lika tada nakratko ostaje plavi trag.
+  - **Stoneskin** (zemlja): 15 % manje primljene štete i 40 % manje odbacivanja. Pri izravnom pogotku oko lika nakratko bljesne kamena ljuska.
   - **Element na oružju (Z)**: ruka prijeđe preko oštrice i odabrani element obavije oružje (ili šake) na 20–30 s, ovisno o razini. Oštrica svijetli u boji elementa i ostavlja trag zamaha, a HUD pokazuje naziv i preostalo vrijeme. Perfect parry dodaje 4 s, a zadnji udarac kombinacije 3 s, najviše do 1,5× trajanja. Cooldown (10 s) kreće tek kad element nestane.
     - **Vatra**: udarci pale. Teški udarac, zadnji udarac kombinacije ili finisher izazovu malu eksploziju.
     - **Voda/led**: udarci usporavaju i slažu hladnoću. 3 udarca zalede neprijatelja (ne miče se ni ne napada 2,6 s), a teški udarac zaleđenog razbije za ×2,5 štete.

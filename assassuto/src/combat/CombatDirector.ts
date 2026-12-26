@@ -21,7 +21,7 @@ import { aimVelocity, Projectiles, type CapsuleTarget } from './Projectiles';
 import { ThrownSpear } from './ThrownSpear';
 import type { Imbue } from './Abilities';
 import { galeRush, imbueConfig } from '../config/skills';
-import { passiveDamage, passiveDefense } from '../config/passives';
+import { passiveDamage, passiveDefense, passiveFx } from '../config/passives';
 import { imbueElements, spearImbue, weaponHitMods, type WeaponHitMods } from './imbueEffects';
 import { ImbueVisuals } from '../render/ImbueVisuals';
 import type { InputManager } from '../input/InputManager';
@@ -945,6 +945,7 @@ export class CombatDirector {
         }
         player.motor.vx = push.x * kb;
         player.motor.vz = push.z * kb;
+        if (skin.damage < 1 && outcome.damage > 0) this.abilityFx.stoneskin(player.renderPosition);
         this.fx.burst(at, armored ? 0xd8c27a : 0xff6a5a, 14, 6, push);
         this.feedback.shake(0.3);
         this.feedback.hitstop(0.05);
@@ -1076,7 +1077,22 @@ export class CombatDirector {
     const imbue = player.abilities.imbue;
     const els = player.combatant.alive ? imbueElements(imbue) : [];
     const colors = els.map((el) => elements[el].glow);
-    this.imbueFx.update(dt, this.time, player.view.weaponSocket, player.weapon.id, colors, !!player.runner.current);
+    const passive = player.abilities.passive;
+    const hp = player.combatant;
+    const ember = hp.alive && hp.health > 0 && passiveDamage(passive, hp.health / hp.opts.maxHealth) > 1;
+    const socket = player.view.weaponSocket;
+    this.abilityFx.emberHeart(player.renderPosition, this.time, ember);
+    if (ember && Math.random() < dt * passiveFx.fire.sparksPerSecond) {
+      const cfg = passiveFx.fire;
+      const angle = Math.random() * Math.PI * 2;
+      this.tmpV.copy(player.renderPosition);
+      this.tmpV.x += cfg.radius * Math.cos(angle);
+      this.tmpV.z += cfg.radius * Math.sin(angle);
+      this.tmpV.y += cfg.height;
+      this.fx.burst(this.tmpV, elements.fire.glow, 1, cfg.speed);
+      if (socket.visible) this.fx.burst(socket.getWorldPosition(this.tmpV), elements.fire.glow, 1, cfg.speed);
+    }
+    this.imbueFx.update(dt, this.time, socket, player.weapon.id, colors, !!player.runner.current, ember);
     if (colors.length) {
       const glow = colors[Math.random() < 0.5 ? 0 : colors.length - 1];
       player.view.weaponSocket.getWorldPosition(this.tmpV);
@@ -1107,12 +1123,14 @@ export class CombatDirector {
       this.fx.burst(feet.clone().add(new THREE.Vector3(0, 1, 0)), 0xffffff, 2, 1.5);
     }
     if (player.gliding && Math.random() < dt * 25) this.fx.burst(feet.clone().add(new THREE.Vector3((Math.random() - 0.5) * 1.4, 0.9, (Math.random() - 0.5) * 0.6)), elements.air.glow, 2, 1.2);
+    if (passive === 'water') this.abilityFx.flowTrail(dt, feet, player.facing, hp.alive && (player.dodgeT >= 0 || !!player.edodge));
     if (player.edodge?.el === 'water' && Math.random() < dt * 30) this.abilityFx.iceTrail(feet, elements.water.glow);
     const jb = player.jumpBurst;
     if (jb && jb.at !== this.lastJumpBurst) {
       this.lastJumpBurst = jb.at;
       const at = new THREE.Vector3(player.renderPosition.x, player.renderPosition.y + 0.05, player.renderPosition.z);
-      this.abilityFx.shockwave(at, jb.kind === 'high' ? 2.6 : 1.6, elements.air.glow);
+      if (passive === 'air' && jb.kind === 'air') this.abilityFx.windborn(at);
+      else this.abilityFx.shockwave(at, jb.kind === 'high' ? 2.6 : 1.6, elements.air.glow);
       this.fx.burst(at, elements.air.glow, jb.kind === 'high' ? 36 : 18, jb.kind === 'high' ? 6 : 4);
     }
     // The thrown spear: along its flight, then stuck in the ground at the angle it landed.

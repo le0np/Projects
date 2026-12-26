@@ -1,30 +1,28 @@
 import * as THREE from 'three';
+import { elements } from '../config/elements';
+import { passiveFx } from '../config/passives';
 
-const TRAIL_LIFE = 0.2;
 const TRAIL_MAX = 28;
 
-/**
- * Ribbon behind a swinging weapon: a strip between the grip end and the tip of the blade, fading with
- * age (additive vertex colours, so black is invisible). Cosmetic only.
- */
+/** Fading ribbon between two moving points. Water uses alpha so it stays blue on snow. */
 export class SwingTrail {
   readonly mesh: THREE.Mesh;
   private points: { base: THREE.Vector3; tip: THREE.Vector3; age: number }[] = [];
   private pos = new Float32Array(TRAIL_MAX * 2 * 3);
-  private col = new Float32Array(TRAIL_MAX * 2 * 3);
+  private col = new Float32Array(TRAIL_MAX * 2 * 4);
   private geo = new THREE.BufferGeometry();
   private color = new THREE.Color();
 
-  constructor() {
+  constructor(private blending: THREE.Blending = THREE.AdditiveBlending) {
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
-    this.geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute('color', new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage));
     const idx: number[] = [];
     for (let i = 0; i < TRAIL_MAX - 1; i++) {
       const a = i * 2;
       idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
     this.geo.setIndex(idx);
-    this.mesh = new THREE.Mesh(this.geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    this.mesh = new THREE.Mesh(this.geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending, depthWrite: false, side: THREE.DoubleSide }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 5;
   }
@@ -34,17 +32,19 @@ export class SwingTrail {
     if (this.points.length > TRAIL_MAX) this.points.length = TRAIL_MAX;
   }
 
-  update(dt: number, color: number, strength: number): void {
+  update(dt: number, color: number, strength: number, life = 0.2): void {
     for (const p of this.points) p.age += dt;
-    while (this.points.length && this.points[this.points.length - 1].age > TRAIL_LIFE) this.points.pop();
+    while (this.points.length && this.points[this.points.length - 1].age > life) this.points.pop();
     this.color.setHex(color);
     const n = this.points.length;
     for (let i = 0; i < n; i++) {
       const p = this.points[i];
-      const k = Math.max(0, 1 - p.age / TRAIL_LIFE) * strength;
+      const k = Math.max(0, 1 - p.age / life) * strength;
       const o = i * 6;
       this.pos.set([p.base.x, p.base.y, p.base.z, p.tip.x, p.tip.y, p.tip.z], o);
-      this.col.set([this.color.r * k * 0.25, this.color.g * k * 0.25, this.color.b * k * 0.25, this.color.r * k, this.color.g * k, this.color.b * k], o);
+      const { r, g, b } = this.color;
+      if (this.blending === THREE.NormalBlending) this.col.set([r, g, b, k * 0.25, r, g, b, k], i * 8);
+      else this.col.set([r * k * 0.25, g * k * 0.25, b * k * 0.25, 1, r * k, g * k, b * k, 1], i * 8);
     }
     this.geo.setDrawRange(0, Math.max(0, n - 1) * 6);
     this.geo.attributes.position.needsUpdate = true;
@@ -92,23 +92,26 @@ export class ImbueVisuals {
    * @param weaponId 'fists' | 'sword' | 'spear'
    * @param colors element glow colours (empty = no imbue)
    * @param swinging an attack is in progress
+   * @param ember Ember Heart adds a faint sleeve unless an active imbue owns the colour
    */
-  update(dt: number, time: number, socket: THREE.Object3D, weaponId: string, colors: number[], swinging: boolean): void {
+  update(dt: number, time: number, socket: THREE.Object3D, weaponId: string, colors: number[], swinging: boolean, ember = false): void {
     const weapon = socket.children.find((c) => c.name.startsWith('weapon:')) ?? null;
     const imbued = colors.length > 0;
     // Colour: one element, or two alternating.
-    this.c1.setHex(colors[0] ?? 0xffffff);
+    this.c1.setHex(colors[0] ?? (ember ? elements.fire.color : 0xffffff));
     if (colors.length > 1) this.c1.lerp(this.c2.setHex(colors[1]), 0.5 + 0.5 * Math.sin(time * 5));
     const pulse = 0.75 + 0.25 * Math.sin(time * 9);
 
     // Blade glow and aura sleeve, parented to the weapon so they swing with it.
     const span = bladeSpan[weaponId];
-    if (imbued && weapon && span) {
+    if ((imbued || ember) && weapon && span) {
       if (this.aura.parent !== weapon) weapon.add(this.aura);
       this.aura.scale.set(1, span[1] - span[0] + 0.1, 1);
       this.aura.position.set(0, (span[0] + span[1]) / 2, 0);
       (this.aura.material as THREE.MeshBasicMaterial).color.copy(this.c1);
-      (this.aura.material as THREE.MeshBasicMaterial).opacity = 0.35 * pulse;
+      (this.aura.material as THREE.MeshBasicMaterial).opacity = (imbued ? 0.35 : passiveFx.fire.bladeOpacity) * pulse;
+    } else this.aura.removeFromParent();
+    if (imbued && weapon && span) {
       weapon.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
         if (!m || o.name === 'imbueAura' || !('emissive' in m)) return;
@@ -120,16 +123,13 @@ export class ImbueVisuals {
         m.emissive.copy(this.c1);
         m.emissiveIntensity = 0.9 * pulse;
       });
-    } else {
-      this.aura.removeFromParent();
-      this.restore();
-    }
+    } else this.restore();
     // Fists: a glowing orb in the hand.
-    if (imbued && weaponId === 'fists') {
+    if ((imbued || ember) && weaponId === 'fists') {
       if (this.orb.parent !== socket) socket.add(this.orb);
       this.orb.scale.setScalar(0.8 + 0.3 * pulse);
       (this.orb.material as THREE.MeshBasicMaterial).color.copy(this.c1);
-      (this.orb.material as THREE.MeshBasicMaterial).opacity = 0.55 * pulse;
+      (this.orb.material as THREE.MeshBasicMaterial).opacity = (imbued ? 0.55 : passiveFx.fire.bladeOpacity) * pulse;
     } else this.orb.removeFromParent();
 
     // Swing trail.
