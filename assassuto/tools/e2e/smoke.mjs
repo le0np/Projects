@@ -436,7 +436,7 @@ async function checkMount() {
 
   // Set up a clear approach. Cover the full stretch into the waystone radius using movement input.
   const waystone = await page.evaluate(() => {
-    const { player, region, rig } = window.__fourfold;
+    const { player, region } = window.__fourfold;
     const world = region.collision;
     for (const w of region.waystones.filter(stone => !stone.lit)) {
       for (let i = 0; i < 16; i++) {
@@ -452,7 +452,6 @@ async function checkMount() {
         }
         if (!clear) continue;
         player.spawn(player.renderPosition.clone().set(x, world.heightAt(x, z), z), yaw);
-        rig.snapBehind(yaw);
         return w.id;
       }
     }
@@ -464,6 +463,12 @@ async function checkMount() {
     return g.player.mount.riding && g.mountView?.object.visible && g.renderer.camera.fov > 60 &&
       g.rig.distance > 6 && !g.player.view.weaponSocket.visible;
   })), 'mount: M calls Dunemane, widens the view and stows the weapon');
+  // Align once after the shrine has returned pointer lock and the mount camera has settled.
+  // Chromium can still deliver a recentering mouse delta just after the unlock click.
+  await page.evaluate(() => {
+    const { rig, player } = window.__fourfold;
+    rig.snapBehind(player.facing);
+  });
   await page.keyboard.down('ShiftLeft');
   await page.keyboard.down('KeyW');
   await page.waitForFunction(id => window.__fourfold.save.discoveries.includes(id), waystone);
@@ -567,6 +572,55 @@ async function checkEchoReload() {
   }), 'Echo: a second lethal hit kills while Embrace is recharging');
 }
 
+async function checkForestCamera() {
+  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  await page.waitForFunction(() => document.querySelector('.help.hidden') && !document.querySelector('.region-banner.visible'));
+  const tree = await page.evaluate(() => {
+    const { region, player, rig } = window.__fourfold;
+    // Use a real oak instance and its matching physics cylinder, with an open view on the other side.
+    const mesh = region.group.getObjectByName('prop:oak');
+    const matrix = mesh.matrix.clone(), grid = region.collision;
+    const oaks = [];
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      const x = matrix.elements[12], z = matrix.elements[14];
+      const trunk = grid.all.find(c => Math.hypot(c.x - x, c.z - z) < 0.001);
+      if (trunk) oaks.push(trunk);
+    }
+    const density = a => oaks.filter(b => Math.hypot(a.x - b.x, a.z - b.z) < 22).length;
+    const tree = oaks.filter(c => {
+      const x = c.x - 0.3, z = c.z - 3.5;
+      return Math.hypot(x, z) < grid.boundsRadius - 8 &&
+        Math.hypot(x - region.camp.center.x, z - region.camp.center.z) > 42 &&
+        Math.abs(grid.heightAt(x, z) - grid.heightAt(x, z - 5)) < 1 &&
+        Math.abs(grid.heightAt(x, z) - grid.heightAt(c.x, c.z)) < 0.6 &&
+        grid.all.every(b => b === c || Math.hypot(b.x - x, b.z - Math.min(c.z, Math.max(z - 6, b.z))) > b.radius + 1.3);
+    }).sort((a, b) => density(b) - density(a))[0];
+    if (!tree) throw Error('No usable oak in Thornwall');
+    const x = tree.x - 0.3, z = tree.z - 3.5;
+    player.spawn(player.renderPosition.clone().set(x, grid.heightAt(x, z), z), Math.PI);
+    rig.snapBehind(Math.PI);
+    rig.pitch = 0.18;
+    return tree;
+  });
+  check(await poll(() => page.evaluate(tree => {
+    const { renderer, player } = window.__fourfold;
+    const cam = renderer.camera, p = player.renderPosition;
+    const chest = p.clone();
+    chest.y += 1.3;
+    const screen = chest.project(cam);
+    // The default 5.2 m orbit would put the oak between the player and the camera.
+    return player.view.object.visible && Math.abs(screen.x) < 1 && Math.abs(screen.y) < 1 && Math.abs(screen.z) < 1 &&
+      cam.position.z > p.z + 1 && cam.position.z < tree.z - tree.radius;
+  }, tree)), 'camera: Thornwall oak pulls the view in front of the trunk with the player on screen');
+  await shot('25-forest-camera');
+  await page.evaluate(() => { window.__fourfold.rig.yaw = Math.PI; });
+  check(await poll(() => page.evaluate(() => {
+    const { renderer, player } = window.__fourfold;
+    return player.renderPosition.z - renderer.camera.position.z > 4.9;
+  })), 'camera: orbit restores the requested zoom after clearing the oak');
+}
+
 async function checkChief() {
   const before = await page.evaluate(() => {
     const { save, player } = window.__fourfold;
@@ -633,6 +687,17 @@ async function checkChief() {
     return director.finisherCandidate(player)?.id === id;
   }, leader.id);
   await page.keyboard.press('KeyF');
+  check(await poll(() => page.evaluate(() => {
+    const { shot, director, renderer, player } = window.__fourfold;
+    if (!shot || !director.finisher) return false;
+    const camera = renderer.camera;
+    return [player, director.finisher.enemy].every(actor => {
+      const chest = actor.renderPosition.clone();
+      chest.y += 1.1;
+      chest.project(camera);
+      return Math.abs(chest.x) < 1 && Math.abs(chest.y) < 1 && Math.abs(chest.z) < 1;
+    });
+  })), 'camera: both fighters are in frame during the chief finisher');
   check(await poll(async () => (await state()).enemies.some(e => e.id === leader.id && e.state === 'dead'), 90, 100), 'chief: finisher wins the fight');
   check(await bossBar.isHidden(), 'chief: bar disappears on victory');
   check(await page.evaluate(({ before, reward }) => {
@@ -1080,6 +1145,7 @@ try {
     }, 40, 250);
     await page.keyboard.up('KeyW');
     check(moved, `${element}: moves`);
+    if (element === 'earth') await checkForestCamera();
     if (element === 'fire') await checkChief();
     else check(!a.enemyTypes.includes('bandit_leader'), `${element}: ordinary camp`);
   }

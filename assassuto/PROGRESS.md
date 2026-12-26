@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+Kamera pri kretanju i završnim udarcima sada provjerava čvrste prepreke u blizini lika (#145).
+
 Lik napreduje kroz deset razina. Šake, mač i koplje zasebno dobivaju po tri stupnja vještine (#144). Razina i XP vide se uz zdravlje, a tipka H prikazuje napredak oružja.
 
 U fazi 7 dodani su zvukovi borbe, kretanja, sposobnosti i izbornika te ambijent za svaku od četiri regije (#142). Zvuk kreće nakon prvog klika.
@@ -365,21 +367,30 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - Nakon 6, 18 i 36 izravnih pogodaka napadi odgovarajućim oružjem troše 3 %, 6 % i 9 % manje izdržljivosti. Time su sačuvani ritam animacija i prozori pogodaka. Povratno koplje donosi pogodak koplju i dok su ruke prazne. Elementalna šteta i trening ne povećavaju brojače. Razine su u pomoći na H.
 - U zasebnoj provjeri u Chromiumu pobjeda nad Bandit Chiefom donijela je 180 XP. Nakon Save & quit i Continue sačuvani su razina 2, bod vještine i tri pogotka mačem. Nisu potrošeni Tripo ni Higgsfield krediti.
 
+### Pogled između stabala i stijena (#145)
+
+- Kamera provjerava dužinu od trenutnog položaja lika u visini ramena do željenog položaja kamere. Time uzima u obzir pomak preko ramena, praćenje s odmakom i potres nakon udarca. Jedan lokalni upit u `CollisionGrid` daje cilindre debala, stijena i drugih čvrstih objekata. Za svaki se uspoređuju raspon visine i prolazak kroz tlocrt cilindra. I dalje se provjerava i visina tla.
+- Približavanje počinje na rubu prepreke. Zaustavljanje prije dodira ima prednost pri naglom okretu. Povratak je postupan i čuva odabrani zoom. U vrlo uskom prostoru kamera dobiva visinu kako bi ostala barem 1,35 m od točke koju prati.
+- U provjeri #144 jedan kadar završnog udarca na vođi bio je zaklonjen. Po dopuni PM-a provjera se primjenjuje i pri odabiru filmskog kadra. Pri rezu se provjeravaju teren, čvrste prepreke i ostali borci. Kad je zadani pogled zaklonjen, prednost dobiva slobodnija strana. Kadar ostaje na toj strani tijekom udarca kako se ne bi prebacivao dok se stražari kreću. Kad su obje strane skučene, kamera se podiže i drži najmanje 3,6 m od sredine dvoboja.
+- Krošnje, grane i trava ostaju nepromijenjene. Stabla dijele materijale i prikazuju se skupno. Provjera postojećih čvrstih oblika izbjegava obradu pojedinačnih krošanja, a zadržava postojeći izgled i čistine od 8 m uz waystoneove. Nema troška za Tripo ili Higgsfield.
+- U Thornwallu je na istom položaju lika [deblo zaklanjalo pogled](docs/forest-camera-before.jpg), a [nakon izmjene vidi se cijeli lik](docs/forest-camera-after.jpg). Za mjerenje FPS-a kamera je zatim okrenuta na slobodnu stranu radi identičnog kadra. U krugu od 22 m oko odabranog hrasta nalazi se 11 hrastova.
+- U istom Chromiumu sa softverskim iscrtavanjem na niskoj kvaliteti izmjenjivale su se verzije s `b17f107` i #145. Po verziji je mjereno deset blokova po osam kadrova. Prosjek je bio 2,73 FPS prije i 2,67 nakon izmjene. Medijan po bloku bio je 2,73 i 2,81 FPS. Zbog oscilacija nema jasnog trenda. Medijan izdvojenog izračuna kamere u šest serija po 20 000 ažuriranja bio je 2,71 µs prije i 4,05 µs poslije. Fizička grafička kartica nije testirana.
+- Prvi prolazak kroz igru zastao je na jahanju. U ponovljenom pokusu smjer prije polaska odstupao je za 1,408 radijana nakon izlaska iz svetišta. U pripremi testa sada se kamera poravnava nakon uzjahivanja. Galop do kamena, udaljenost, pratitelji i spremanje i dalje se provjeravaju uz stvarne unose.
+
 ## Zadnja automatizirana provjera
 
-26. prosinca 2026. (#144)
+26. prosinca 2026. (#145)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 237/237 u 23 datoteke. Deset novih testova pokriva pragove, dodjelu bodova, učitavanje v1 i v2, povećanje maksimuma te troškove napada i bacanja koplja. |
+| `npm test` | 246/246 u 24 datoteke. Devet testova kamere pokriva najbližu prepreku, visinu stijene, rub debla, teren, povratak pri različitim brzinama iscrtavanja, minimalnu udaljenost i izbor filmskog kadra. |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 161/161 u Chromiumu bez grešaka u konzoli. Provjereni su jednokratni XP za waystone, poraz vođe, rast razine, nagrade, prikaz XP-a i brojači oružja. |
-| Produkcijska verzija u Chromiumu | [Snimka iz Galecresta](docs/level-up.jpg) prikazuje pobjedu nad Raiderom. Učitavanje testnog lika s 375 XP i 2 boda dalo je razinu 3. Šesti pogodak mačem podigao je lika na razinu 4 s 400 XP, 3 boda, 169 zdravlja i 106 izdržljivosti. |
+| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 164/164 u Chromiumu bez grešaka u konzoli. Provjereni su pogled ispred hrasta u Thornwallu, povratak na odabrani zoom, oba borca u kadru završnog udarca i jahanje do waystonea. |
 
 ## Poznata ograničenja
 
-- U jednom kadru završnog udarca na vođi bandita geometrija je zaklonila pogled na likove. Razina i XP ostali su čitljivi. Pri provjeri kamere treba razlikovati taj zasebni filmski kadar od obične kamere za kretanje.
+- Kamera koristi približne oblike prepreka. Rubovi krošnji i sitno raslinje mogu nakratko zakloniti dio kadra. Borac koji naknadno uđe u već odabrani kadar završnog udarca može proći ispred kamere.
 
 - Proceduralni efekti i ambijent su mono, bez prostornog pozicioniranja i glazbe. Mjerenje signala u pregledniku ne provjerava subjektivni odnos glasnoća na zvučnicima i slušalicama.
 
@@ -399,7 +410,6 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - Tripo animacije nisu rađene za mač (slash i chop su udarci bez oružja), pa zamasi nisu savršeno usklađeni s oštricom.
 - Echo, oružje, shrine i waystoneovi su proceduralni (Tripo propsi iz manifesta nisu generirani).
 - Regije nisu povezane u jedan svijet. Putuje se preko shrinea, uz učitavanje regije.
-- Kamera ne izbjegava drveće (samo teren), pa je ponekad zaklanja deblo. Oko waystoneova je zato čistina od 8 m.
 - Tripo nema preset animacije za avian rig, a quadruped ima samo `walk`. Animacije stvorenja i mountova bit će dijelom proceduralne.
 - Svaki Tripo lik ima samo jednu frizuru. Dodatne frizure trebaju zasebne Tripo meshe kose (krediti).
 - Headless Chromium sa softverskim GL-om vrti igru na nekoliko FPS-a, pa e2e koristi polling i traje nekoliko minuta. Na pravom GPU-u igra je glatka.
@@ -416,7 +426,7 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141 i #142. Nakon #144 po redu su #145 (kamera) i #146 (efekti pasiva).
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Nakon #145 slijedi #146 (efekti pasiva).
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -427,7 +437,7 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
 8. Isprobati razmak između replika pri istraživanju, položaj Echoa u kampu i ravnotežu zaštite (T i automatsko spašavanje).
 9. U fazi 6 preostaje Skywing u Sky Trialu nakon dogovora s vlasnikom.
-10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk i progresija. Slijede dorade kamere i efekata pasivnih sposobnosti. Faza 8 donosi završnu provjeru.
+10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk, progresija i kamera. Slijede efekti pasivnih sposobnosti. Faza 8 donosi završnu provjeru.
 11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
 
 ## Handoff za novi chat
@@ -454,3 +464,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 20. Za #141 vidi `src/config/mounts.ts`, `src/entities/Mount.ts` i `MountView.ts`. Kad postoji pripremljen model u runtime manifestu, postavi `dunemane.assetId` na `mount_dunemane`. Do tada se koristi proceduralni prikaz. Poza je u `config/moves.ts`. `Player.receiveHit` obrađuje silazak prije odbačaja. U `tests/mount.test.ts` su uvjeti, kretanje, šteta i spremanje, a `checkMount` u `tools/e2e/smoke.mjs` koristi stvarne tipke i putovanje.
 21. Za #142 vidi `src/config/audio.ts` (efekti, elementi, podloge, ambijenti), `src/audio/synthesis.ts` i `src/audio/AudioManager.ts`. Za snimku iz `public/audio/` zamijeni pojedini opis zvuka s `{ file: 'audio/primjer.ogg' }`. `tests/audio.test.ts` provjerava i predmemoriju dekodiranih snimki. U `tools/e2e/smoke.mjs` funkcija `checkAudioSettings` mjeri signal na izlazu Master preko `AnalyserNode`.
 22. Za #144 pragovi i bonusi su u `src/config/progression.ts`. `entities/Progression.ts` računa razine i popust, `Game.awardXp` obrađuje nagrade, a `Player.applyLevel` postavlja maksimume. `CombatDirector` šalje `weaponHit` samo za uspješne izravne pogotke. `CombatHud.setProgress` prikazuje XP, a `Hud.setMastery` prikazuje vještine oružja. Za provjere vidi `tests/progression.test.ts` i `checkChief` u `tools/e2e/smoke.mjs`.
+23. Za #145 vidi `src/physics/cameraCollision.ts` za presjek dužine i konačnog cilindra te upit u mrežu. Postavke su u `src/config/camera.ts`. `CameraRig.update` vodi orbitu, a `CameraRig.finisher` bira filmski kadar pri rezu. Provjere su u `tests/camera.test.ts` i `checkForestCamera` u `tools/e2e/smoke.mjs`.

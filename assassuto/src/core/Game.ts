@@ -314,7 +314,7 @@ export class Game {
     this.scene.add(this.region.group);
     this.atmosphere = new Atmosphere(this.scene, this.renderer.renderer, def, this.renderer.renderer.shadowMap.enabled);
     this.renderer.exposure = def.atmosphere.exposure;
-    this.rig = new CameraRig(this.renderer.camera, (x, z) => this.region!.terrain.heightAt(x, z));
+    this.rig = new CameraRig(this.renderer.camera, this.region.collision);
     this.rig.sensitivity = cameraConfig.mouseSensitivity * this.settings.mouseSensitivity;
   }
 
@@ -853,13 +853,7 @@ export class Game {
     const lock = this.director.lockTarget;
     rig.lockTarget = lock ? lock.renderPosition : null;
     rig.update(realDt, player.renderPosition, player.sprinting, player.mount.riding);
-    if (this.shot) {
-      // Finisher camera: low side angle on both fighters.
-      const cam = this.renderer.camera;
-      const f = this.shot.focus;
-      cam.position.set(f.x + Math.sin(this.shot.yaw) * 4.4, f.y + 0.5, f.z + Math.cos(this.shot.yaw) * 4.4);
-      cam.lookAt(f);
-    }
+    if (this.shot) rig.finisher(this.shot, this.director.enemies);
     if (!this.paused && !this.shrinePanel.isOpen) {
       this.updateEcho(dt);
       if (this.companion) this.updateCompanion(dt, this.companion);

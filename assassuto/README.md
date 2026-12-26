@@ -143,12 +143,21 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
 - **Raider kamp** u ostale tri regije: šatori, sanduci i logorska vatra, s Raiderom, Banditom, Archerom i Bruteom. AI ih vodi kroz stanja: lutanje, primjećivanje, prilaz, kruženje i napad. Odjednom napada najviše jedan borac izbliza i jedan strijelac. Napad najavljuju bljeskom na oštrici (znak za parry), reagiraju na stagger, rušenje i ranjivost, a vraćaju se kući ako igrač pobjegne. Kamp se obnavlja kad ga igrač napusti.
 - Četiri regije sa svojim terenom, nebom, paletom, vegetacijom i atmosferom: **Emberreach Canyons** (vatra, jug), **Glacemere Shores** (voda, sjever), **Thornwall Highlands** (zemlja, zapad) i **Galecrest Heights** (zrak, istok). Svaka ima elementalni shrine kao orijentir.
 - Kretanje u trećem licu: hodanje, trčanje, sprint sa staminom, skok s buffer-om i coyote time-om, kolizija s drvećem i kamenjem, ograničenje strmine.
-- Kamera iza ramena: miš (pointer lock), zoom kotačićem, izbjegavanje terena, FOV efekt pri sprintu.
+- **Kamera iza ramena** prati miš, a kotačićem biraš udaljenost. Kad se između lika i kamere nađu deblo, stijena ili druga čvrsta prepreka, kamera se primiče i u uskom prostoru podiže iznad ramena. Kad se pogled oslobodi, postupno se vraća na odabranu udaljenost. Sprint širi vidno polje.
+- Pri završnom udarcu kamera provjerava bočni kadar i po potrebi bira slobodniju stranu. Trava, grane i krošnje ostaju vidljive i ne pomiču kameru.
 - Stilizirani izgled: toon sjenčanje s rim svjetlom, trava i krošnje na vjetru, anime nebo s oblacima, magla, bloom i meke sjene.
 - Oba lika (ženski i muški) i Raider su Tripo modeli s rigom i animacijama. Ženski lik ima 20 animacija (kretanje i borba), muški 5 (samo kretanje), Raider 10.
 - Tripo pipeline: manifest svih ~20 asseta, API skripta (model, rig, animacije), optimizacija GLB-ova i automatska zamjena placeholdera pravim modelom.
 - HUD: razina, traka XP-a, zdravlje, stamina, naziv regije pri ulasku, kontrole (H), debug (F3), pauza (Esc).
 - Tripo pipeline: manifest asseta, generiranje preko API-ja, optimizacija GLB-ova.
+
+### Kamera u šumi
+
+U Thornwallu stani nekoliko koraka od hrasta i zakreni kameru prema deblu. Na ovim je snimkama položaj igrača i smjer pogleda isti.
+
+| Prije | Nakon prilagodbe kamere |
+| --- | --- |
+| ![Hrast zaklanja lika](docs/forest-camera-before.jpg) | ![Kamera se pomaknula između debla i lika](docs/forest-camera-after.jpg) |
 
 ## Napredovanje lika i oružja
 
@@ -226,7 +235,7 @@ assassuto/
 │   ├── audio/       AudioManager, sinteza efekata i ambijenta
 │   ├── config/      audio, progression, player, camera, elements, regions, creator, echo, characters, combat, enemies, abilities, discovery, creatures — sve podesive vrijednosti
 │   ├── input/       InputManager, akcije i tipke
-│   ├── physics/     CharacterMotor (kapsula, skok, kolizije, strmina)
+│   ├── physics/     cameraCollision, CharacterMotor (kapsula, skok, kolizije, strmina)
 │   ├── world/       Heightfield, Region (teren, voda, propsi, trava, shrine, waystoneovi, kamp), CollisionGrid, noise
 │   ├── render/      Renderer (post-processing), CameraRig (lock-on, shake), Atmosphere, SkyDome, ToonMaterials, SpiritMaterial, Fx, AbilityFx
 │   ├── animation/   CharacterView, PlaceholderHumanoid, GltfCharacter, characterFactory, SpiritCreatures
@@ -250,4 +259,4 @@ assassuto/
 
 ## Moguća poboljšanja
 
-U [planu faza 6–8](docs/PLAN.md) preostaju Sky Trial, dorade kamere i pasivnih sposobnosti te završne provjere.
+U [planu faza 6–8](docs/PLAN.md) preostaju Sky Trial, dorade pasivnih sposobnosti te završne provjere.

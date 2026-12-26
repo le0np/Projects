@@ -17,6 +17,12 @@ export const cameraConfig = {
   zoomRate: 10,
   /** Keep the camera this far above the terrain. */
   groundClearance: 0.45,
+  obstruction: {
+    padding: 0.23, feather: 0.55, returnRate: 6,
+    minDistance: 1.35, lift: 0.55, liftStart: 2.2,
+    terrainSteps: 10, terrainBackoff: 0.9,
+  },
+  finisher: { distance: 4.4, minDistance: 3.6, height: 0.5, actorRadius: 0.52, actorHeight: 2.1 },
   /** Extra FOV while sprinting, for a sense of speed. */
   sprintFovBoost: 6,
 } as const;
