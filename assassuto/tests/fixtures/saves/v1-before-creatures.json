@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-20T18:00:00.000Z",
+  "playTime": 845.5,
+  "character": {
+    "name": "Iva",
+    "element": "water",
+    "appearance": {
+      "presentation": "feminine",
+      "height": 1,
+      "build": 0.5,
+      "age": 24,
+      "skinTone": 15251350,
+      "hairColor": 3877408,
+      "hairStyle": "default",
+      "eyeColor": 4877194
+    }
+  },
+  "echo": {
+    "name": "Lune",
+    "relationship": "Mother",
+    "personality": "warm",
+    "form": "human",
+    "hue": 12578815,
+    "memory": "You are never as alone as you feel.",
+    "connection": "Protector"
+  },
+  "world": {
+    "regionId": "glacemere",
+    "position": {
+      "x": 12.5,
+      "y": 3.2,
+      "z": -8.25
+    },
+    "facing": 1.2,
+    "cameraYaw": 0.4
+  },
+  "tutorial": {
+    "completedSteps": [],
+    "completed": false
+  },
+  "progression": {
+    "level": 1,
+    "xp": 40,
+    "skillPoints": 1,
+    "weaponMastery": {
+      "sword": 0
+    },
+    "unlockedElements": [
+      "water"
+    ],
+    "skills": {
+      "fire": 1,
+      "water": 1,
+      "earth": 1,
+      "air": 1
+    }
+  },
+  "equipment": {
+    "weapon": "sword",
+    "unlockedWeapons": [
+      "sword"
+    ],
+    "ability": "water"
+  },
+  "creatures": {},
+  "mount": {
+    "selected": null
+  },
+  "cooldowns": {
+    "guardianEmbrace": 0,
+    "spiritWard": 0
+  },
+  "discoveries": [
+    "shrine:glacemere",
+    "waystone:glacemere:0"
+  ],
+  "flags": {}
+}

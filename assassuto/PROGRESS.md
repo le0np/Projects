@@ -398,6 +398,12 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 - Dugi režirani dijelovi (flashback, odlazak do svetišta i kampa) ubrzani su kroz vlastitu petlju igre s fiksnim korakom, jer headless softverski WebGL radi na nekoliko FPS-a. Unosi u vježbama su stvarne tipke.
 - Rezultat: 52/52 provjera za vodu i vatru, bez grešaka u konzoli, oko 5 min 40 s. Nalazi su u završnom komentaru na #149. Glavni nalaz je panel kontrola koji je stalno otvoren i zaklanja lijevu polovicu ekrana, a obrađuje se u #151.
 
+### Stari saveovi u pregledniku (#150)
+
+- Četiri zapisa iz ranijih verzija u `tests/fixtures/saves/`, generirana kodom tog commita (`SaveSchema`, `bond`, `companion`): prije stvorenja (v1, 8c4f5cc), s Bonded Emberfoxom kao pratiteljem (v1, 0ca03f8), s Dunemaneom i jahanjem u trenutku spremanja (v2, a7bb010) te 2400 XP prije sustava razina (v2, 27243fe).
+- `tests/oldSaves.test.ts` provjerava migraciju i ponovno spremanje bez promjena. `npm run e2e:saves` (`tools/e2e/saves.mjs`) svaki zapis učitava u produkcijsku verziju: Continue, klasa, regija, XP, razina, bodovi, vještine, sposobnosti, otkrića, pratitelj i mount, zatim putovanje kroz svetište, spremanje, reload i Continue.
+- Rezultat: 52/52 provjera, bez grešaka u konzoli i bez gubitka napretka. Igrač koji je spremio igru u sedlu nakon učitavanja stoji pokraj Dunemanea, kako je predviđeno. Stari zapis s 2400 XP dobiva razinu 10, ali ne i bodove za tih devet razina, jer pravilo iz #144 ne dodjeljuje bodove kad se razina ponovno izračuna iz XP-a. Odluka o tome čeka vlasnika.
+
 ## Zadnja automatizirana provjera
 
 26. prosinca 2026. (#146)

@@ -24,6 +24,7 @@ Ostale naredbe:
 npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipeline, borba, sposobnosti, strijele, AI, zvuk, progresija
 npm run e2e          # Playwright: izbornik i zvuk → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije i stvorenja → Bandit → Emberfox → promjena pratitelja, putovanje, jahanje do waystonea i Continue, screenshotovi u tools/e2e/out/
 npm run e2e:prod     # produkcijska verzija (build + vite preview), bez razvojnih prečaca: kreator → cijeli flashback → intro → prvo svetište → borba u kampu → save → reload → Continue, za vodu i vatru; tablica trajanja i snimke u tools/e2e/out/prod/
+npm run e2e:saves    # stari saveovi iz tests/fixtures/saves/ (v1 i v2) u produkcijskoj verziji: Continue, putovanje, save, reload
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
 

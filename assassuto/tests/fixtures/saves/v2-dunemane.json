@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "savedAt": "2026-12-20T18:00:00.000Z",
+  "playTime": 2400,
+  "character": {
+    "name": "Mara",
+    "element": "earth",
+    "appearance": {
+      "presentation": "feminine",
+      "height": 1,
+      "build": 0.5,
+      "age": 24,
+      "skinTone": 15251350,
+      "hairColor": 3877408,
+      "hairStyle": "default",
+      "eyeColor": 4877194
+    }
+  },
+  "echo": {
+    "name": "Tor",
+    "relationship": "Mother",
+    "personality": "warm",
+    "form": "human",
+    "hue": 12578815,
+    "memory": "You are never as alone as you feel.",
+    "connection": "Protector"
+  },
+  "world": {
+    "regionId": "thornwall",
+    "position": {
+      "x": 12.5,
+      "y": 3.2,
+      "z": -8.25
+    },
+    "facing": 2,
+    "cameraYaw": 1
+  },
+  "tutorial": {
+    "completedSteps": [],
+    "completed": true
+  },
+  "progression": {
+    "level": 1,
+    "xp": 260,
+    "skillPoints": 0,
+    "weaponMastery": {
+      "sword": 0
+    },
+    "unlockedElements": [
+      "earth",
+      "fire"
+    ],
+    "skills": {
+      "fire": 1,
+      "water": 1,
+      "earth": 1,
+      "air": 1
+    }
+  },
+  "equipment": {
+    "weapon": "sword",
+    "unlockedWeapons": [
+      "sword"
+    ],
+    "ability": "earth"
+  },
+  "creatures": {
+    "emberfox:emberreach:clearing": {
+      "species": "emberfox",
+      "bondPoints": 55,
+      "bondLevel": 3,
+      "companion": true,
+      "flags": {
+        "approached": true,
+        "selected": true
+      },
+      "unlocked": [
+        "companion"
+      ]
+    }
+  },
+  "mount": {
+    "selected": "dunemane",
+    "riding": true
+  },
+  "cooldowns": {
+    "guardianEmbrace": 0,
+    "spiritWard": 0,
+    "hand:emberfox:emberreach:clearing": 0,
+    "calm:emberfox:emberreach:clearing": 0
+  },
+  "discoveries": [
+    "shrine:thornwall",
+    "shrine:emberreach",
+    "waystone:thornwall:0"
+  ],
+  "flags": {}
+}

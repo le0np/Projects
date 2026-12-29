@@ -14,7 +14,8 @@
     "assets:generate": "tsx tools/tripo/generate.ts",
     "assets:bandit": "blender -b --factory-startup --python-exit-code 1 -P tools/assets/bandit.py",
     "assets": "tsx tools/assets/optimize.ts",
-    "e2e:prod": "node tools/e2e/prod.mjs"
+    "e2e:prod": "node tools/e2e/prod.mjs",
+    "e2e:saves": "node tools/e2e/saves.mjs"
   },
   "engines": {
     "node": ">=20"
