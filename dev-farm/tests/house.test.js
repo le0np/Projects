@@ -1,4 +1,4 @@
-import { roomPet } from '../src/art.js';
+import { BED, farmerLook, houseRoom, person, roomPet } from '../src/art.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createState, coffee, sleep, patPet, craft, renovate, advance, coffeeEnergy, orderItem, checkRoadmap, houseLevel } from '../src/sim.js';
@@ -84,6 +84,16 @@ test('the bed cannot end the day before evening', () => {
   s.clock++;
   assert.ok(sleep(s).ok);
   assert.equal(s.day, 2);
+});
+
+test('the bed fits the farmer and shows their own hair on the pillow', () => {
+  const length = person({}).h;
+  assert.ok(BED.w > length && BED.w < length * 1.5, `bed ${BED.w} px, farmer ${length} px`);
+  const pixels = pix => Buffer.from(pix.d);
+  const empty = pixels(houseRoom(0,true,false));
+  const looks = [0,2].map(hairColor => pixels(houseRoom(0,true,false,farmerLook({...createState().farmer,hairColor}))));
+  assert.ok(!looks[0].equals(empty));
+  assert.ok(!looks[0].equals(looks[1]));
 });
 
 test('only adopted pets join bedtime and only first pat gives energy', () => {
