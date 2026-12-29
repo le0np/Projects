@@ -1177,3 +1177,7 @@ Usput ispravljeno: cijene usjeva i robe za ★★ (priručnik je pokazivao osnov
 ## 26. 12. 2026. · #138 · Žito dostupno za predaju
 
 Mobitel i štand prikazuju ukupnu količinu traženog žita u torbi i količinu slobodnu nakon rezervacija. Ispod količine je manja siva oznaka „bilo koja klasa”. Chromium provjera s naručenih 150 kg i 10 kg rezerviranih za drugog kupca očekuje 140 kg slobodnog žita u oba prikaza. Snimke su u docs/orders/.
+
+## 29. 12. 2026. · Manji krevet u kući
+
+Leon: kad lik ide spavati, krevet mu je prevelik. Krevet je bio dug 60 px, a spavač stisnut na 26 px. Sada je krevet dug 44 px (`BED` u `src/art.js`), a farmer je u pravoj veličini sa svojom frizurom, glavom na jastuku, zatvorenih očiju i pokriven dekom. Spavača crta `houseRoom`, pa je na istoj mreži piksela kao soba. Mačka i dalje skoči na noge kreveta, a pas legne pokraj njega. Spremanje se ne mijenja.

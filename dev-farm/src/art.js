@@ -2403,7 +2403,26 @@ export function quarry() {
 }
 
 // Interior in room coordinates. Interactive objects use the same grid in house.js.
-export function houseRoom(level, night, rain, asleep = false) {
+// The bed is sized to the 32 px farmer sprite, so whoever lies in it nearly fills it.
+export const BED = { x: 17, y: 55, w: 44, h: 42 };
+const PILLOW_W = 13;
+
+// The farmer on their back, head on the pillow, eyes closed and tucked in up to the neck.
+function drawSleeper(p, look) {
+  const body = person({ ...look, hat: false });
+  const x = BED.x + 5, y = BED.y + 7, skin = RAMP.skin[3], eye = '#2a1d17';
+  for (let sy = 0; sy < PILLOW_W; sy++) for (let sx = 0; sx < body.w; sx++) {
+    const i = (sy * body.w + sx) * 4;
+    if (body.d[i + 3]) p.set(x + sy, y + body.w - 1 - sx, [...body.d.slice(i, i + 4)]);
+  }
+  for (const [open, lid] of [[9, 10], [14, 13]]) {
+    p.set(x + 9, y + body.w - 1 - open, skin);
+    for (const sx of [open, lid]) p.set(x + 10, y + body.w - 1 - sx, eye);
+  }
+}
+
+// sleeper is the farmer's look while they are in bed, otherwise null.
+export function houseRoom(level, night, rain, sleeper = null) {
   const p = new Pix(240, 136);
   const rect = (...a) => p.rect(...a);
   const dark = '#341d1a', wood = '#93562e', light = '#cb8849', gold = '#ffce61';
@@ -2466,18 +2485,22 @@ export function houseRoom(level, night, rain, asleep = false) {
   rect(72,100,79,28,'#8e342d');
   rect(75,102,73,24,'#c54a35');
   for(const y of [105,122]) rect(78,y,67,1,gold);
-  for(const a of [9,64]) box(a,55,5,42,wood);
-  box(12,67,55,24,wood);
-  rect(14,68,50,13,'#fff2d1');
-  rect(16,71,13,7,'#eed8af');
-  rect(30,67,34,15,'#c34d39');
-  for(let a=32;a<64;a+=9) rect(a,67,3,15,'#96312b');
-  rect(30,74,34,3,'#e77549');
-  box(69,71,18,20,wood);
-  rect(71,76,14,2,dark);
-  rect(76,62,3,9,light);
-  rect(72,56,11,8,asleep ? '#78634b' : '#ffdc72');
-  rect(74,57,6,6,asleep ? '#73533c' : '#fff7af');
+  const foot = BED.x+BED.w-5, fold = BED.x+5+PILLOW_W, cover = foot-fold;
+  for(const a of [BED.x,foot]) box(a,BED.y,5,BED.h,wood);
+  box(BED.x+3,67,BED.w-6,24,wood);
+  rect(BED.x+5,68,BED.w-10,13,'#fff2d1');
+  rect(BED.x+6,70,PILLOW_W-2,9,'#eed8af');
+  if (sleeper) drawSleeper(p,sleeper);
+  const top = sleeper ? 65 : 67; // the blanket rises over a body
+  rect(fold,top,cover,82-top,'#c34d39');
+  for(let a=fold+3;a<foot;a+=8) rect(a,top,Math.min(3,foot-a),82-top,'#96312b');
+  rect(fold,74,cover,3,'#e77549');
+  if (sleeper) rect(fold,top,2,82-top,'#fff2d1');
+  box(64,71,18,20,wood);
+  rect(66,76,14,2,dark);
+  rect(71,62,3,9,light);
+  rect(67,56,11,8,sleeper ? '#78634b' : '#ffdc72');
+  rect(69,57,6,6,sleeper ? '#73533c' : '#fff7af');
   // Desk and laptop.
   for(const a of [126,170]) box(a,72,5,21,wood);
   box(124,69,54,6,light);
@@ -2513,7 +2536,7 @@ export function houseRoom(level, night, rain, asleep = false) {
 export function roomPet(kind, sleeping) {
   if (kind !== 'cat' && kind !== 'dog') return null;
   const lying = sleeping && kind === 'dog';
-  return { sprite: pet(kind, lying ? 0 : 2), x: sleeping && !lying ? 32 : 54,
+  return { sprite: pet(kind, lying ? 0 : 2), x: sleeping && !lying ? 37 : 54,
     y: sleeping && !lying ? 57 : 91, height: lying ? 11 : 18 };
 }
 

@@ -1,11 +1,11 @@
 import { BUILDINGS, RENOVATIONS, COFFEE, MAX_ENERGY, GAME_MIN_PER_SEC, SLEEP_FROM, zl } from './data.js';
 import { coffeeEnergy, houseLevel, sowPlanOn } from './sim.js';
-import { houseRoom, roomPet, farmerLook, person, coffeeScene, COFFEE_SCENE } from './art.js';
+import { BED, houseRoom, roomPet, farmerLook, coffeeScene, COFFEE_SCENE } from './art.js';
 import { toCanvas } from './render.js';
 import { createSowPlan } from './sowplan.js';
 
 const furniture = [
-  ['bed','Krevet',8,54,61,42], ['laptop','Laptop',123,49,56,44],
+  ['bed','Krevet',BED.x-1,BED.y-1,BED.w+2,BED.h], ['laptop','Laptop',123,49,56,44],
   ['coffee','Kava',190,48,46,46], ['plan','Plan obnove',143,14,37,30],
 ];
 
@@ -113,7 +113,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
   }
 
   function drawRoom(s, level, night, sleeping) {
-    const canvas = toCanvas(houseRoom(level,night,s.weather === 'rain',sleeping));
+    const canvas = toCanvas(houseRoom(level,night,s.weather === 'rain',sleeping ? farmerLook(s.farmer) : null));
     room.replaceChildren(canvas);
     const cards = $('furniture');
     cards.replaceChildren();
@@ -136,11 +136,6 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     cards.append(button('Spavaj do 06:00 i spremi',() => choose('bed'),{cls:'room-rest'}),
       button('Skuhaj kavu · '+formatMoney(zl(COFFEE.price))+' · +'+coffeeEnergy(s)+' ⚡',
         () => choose('coffee'),{cls:'room-brew',disabled:!canBrew}));
-    if (sleeping) {
-      const farmer = toCanvas(person({...farmerLook(s.farmer),hat:false}));
-      farmer.className = 'sleeper';
-      room.append(position(farmer,18,60,14,26));
-    }
     const pet = roomPet(s.pet?.kind,sleeping);
     if (pet) {
       const b = button('',cb.onPat,{cls:'room-pet '+s.pet.kind});
