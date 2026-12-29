@@ -387,6 +387,17 @@ Prvi puni prolaz s visokim postavkama prekoračio je 90 s čekajući 6,2 s igre 
 - **Windborn** pri skoku iz zraka zamjenjuje obični krug [vrtlogom ispod nogu](docs/windborn.jpg) koji traje 0,46 s. Visoki skok s tla zadržava dosadašnji efekt.
 - Ponovno se koriste postojeće čestice, aura i trag zamaha. Pravila borbe i zapis igre ostali su isti. Nisu potrošeni krediti za Tripo ili Higgsfield.
 
+## Napravljeno 29. prosinca 2026.
+
+Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatke faze 8.
+
+### Produkcijski prolaz od nove igre do Continue (#149)
+
+- Nova skripta `npm run e2e:prod` (`tools/e2e/prod.mjs`) gradi igru, poslužuje `dist/` preko `vite preview` i za svaku klasu na čistom profilu prolazi: glavni izbornik → kreator lika → cijeli flashback bez preskakanja → intro → prvo svetište (attune) → borba u kampu → spremanje → ponovno učitavanje stranice → Continue. Adresa nema razvojnih prečaca (`?play`, `?element`).
+- Zadane klase su voda i vatra (`E2E_CLASSES=earth,air` za ostale). `E2E_SKIP_BUILD=1` koristi postojeći `dist/`.
+- Dugi režirani dijelovi (flashback, odlazak do svetišta i kampa) ubrzani su kroz vlastitu petlju igre s fiksnim korakom, jer headless softverski WebGL radi na nekoliko FPS-a. Unosi u vježbama su stvarne tipke.
+- Rezultat: 52/52 provjera za vodu i vatru, bez grešaka u konzoli, oko 5 min 40 s. Nalazi su u završnom komentaru na #149. Glavni nalaz je panel kontrola koji je stalno otvoren i zaklanja lijevu polovicu ekrana, a obrađuje se u #151.
+
 ## Zadnja automatizirana provjera
 
 26. prosinca 2026. (#146)
