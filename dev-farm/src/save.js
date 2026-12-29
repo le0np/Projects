@@ -9,7 +9,7 @@ import {
   chestSize, hensMax, feederCap, hiveCap, levelValue, goodById, channelById, orderPay,
 } from './sim.js';
 import {
-  SHOP_ITEMS, CROPS, SAVE_VERSION, LEDGER_DAYS, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
+  TUTORIAL, SHOP_ITEMS, CROPS, SAVE_VERSION, LEDGER_DAYS, MAX_ENERGY, DAY_START, PASS_OUT, STACK_MAX, UPGRADES, TANK_SIZE, COOP, FORAGE_MAX, GIGS, MARKET, GAME_MIN_PER_SEC, FISHING,
   REQUESTS, HIVES, DECOR, PETS, DOG, ONLINE, REPUTATION,
 } from './data.js';
 import { W, H, LOT, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER, fieldOf } from './world.js';
@@ -18,10 +18,15 @@ import { W, H, LOT, isWalkable, isPlotTile, OBJECTS, charAt, PLOT_ORDER, fieldOf
 export const SAVE_KEY = 'dev-farm/save-v4';
 export const OLDER_KEYS = ['dev-farm/save-v3', 'dev-farm/save-v2'];
 
+const OLD_TUTORIAL = ['pending', 'rain', 'hand', 'auto'];
+const validTutorial = (t) => Boolean(t && typeof t === 'object' && TUTORIAL.steps[t.step] &&
+  Number.isFinite(t.x) && Number.isFinite(t.y) && isWalkable(Math.round(t.x), Math.round(t.y)));
+
 export function serialize(s) {
   return JSON.stringify({
     ...s,
     customers: [],
+    tutorial: s.tutorial && { ...s.tutorial, path: null },
     farmer: {
       ...s.farmer, x: Math.round(s.farmer.x), y: Math.round(s.farmer.y), path: [], task: null, queue: [], job: null,
       // fishing is idle and goes on after a reload; anything else stops
@@ -62,10 +67,13 @@ export function deserialize(raw) {
   // v2/v3 used plain coins (1 coin = 40 sr) and grew crops by the second.
   const fromV2 = d.version === 2;
   const legacy = d.version === 2 || d.version === 3;
-  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].includes(d.version) && !legacy) return fresh;
+  if (d.version !== SAVE_VERSION && ![4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26].includes(d.version) && !legacy) return fresh;
 
   const s = fresh.state;
-  s.tutorial = d.version >= 17 && ['pending', 'rain', 'hand', 'auto'].includes(d.tutorial) ? d.tutorial : null;
+  // before v27 the first day was three steps kept as a word; a farm still on them starts with Djed
+  if (d.version >= 27 ? !validTutorial(d.tutorial) : !(d.version >= 17 && OLD_TUTORIAL.includes(d.tutorial) && d.day === 1)) s.tutorial = null;
+  else if (d.version >= 27) Object.assign(s.tutorial, { step: d.tutorial.step, picked: int(d.tutorial.picked, 0, 1e6, 0), desk: d.tutorial.desk === true,
+    x: Math.round(d.tutorial.x), y: Math.round(d.tutorial.y) });
   if (d.version >= 13 && Object.hasOwn(DIFFICULTY, d.difficulty)) s.difficulty = d.difficulty;
   const big = Number.MAX_SAFE_INTEGER;
   s.day = int(d.day, 1, 1e6, 1);
@@ -478,7 +486,7 @@ export function readBackup(raw) {
     if (!Number.isInteger(d?.version) || d.version < 15 || d.version > SAVE_VERSION) return null;
     const template = createState();
     for (const [key, value] of Object.entries(template)) {
-      if ((key === 'posterNotice' && d.version < 22) || (key === 'ledgers' && d.version < 20) || (key === 'trackedPlan' && d.version < 19) || (key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 17)) continue;
+      if ((key === 'posterNotice' && d.version < 22) || (key === 'ledgers' && d.version < 20) || (key === 'trackedPlan' && d.version < 19) || (key === 'daily' && d.version < 18) || (key === 'story' && d.version < 16) || (key === 'tutorial' && d.version < 27)) continue;
       if (!Object.hasOwn(d, key)) return null;
       if (value === null || (key === 'tutorial' && d[key] === null)) continue;
       if (d[key] === null || typeof value !== typeof d[key] || Array.isArray(value) !== Array.isArray(d[key])) return null;
@@ -490,7 +498,7 @@ export function readBackup(raw) {
         !Object.hasOwn(cropById, d.seed) || !Array.isArray(d.roadmap.sprints) ||
         (d.version >= 16 && !Array.isArray(d.story.inbox))) return null;
     if (d.clock < DAY_START || d.clock >= PASS_OUT || !TOOLS.includes(d.tool) ||
-        (d.version >= 17 && ![null, 'pending', 'rain', 'hand', 'auto'].includes(d.tutorial))) return null;
+        (d.version >= 27 && d.tutorial !== null && !validTutorial(d.tutorial))) return null;
     for (const key of ['bag', 'chest', 'stand', 'cargo']) {
       if (d[key].length < template[key].length || d[key].some(item => item !== null &&
           (!parseItem(item.id) || !Number.isInteger(item.n) || item.n < 1 || item.n > STACK_MAX))) return null;

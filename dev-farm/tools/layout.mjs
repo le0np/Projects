@@ -38,6 +38,7 @@ export async function checkLayout(browser, url) {
       }
       await panel('#creator','#creator-title','#start-farm');
       await page.click('#start-farm');
+      await visible('#first-action');
       await page.click('#first-dismiss');
       // The parking, its frame and the non-interactive tooltip must fit together.
       for (const zoom of [1,2,3,4]) {

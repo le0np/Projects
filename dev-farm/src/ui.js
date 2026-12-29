@@ -2,8 +2,8 @@ import { apps, counts, ordersFor, today } from './phone.js';
 import { createHouse } from './house.js';
 import { icon as sprite } from './art.js';
 import { blueprints, drawers, filterPlans } from './blueprints.js';
-import { onlinePlan, requestLimit, dogLevel, dogTreat, isPaused, ledgerTotals, purchaseOutlook } from './sim.js';
-import { STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
+import { tutorialStep, tutorialCount, onlinePlan, requestLimit, dogLevel, dogTreat, isPaused, ledgerTotals, purchaseOutlook } from './sim.js';
+import { TUTORIAL, STORY, STORY_JOB, CONTACTS, HOUSE_EXTRAS } from './data.js';
 import { renderRoad } from "./road-ui.js";
 // DOM side of the game: HUD, hotbar, seed pouch, bag, building panels, the phone,
 // the farmer's speech bubble, the inspector line and the tab title.
@@ -345,22 +345,23 @@ export function coinify(root) {
 
 function updateFirstDay(s) {
   const card = document.querySelector('#first-day');
-  card.hidden = !s.tutorial;
-  if (card.hidden) return;
-  const steps = [s.found.house, s.roadmap.planted > 0, s.tutorial !== 'pending'];
-  const next = steps.indexOf(false);
+  const step = tutorialStep(s);
+  card.hidden = !step;
+  if (!step) return;
+  const f = s.farmer;
   const action = card.querySelector('#first-action');
-  action.disabled = Boolean(s.farmer.busy || s.farmer.path.length);
-  const key = steps.join() + s.tutorial;
+  action.disabled = Boolean(f.busy || f.path.length || f.job);
+  const count = tutorialCount(s);
+  const key = [step.id, count, f.name].join();
   if (key === card.dataset.progress) return;
   card.dataset.progress = key;
-  card.querySelector('summary').textContent = '🌱 Prvi dan · ' + steps.filter(Boolean).length + '/3';
-  const rows = card.querySelectorAll('li');
-  rows.forEach((row, i) => row.classList.toggle('done', steps[i]));
-  rows[2].textContent = s.tutorial === 'rain' ? 'Kiša je zalila usjev' : 'Kanta → posađena parcela';
-  action.hidden = next < 0;
-  action.textContent = ['Idi do kuće', 'Posadi rotkvicu', 'Zalij usjev'][next] || '';
-  card.querySelector('#first-dismiss').textContent = next < 0 ? 'Zatvori' : 'Preskoči';
+  const put = (id, text) => { card.querySelector(id).textContent = text; };
+  card.querySelector('#first-face').src = iconUrl('contact:' + CONTACTS.stipe.look);
+  put('#first-step', TUTORIAL.steps.indexOf(step) + 1 + '/' + TUTORIAL.steps.length);
+  put('#first-say', step.say.replace('{ime}', () => f.name));
+  put('#first-how', step.how + (count ? ' ' + count.join('/') : ''));
+  put('#first-action', step.button);
+  action.hidden = !step.button;
 }
 
 // Bounds are in map pixels, before camera zoom and translation.
@@ -397,6 +398,8 @@ export function inspectTile(s, tile, corner) {
     return card('Dron',on?'bere i sadi':'samo bere',plan?'Sadi po planu s laptopa':on?'Nakon berbe posadi isto':'Obrana parcela ostaje prazna',
       (on?'isključi':'uključi')+(s.upgrades.sowplan?' sadnju':' ponovnu sadnju'),box({x:DRONE_HOME[0],y:DRONE_HOME[1]},-2,-24,36,32),on?'green':'gold');
   }
+  if (s.tutorial && x===Math.round(s.tutorial.x) && y===Math.round(s.tutorial.y))
+    return card('Djed Stipe','pokazuje farmu',tutorialStep(s).how,null,bounds,'green','ide s tobom prvi dan');
   if (s.joza && x===Math.round(s.joza.x) && y===Math.round(s.joza.y)) {
     const kg=s.cargo.reduce((a,it)=>a+(it?.n ?? 0),0);
     return card('Joža','puni kombi',s.joza.phase==='chest'?'Ide do škrinje po robu':'Nosi robu u kombi'+(kg?' · '+kg+' u kombiju':''),null,bounds,'green','radi sam');
@@ -1733,7 +1736,7 @@ export function createUI(cb) {
       group('Materijal za strojeve', ['iron', 'plastic']);
       group('Navodnjavanje', ['pump', 'hose', 'sprinkler']);
       group('Kokošinjac', ['hen']);
-      out.push(el('p', 'small catalog-head', `Sjeme (paket od ${SEED_PACK} sjemenki)`));
+      out.push(el('p', 'small catalog-head seed-head', `Sjeme (paket od ${SEED_PACK} sjemenki)`));
       for (const c of CROPS) {
         const row = el('div', 'catalog-row');
         row.append(icon(seedIcon(c.id)));

@@ -1425,6 +1425,11 @@ export function joza(dir='down',frame=0) {
   return person({ ...VILLAGERS[3], dir, frame, body:'m', beard:1, hat:true, style:'short' });
 }
 
+// Djed Stipe, the neighbour who shows the farm on the first day: straw hat, overalls, grey beard
+export function djed(dir='down',frame=0) {
+  return person({ ...VILLAGERS[3], dir, frame, farmer:true, hat:true, beard:2 });
+}
+
 export const VILLAGERS = [
   { hair: HAIR[0], shirt: SHIRTS[0], pants: RAMP.denim, style: 'short' },
   { hair: HAIR[1], shirt: SHIRTS[1], pants: RAMP.boot, style: 'long' },
@@ -1647,7 +1652,7 @@ export function icon(name) {
     const i = Number(name.slice(8));
     const look = i === 4 ? { ...VILLAGERS[0], hair: HAIR[1], shirt: SHIRTS[2] } : VILLAGERS[i];
     p.rect(0, 0, 16, 16, ['#7296b1','#b18bcc','#d49a82','#88af76','#d5b24e'][i]);
-    p.blit(person({ ...look, farmer: i === 3, hat: i === 3 }), -4, -2);
+    p.blit(i === 3 ? djed() : person({ ...look, hat: false }), -4, -2);
     if (i === 0 || i === 4) {
       p.rect(4, 7, 8, 1, '#342b37');
       for (const x of [4,9]) p.rect(x, 8, 3, 1, '#342b37');

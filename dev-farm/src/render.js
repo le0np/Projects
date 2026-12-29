@@ -5,7 +5,7 @@ import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE, SWALLOWS } from "./data.js";
 
 import { W, H, MAP, HOUSE, STAND, COOP_AREA, LOT, POND_CENTER, HOUSE_DOOR, TAP, FIELD_A, FIELD_B, xy, inFieldA, QUARRY_AREA } from './world.js';
 import { MARKET, GAME_MIN_PER_SEC, DECOR, PESTS, TANK_SIZE } from './data.js';
-import { plotUnlocked, parseItem, sprinklerReach, sprinklerAt, placeProblem, decorAt, pumpCapacity, hasTap, levelValue, fertigation, tankDoses } from './sim.js';
+import { tutorialTarget, plotUnlocked, parseItem, sprinklerReach, sprinklerAt, placeProblem, decorAt, pumpCapacity, hasTap, levelValue, fertigation, tankDoses } from './sim.js';
 import { Pix, hash01, withAlpha } from './pixel.js';
 import * as A from './art.js';
 
@@ -343,7 +343,7 @@ export function createRenderer(canvas) {
 
   function personImage(kind, look, dir, frame, pose) {
     const d = dir === 'left' || dir === 'right' ? 'side' : dir;
-    return art(`${kind}:${look}:${d}:${frame}:${pose ?? ''}`, () => A.person({
+    return art(`${kind}:${look}:${d}:${frame}:${pose ?? ''}`, () => kind === 'djed' ? A.djed(d, frame) : A.person({
       dir: d, frame, farmer: kind === 'farmer', pose, ...(kind === 'villager' ? A.VILLAGERS[look % A.VILLAGERS.length] : {}),
     }));
   }
@@ -578,6 +578,7 @@ export function createRenderer(canvas) {
     const inside = s.farmer.busy?.what === 'gig' || Boolean(s.market.trips.farmer);
     const people = [
       ...(inside ? [] : [{ e: s.farmer, kind: 'farmer', look: 0 }]),
+      ...(s.tutorial && !opts.flight ? [{ e: s.tutorial, kind: 'djed', look: 0 }] : []),
       ...s.customers.map((c) => ({ e: c, kind: 'villager', look: c.look })),
     ];
     const offset = Math.round(3 * Math.cos((s.clock / 60 - 6) * Math.PI / 12));
@@ -699,6 +700,15 @@ export function createRenderer(canvas) {
     if (s.roadmap.score !== null && !s.roadmap.pending) {
       const x = HOUSE_DOOR[0] * TS + 32, y = HOUSE_DOOR[1] * TS - 18;
       drawAward(ctx, medalIndex(s.roadmap.score, s), x + 5, y + 5);
+    }
+    const target = s.tutorial && !opts.flight && tutorialTarget(s);
+    if (target) { // a bouncing arrow over what Djed is talking about
+      const ax = target[0] * TS + 16, ay = target[1] * TS - 12 + Math.round(Math.sin(now / 180) * 3);
+      for (const [color, grow] of [['#3a2614', 1], ['#ffda58', 0]]) {
+        ctx.fillStyle = color;
+        ctx.fillRect(ax - 2 - grow, ay - 8 - grow, 4 + 2 * grow, 8 + grow);
+        for (let k = 0; k < 6 + grow; k++) ctx.fillRect(ax - 6 - grow + k, ay + k, 12 + 2 * grow - 2 * k, 1);
+      }
     }
     drawBees(s, now);
     drawParcels(s);

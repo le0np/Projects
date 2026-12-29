@@ -3,7 +3,7 @@
 // here and kept as whole srebrenjaci in the game state (see zl()). The ratios follow real
 // Croatian market prices, so 1 zl is roughly what 1 € buys at the market.
 
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 export const LEDGER_DAYS = 7;
 export const START_MONEY = 30; // zl
 export const MAX_ENERGY = 100;
@@ -693,6 +693,26 @@ export const CONTACTS = {
   mom: { name: 'Mama', look: 2 },
   stipe: { name: 'Djed Stipe', look: 3 },
   recruiter: { name: 'Borna · LinkedOut', look: 4 },
+};
+
+// The first day (owner, 29. 12.): Djed Stipe walks ahead and shows every job on the farm once. After
+// the last step the farmer may go to bed at any hour. The order is also the save format (tutorial.step).
+// at: where he waits (null = he stays where he is; the woods: next to the nearest find).
+export const TUTORIAL = {
+  plots: 6, finds: 3, gift: { id: 'crop:carrot:2', n: 3 },
+  firstCustomer: 2, // seconds until the first customer sets out
+  steps: [
+    { id: 'house', at: [9, 10], button: 'Idi do kuće', say: 'Evo te, {ime}! Laptop može čekati, a motika ne traži lozinku. U kući je u ladici sjeme rotkvice.', how: 'Klikni kuću.' },
+    { id: 'plant', at: [24, 12], button: 'Posadi rotkvice', say: 'Zemlja ne pita za staž ni za certifikate. Jedno sjeme, jedna parcela.', how: 'Uzmi Sjeme (2) i klikni prazne parcele.' },
+    { id: 'water', at: [24, 12], button: 'Zalij sve', say: 'Sad voda. Suho sjeme raste upola sporije, a zaliveno je sutra ujutro zrelo.', how: 'Uzmi Kantu (3) i klikni posađene parcele.' },
+    { id: 'woods', at: null, button: 'Pokupi najbliže', say: 'Dok zemlja pije, idemo do šume. Grane i kamenje nisu nered, to ti je građevinski materijal.', how: 'Klikni stvari uz rub šume.' },
+    { id: 'desk', at: [4, 10], button: 'Do radnog stola', say: 'Moj stari radni stol. Bunar, kokošinjac, sve počinje nacrtom. Kod vas se to valjda zove specifikacija.', how: 'Klikni radni stol i razgledaj nacrte.' },
+    { id: 'stand', at: [38, 12], button: 'Do štanda', say: 'U torbu ti stavljam 3 kg mrkve iz svog vrta. Izloži je na štand, da vidiš kako se zarađuje bez faktura na 60 dana.', how: 'Klikni štand, odaberi „sve“ pa klikni mrkvu u torbi.' },
+    { id: 'order', at: null, button: 'Otvori Dostavu', say: 'Dok čekamo kupca, naruči sjeme za sutra. Ja sam po njega išao biciklom, a ti imaš taj mobitel.', how: 'Mobitel (M) → Dostava → sjeme mrkve.' },
+    { id: 'sale', at: null, button: '', say: 'Štand radi od 8 do 19 h. Stoj ravno i ne spominji sprintove.', how: 'Pričekaj prvog kupca.' },
+    { id: 'sleep', at: [9, 10], button: 'Idi do kreveta', say: 'To je za danas sve. Rotkvica raste i bez nadzora, a tebi treba san.', how: 'Klikni kuću pa krevet. Danas možeš leći kad hoćeš.' },
+  ],
+  morning: 'Rotkvice su zrele. Uzmi Ruke (1), poberi ih i odnesi na štand. Dalje znaš, a ja sam na mobitelu.',
 };
 
 // Stable message IDs are also the save format. Array order breaks ties.

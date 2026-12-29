@@ -1,5 +1,5 @@
 import { BUILDINGS, RENOVATIONS, COFFEE, MAX_ENERGY, GAME_MIN_PER_SEC, SLEEP_FROM, zl } from './data.js';
-import { coffeeEnergy, houseLevel, sowPlanOn } from './sim.js';
+import { canSleep, coffeeEnergy, houseLevel, sowPlanOn } from './sim.js';
 import { BED, houseRoom, roomPet, farmerLook, coffeeScene, COFFEE_SCENE } from './art.js';
 import { toCanvas } from './render.js';
 import { createSowPlan } from './sowplan.js';
@@ -64,7 +64,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     const s = state;
     if (id === 'bed') {
       const box = el('section','home-paper');
-      if (s.clock < SLEEP_FROM) {
+      if (!canSleep(s)) {
         box.append(el('p','','Još je dan. Farmer nije junior da spava u podne.'), button('U redu',back));
       } else {
         box.append(el('h2','','Spavati do 06:00?'), el('p','','Spavanjem završavaš dan i spremaš igru.'),
@@ -121,7 +121,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     $('home-level').textContent = (level ? levels[level-1].name + ' ✔ · ' : '') +
       (next ? 'Sljedeće: ' + next.name : 'Obnova završena');
     const canBrew = s.energy < MAX_ENERGY && s.money >= zl(COFFEE.price);
-    const hints = ['od '+formatClock(SLEEP_FROM),s.gigs.active?.title ?? 'FarmOS',
+    const hints = [canSleep(s) ? 'spavaj do 06:00' : 'od '+formatClock(SLEEP_FROM),s.gigs.active?.title ?? 'FarmOS',
       '+'+coffeeEnergy(s)+' ⚡',level+'/3'];
     furniture.forEach(([id,title,x,y,w,h],i) => {
       const disabled = id === 'coffee' && !canBrew;
@@ -219,7 +219,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     }
     const level = houseLevel(s), night = !!ui.night || s.clock >= 1200;
     const key = JSON.stringify([level,night,s.weather,s.pet,s.gigs.active?.title,
-      s.energy >= MAX_ENERGY,s.money >= zl(COFFEE.price),!!ui.night]);
+      s.energy >= MAX_ENERGY,s.money >= zl(COFFEE.price),!!ui.night,canSleep(s)]);
     if (roomKey !== key) {
       roomKey = key;
       drawRoom(s,level,night,!!ui.night);
