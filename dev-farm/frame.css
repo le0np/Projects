@@ -69,7 +69,20 @@ body { overflow:hidden; }
 .map-buttons > .map-btn.on { border-color:#ffda5a; }
 .settings { position:fixed; top:7vh; right:calc(var(--rim) + 74px); }
 .overlays { top:110px; right:74px; bottom:calc(var(--crate) + 14px); }
-#first-day { top:76px; left:50%; transform:translateX(-50%); border-color:#734927; }
+#first-day {
+  position:absolute; bottom:calc(var(--rim) + 14px); left:calc(var(--rim) + 14px); width:min(320px,26vw); z-index:4;
+  padding:14px; line-height:1.3;
+}
+.world-wrap:has(#first-day:not([hidden])) .toasts { bottom:auto; top:135px; }
+#first-day header { display:flex; align-items:center; gap:9px; }
+#first-day strong { color:#70411a; font-size:18px; flex:1; }
+#first-face { width:40px; height:40px; image-rendering:pixelated; border:2px solid var(--ink); }
+#first-day p { margin:9px 0; }
+#first-how { font-weight:bold; }
+#first-day button { font:600 15px Terminal,monospace; margin:3px 4px 0 0; padding:5px 8px; border-radius:0; border:2px solid var(--ink); }
+#first-action { background:#38612b; color:#fff8d6; }
+#first-action:disabled { opacity:.55; }
+#first-dismiss { background:#edd3a2; color:var(--ink); }
 .overlays .card, .phone { border-color:#604128; }
 .toolbar {
   position:absolute; bottom:var(--rim); left:50%; transform:translateX(-50%); z-index:3;

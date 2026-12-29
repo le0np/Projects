@@ -48,7 +48,7 @@ test('replacement writes the previous farm first and stops on storage failure', 
     assert.equal(replaceFarm(storage, s, next), !fail);
     assert.equal(data.get(SAVE_KEY), serialize(fail ? s : next));
     if (fail !== PREVIOUS_KEY) assert.equal(data.get(PREVIOUS_KEY), serialize(s));
-    assert.equal(readBackup(data.get(SAVE_KEY)).tutorial, fail ? 'pending' : null);
+    assert.equal(readBackup(data.get(SAVE_KEY)).tutorial?.step, fail ? 0 : undefined);
   }
 });
 

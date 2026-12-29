@@ -1,5 +1,5 @@
 import { DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
-import { STORY, STORY_JOB, DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
+import { TUTORIAL, STORY, STORY_JOB, DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
 // Pure game rules: no DOM, so all of it runs (and is tested) in Node.
 // Functions mutate the state object and push what happened into an `events` array.
 
@@ -127,7 +127,7 @@ function baseState(seed, difficulty) {
     scrolling: { rng: seed, seen: [], offered: 0, seconds: 0 },
     nextId: 1,
     story: newStory(),
-    tutorial: 'pending',
+    tutorial: newTutorial(),
     stats: { harvested: 0, sold: 0 },
   };
 }
@@ -1000,6 +1000,7 @@ function pickUpFind(s, x, y, events) {
   const f = s.finds[k];
   s.finds.splice(k, 1);
   s.seeds[f.crop] += f.n;
+  if (s.tutorial) s.tutorial.picked++;
   events.push({ type: 'found', crop: f.crop, n: f.n, what: f.what });
   return { ok: true };
 }
@@ -1077,6 +1078,7 @@ export function objectAction(s, id, events = []) {
     events.push({ type: 'refill', water: s.water });
     return { ok: true };
   }
+  if (id === 'workbench' && s.tutorial) s.tutorial.desk = true;
   events.push({ type: 'open', panel: id });
   return { ok: true };
 }
@@ -1126,7 +1128,6 @@ function waterPlot(s, i, events) {
 // Water a plot: it stays wet for the day, or as many days as its mulch keeps it moist.
 const mulchDays = (p) => (p.mulch === true ? MULCH_DAYS : p.mulch || 0);
 function wetPlot(s, p, by) {
-  if (s.tutorial === 'pending' && p.crop) s.tutorial = by;
   p.wet = true;
   p.wetBy = by;
   p.wetLeft = Math.max(p.wetLeft ?? 0, p.mulch ? mulchDays(p) : 1);
@@ -2041,6 +2042,7 @@ function pickForage(s, x, y, events) {
   if (!spend(s, 1, events)) return { ok: false, reason: 'tired' };
   addItem(s.bag, loot.item, n);
   s.forage.splice(k, 1);
+  if (s.tutorial) s.tutorial.picked++;
   events.push({ type: 'foraged', what: f.id, item: loot.item, n, x, y });
   return { ok: true };
 }
@@ -3206,6 +3208,7 @@ export function tick(s, dt, events = []) {
   runCustomers(s, dt, events);
   walkKata(s, dt, events);
   walkJoza(s, dt, events);
+  stepTutorial(s, dt, events);
   if (events.length !== before) checkRoadmap(s, events);
   return events;
 }
@@ -3265,10 +3268,90 @@ export function advance(s, seconds, events = []) {
   return events;
 }
 
-// Sleep until 06:00 next morning (allowed from SLEEP_FROM). That is when crops grow.
+// ---------------------------------------------------------------- the first day with Djed Stipe (see TUTORIAL)
+
+// step: index in TUTORIAL.steps; picked: finds picked up; desk: the workbench has been opened;
+// x, y, dir, path: where Djed is (no path yet = he still has to set out for this step).
+function newTutorial() {
+  return { step: 0, picked: 0, desk: false, x: HOUSE_DOOR[0] + 1, y: HOUSE_DOOR[1] + 1, dir: 'down', path: null };
+}
+
+export const tutorialStep = (s) => (s.tutorial ? TUTORIAL.steps[s.tutorial.step] : null);
+const plantedPlots = (s) => PLOTS_A.filter((i) => s.plots[i].crop && !s.plots[i].rotten);
+const dryPlots = (s) => plantedPlots(s).filter((i) => !s.plots[i].wet && s.plots[i].progress < 1);
+const hasSellable = (slots) => slots.some((it) => it && isSellable(it.id));
+
+// [done, all] of the current step, for the counter on the card; null when there is nothing to count
+export function tutorialCount(s) {
+  const id = tutorialStep(s)?.id;
+  if (id === 'plant') return [Math.min(s.roadmap.planted, TUTORIAL.plots), TUTORIAL.plots];
+  if (id === 'water') return [plantedPlots(s).length - dryPlots(s).length, plantedPlots(s).length];
+  if (id === 'woods') return [Math.min(s.tutorial.picked, TUTORIAL.finds), TUTORIAL.finds];
+  return null;
+}
+
+// Every step also ends when it can no longer be done, so nobody gets stuck on it.
+function tutorialDone(s, id) {
+  switch (id) {
+    case 'house': return s.found.house;
+    case 'plant': return s.roadmap.planted >= TUTORIAL.plots || totalSeeds(s) === 0 || !jobTargets(s, 'plant').length;
+    case 'water': return !dryPlots(s).length;
+    case 'woods': return s.tutorial.picked >= TUTORIAL.finds || !s.forage.length;
+    case 'desk': return s.tutorial.desk;
+    case 'stand': return s.roadmap.stand > 0 || hasSellable(s.stand) || !hasSellable([...s.bag, ...s.chest]);
+    case 'order': return s.orders.length > 0 || s.money < Math.min(...CROPS.filter((c) => isUnlocked(s, c.id)).map((c) => packPrice(c.id)));
+    case 'sale': return s.roadmap.stand > 0 || !hasSellable(s.stand) || s.clock >= SHOP_CLOSE;
+    default: return s.day > 1; // bed: later days end at the usual time
+  }
+}
+
+// The tile the step is about: the arrow on the map and the card's button go there.
+export function tutorialTarget(s) {
+  const near = (tiles, from = s.farmer) => [...tiles].sort((a, b) => Math.hypot(a[0] - from.x, a[1] - from.y) - Math.hypot(b[0] - from.x, b[1] - from.y))[0] ?? null;
+  switch (tutorialStep(s)?.id) {
+    case 'house': case 'sleep': return [HOUSE_DOOR[0], HOUSE_DOOR[1] - 1];
+    case 'plant': return near(jobTargets(s, 'plant'));
+    case 'water': return near(dryPlots(s).map(xy));
+    case 'woods': return near(s.forage.map((f) => [f.x, f.y]));
+    case 'desk': return [3, 8];
+    case 'stand': return [40, 10];
+    default: return null;
+  }
+}
+
+function stepTutorial(s, dt, events) {
+  const t = s.tutorial;
+  if (!t) return;
+  while (tutorialDone(s, TUTORIAL.steps[t.step].id)) {
+    if (t.step === TUTORIAL.steps.length - 1) { s.tutorial = null; return; }
+    t.step++;
+    t.path = null;
+    const { id } = TUTORIAL.steps[t.step];
+    if (id === 'stand') {
+      const { id: item, n } = TUTORIAL.gift;
+      const left = n - addItem(s.bag, item, n);
+      if (left) addItem(s.chest, item, left);
+    } else if (id === 'order') s.customerTimer = Math.min(s.customerTimer, TUTORIAL.firstCustomer);
+    events.push({ type: 'tutorial', step: id });
+  }
+  if (!t.path) {
+    const { id, at } = TUTORIAL.steps[t.step];
+    const goal = id === 'woods' ? tutorialTarget(s) : at;
+    t.path = (goal && findPath([Math.round(t.x), Math.round(t.y)], [goal], walkFn(s), npcCost)) || [];
+    if (id === 'woods') t.path.pop(); // he stops beside the find, not on it
+  }
+  moveAlong(t, WALK_SPEED, dt);
+}
+
+// Bed is for the evening. Only on day one, once the seeds are in and watered (and Djed has shown
+// everything, unless he was sent home), the farmer may turn in at any hour.
+export const canSleep = (s) => s.clock >= SLEEP_FROM ||
+  (s.day === 1 && (s.tutorial ? tutorialStep(s).id === 'sleep' : s.roadmap.planted > 0 && !dryPlots(s).length));
+
+// Sleep until 06:00 next morning (see canSleep). That is when crops grow.
 export function sleep(s, events = [], passedOut = false) {
   checkRoadmap(s, events);
-  if (!passedOut && s.clock < SLEEP_FROM) return fail(events, 'tooearly');
+  if (!passedOut && !canSleep(s)) return fail(events, 'tooearly');
   s.roadmap.pending = false; // Explicitly sleeping again continues after the fair.
   // nobody stays in town overnight
   for (const who of ['farmer', 'van']) if (s.market.trips[who]) endTrip(s, who, events);
@@ -3277,7 +3360,8 @@ export function sleep(s, events = [], passedOut = false) {
   // Morning wages and newly unlocked rewards belong to the next day.
   const yesterday = closeLedger(s);
   s.day++;
-  if (s.found.house && s.roadmap.planted && s.tutorial !== 'pending') s.tutorial = null;
+  const taught = tutorialStep(s)?.id === 'sleep';
+  if (taught) s.tutorial = null;
   s.clock = DAY_START;
   s.energy = passedOut ? Math.round(MAX_ENERGY / 2) : MAX_ENERGY;
   s.customers = [];
@@ -3297,6 +3381,7 @@ export function sleep(s, events = [], passedOut = false) {
   };
   events.push({ type: passedOut ? 'passout' : 'slept', day: s.day, summary });
   events.push(...night.filter((e) => ['sprinkle', 'fertigated', 'tankempty'].includes(e.type)), ...mornEvents);
+  if (taught) events.push({ type: 'tutorialdone' });
   return { ok: true };
 }
 

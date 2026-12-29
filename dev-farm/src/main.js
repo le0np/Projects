@@ -1,4 +1,4 @@
-import { FEED_ORDERS } from './data.js';
+import { FEED_ORDERS, TUTORIAL } from './data.js';
 import { launch } from './intro.js';
 import { answerStory, storyShift } from './sim.js';
 import { createAudio, soundFor, volume } from './audio.js';
@@ -22,7 +22,7 @@ import {
 import { ONLINE } from './data.js';
 import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS, QUARRY } from './data.js';
 import { SAVE_KEY, OLDER_KEYS, PREVIOUS_KEY, readBackup, replaceFarm, serialize, deserialize } from './save.js';
-import { jobTargets } from './sim.js';
+import { tutorialStep, tutorialTarget } from './sim.js';
 import { HOUSE_SEEDS, DOG } from './data.js';
 import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
 import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
@@ -647,6 +647,13 @@ function report(events) {
       case 'shop':
         mapNote('stand', e.open ? '🏪 Otvoreno' : '🏪 Zatvoreno za danas');
         break;
+      case 'tutorial':
+        sound.play('notice');
+        break;
+      case 'tutorialdone':
+        ui.notify('🌱 Djed Stipe: ' + TUTORIAL.morning, 'info');
+        ui.say('Rotkvice su zrele! Uzimam Ruke (1), pa s njima na štand.', 'happy');
+        break;
       case 'slept':
       case 'passout':
         nightReport(e, events.some(item => item.type === 'delivered'));
@@ -723,7 +730,6 @@ document.getElementById('edit-farmer').onclick = () => customize(false);
 
 function intro() {
   ui.toggle('phone', false);
-  document.querySelector('#first-day').open = true;
 }
 
 document.querySelector('#first-dismiss').onclick = () => {
@@ -733,16 +739,29 @@ document.querySelector('#first-dismiss').onclick = () => {
 };
 
 document.querySelector('#first-action').onclick = () => {
-  let target = [HOUSE_DOOR[0], HOUSE_DOOR[1] - 1];
-  if (state.found.house) {
-    const planting = !state.roadmap.planted;
-    if (planting) state.seed = HOUSE_SEEDS.crop;
-    onTool(planting ? 'seed' : 'can');
-    target = jobTargets(state, planting ? 'plant' : 'water', planting ? state.seed : null)[0];
+  const step = tutorialStep(state);
+  if (!step || isPaused(state)) return;
+  if (step.id === 'plant') {
+    state.seed = HOUSE_SEEDS.crop;
+    onTool('seed');
+    return onJob('plant', state.seeds[state.seed] ? state.seed : null);
   }
+  if (step.id === 'water') {
+    onTool('can');
+    return onJob('water');
+  }
+  if (step.id === 'order') {
+    ui.state.panel = null;
+    ui.toggle('phone', true);
+    ui.state.phoneTab = 'shop';
+    refresh();
+    document.querySelector('#phone-shop .seed-head')?.scrollIntoView({ block: 'start' });
+    return;
+  }
+  const target = tutorialTarget(state);
   if (!target) return;
   ui.state.panel = null;
-  act(ev => command(state, ...target, 'auto', ev));
+  act((ev) => command(state, ...target, 'auto', ev));
 };
 
 // ------------------------------------------------------------------ actions
@@ -1317,7 +1336,7 @@ hintGo.onclick = () => {
 
 function updateHint() {
   if (shownHint && (shownHint.farm !== state || shownHint.day !== state.day || state.roadmap.tasks[shownHint.key])) dismissHint();
-  if (creating || editing() || isPaused(state) || document.hidden || state.roadmap.pending ||
+  if (state.tutorial || creating || editing() || isPaused(state) || document.hidden || state.roadmap.pending ||
       ui.state.night || ui.state.panel || ui.state.phoneOpen || ui.state.bagOpen || document.querySelector('dialog[open]')) {
     hintCard.hidden = true;
     return;

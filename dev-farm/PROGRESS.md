@@ -735,6 +735,8 @@ Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreba
 
 ## Zadnja automatizirana provjera
 
+Prvi dan s djedom · 279 testova, cijeli prvi dan odigran u Chromiumu na 1400 i 1024 px bez JS grešaka (oko 2 minute do drugog dana).
+
 #133 · 270 testova, standardni balance prije i poslije identičan. Devet usporedbi u PR-u.
 
 Dnevni obračun u stupcu · 262 testa, obračun na mobitelu i jutarnja poruka provjereni u Chromiumu.
@@ -867,6 +869,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+Prvi dan s djedom · Djed ne izbjegava farmera (mogu stajati na istom polju). Trajanje je mjereno gumbima na kartici; igrač koji čita i klika sam treba više.
+
 #133 · Količine i šanse potvrđene na tri seeda.
 
 #119 · Gotovo prati događaje tek od ove verzije.
@@ -987,6 +991,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 - `pixel-runner` nije pokretan na ovom računalu (nema Pygame).
 
 ## Sljedeći koraci
+
+Prvi dan s djedom · Leon isproba novu farmu i javi je li tempo dobar.
 
 #133 · Čeka PM pregled ekonomije.
 
@@ -1177,3 +1183,11 @@ Usput ispravljeno: cijene usjeva i robe za ★★ (priručnik je pokazivao osnov
 ## 26. 12. 2026. · #138 · Žito dostupno za predaju
 
 Mobitel i štand prikazuju ukupnu količinu traženog žita u torbi i količinu slobodnu nakon rezervacija. Ispod količine je manja siva oznaka „bilo koja klasa”. Chromium provjera s naručenih 150 kg i 10 kg rezerviranih za drugog kupca očekuje 140 kg slobodnog žita u oba prikaza. Snimke su u docs/orders/.
+
+## 29. 12. 2026. · Prvi dan s Djedom Stipom
+
+Leon: prvi dan je dosadan jer nakon sadnje nema posla, pa neka bude tutorial u kojem djed pokaže farmu, a onda se ide spavati. Kartica s tri koraka zamijenjena je s devet koraka (`TUTORIAL` u `src/data.js`): kuća, sadnja, zalijevanje, šuma, radni stol, štand, dostava, prvi kupac, krevet. Djed Stipe (isti lik kao u porukama) hoda po farmi ispred igrača, a žuta strelica stoji nad onim što treba kliknuti. Za štand donosi 3 kg mrkve ★★, da prva zarada stigne već prvi dan.
+
+Na zadnjem koraku krevet radi u bilo koje doba (`canSleep`). Tko preskoči djeda, prvi dan može leći čim je sve posađeno i zaliveno. Od drugog dana opet vrijedi 18 h. Korak koji se više ne može odraditi (pojedena mrkva, zatvoren štand) preskače se sam. Ako igrač zaspi usred tutoriala, djed nastavlja sutradan.
+
+Spremanje v27: `tutorial` je `{ step, picked, desk, x, y }` ili null. Farma iz starije verzije koja je još na prvom danu s otvorenom karticom kreće s djedom od početka, a koraci koji su već odrađeni odmah se preskoče. Usput ispravljeno: spremanje v25 nije bilo na popisu verzija koje se učitavaju, pa bi se takva farma otvorila kao nova. [Snimke](docs/first-day/).
