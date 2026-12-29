@@ -105,9 +105,11 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 7. #144 razina lika iz XP-a i vještina oružja (P2) ✅
 8. #145 kamera izbjegava drveće i stijene (P2) ✅
 9. #146 vizualni efekti pasiva klase (P2, niska) ✅
-10. #149 faza 8: produkcijski prolaz (P2)
-11. #150 faza 8: stari saveovi u pregledniku (P2, niska)
-12. #151 faza 8: čitljivost HUD-a i borbe (P2, niska)
+10. #149 faza 8: produkcijski prolaz (P2) — **preuzeo Claude** (29. 12.)
+11. #150 faza 8: stari saveovi u pregledniku (P2, niska) — **preuzeo Claude**
+12. #151 faza 8: čitljivost HUD-a i borbe (P2, niska) — **preuzeo Claude**
+
+> 29. 12. 2026.: Codex je zauzet drugim projektom, pa po Leonovoj odluci Claude privremeno radi i kao developer na #149–#151. Codex ne dira te issuee.
 
 Nakon toga, ako PM nije otvorio nove zadatke, otvori "Prijedlog:" issue prema `docs/PLAN.md`.
 
