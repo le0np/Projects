@@ -404,22 +404,32 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 - `tests/oldSaves.test.ts` provjerava migraciju i ponovno spremanje bez promjena. `npm run e2e:saves` (`tools/e2e/saves.mjs`) svaki zapis učitava u produkcijsku verziju: Continue, klasa, regija, XP, razina, bodovi, vještine, sposobnosti, otkrića, pratitelj i mount, zatim putovanje kroz svetište, spremanje, reload i Continue.
 - Rezultat: 52/52 provjera, bez grešaka u konzoli i bez gubitka napretka. Igrač koji je spremio igru u sedlu nakon učitavanja stoji pokraj Dunemanea, kako je predviđeno. Stari zapis s 2400 XP dobiva razinu 10, ali ne i bodove za tih devet razina, jer pravilo iz #144 ne dodjeljuje bodove kad se razina ponovno izračuna iz XP-a. Odluka o tome čeka vlasnika.
 
+### Čitljivost HUD-a i borbe (#151)
+
+- `npm run e2e:hud` (`tools/e2e/hud.mjs`) snima HUD u produkcijskoj verziji na 1280 × 720 i 1920 × 1080, u sve četiri regije: istraživanje, borbu u kampu i telegraf napada.
+- Popravljeno: panel kontrola se tijekom borbe (neprijatelj u borbi ili lock-on) sam skloni (`Hud.setHelpSuppressed`), a postavka igrača ostaje ista. Prije je na 1280 × 720 zaklanjao lijevu polovicu bojišta, brojeve štete i natpis za interakciju.
+- Popravljeno: sitni tekst HUD-a (redak oružja, ime sposobnosti, Z/R/V savjeti, imena neprijatelja, brojevi štete, combo) ima tamni obrub i punu boju, pa se čita i na svijetlom Galecrestu i snijegu Glacemerea.
+- Veći nalazi koji nisu popravljeni opisani su u završnom komentaru na #151.
+
 ## Zadnja automatizirana provjera
 
-26. prosinca 2026. (#146)
+29. prosinca 2026. (#149, #150, #151)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 246/246 u 24 datoteke |
+| `npm test` | 251/251 u 25 datoteka |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 164/164 u Chromiumu bez grešaka u konzoli. Prošli su i dupli skok, premaz oružja te izmicanje. |
-
-Zasebno su pregledane snimke sva četiri efekta u Chromiumu. U razvojnoj igri provjerene su granice Ember Hearta (39 % i 40 %), boja vodenog premaza uz aktivni žar, gašenje efekta nakon smrti te Flow pri klizanju i običnom kolutanju. Logika igre nije mijenjana pa za #146 nisu dodani novi testovi u repozitorij.
+| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 164/164 bez grešaka u konzoli |
+| `E2E_ANGLE=gl-egl npm run e2e:prod` | 52/52 (voda i vatra) bez grešaka u konzoli |
+| `E2E_ANGLE=gl-egl npm run e2e:saves` | 52/52 (četiri stara zapisa) bez grešaka u konzoli |
+| `E2E_ANGLE=gl-egl npm run e2e:hud` | 24 snimke, bez grešaka u konzoli |
 
 ## Poznata ograničenja
 
 - Pri klizanju uvodni titl Echoa može nakratko prekriti trag pri nogama lika na 1280 × 720. Snimke pasiva pregledane su na niskoj kvaliteti bez blooma.
+- Izvan borbe panel kontrola na 1280 × 720 i dalje prekriva lijevi kraj titla Echoa (#151). Imena neprijatelja su sitna na 1920 × 1080, a natpis "BROKEN — press F" može se preklopiti s brojevima štete.
+- Stari zapisi od prije #144 s puno XP-a dobivaju razinu, ali ne i bodove za te razine (#150).
 
 - Kamera koristi približne oblike prepreka. Rubovi krošnji i sitno raslinje mogu nakratko zakloniti dio kadra. Borac koji naknadno uđe u već odabrani kadar završnog udarca može proći ispred kamere.
 
@@ -456,7 +466,7 @@ Zasebno su pregledane snimke sva četiri efekta u Chromiumu. U razvojnoj igri pr
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Sljedeće zadatke određuje PM.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sljedeće je Sky Trial sa Skywingom (Leon je odabrao stazu prstenova u Galecrestu). Sljedeće zadatke određuje PM.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.

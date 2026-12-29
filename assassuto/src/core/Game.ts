@@ -796,6 +796,8 @@ export class Game {
       this.applySettings(this.settings);
     }
     if (input.wasPressed('toggleDebug')) this.hud.toggleDebug();
+    // The controls card covers the lower left; step it aside while a fight is on (#151).
+    this.hud.setHelpSuppressed(this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget);
     const mouse = input.consumeMouse();
     if (!this.paused && !this.shrinePanel.isOpen) {
       const target = this.updateDiscovery(input.wasPressed('interact'));

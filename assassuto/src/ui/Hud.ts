@@ -89,6 +89,11 @@ export class Hud {
     this.helpEl.classList.toggle('hidden', !v);
   }
 
+  /** Fades the controls card during combat without changing the player's setting. */
+  setHelpSuppressed(v: boolean): void {
+    this.helpEl.classList.toggle('suppressed', v);
+  }
+
   showBanner(title: string, subtitle: string): void {
     this.bannerEl.innerHTML = `<div class="banner-sub">${subtitle}</div><div class="banner-title">${title}</div>`;
     this.bannerEl.classList.add('visible');

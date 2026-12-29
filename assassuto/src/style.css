@@ -135,7 +135,8 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); }
 .banner-sub { font: 500 14px var(--font-display); letter-spacing: .45em; color: var(--gold); }
 .banner-title { font: 700 clamp(30px, 5vw, 52px) var(--font-display); }
 .help { position: absolute; left: 18px; bottom: 18px; padding: 12px 14px; border-radius: 12px; background: var(--panel); backdrop-filter: blur(6px); font-size: 13px; line-height: 1.9; transition: opacity .2s; }
-.help.hidden { opacity: 0; }
+.help.hidden, .help.suppressed { opacity: 0; }
+.help.suppressed { transition: opacity .35s; }
 .help-title { font: 700 12px var(--font-display); letter-spacing: .25em; color: var(--gold); }
 .debug { position: absolute; right: 12px; top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--panel-strong); font: 12px/1.5 ui-monospace, monospace; white-space: pre; }
 .notice { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: var(--panel-strong); font-size: 13px; }
@@ -166,7 +167,7 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); }
 .hp-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #6fe08a, #c8f59a); transform-origin: left center; transition: transform .15s; }
 .hp-fill.low { background: linear-gradient(90deg, #ff5a4a, #ff9a7a); }
 .hp-text { position: absolute; right: 6px; top: -2px; font: 700 11px var(--font-ui); text-shadow: 0 1px 3px #000; }
-.hp-weapon { margin-top: 6px; font-size: 12px; color: var(--ink-dim); text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.hp-weapon { margin-top: 6px; font-size: 12px; color: var(--ink); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
 .boss-bar {
   position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
   width: min(520px, 42vw); padding: 8px 18px 12px;
@@ -190,7 +191,7 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
   .boss-name { font-size: 15px; }
 }
 .enemy-bar { position: absolute; left: 0; top: 0; width: 110px; text-align: center; }
-.eb-name { font: 600 11px var(--font-ui); text-shadow: 0 1px 3px #000; margin-bottom: 3px; }
+.eb-name { font: 600 12px var(--font-ui); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); margin-bottom: 3px; }
 .eb-track { height: 6px; border-radius: 4px; background: rgba(0,0,0,.55); overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
 .eb-fill { height: 100%; background: linear-gradient(90deg, #ff6a5a, #ffb08a); transform-origin: left center; }
 .enemy-bar.vulnerable .eb-fill { background: linear-gradient(90deg, #ffd27a, #fff2c8); }
@@ -200,8 +201,8 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
 @keyframes spin { to { rotate: 360deg; } }
 .prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,14,4,.75); border: 1px solid var(--gold); font: 700 15px var(--font-display); letter-spacing: .1em; color: var(--gold-strong); display: flex; gap: 8px; align-items: center; animation: pulse 0.8s ease-in-out infinite alternate; }
 @keyframes pulse { from { box-shadow: 0 0 0 rgba(233,201,138,.0); } to { box-shadow: 0 0 22px rgba(233,201,138,.6); } }
-.combo { position: absolute; right: 6%; top: 30%; font: 700 34px var(--font-display); color: var(--gold-strong); text-shadow: 0 3px 14px rgba(0,0,0,.6); transform: skewX(-8deg); }
-.pop { position: absolute; left: 0; top: 0; font: 800 20px var(--font-ui); text-shadow: 0 2px 6px rgba(0,0,0,.7); white-space: nowrap; }
+.combo { position: absolute; right: 6%; top: 30%; font: 700 34px var(--font-display); color: var(--gold-strong); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8), 0 3px 14px rgba(0,0,0,.6); transform: skewX(-8deg); }
+.pop { position: absolute; left: 0; top: 0; font: 800 20px var(--font-ui); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8), 0 2px 6px rgba(0,0,0,.7); white-space: nowrap; }
 .pop.damage { color: #fff; }
 .pop.crit { color: var(--gold-strong); font-size: 28px; }
 .pop.player { color: #ff7a6a; }
@@ -224,8 +225,8 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
 .ab-icon { position: relative; display: grid; color: #fff; filter: drop-shadow(0 0 6px var(--glow)); }
 .ab-cd { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(6,8,14,.78) calc(var(--cd, 0) * 360deg), transparent 0); }
 .ab-time { position: absolute; inset: 0; display: grid; place-items: center; font: 800 17px var(--font-ui); text-shadow: 0 1px 4px #000; }
-.ab-name { font: 700 14px var(--font-display); letter-spacing: .1em; color: var(--gold-strong); text-shadow: 0 2px 8px rgba(0,0,0,.7); margin-top: 6px; }
-.imbue { --c1: #fff; --c2: #fff; display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 600 12px var(--font-ui); color: var(--ink-dim); text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.ab-name { font: 700 14px var(--font-display); letter-spacing: .1em; color: var(--gold-strong); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8), 0 2px 8px rgba(0,0,0,.7); margin-top: 6px; }
+.imbue { --c1: #fff; --c2: #fff; display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 600 12px var(--font-ui); color: var(--ink); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
 .imbue kbd { flex: none; }
 .imbue-text { white-space: nowrap; }
 .imbue-bar { width: 70px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
@@ -233,7 +234,8 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
 .imbue.on .imbue-text { color: var(--c1); text-shadow: 0 0 10px var(--c1), 0 1px 3px #000; }
 .imbue.fused .imbue-text { background: linear-gradient(90deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 1px 2px #000); }
 .ab-dodge { margin-left: 4px; }
-.ab-keys { font-size: 12px; color: var(--ink-dim); text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.ab-keys { font-size: 12px; color: var(--ink); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
+.ab-keys kbd, .imbue kbd { background: rgba(8,10,18,.55); }
 @keyframes abReady { from { box-shadow: 0 0 0 2px var(--gold-strong), 0 0 10px var(--glow); } to { box-shadow: 0 0 0 2px var(--gold-strong), 0 0 26px var(--glow); } }
 @keyframes abDenied { 0%, 100% { translate: 0; } 25% { translate: -5px; } 75% { translate: 5px; } }
 
