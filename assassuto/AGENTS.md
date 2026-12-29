@@ -88,9 +88,9 @@ Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokr
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
 | — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12, #19) | ✅ gotovo (Bandit na Leonovom Mixamo modelu, vođa na Raiderovom) |
 | 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
-| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj ✅, #140 ostala stvorenja ✅), ground mount Dunemane (#141 ✅), zatim flying mount Skywing u Sky Trialu (plan u `docs/PLAN.md`) | 🔜 u tijeku |
+| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj ✅, #140 ostala stvorenja ✅), ground mount Dunemane (#141 ✅), zatim flying mount Skywing u Sky Trialu (#154: staza prstenova u Galecrestu, Leon 29. 12.) | 🔜 u tijeku |
 | 7 | Zvuk (#142 ✅), progresija (#144 ✅), polish (#145 ✅, #146 ✅), igrivi flashback na početku i priča (#143 ✅), ostatak progresije, polish | ⏳ |
-| 8 | Završna provjera vertical slicea (#149, #150, #151) | 🔜 u tijeku |
+| 8 | Završna provjera vertical slicea (#149 ✅, #150 ✅, #151 ✅), sitnice u #155 | ✅ provjereno |
 
 Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, luk za igrača i element na strijelama, posebni efekti spojeva elemenata, borbene animacije za muški lik (Tripo krediti).
 
@@ -105,15 +105,17 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 7. #144 razina lika iz XP-a i vještina oružja (P2) ✅
 8. #145 kamera izbjegava drveće i stijene (P2) ✅
 9. #146 vizualni efekti pasiva klase (P2, niska) ✅
-10. #149 faza 8: produkcijski prolaz (P2) — **preuzeo Claude** (29. 12.)
-11. #150 faza 8: stari saveovi u pregledniku (P2, niska) — **preuzeo Claude**
-12. #151 faza 8: čitljivost HUD-a i borbe (P2, niska) — **preuzeo Claude**
+10. #149 faza 8: produkcijski prolaz (P2) ✅ (Claude)
+11. #150 faza 8: stari saveovi u pregledniku (P2, niska) ✅ (Claude)
+12. #151 faza 8: čitljivost HUD-a i borbe (P2, niska) ✅ (Claude)
+13. #154 faza 6: Sky Trial u Galecrestu otključava Skywinga (P2, visoka)
+14. #155 HUD sitnice iz #151 (P2, niska)
 
-> 29. 12. 2026.: Codex je zauzet drugim projektom, pa po Leonovoj odluci Claude privremeno radi i kao developer na #149–#151. Codex ne dira te issuee.
+> 29. 12. 2026.: Codex je bio zauzet drugim projektom, pa je po Leonovoj odluci Claude napravio #149–#151 kao developer. Nove provjere: `npm run e2e:prod`, `npm run e2e:saves`, `npm run e2e:hud` (vidi `README.md`).
 
 Nakon toga, ako PM nije otvorio nove zadatke, otvori "Prijedlog:" issue prema `docs/PLAN.md`.
 
 ## Otvorena pitanja
 
 - **Modeli likova:** Leon zasad ne plaća Tripo, nego šalje besplatne Tripo modele riggane u Mixamu (Greenhood Bandit je prvi, #19). Vođa bandita i ostali neprijatelji ostaju na Raiderovom modelu dok Leon ne pošalje njihove modele. Zamjena mora ostati samo promjena `assetId`.
-- **GDD** (Project Fourfold v1.0) je izgubljen (ni Leon ga više nema). **`docs/PLAN.md` je sada plan igre.** Sky Trial i ostali dijelovi bez detalja planiraju se tamo, uz Leonovu potvrdu.
+- **GDD** (Project Fourfold v1.0) je izgubljen (ni Leon ga više nema). **`docs/PLAN.md` je sada plan igre.** Sky Trial je odlučen (#154). Ostali dijelovi bez detalja planiraju se tamo, uz Leonovu potvrdu.
