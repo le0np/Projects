@@ -1191,3 +1191,7 @@ Leon: prvi dan je dosadan jer nakon sadnje nema posla, pa neka bude tutorial u k
 Na zadnjem koraku krevet radi u bilo koje doba (`canSleep`). Tko preskoči djeda, prvi dan može leći čim je sve posađeno i zaliveno. Od drugog dana opet vrijedi 18 h. Korak koji se više ne može odraditi (pojedena mrkva, zatvoren štand) preskače se sam. Ako igrač zaspi usred tutoriala, djed nastavlja sutradan.
 
 Spremanje v27: `tutorial` je `{ step, picked, desk, x, y }` ili null. Farma iz starije verzije koja je još na prvom danu s otvorenom karticom kreće s djedom od početka, a koraci koji su već odrađeni odmah se preskoče. Usput ispravljeno: spremanje v25 nije bilo na popisu verzija koje se učitavaju, pa bi se takva farma otvorila kao nova. [Snimke](docs/first-day/).
+
+## 29. 12. 2026. · Manji krevet u kući
+
+Leon: kad lik ide spavati, krevet mu je prevelik. Krevet je bio dug 60 px, a spavač stisnut na 26 px. Sada je krevet dug 44 px (`BED` u `src/art.js`), a farmer je u pravoj veličini sa svojom frizurom, glavom na jastuku, zatvorenih očiju i pokriven dekom. Spavača crta `houseRoom`, pa je na istoj mreži piksela kao soba. Mačka i dalje skoči na noge kreveta, a pas legne pokraj njega. Spremanje se ne mijenja.
