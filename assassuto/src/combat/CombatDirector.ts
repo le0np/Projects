@@ -21,7 +21,7 @@ import { AbilityFx } from '../render/AbilityFx';
 import { aimVelocity, Projectiles, type CapsuleTarget } from './Projectiles';
 import { ThrownSpear } from './ThrownSpear';
 import type { Imbue } from './Abilities';
-import { galeRush, imbueConfig } from '../config/skills';
+import { fusionLook, galeRush, imbueConfig } from '../config/skills';
 import { passiveDamage, passiveDefense, passiveFx } from '../config/passives';
 import { imbueElements, spearImbue, weaponHitMods, type WeaponHitMods } from './imbueEffects';
 import { ImbueVisuals } from '../render/ImbueVisuals';
@@ -85,6 +85,8 @@ export class CombatDirector {
   readonly imbueFx = new ImbueVisuals();
   /** Attack instances that already exploded / extended the imbue (once per swing). */
   private explodedBy = new Set<number>();
+  /** Attack instance that last showed a fusion burst. */
+  private fusedBy = -1;
   private extendedBy = -1;
   private iceGeo = new THREE.IcosahedronGeometry(1, 1);
   private iceMat = new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.55, roughness: 0.15, metalness: 0.1, emissive: 0x2a6a9a, emissiveIntensity: 0.5, flatShading: true, depthWrite: false });
@@ -496,6 +498,12 @@ export class CombatDirector {
       this.bus.emit('weaponHit', { weapon: player.weapon.id });
       this.applyImbue(e, im);
       if (isFinisher) this.fx.ring(new THREE.Vector3(e.motor.x, e.motor.y, e.motor.z), elements[this.element].glow, 7, 0.8);
+      // A fused coat's signature burst, once per heavy swing (#156).
+      const look = heavy && imbue ? fusionLook(imbue.element, imbue.second) : null;
+      if (look && this.fusedBy !== atk.instance) {
+        this.fusedBy = atk.instance;
+        this.abilityFx.fusionImpact(new THREE.Vector3(e.motor.x, e.motor.y, e.motor.z), look);
+      }
       if (im.explode && !this.explodedBy.has(atk.instance)) {
         this.explodedBy.add(atk.instance);
         if (this.explodedBy.size > 32) this.explodedBy = new Set([...this.explodedBy].slice(-16));
@@ -1093,7 +1101,8 @@ export class CombatDirector {
       this.fx.burst(this.tmpV, elements.fire.glow, 1, cfg.speed);
       if (socket.visible) this.fx.burst(socket.getWorldPosition(this.tmpV), elements.fire.glow, 1, cfg.speed);
     }
-    this.imbueFx.update(dt, this.time, socket, player.weapon.id, colors, !!player.runner.current, ember);
+    const fusion = imbue && player.combatant.alive ? fusionLook(imbue.element, imbue.second) : null;
+    this.imbueFx.update(dt, this.time, socket, player.weapon.id, colors, !!player.runner.current, ember, fusion, player.renderPosition);
     if (colors.length) {
       const glow = colors[Math.random() < 0.5 ? 0 : colors.length - 1];
       player.view.weaponSocket.getWorldPosition(this.tmpV);

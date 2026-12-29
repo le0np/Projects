@@ -433,14 +433,29 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 - Redak oružja je kraći („Wayfarer Blade · 1/2/3 weapon · X sheathe“) i stane u jedan redak. Puni opis tipki ostaje u panelu kontrola.
 - e2e provjerava sklapanje nakon 30 s i povratak tipkom H. Snimka: `docs/hud-151/after-155.jpg`.
 
+### Efekti spojeva elemenata (#156)
+
+Claude je radio umjesto Codexa, po dogovoru dok Leon ne odabere sljedeći smjer.
+
+- `config/skills.ts`: `FusionFx` i `fusionFx` za svih šest spojeva (boje, čestice: `spiral`, `rise`, `drip`, `orbit`, prasak: `column`, `cloud`, `splash`) te `fusionLook(a, b)`.
+- `render/ImbueVisuals.ts`: `FusionMotes`, svjetski bazen čestica (najviše 90) koji se puni duž oštrice ili kruži oko igrača. Sjaj i trag oružja koriste boje spoja.
+- `render/AbilityFx.ts`: `fusionImpact(at, fx)` crta lijevak s prstenovima, oblak ili prasak po tlu, uz prsten i komadiće.
+- `combat/CombatDirector.ts`: teški udarac s pogotkom (heavy, ender, finisher) dok traje spoj pokreće prasak jednom po napadu (`fusedBy`).
+- Testovi: `tests/fusionFx.test.ts` (svaki spoj ima izgled u oba redoslijeda, nema ga za jedan element, izgledi se razlikuju).
+- Snimka svih šest: `docs/fusion-fx.jpg`.
+
+Provjera 29. 12.: `npx tsc --noEmit` u redu, `npm test` 262/262, `npm run build` u redu, `npm run e2e` 175/175 bez grešaka u konzoli.
+
+Ograničenja: prasak se crta i kad cilj nije na tlu, a čestice su jednostavni ikosaedri bez tekstura.
+
 ## Zadnja automatizirana provjera
 
-29. prosinca 2026. (#149, #150, #151, #154, #155)
+29. prosinca 2026. (#149, #150, #151, #154, #155, #156)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 259/259 u 26 datoteka |
+| `npm test` | 262/262 u 27 datoteka |
 | `npm run build` | prolazi |
 | `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 175/175 bez grešaka u konzoli (s korakom Sky Triala i sklapanjem panela) |
 | `E2E_ANGLE=gl-egl npm run e2e:prod` | 52/52 (voda i vatra) bez grešaka u konzoli |
@@ -448,6 +463,8 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 | `E2E_ANGLE=gl-egl npm run e2e:hud` | 24 snimke, bez grešaka u konzoli |
 
 ## Poznata ograničenja
+
+- Efekti spojeva (#156): prasak se crta na položaju neprijatelja i kad nije na tlu; čestice su jednostavni ikosaedri bez tekstura.
 
 - Pri klizanju uvodni titl Echoa može nakratko prekriti trag pri nogama lika na 1280 × 720. Snimke pasiva pregledane su na niskoj kvaliteti bez blooma.
 - U prvih 30 s igre panel kontrola na 1280 × 720 još prekriva lijevi kraj titla Echoa, a zatim se sam sklopi (#155).
@@ -486,14 +503,16 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 - Spajanje elemenata zbraja učinke oba elementa. Spojevi nemaju posebne efekte (npr. Flame Vortex nema vlastiti vrtlog vatre), samo ime i izmjenu boja.
 - Neprijatelji ne koriste elemente. Bandit se izmiče nakon oporavka od udarca, a Archer kad mu se igrač približi.
 
+
+
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Ostale zadatke određuje PM.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Ostale zadatke određuje PM.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
 3. Vlasnik isproba razradu vještina: osjećaj duplog skoka i lebdenja (`mobilityConfig`), Gale Rush, elementalna izmicanja (`elementDodge`), trajanje i izgled elementa na oružju (`imbueConfig`, `render/ImbueVisuals.ts`) te spajanje na razini 5. Za brzo isprobavanje razina: u konzoli `__fourfold.player.abilities.upgrade('fire', 99)` (ponoviti do razine 5).
-4. Posebni efekti za spojeve (npr. vrtlog plamena za Flame Vortex, para za Steam Blade).
+4. Vlasnik pogleda efekte spojeva (#156) u igri; boje, gustoća čestica i veličina praska su u `fusionFx` u `config/skills.ts`.
 5. Vlasnik isproba proširenje borbe: osjećaj kombinacija (brojke su u `config/combat.ts`, izgled u `config/moves.ts`), tajming parryja (`combatConfig.block.parryWindow`), bacanje koplja, dupli i visoki skok (`config/skills.ts`) i razine vještina na shrineu.
 6. Ako neki udarac izgleda loše, prilagoditi overlay ili dodati Tripo clipove `box_03` i `front_kick_02` (oko 20–30 kredita, samo uz dogovor).
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).

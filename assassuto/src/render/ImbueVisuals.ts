@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { elements } from '../config/elements';
 import { passiveFx } from '../config/passives';
+import type { FusionFx } from '../config/skills';
 
 const TRAIL_MAX = 28;
 
@@ -58,6 +59,89 @@ export class SwingTrail {
   }
 }
 
+
+const MOTE_MAX = 90;
+
+/** World-space particles shed by a fused weapon (#156): spiral, rise, drip or orbit the player. */
+class FusionMotes {
+  readonly group = new THREE.Group();
+  private geo = new THREE.IcosahedronGeometry(1, 0);
+  private glow = [0, 1].map(() => new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  private flat = [0, 1].map(() => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  private motes: { mesh: THREE.Mesh; v: THREE.Vector3; age: number; life: number; size: number; angle: number; radius: number; height: number }[] = [];
+  private carry = 0;
+  private tmp = new THREE.Vector3();
+
+  constructor() {
+    this.group.name = 'fusionMotes';
+  }
+
+  update(dt: number, fx: FusionFx | null, grip: THREE.Vector3, tip: THREE.Vector3, center: THREE.Vector3): void {
+    if (fx) {
+      const mats = fx.motes.additive ? this.glow : this.flat;
+      mats.forEach((m, i) => m.color.setHex(fx.colors[i]));
+      this.carry += dt * fx.motes.perSecond;
+      while (this.carry >= 1 && this.motes.length < MOTE_MAX) {
+        this.carry--;
+        this.spawn(fx, mats, grip, tip, center);
+      }
+      if (this.carry >= 1) this.carry = 0;
+    }
+    const m = fx?.motes;
+    this.motes = this.motes.filter((p) => {
+      p.age += dt;
+      const k = p.age / p.life;
+      if (k >= 1 || !m) {
+        p.mesh.removeFromParent();
+        return false;
+      }
+      if (m.style === 'orbit') {
+        // Circle the player at a slowly rising height.
+        p.angle += dt * m.speed / Math.max(0.3, p.radius);
+        p.height += dt * 0.35;
+        p.mesh.position.set(center.x + Math.cos(p.angle) * p.radius, center.y + p.height, center.z + Math.sin(p.angle) * p.radius);
+      } else {
+        if (m.style === 'drip') p.v.y -= dt * 6;
+        if (m.style === 'spiral') {
+          // Swirl around the blade axis while climbing.
+          this.tmp.set(-p.v.z, 0, p.v.x).multiplyScalar(dt * 6);
+          p.v.add(this.tmp);
+        }
+        p.mesh.position.addScaledVector(p.v, dt);
+      }
+      const grow = m.style === 'rise' ? 1 + k * 2.2 : 1 - k * 0.6;
+      p.mesh.scale.setScalar(p.size * grow);
+      p.mesh.rotation.x += dt * 4;
+      p.mesh.rotation.y += dt * 3;
+      return true;
+    });
+    for (const mat of [...this.glow, ...this.flat]) mat.opacity = 0.85;
+    this.group.visible = this.motes.length > 0;
+  }
+
+  private spawn(fx: FusionFx, mats: THREE.MeshBasicMaterial[], grip: THREE.Vector3, tip: THREE.Vector3, center: THREE.Vector3) {
+    const m = fx.motes;
+    const mesh = new THREE.Mesh(this.geo, mats[Math.random() < 0.6 ? 0 : 1]);
+    const t = Math.random();
+    mesh.position.lerpVectors(grip, tip, t);
+    const v = new THREE.Vector3();
+    const a = Math.random() * Math.PI * 2;
+    if (m.style === 'spiral') v.set(Math.cos(a) * m.speed, m.speed * 0.6, Math.sin(a) * m.speed);
+    else if (m.style === 'rise') v.set((Math.random() - 0.5) * 0.3, m.speed, (Math.random() - 0.5) * 0.3);
+    else if (m.style === 'drip') v.set((Math.random() - 0.5) * 0.2, -m.speed, (Math.random() - 0.5) * 0.2);
+    const radius = 0.55 + Math.random() * 0.5;
+    const height = 0.2 + Math.random() * 1.4;
+    if (m.style === 'orbit') mesh.position.set(center.x + Math.cos(a) * radius, center.y + height, center.z + Math.sin(a) * radius);
+    this.group.add(mesh);
+    this.motes.push({ mesh, v, age: 0, life: m.life * (0.7 + Math.random() * 0.6), size: m.size * (0.7 + Math.random() * 0.6), angle: a, radius, height });
+  }
+
+  clear(): void {
+    for (const p of this.motes) p.mesh.removeFromParent();
+    this.motes = [];
+  }
+}
+
 /** Blade length (grip to tip) by weapon, for the trail and the aura. */
 const bladeSpan: Record<string, [number, number]> = { sword: [0.2, 0.92], spear: [1.2, 1.85] };
 
@@ -69,6 +153,7 @@ const bladeSpan: Record<string, [number, number]> = { sword: [0.2, 0.92], spear:
 export class ImbueVisuals {
   readonly group = new THREE.Group();
   private trail = new SwingTrail();
+  private motes = new FusionMotes();
   private aura: THREE.Mesh;
   private orb: THREE.Mesh;
   private glowed = new Set<THREE.MeshStandardMaterial>();
@@ -79,7 +164,7 @@ export class ImbueVisuals {
 
   constructor() {
     this.group.name = 'imbueVisuals';
-    this.group.add(this.trail.mesh);
+    this.group.add(this.trail.mesh, this.motes.group);
     const auraMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
     this.aura = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 1, 10, 1, true), auraMat);
     this.aura.name = 'imbueAura';
@@ -93,11 +178,15 @@ export class ImbueVisuals {
    * @param colors element glow colours (empty = no imbue)
    * @param swinging an attack is in progress
    * @param ember Ember Heart adds a faint sleeve unless an active imbue owns the colour
+   * @param fusion the fused coat's look (#156), null for one element
+   * @param center the player's position, for particles that circle the body
    */
-  update(dt: number, time: number, socket: THREE.Object3D, weaponId: string, colors: number[], swinging: boolean, ember = false): void {
+  update(dt: number, time: number, socket: THREE.Object3D, weaponId: string, colors: number[], swinging: boolean, ember = false,
+         fusion: FusionFx | null = null, center?: THREE.Vector3): void {
     const weapon = socket.children.find((c) => c.name.startsWith('weapon:')) ?? null;
     const imbued = colors.length > 0;
-    // Colour: one element, or two alternating.
+    // Colour: one element, or two alternating (a fusion uses its own pair).
+    if (fusion) colors = fusion.colors;
     this.c1.setHex(colors[0] ?? (ember ? elements.fire.color : 0xffffff));
     if (colors.length > 1) this.c1.lerp(this.c2.setHex(colors[1]), 0.5 + 0.5 * Math.sin(time * 5));
     const pulse = 0.75 + 0.25 * Math.sin(time * 9);
@@ -132,8 +221,8 @@ export class ImbueVisuals {
       (this.orb.material as THREE.MeshBasicMaterial).opacity = (imbued ? 0.55 : passiveFx.fire.bladeOpacity) * pulse;
     } else this.orb.removeFromParent();
 
-    // Swing trail.
-    if (swinging) {
+    // Blade ends in world space, for the swing trail and fusion particles.
+    if (swinging || fusion) {
       if (weapon && span) {
         weapon.updateWorldMatrix(true, false);
         weapon.localToWorld(this.tmpA.set(0, span[0], 0));
@@ -143,8 +232,9 @@ export class ImbueVisuals {
         socket.getWorldPosition(this.tmpA);
         socket.localToWorld(this.tmpB.set(0, 0.12, 0));
       }
-      this.trail.push(this.tmpA, this.tmpB);
     }
+    if (swinging) this.trail.push(this.tmpA, this.tmpB);
+    this.motes.update(dt, fusion, this.tmpA, this.tmpB, center ?? this.tmpA);
     this.trail.update(dt, imbued ? this.c1.getHex() : 0xbfd4ff, imbued ? 1 : 0.35);
   }
 
@@ -158,6 +248,7 @@ export class ImbueVisuals {
 
   clear(): void {
     this.trail.clear();
+    this.motes.clear();
     this.aura.removeFromParent();
     this.orb.removeFromParent();
     this.restore();

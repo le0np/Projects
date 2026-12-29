@@ -92,7 +92,7 @@ Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokr
 | 7 | Zvuk (#142 ✅), progresija (#144 ✅), polish (#145 ✅, #146 ✅), igrivi flashback na početku i priča (#143 ✅), ostatak progresije, polish | ⏳ |
 | 8 | Završna provjera vertical slicea (#149 ✅, #150 ✅, #151 ✅), sitnice u #155 ✅ | ✅ provjereno |
 
-Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, luk za igrača i element na strijelama, posebni efekti spojeva elemenata, borbene animacije za muški lik (Tripo krediti).
+Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, luk za igrača i element na strijelama, borbene animacije za muški lik (Tripo krediti).
 
 ## Redoslijed zadataka
 

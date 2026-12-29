@@ -152,3 +152,34 @@ export const galeRush = { endSpinRadius: 2.8, endSpinDamage: 14 };
 export function fusionName(a: string, b: string): string | null {
   return imbueConfig.fusions[[a, b].sort().join('+')] ?? null;
 }
+
+/**
+ * Looks of the six fusions (#156). Cosmetic only. `motes` are particles shed by the coated weapon:
+ * `spiral` climbs around the blade, `rise` drifts up, `drip` falls, `orbit` circles the player.
+ * `impact` plays on a heavy hit, combo ender or finisher: a spinning `column`, a `cloud`, or a ground `splash`.
+ */
+export interface FusionFx {
+  colors: [number, number];
+  motes: { style: 'spiral' | 'rise' | 'drip' | 'orbit'; perSecond: number; life: number; size: number; speed: number; additive: boolean };
+  impact: { style: 'column' | 'cloud' | 'splash'; radius: number; height: number; duration: number; chunks: number };
+}
+
+export const fusionFx: Record<string, FusionFx> = {
+  'air+fire': { colors: [0xff8a3a, 0xfff1c2], motes: { style: 'spiral', perSecond: 60, life: 0.55, size: 0.05, speed: 2.2, additive: true },
+    impact: { style: 'column', radius: 1.4, height: 4.2, duration: 0.8, chunks: 14 } },
+  'fire+water': { colors: [0xf4f6ff, 0xffc9a0], motes: { style: 'rise', perSecond: 28, life: 1.1, size: 0.12, speed: 0.9, additive: false },
+    impact: { style: 'cloud', radius: 2.4, height: 1.4, duration: 0.9, chunks: 10 } },
+  'earth+fire': { colors: [0xff4a12, 0xffb347], motes: { style: 'drip', perSecond: 30, life: 0.7, size: 0.06, speed: 0.4, additive: true },
+    impact: { style: 'splash', radius: 2.6, height: 1.6, duration: 0.9, chunks: 16 } },
+  'air+water': { colors: [0xbfeaff, 0xffffff], motes: { style: 'orbit', perSecond: 40, life: 0.9, size: 0.05, speed: 2.6, additive: true },
+    impact: { style: 'column', radius: 1.8, height: 3.0, duration: 0.7, chunks: 18 } },
+  'earth+water': { colors: [0x6f8a3a, 0xb89a62], motes: { style: 'drip', perSecond: 24, life: 0.8, size: 0.07, speed: 0.3, additive: false },
+    impact: { style: 'splash', radius: 2.3, height: 1.1, duration: 0.8, chunks: 14 } },
+  'air+earth': { colors: [0xe2c27a, 0xb08850], motes: { style: 'orbit', perSecond: 55, life: 0.8, size: 0.045, speed: 3.2, additive: false },
+    impact: { style: 'column', radius: 2.2, height: 3.4, duration: 0.9, chunks: 20 } },
+};
+
+/** The fusion's look for a coat, or null for a single element. */
+export function fusionLook(a: string, b: string | null): FusionFx | null {
+  return b ? fusionFx[[a, b].sort().join('+')] ?? null : null;
+}

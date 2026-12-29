@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { elements } from '../config/elements';
 import { passiveFx } from '../config/passives';
+import type { FusionFx } from '../config/skills';
 import { SwingTrail } from './ImbueVisuals';
 
 interface Transient {
@@ -132,6 +133,75 @@ export class AbilityFx {
       ring.scale.setScalar(radius * (0.4 + k * 0.7));
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k);
     });
+  }
+
+
+  /** Signature burst of a fused coat on a heavy hit (#156): a spinning column, a cloud or a ground splash. */
+  fusionImpact(at: THREE.Vector3, fx: FusionFx): void {
+    const [c1, c2] = fx.colors;
+    const { radius, height, duration, chunks } = fx.impact;
+    const glow = fx.motes.additive;
+    const mat = (color: number, opacity: number) => glow ? additive(color, opacity)
+      : new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    if (fx.impact.style === 'column') {
+      // Two counter-rotating open cones: a funnel that widens as it rises.
+      for (const [i, color] of [c1, c2].entries()) {
+        const cone = new THREE.Mesh(new THREE.CylinderGeometry(radius * (1 - i * 0.25), radius * 0.25, height, 20, 4, true), mat(color, 0.3));
+        cone.position.copy(at).add(new THREE.Vector3(0, height / 2, 0));
+        this.add(cone, duration, (k, dt) => {
+          cone.rotation.y += dt * (i ? -14 : 18);
+          cone.scale.set(0.4 + k * 0.8, 0.3 + Math.sqrt(k) * 0.9, 0.4 + k * 0.8);
+          cone.position.y = at.y + height * (0.15 + Math.sqrt(k) * 0.4);
+          (cone.material as THREE.MeshBasicMaterial).opacity = 0.3 * (1 - k * k);
+        });
+      }
+      // Bright bands climbing the funnel make the spin readable.
+      for (let i = 0; i < 4; i++) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 32), mat(i % 2 ? c2 : c1, 0.9));
+        band.rotation.x = Math.PI / 2;
+        this.add(band, duration, (k) => {
+          const h = ((i / 4 + k * 0.9) % 1) * height;
+          const r = radius * (0.25 + 0.75 * h / height) * (0.6 + k * 0.6);
+          band.scale.set(r, r, 1);
+          band.position.set(at.x, at.y + h, at.z);
+          (band.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - k);
+        });
+      }
+    } else if (fx.impact.style === 'cloud') {
+      for (let i = 0; i < 5; i++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat(i % 2 ? c2 : c1, 0.5));
+        const a = (i / 5) * Math.PI * 2;
+        puff.position.copy(at).add(new THREE.Vector3(Math.cos(a) * 0.4, 0.8, Math.sin(a) * 0.4));
+        this.add(puff, duration, (k) => {
+          const r = radius * (0.25 + Math.sqrt(k) * 0.45);
+          puff.scale.set(r, r * (height / radius) * 1.2, r);
+          puff.position.set(at.x + Math.cos(a) * radius * 0.5 * k, at.y + 0.6 + k * height * 0.6, at.z + Math.sin(a) * radius * 0.5 * k);
+          (puff.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - k);
+        });
+      }
+    }
+    // Every fusion marks the ground with its colours.
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 40), mat(c1, 0.85));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.copy(at).add(new THREE.Vector3(0, 0.07, 0));
+    this.add(ring, duration, (k) => {
+      ring.scale.setScalar(radius * (0.35 + k * 0.75));
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - k);
+    });
+    // Chunks thrown out: embers, steam wisps, magma, ice, mud or sand.
+    for (let i = 0; i < chunks; i++) {
+      const a = (i / chunks) * Math.PI * 2 + Math.random() * 0.3;
+      const big = fx.impact.style === 'splash' ? 1.8 : 1;
+      const chunk = new THREE.Mesh(new THREE.IcosahedronGeometry((0.08 + Math.random() * 0.08) * big, 0), mat(i % 2 ? c2 : c1, 0.95));
+      const out = radius * (0.6 + Math.random() * 0.5), up = height * (0.5 + Math.random() * 0.6);
+      const swirl = fx.impact.style === 'column' ? 2.5 : 0;
+      this.add(chunk, duration, (k) => {
+        const ang = a + swirl * k * Math.PI;
+        chunk.position.set(at.x + Math.cos(ang) * out * k, at.y + 0.3 + up * Math.sin(k * Math.PI) * (fx.impact.style === 'splash' ? 0.8 : 1) + (swirl ? up * k * 0.6 : 0), at.z + Math.sin(ang) * out * k);
+        chunk.rotation.set(k * 9, k * 7, 0);
+        (chunk.material as THREE.MeshBasicMaterial).opacity = 0.95 * (1 - k);
+      });
+    }
   }
 
   /** Tidal Surge: a crescent of water rolling forward over `range` metres. */
