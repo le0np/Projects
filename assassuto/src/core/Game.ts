@@ -48,6 +48,7 @@ import { CombatHud } from '../ui/CombatHud';
 import { ShrinePanel, type ShrineView } from '../ui/ShrinePanel';
 import { abilities } from '../config/abilities';
 import { progressionConfig } from '../config/progression';
+import { hudConfig } from '../config/hud';
 import { skills } from '../config/skills';
 import { gainXp } from '../entities/Progression';
 import { discoveryConfig, shrineId } from '../config/discovery';
@@ -106,6 +107,9 @@ export class Game {
   private save: SaveData | null = null;
   private paused = false;
   private hadLock = false;
+  /** Controls card: seconds shown this session, and whether the player asked for it with H. */
+  private helpShownFor = 0;
+  private helpPinned = false;
   private lockPauseAt = 0;
   private last = performance.now();
   private fps = 0;
@@ -801,13 +805,21 @@ export class Game {
     const player = this.player!;
     const rig = this.rig!;
     const input = this.input;
+    if (!this.paused && !this.shrinePanel.isOpen) this.helpShownFor += dt;
+    const helpFolded = !this.helpPinned && this.helpShownFor > hudConfig.helpAutoHide;
     if (input.wasPressed('toggleHelp')) {
-      this.settings = { ...this.settings, showControls: !this.settings.showControls };
-      this.applySettings(this.settings);
+      // After the card folded away by itself, H brings it back instead of switching the setting off.
+      if (this.settings.showControls && helpFolded) this.helpPinned = true;
+      else {
+        this.settings = { ...this.settings, showControls: !this.settings.showControls };
+        this.helpPinned = this.settings.showControls;
+        this.applySettings(this.settings);
+      }
     }
     if (input.wasPressed('toggleDebug')) this.hud.toggleDebug();
     // The controls card covers the lower left; step it aside while a fight is on (#151).
-    this.hud.setHelpSuppressed(this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget || player.mount.flying);
+    this.hud.setHelpSuppressed(this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget || player.mount.flying ||
+      (!this.helpPinned && this.helpShownFor > hudConfig.helpAutoHide));
     const mouse = input.consumeMouse();
     if (!this.paused && !this.shrinePanel.isOpen) {
       const target = this.updateDiscovery(input.wasPressed('interact'));

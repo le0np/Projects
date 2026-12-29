@@ -1,3 +1,4 @@
+import { hudConfig } from '../config/hud';
 import * as THREE from 'three';
 import type { AssetRegistry } from '../assets/AssetRegistry';
 import { characterModels } from '../config/characters';
@@ -448,7 +449,7 @@ export class CombatDirector {
       this.comboTimer = 2.2;
     }
     this.feedback.popup(at, fx.label ?? String(Math.min(outcome.damage, e.def.maxHealth)), fx.label || hit.damage >= 24 ? 'crit' : hit.kind === 'dot' ? 'info' : 'damage');
-    if (outcome.vulnerable) this.feedback.popup(at.clone().add(new THREE.Vector3(0, 0.5, 0)), 'BROKEN — press F', 'info');
+    if (outcome.vulnerable) this.feedback.popup(at.clone().add(new THREE.Vector3(0, hudConfig.brokenLabelLift, 0)), 'BROKEN — press F', 'info');
     this.bus.emit('hit', { attacker: 'player', target: e.id, damage: outcome.damage });
     return true;
   }

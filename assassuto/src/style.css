@@ -167,7 +167,7 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); }
 .hp-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #6fe08a, #c8f59a); transform-origin: left center; transition: transform .15s; }
 .hp-fill.low { background: linear-gradient(90deg, #ff5a4a, #ff9a7a); }
 .hp-text { position: absolute; right: 6px; top: -2px; font: 700 11px var(--font-ui); text-shadow: 0 1px 3px #000; }
-.hp-weapon { margin-top: 6px; font-size: 12px; color: var(--ink); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
+.hp-weapon { margin-top: 6px; font-size: 12px; white-space: nowrap; color: var(--ink); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); }
 .boss-bar {
   position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
   width: min(520px, 42vw); padding: 8px 18px 12px;
@@ -190,9 +190,9 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
   .boss-bar { left: 14px; transform: none; width: calc(100vw - 325px); }
   .boss-name { font-size: 15px; }
 }
-.enemy-bar { position: absolute; left: 0; top: 0; width: 110px; text-align: center; }
-.eb-name { font: 600 12px var(--font-ui); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); margin-bottom: 3px; }
-.eb-track { height: 6px; border-radius: 4px; background: rgba(0,0,0,.55); overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
+.enemy-bar { position: absolute; left: 0; top: 0; width: clamp(110px, 12vh, 150px); text-align: center; }
+.eb-name { font: 600 clamp(12px, 1.35vh, 15px) var(--font-ui); text-shadow: 0 0 3px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.8); margin-bottom: 3px; }
+.eb-track { height: clamp(6px, 0.7vh, 8px); border-radius: 4px; background: rgba(0,0,0,.55); overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
 .eb-fill { height: 100%; background: linear-gradient(90deg, #ff6a5a, #ffb08a); transform-origin: left center; }
 .enemy-bar.vulnerable .eb-fill { background: linear-gradient(90deg, #ffd27a, #fff2c8); }
 .enemy-bar.locked .eb-name { color: var(--gold-strong); }

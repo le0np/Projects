@@ -202,7 +202,7 @@ export class CombatHud {
       ? 'Skywing  ·  Space climb  ·  Ctrl dive  ·  Shift boost'
       : player.mount.riding
       ? 'Dunemane  ·  Ctrl Walk  ·  Space Jump'
-      : `${player.weapon.name}  ·  1 Unarmed  2 Sword  3 Spear  X Sheathe/Draw${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
+      : `${player.weapon.name}  ·  1/2/3 weapon  ·  X sheathe${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
     this.updateAbilities(player);
     this.updateEcho(dt, player);
 

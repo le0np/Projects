@@ -425,16 +425,24 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 - **Save v3:** `mount.unlocked` i `mount.skyTrialBest`. Migracija v2 → v3 prenosi Dunemanea u `unlocked`. Zapisima od prije sustava razina (#144) jednokratno dodaje bodove za razine koje je njihov XP već dosegnuo (prijedlog iz #150). Ako je razina već bila spremljena, ništa se ne dodaje. Pozicija u zraku sprema se na tlo ispod igrača.
 - Testovi: `tests/skywing.test.ts` (let, slijetanje, zabrane poziva, prolaz kroz prsten, staza, kraj kušnje). Prilagođeni su testovi migracija (`save`, `mount`, `bond`, `progression`, `oldSaves`). `npm run e2e` ima novi korak `checkSkyTrial` (`E2E_ONLY=sky npm run e2e` za brzu provjeru).
 
+### HUD sitnice iz #151 (#155)
+
+- Panel kontrola se sam sklopi nakon 30 s igranja u sesiji (`config/hud.ts`, `helpAutoHide`), a postavka `showControls` ostaje ista. Tipka H nakon toga vraća panel do kraja sesije, a ponovni H ga gasi kao i prije. U borbi i letu panel je i dalje sklonjen.
+- Imena i trake protivnika rastu s visinom prozora (`clamp`), pa su na 1920 × 1080 oko 15 px.
+- Natpis „BROKEN — press F“ diže se 1,1 m iznad broja štete (`hudConfig.brokenLabelLift`), pa se više ne preklapaju.
+- Redak oružja je kraći („Wayfarer Blade · 1/2/3 weapon · X sheathe“) i stane u jedan redak. Puni opis tipki ostaje u panelu kontrola.
+- e2e provjerava sklapanje nakon 30 s i povratak tipkom H. Snimka: `docs/hud-151/after-155.jpg`.
+
 ## Zadnja automatizirana provjera
 
-29. prosinca 2026. (#149, #150, #151, #154)
+29. prosinca 2026. (#149, #150, #151, #154, #155)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
 | `npm test` | 259/259 u 26 datoteka |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 173/173 bez grešaka u konzoli (s korakom Sky Triala) |
+| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 175/175 bez grešaka u konzoli (s korakom Sky Triala i sklapanjem panela) |
 | `E2E_ANGLE=gl-egl npm run e2e:prod` | 52/52 (voda i vatra) bez grešaka u konzoli |
 | `E2E_ANGLE=gl-egl npm run e2e:saves` | 52/52 (četiri stara zapisa) bez grešaka u konzoli |
 | `E2E_ANGLE=gl-egl npm run e2e:hud` | 24 snimke, bez grešaka u konzoli |
@@ -442,7 +450,7 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 ## Poznata ograničenja
 
 - Pri klizanju uvodni titl Echoa može nakratko prekriti trag pri nogama lika na 1280 × 720. Snimke pasiva pregledane su na niskoj kvaliteti bez blooma.
-- Izvan borbe panel kontrola na 1280 × 720 i dalje prekriva lijevi kraj titla Echoa (#151). Imena neprijatelja su sitna na 1920 × 1080, a natpis "BROKEN — press F" može se preklopiti s brojevima štete.
+- U prvih 30 s igre panel kontrola na 1280 × 720 još prekriva lijevi kraj titla Echoa, a zatim se sam sklopi (#155).
 - Skywing nema sudara u zraku: može proći kroz krošnje i stijene, a kamera se pri tome može naći u krošnji. Nema borbe iz zraka. Staza je ista petlja oko svetišta Galecresta. Lebdeći otoci nisu prava prepreka.
 
 - Kamera koristi približne oblike prepreka. Rubovi krošnji i sitno raslinje mogu nakratko zakloniti dio kadra. Borac koji naknadno uđe u već odabrani kadar završnog udarca može proći ispred kamere.
@@ -480,7 +488,7 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. Sljedeće su HUD sitnice (#155), a ostale zadatke određuje PM.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Ostale zadatke određuje PM.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.

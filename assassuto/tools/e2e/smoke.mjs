@@ -244,7 +244,7 @@ async function checkReplay() {
 async function checkEmberfox() {
   await page.goto(play('fire'));
   await waitMode('playing');
-  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  if (await page.locator('.help:not(.hidden):not(.suppressed)').count()) await page.keyboard.press('KeyH');
   await page.keyboard.press('Digit1');
   // Place the player at the edge of the clearing, then use real movement and interaction input.
   await page.evaluate(() => {
@@ -298,7 +298,7 @@ async function checkEmberfox() {
 async function checkCompanion() {
   await page.goto(play('fire'));
   await waitMode('playing');
-  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  if (await page.locator('.help:not(.hidden):not(.suppressed)').count()) await page.keyboard.press('KeyH');
   const together = () => page.evaluate(() => {
     const g = window.__fourfold, fox = g.companion;
     if (!fox?.placed || !g.companionView?.object.visible || g.wild?.trust.site.species === 'emberfox') return false;
@@ -515,7 +515,7 @@ async function checkMount() {
 }
 
 async function checkEcho() {
-  const help = await page.locator('.help:not(.hidden)').count();
+  const help = await page.locator('.help:not(.hidden):not(.suppressed)').count();
   if (help) await page.keyboard.press('KeyH');
   await page.evaluate(() => {
     const { rig, player } = window.__fourfold;
@@ -524,7 +524,7 @@ async function checkEcho() {
     rig.zoom(-2);
   });
   await page.waitForFunction(() => !document.querySelector('.region-banner.visible') &&
-    document.querySelector('.help.hidden') && window.__fourfold.rig.distance < 3.9);
+    document.querySelector('.help.hidden, .help.suppressed') && window.__fourfold.rig.distance < 3.9);
   await page.keyboard.press('KeyT');
   await page.waitForSelector('.echo-ward.active');
   check(await page.evaluate(() => window.__fourfold.director.echoShield.group.visible), 'Echo: T shows Spirit Ward and the shield');
@@ -573,8 +573,8 @@ async function checkEchoReload() {
 }
 
 async function checkForestCamera() {
-  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
-  await page.waitForFunction(() => document.querySelector('.help.hidden') && !document.querySelector('.region-banner.visible'));
+  if (await page.locator('.help:not(.hidden):not(.suppressed)').count()) await page.keyboard.press('KeyH');
+  await page.waitForFunction(() => document.querySelector('.help.hidden, .help.suppressed') && !document.querySelector('.region-banner.visible'));
   const tree = await page.evaluate(() => {
     const { region, player, rig } = window.__fourfold;
     // Use a real oak instance and its matching physics cylinder, with an open view on the other side.
@@ -629,8 +629,8 @@ async function checkChief() {
   });
   const bossBar = page.locator('.boss-bar');
   check(await bossBar.isHidden(), 'chief: no boss bar before aggro');
-  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
-  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') && document.querySelector('.help.hidden'));
+  if (await page.locator('.help:not(.hidden):not(.suppressed)').count()) await page.keyboard.press('KeyH');
+  await page.waitForFunction(() => !document.querySelector('.region-banner.visible') && document.querySelector('.help.hidden, .help.suppressed'));
   const leader = await page.evaluate(() => {
     const { director, player, region, rig } = window.__fourfold;
     const chief = director.enemies.find(e => e.def.id === 'bandit_leader');
@@ -909,6 +909,16 @@ try {
   check(moved > 3, `play: player moved ${moved.toFixed(1)} m`);
 
   await checkEcho();
+  check(await page.evaluate(async () => {
+    const g = window.__fourfold, help = document.querySelector('.help');
+    g.helpShownFor = 31;
+    g.helpPinned = false;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return help.classList.contains('suppressed') && !help.classList.contains('hidden') && g.settings.showControls;
+  }), 'HUD: controls card folds away after 30 s without changing the setting');
+  await page.keyboard.press('KeyH');
+  check(await poll(() => page.evaluate(() => !document.querySelector('.help').classList.contains('suppressed') && window.__fourfold.settings.showControls), 20, 100),
+    'HUD: H brings the folded controls card back');
 
   // ---- Pause, save, quit, continue
   await page.keyboard.press('Escape');
@@ -1239,7 +1249,7 @@ try {
     else check(!a.enemyTypes.includes('bandit_leader'), `${element}: ordinary camp`);
   }
   // Clear the help panel and frame the bandit over the player's shoulder.
-  if (await page.locator('.help:not(.hidden)').count()) await page.keyboard.press('KeyH');
+  if (await page.locator('.help:not(.hidden):not(.suppressed)').count()) await page.keyboard.press('KeyH');
   await page.evaluate(() => {
     const rig = window.__fourfold.rig;
     rig.zoom(-5);
@@ -1247,7 +1257,7 @@ try {
     rig.snapBehind(0);
   });
   await page.waitForFunction(() => !document.querySelector('.region-banner.visible') &&
-    document.querySelector('.help.hidden') && window.__fourfold.rig.distance < 2.3);
+    document.querySelector('.help.hidden, .help.suppressed') && window.__fourfold.rig.distance < 2.3);
 
   // Isolate the camp's bandit. Both hits use real input.
   const bandit = await page.evaluate(() => {
