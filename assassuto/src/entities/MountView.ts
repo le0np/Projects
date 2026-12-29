@@ -129,7 +129,7 @@ export class MountView {
   }
 
   update(dt: number, player: Player) {
-    this.object.visible = player.mount.riding;
+    this.object.visible = player.mount.riding && !player.mount.flying;
     if (!this.object.visible) return;
     this.time += dt;
     const phase = player.mount.distance * Math.PI * 2 / cfg.stride;

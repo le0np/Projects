@@ -4,6 +4,7 @@ import { MemoryBackend, SaveManager } from '../src/save/SaveManager';
 import { SAVE_VERSION } from '../src/save/SaveSchema';
 import { levelForXp } from '../src/entities/Progression';
 import { companionChoice } from '../src/creatures/companion';
+import { progressionConfig } from '../src/config/progression';
 
 // Saves written by older builds (#150). Each was generated with that commit's own SaveSchema and bond code:
 // v1-before-creatures @ 8c4f5cc, v1-bonded-emberfox @ 0ca03f8, v2-dunemane @ a7bb010, v2-high-xp @ 27243fe.
@@ -27,7 +28,7 @@ describe('old saves', () => {
     expect(r.data.discoveries).toEqual(raw.discoveries);
     expect(r.data.progression.xp).toBe(40);
     expect(r.data.progression.skillPoints).toBe(1);
-    expect(r.data.mount).toEqual({ selected: null, riding: false });
+    expect(r.data.mount).toEqual({ selected: null, riding: false, unlocked: [], skyTrialBest: null });
     expect(r.data.creatures).toEqual({});
   });
 
@@ -42,17 +43,18 @@ describe('old saves', () => {
 
   it('v2 with Dunemane keeps the mount but never loads in the saddle', () => {
     const { r } = load('v2-dunemane');
-    expect(r.migratedFrom).toBeUndefined();
-    expect(r.data.mount.selected).toBe('dunemane');
+    expect(r.migratedFrom).toBe(2);
+    expect(r.data.mount).toMatchObject({ selected: 'dunemane', unlocked: ['dunemane'] });
     expect(r.data.progression.unlockedElements).toEqual(['earth', 'fire']);
     expect(companionChoice(r.data).selected?.site.species).toBe('emberfox');
   });
 
-  it('v2 from before levels rebuilds the level from XP without inventing points', () => {
+  it('v2 from before levels rebuilds the level from XP and grants its level points once (v3)', () => {
     const { r } = load('v2-high-xp');
     expect(r.data.progression.level).toBe(levelForXp(2400));
     expect(r.data.progression.level).toBeGreaterThan(1);
-    expect(r.data.progression.skillPoints).toBe(3);
+    // 3 points from shrines plus one per level reached before levels existed (#150).
+    expect(r.data.progression.skillPoints).toBe(3 + (levelForXp(2400) - 1) * progressionConfig.pointsPerLevel);
     expect(r.data.progression.skills).toEqual({ fire: 2, water: 3, earth: 1, air: 4 });
     expect(r.data.progression.weaponMastery).toEqual({ sword: 0, spear: 0, fists: 0 });
     expect(r.data.equipment).toMatchObject({ ability: 'water', weapon: 'spear' });

@@ -65,7 +65,7 @@ describe('SaveManager', () => {
     const table = { ...migrations, 0: (r: Record<string, unknown>) => ({ ...r, renamed: r.old }) };
     const out = migrate({ version: 0, old: 5 }, table);
     expect(out.version).toBe(SAVE_VERSION);
-    expect(out.mount).toEqual({ riding: false });
+    expect(out.mount).toEqual({ riding: false, unlocked: [], skyTrialBest: null });
     expect(out.renamed).toBe(5);
     expect(() => migrate({ version: -1 }, table)).toThrow();
   });

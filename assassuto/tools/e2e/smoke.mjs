@@ -729,7 +729,96 @@ async function checkChief() {
   }), 'chief: defeat survives player respawn and rebuilding the region');
 }
 
+async function checkSkyTrial() {
+  await page.goto(play('air'));
+  await waitMode('playing');
+  await page.waitForFunction(() => window.__fourfold.save.playTime > 1, null, { timeout: low ? 180000 : 90000 });
+  const toShrine = () => page.evaluate(() => {
+    const g = window.__fourfold, r = g.region, p = g.player;
+    const x = r.landmark.x + 3.5, z = r.landmark.z + 3;
+    p.motor.teleport(x, r.terrain.heightAt(x, z) + 0.7, z);
+    p.syncRender();
+  });
+  const openShrine = async () => {
+    await toShrine();
+    await poll(async () => (await page.locator('.interact:not([hidden])').count()) > 0, 30, 150);
+    await page.keyboard.press('KeyE');
+    return poll(async () => (await state()).shrineOpen, 20, 150);
+  };
+  await openShrine();
+  check(await page.locator('[data-shrine=skytrial]').isDisabled(), 'Sky Trial: locked until Dunemane is unlocked');
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    g.save.mount.unlocked = ['dunemane'];
+    g.save.mount.selected = 'dunemane';
+    g.shrinePanel.render(g.shrineView());
+  });
+  await page.click('[data-shrine=skytrial]');
+  check(await poll(async () => (await state()).trial?.rings === 10 && (await state()).mount.flying, 20, 150), 'Sky Trial: a lent Skywing lifts off into a ten-ring course');
+  check(await poll(async () => (await state()).position.y - await page.evaluate(() => {
+    const g = window.__fourfold, m = g.player.motor; return g.region.terrain.heightAt(m.x, m.z);
+  }) > 2, 40, 200), 'Sky Trial: Skywing climbs on its own');
+  await page.screenshot({ path: out + '30-sky-trial.jpg', quality: 85 });
+  const xp = (await state()).skills.xp;
+  // Fly each ring: place the rider just before it, let one frame pass, then just after it.
+  for (let i = 0; i < 10; i++) {
+    for (const side of [-1.5, 1.5]) {
+      await page.evaluate(([i, side]) => {
+        const g = window.__fourfold, r = g.trial.state.rings[i], m = g.player.motor;
+        m.x = r.x + r.nx * side; m.y = r.y; m.z = r.z + r.nz * side;
+        g.player.facing = Math.atan2(r.nx, r.nz);
+      }, [i, side]);
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    }
+    if (i === 4) await page.screenshot({ path: out + '31-sky-rings.jpg', quality: 85 });
+  }
+  check(await poll(async () => (await state()).trial === null && (await state()).mount.unlocked.includes('skywing'), 40, 150),
+    'Sky Trial: ten rings in order unlock Skywing');
+  const after = await state();
+  check(after.mount.selected === 'skywing' && after.skills.xp === xp + 120 && await page.evaluate(() => window.__fourfold.save.mount.skyTrialBest > 0),
+    'Sky Trial: Skywing answers M, XP awarded and best time saved');
+  // Land with M, then save, reload and Continue keeps Skywing.
+  await page.keyboard.press('KeyM');
+  check(await poll(async () => !(await state()).mount.flying, 80, 200), 'Skywing: M lands and the rider steps off');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.pause:not([hidden])');
+  await page.click('[data-action=menu]');
+  await waitMode('menu');
+  await page.goto(base);
+  await page.click('[data-menu=continue]');
+  await waitMode('playing');
+  check(await page.evaluate(() => {
+    const m = window.__fourfold.save.mount;
+    return m.selected === 'skywing' && m.unlocked.includes('skywing') && m.unlocked.includes('dunemane') && !window.__fourfold.player.mount.riding;
+  }), 'Skywing: Continue keeps both mounts and does not load in the air');
+  await page.waitForFunction(() => window.__fourfold.save.playTime > 1, null, { timeout: low ? 180000 : 90000 });
+  // The Galecrest camp may still be on alert from the flight; calm it so M is not refused for combat.
+  await page.evaluate(() => {
+    const g = window.__fourfold;
+    for (const e of g.director.enemies) e.reset();
+    // Open ground beside the shrine: Skywing needs room for its wings.
+    const r = g.region, p = g.player, x = r.landmark.x + 9, z = r.landmark.z + 9;
+    p.motor.teleport(x, r.terrain.heightAt(x, z), z);
+    p.syncRender();
+  });
+  await page.keyboard.press('KeyM');
+  check(await poll(async () => (await state()).mount.flying, 20, 150), 'Skywing: M calls Skywing after Continue');
+  await page.keyboard.down('Space');
+  await page.keyboard.down('KeyW');
+  const y0 = (await state()).position.y;
+  check(await poll(async () => (await state()).position.y > y0 + 3, 60, 200), 'Skywing: Space climbs in free flight');
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('Space');
+  await page.screenshot({ path: out + '32-skywing.jpg', quality: 85 });
+}
+
 try {
+  // E2E_ONLY=sky runs just the Sky Trial step (quick iteration on #154).
+  if (process.env.E2E_ONLY === 'sky') {
+    await checkSkyTrial();
+    throw 'only';
+  }
   // ---- Main menu
   await page.goto(base);
   await page.evaluate(() => localStorage.clear());
@@ -1226,6 +1315,7 @@ try {
   await checkEmberfox();
   await checkCompanion();
   await checkMount();
+  await checkSkyTrial();
   // Quit during an unfinished memory, including a third form and the menu's Continue path.
   await page.goto(base);
   await waitMode('menu');
@@ -1244,8 +1334,10 @@ try {
   }), 'flashback: Continue after quitting mid-memory leads to the present');
   check(errors.length === 0, `no console errors${errors.length ? ':\n  ' + errors.join('\n  ') : ''}`);
 } catch (e) {
-  console.error(e);
-  failed = true;
+  if (e !== 'only') {
+    console.error(e);
+    failed = true;
+  }
 } finally {
   await browser.close();
   await server.close();

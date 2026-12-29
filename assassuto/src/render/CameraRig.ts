@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { dunemane } from '../config/mounts';
+import { dunemane, skywing } from '../config/mounts';
 import { cameraConfig } from '../config/camera';
 import { clamp, damp, smoothstep } from '../core/math';
 import type { CollisionWorld } from '../physics/CharacterMotor';
@@ -60,8 +60,8 @@ export class CameraRig {
     this.reach = 1;
   }
 
-  update(dt: number, target: THREE.Vector3, sprinting: boolean, riding = false): void {
-    const mount = dunemane.camera;
+  update(dt: number, target: THREE.Vector3, sprinting: boolean, riding = false, flying = false): void {
+    const mount = flying ? skywing.camera : dunemane.camera;
     if (this.lockTarget) {
       // Swing behind the player so both player and target are in view.
       const want = Math.atan2(target.x - this.lockTarget.x, target.z - this.lockTarget.z);

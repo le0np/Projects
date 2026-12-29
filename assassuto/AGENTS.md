@@ -88,7 +88,7 @@ Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokr
 | 4 | Elementalne sposobnosti, Archer i Brute, shrineovi i waystoneovi, razine vještina, pasivi klasa | ✅ gotovo (uz proširenja borbe i vještina) |
 | — | Neprijatelji: Bandit i vođa bandita (konceptni crteži u `concept/`, #11, #12, #19) | ✅ gotovo (Bandit na Leonovom Mixamo modelu, vođa na Raiderovom) |
 | 5 | Echo: Guardian's Embrace i Spirit Ward (#13), pametnije praćenje i kontekstualni dijalog (#14) | ✅ gotovo |
-| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj ✅, #140 ostala stvorenja ✅), ground mount Dunemane (#141 ✅), zatim flying mount Skywing u Sky Trialu (#154: staza prstenova u Galecrestu, Leon 29. 12.) | 🔜 u tijeku |
+| 6 | Bond sustav i stvorenja (#16 povjerenje ✅, #17 Emberfox ✅, #18 pratitelj ✅, #140 ostala stvorenja ✅), ground mount Dunemane (#141 ✅), zatim flying mount Skywing u Sky Trialu (#154 ✅: staza prstenova u Galecrestu, Leon 29. 12.) | ✅ gotovo |
 | 7 | Zvuk (#142 ✅), progresija (#144 ✅), polish (#145 ✅, #146 ✅), igrivi flashback na početku i priča (#143 ✅), ostatak progresije, polish | ⏳ |
 | 8 | Završna provjera vertical slicea (#149 ✅, #150 ✅, #151 ✅), sitnice u #155 | ✅ provjereno |
 
@@ -108,7 +108,7 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 10. #149 faza 8: produkcijski prolaz (P2) ✅ (Claude)
 11. #150 faza 8: stari saveovi u pregledniku (P2, niska) ✅ (Claude)
 12. #151 faza 8: čitljivost HUD-a i borbe (P2, niska) ✅ (Claude)
-13. #154 faza 6: Sky Trial u Galecrestu otključava Skywinga (P2, visoka)
+13. #154 faza 6: Sky Trial u Galecrestu otključava Skywinga (P2, visoka) ✅ (Claude)
 14. #155 HUD sitnice iz #151 (P2, niska)
 
 > 29. 12. 2026.: Codex je bio zauzet drugim projektom, pa je po Leonovoj odluci Claude napravio #149–#151 kao developer. Nove provjere: `npm run e2e:prod`, `npm run e2e:saves`, `npm run e2e:hud` (vidi `README.md`).

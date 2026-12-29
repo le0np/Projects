@@ -334,7 +334,10 @@ export class Player {
     }
     if (this.mount.riding) {
       if (input.wasPressed('attackLight') || input.wasPressed('attackHeavy') || input.wasPressed('ability') ||
-          input.wasPressed('throwWeapon') || input.wasPressed('finisher')) this.mount.dismount(this.motor);
+          input.wasPressed('throwWeapon') || input.wasPressed('finisher')) {
+        if (this.mount.flying) this.mount.land(this.motor, ctx.world);
+        else this.mount.dismount(this.motor);
+      }
       c.blockPressedAt = -Infinity;
       this.buffer.clear();
       this.chargeStart = -1;
@@ -346,8 +349,8 @@ export class Player {
       const yaw = forward || side ? Math.atan2(cam.x * forward - cam.z * side, cam.z * forward + cam.x * side) : null;
       this.prev.copy(this.curr);
       if (this.mount.riding) this.facing = this.mount.step(dt, this.motor, ctx.world, this.facing, yaw,
-        input.isDown('sprint'), input.isDown('walk'), input.wasPressed('jump'));
-      this.stepFootfalls(this.mount.riding && yaw !== null, dunemane.stride / 2);
+        input.isDown('sprint'), input.isDown('walk'), input.wasPressed('jump'), input.isDown('jump'));
+      this.stepFootfalls(this.mount.riding && !this.mount.flying && yaw !== null, dunemane.stride / 2);
       this.curr.set(this.motor.x, this.motor.y, this.motor.z);
       return;
     }

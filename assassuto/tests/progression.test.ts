@@ -4,6 +4,7 @@ import { playerConfig } from '../src/config/player';
 import { progressionConfig as cfg } from '../src/config/progression';
 import { attackCost, gainXp, levelForXp, masteryRank, xpProgress } from '../src/entities/Progression';
 import { MemoryBackend, SaveManager } from '../src/save/SaveManager';
+import { SAVE_VERSION } from '../src/save/SaveSchema';
 import { makePlayer } from './fixtures/playerHarness';
 
 describe('character progression', () => {
@@ -46,7 +47,7 @@ describe('character progression', () => {
     expect(gainXp(p, 40)).toBe(1);
     p.weaponMastery.spear++;
     saves.save(loaded.data);
-    expect(saves.load()).toMatchObject({ ok: true, data: { version: 2, progression: {
+    expect(saves.load()).toMatchObject({ ok: true, data: { version: SAVE_VERSION, progression: {
       xp: 390, level: 4, skillPoints: 6, weaponMastery: { sword: 19, spear: 1 },
     } } });
   });

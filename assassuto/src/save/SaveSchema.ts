@@ -3,9 +3,10 @@ import { echoConnections, echoForms, echoHues, echoPersonalities, echoRelationsh
 import { ageRange, heightRange } from '../config/creator';
 import { levelForXp } from '../entities/Progression';
 import { regions } from '../config/regions';
+import { mountIds } from '../config/mounts';
 import { defaultAppearance, type Appearance } from '../entities/appearance';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface EchoConfig {
   name: string;
@@ -50,7 +51,8 @@ export interface SaveData {
   /** `ability` is the selected elemental ability (by element). */
   equipment: { weapon: string; unlockedWeapons: string[]; ability: ElementId };
   creatures: Record<string, CreatureBond>;
-  mount: { selected: string | null; riding: boolean };
+  /** `selected` is the mount M calls; `unlocked` every mount earned; `skyTrialBest` seconds (v3). */
+  mount: { selected: string | null; riding: boolean; unlocked: string[]; skyTrialBest: number | null };
   /** Remaining seconds of game time (not wall-clock), so cooldowns survive save/load exactly. */
   cooldowns: Record<string, number>;
   discoveries: string[];
@@ -79,7 +81,7 @@ export function newSave(character: SaveData['character'], echo: EchoConfig, regi
     progression: { level: 1, xp: 0, skillPoints: 0, weaponMastery: { sword: 0, spear: 0, fists: 0 }, unlockedElements: [character.element], skills: { fire: 1, water: 1, earth: 1, air: 1 } },
     equipment: { weapon: 'sword', unlockedWeapons: ['sword'], ability: character.element },
     creatures: {},
-    mount: { selected: null, riding: false },
+    mount: { selected: null, riding: false, unlocked: [], skyTrialBest: null },
     cooldowns: { guardianEmbrace: 0, spiritWard: 0 },
     discoveries: [],
     flags: {},
@@ -108,6 +110,15 @@ function sanitizeAppearance(v: unknown): Appearance {
     hairStyle: str(a.hairStyle, defaultAppearance.hairStyle, 32),
     eyeColor: Math.round(num(a.eyeColor, defaultAppearance.eyeColor, 0, 0xffffff)),
   };
+}
+
+function sanitizeMount(m: Record<string, unknown>): SaveData['mount'] {
+  const known = (v: unknown): v is string => mountIds.includes(v as never);
+  const unlocked = [...new Set(strList(m.unlocked, 10).filter(known))];
+  const selected = known(m.selected) ? m.selected : null;
+  if (selected && !unlocked.includes(selected)) unlocked.push(selected);
+  const best = typeof m.skyTrialBest === 'number' && Number.isFinite(m.skyTrialBest) && m.skyTrialBest > 0 ? m.skyTrialBest : null;
+  return { selected, riding: m.riding === true, unlocked, skyTrialBest: best };
 }
 
 /** Coerces arbitrary JSON (already migrated to the current version) into a valid SaveData. */
@@ -178,7 +189,7 @@ export function sanitizeSave(raw: unknown): SaveData {
       ability: oneOf(eq.ability, unlockedElements, element),
     },
     creatures,
-    mount: { riding: obj(r.mount).riding === true, selected: typeof obj(r.mount).selected === 'string' ? (obj(r.mount).selected as string).slice(0, 48) : null },
+    mount: sanitizeMount(obj(r.mount)),
     cooldowns,
     discoveries: strList(r.discoveries, 1000),
     flags: Object.fromEntries(Object.entries(obj(r.flags)).filter(([, v]) => typeof v === 'boolean')) as Record<string, boolean>,

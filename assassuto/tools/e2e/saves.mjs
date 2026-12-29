@@ -81,7 +81,9 @@ async function run(file) {
   await page.screenshot({ path: `${out}${name}-1-continue.png` });
   const fox = Object.values(raw.creatures).some((c) => c.companion);
   check(a.element === raw.character.element && a.region === raw.world.regionId, `${name}: class ${a.element} in ${a.region}`);
-  check(a.xp === raw.progression.xp && a.points === raw.progression.skillPoints && a.level >= 1, `${name}: XP ${a.xp}, level ${a.level}, points ${a.points}`);
+  // Saves from before levels (#144) get one point per level their XP already reached (v3 migration, #154).
+  const expectedPoints = raw.progression.skillPoints + Math.max(0, a.level - raw.progression.level);
+  check(a.xp === raw.progression.xp && a.points === expectedPoints && a.level >= 1, `${name}: XP ${a.xp}, level ${a.level}, points ${a.points}`);
   check(JSON.stringify(a.skills) === JSON.stringify(raw.progression.skills), `${name}: skill levels kept`);
   check(raw.progression.unlockedElements.every((e) => a.unlocked.includes(e)), `${name}: abilities ${a.unlocked.join(', ')}`);
   check(a.selected === raw.equipment.ability, `${name}: selected ability ${a.selected}`);

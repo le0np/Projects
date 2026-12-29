@@ -411,16 +411,30 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 - Popravljeno: sitni tekst HUD-a (redak oružja, ime sposobnosti, Z/R/V savjeti, imena neprijatelja, brojevi štete, combo) ima tamni obrub i punu boju, pa se čita i na svijetlom Galecrestu i snijegu Glacemerea.
 - Veći nalazi koji nisu popravljeni opisani su u završnom komentaru na #151.
 
+### Sky Trial i Skywing (#154)
+
+- **Odluka (Leon, 29. 12.):** Sky Trial je staza prstenova u Galecrestu, a prolaz otključava Skywinga. Kušnja se pokreće na svetištu Galecresta kad je Dunemane otključan.
+- `world/SkyTrial.ts`: čista logika staze. Ima 10 prstenova na petlji oko svetišta (izmjenično širi i uži krug, visina 7–21 m iznad terena), redoslijed prolaska, prolaz kroz ravninu prstena unutar polumjera, vremenski limit od 90 s i događaje `ring`, `complete` i `timeout`. Brojke su u `skyTrialConfig` (`config/mounts.ts`).
+- `entities/Mount.ts`: drugi mount `skywing`.
+  - Let je zaseban od kopnenog motora. Brzina krstarenja je 15 m/s, a uz Shift 25 m/s, uz vlastitu izdržljivost (`mount.wings`). Space penje, a Ctrl spušta.
+  - Pod je 1,2 m, a strop 40 m iznad terena. Granica svijeta vrijedi, zidova u zraku nema. Skretanje je ograničeno na 1,9 rad/s.
+  - Nakon poziva Skywing sam uzleti na 4 m. M u zraku znači meko slijetanje, a pogodak ili napad bacaju igrača iz sedla.
+- `entities/SkywingView.ts`: proceduralni grifon (orlova prsa, lavlje tijelo, krila u dva dijela) koji maše krilima prema brzini i penjanju i naginje se u zavojima. Ondje je i `SkyTrialView` sa svjetlećim prstenovima, od kojih sljedeći pulsira zlatno. Za Skywinga se ne troše Tripo krediti (`mount_skywing` u manifestu ostaje neizgeneriran).
+- Kamera u letu je dalje (+4,2 m). HUD pokazuje „Land“ na M i kontrole leta. Panel kontrola se u letu sklanja kao i u borbi.
+- Svetište nudi Sky Trial (zaključan bez Dunemanea, „Fly again“ s najboljim vremenom nakon prvog prolaza) i odabir mounta na M kad su oba otključana.
+- **Save v3:** `mount.unlocked` i `mount.skyTrialBest`. Migracija v2 → v3 prenosi Dunemanea u `unlocked`. Zapisima od prije sustava razina (#144) jednokratno dodaje bodove za razine koje je njihov XP već dosegnuo (prijedlog iz #150). Ako je razina već bila spremljena, ništa se ne dodaje. Pozicija u zraku sprema se na tlo ispod igrača.
+- Testovi: `tests/skywing.test.ts` (let, slijetanje, zabrane poziva, prolaz kroz prsten, staza, kraj kušnje). Prilagođeni su testovi migracija (`save`, `mount`, `bond`, `progression`, `oldSaves`). `npm run e2e` ima novi korak `checkSkyTrial` (`E2E_ONLY=sky npm run e2e` za brzu provjeru).
+
 ## Zadnja automatizirana provjera
 
-29. prosinca 2026. (#149, #150, #151)
+29. prosinca 2026. (#149, #150, #151, #154)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 251/251 u 25 datoteka |
+| `npm test` | 259/259 u 26 datoteka |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 164/164 bez grešaka u konzoli |
+| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 173/173 bez grešaka u konzoli (s korakom Sky Triala) |
 | `E2E_ANGLE=gl-egl npm run e2e:prod` | 52/52 (voda i vatra) bez grešaka u konzoli |
 | `E2E_ANGLE=gl-egl npm run e2e:saves` | 52/52 (četiri stara zapisa) bez grešaka u konzoli |
 | `E2E_ANGLE=gl-egl npm run e2e:hud` | 24 snimke, bez grešaka u konzoli |
@@ -429,7 +443,7 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 
 - Pri klizanju uvodni titl Echoa može nakratko prekriti trag pri nogama lika na 1280 × 720. Snimke pasiva pregledane su na niskoj kvaliteti bez blooma.
 - Izvan borbe panel kontrola na 1280 × 720 i dalje prekriva lijevi kraj titla Echoa (#151). Imena neprijatelja su sitna na 1920 × 1080, a natpis "BROKEN — press F" može se preklopiti s brojevima štete.
-- Stari zapisi od prije #144 s puno XP-a dobivaju razinu, ali ne i bodove za te razine (#150).
+- Skywing nema sudara u zraku: može proći kroz krošnje i stijene, a kamera se pri tome može naći u krošnji. Nema borbe iz zraka. Staza je ista petlja oko svetišta Galecresta. Lebdeći otoci nisu prava prepreka.
 
 - Kamera koristi približne oblike prepreka. Rubovi krošnji i sitno raslinje mogu nakratko zakloniti dio kadra. Borac koji naknadno uđe u već odabrani kadar završnog udarca može proći ispred kamere.
 
@@ -466,7 +480,7 @@ Codex je zauzet drugim projektom, pa je po Leonovoj odluci Claude preuzeo zadatk
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sljedeće je Sky Trial sa Skywingom (Leon je odabrao stazu prstenova u Galecrestu). Sljedeće zadatke određuje PM.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. Sljedeće su HUD sitnice (#155), a ostale zadatke određuje PM.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -476,7 +490,7 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 6. Ako neki udarac izgleda loše, prilagoditi overlay ili dodati Tripo clipove `box_03` i `front_kick_02` (oko 20–30 kredita, samo uz dogovor).
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
 8. Isprobati razmak između replika pri istraživanju, položaj Echoa u kampu i ravnotežu zaštite (T i automatsko spašavanje).
-9. U fazi 6 preostaje Skywing u Sky Trialu nakon dogovora s vlasnikom.
+9. Vlasnik isproba Sky Trial (osjećaj leta, vremenski limit od 90 s, raspored prstenova). Brojke su u `config/mounts.ts` (`skywing`, `skyTrialConfig`).
 10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk, progresija, kamera i efekti pasivnih sposobnosti. Faza 8 donosi završnu provjeru.
 11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
 

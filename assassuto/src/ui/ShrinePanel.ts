@@ -8,6 +8,10 @@ import { h } from './dom';
 export interface ShrineView {
   regionId: string;
   hasMount: boolean;
+  /** Unlocked mounts; the selected one answers M. */
+  mounts: { id: 'dunemane' | 'skywing'; name: string; selected: boolean }[];
+  /** Only at the Galecrest shrine: open once Dunemane is unlocked. */
+  skyTrial: { open: boolean; done: boolean; best: number | null } | null;
   bonded: boolean;
   attuned: boolean;
   /** Elements whose ability the player already has. */
@@ -24,6 +28,8 @@ export interface ShrineView {
 export interface ShrineHandlers {
   upgrade(el: ElementId): void;
   mount(): void;
+  selectMount(id: 'dunemane' | 'skywing'): void;
+  skyTrial(): void;
   attune(): void;
   rest(): void;
   travel(regionId: string): void;
@@ -82,6 +88,28 @@ export class ShrinePanel {
     });
     mount.disabled = v.hasMount || !v.bonded;
     actions.append(mount);
+
+    if (v.mounts.length > 1) {
+      for (const m of v.mounts) {
+        actions.append(h('button', {
+          class: 'btn ghost', attrs: { 'data-select-mount': m.id },
+          text: m.selected ? `${m.name} · answers M` : `Ride ${m.name} with M`,
+          on: { click: () => this.handlers.selectMount(m.id) },
+        }));
+        (actions.lastElementChild as HTMLButtonElement).disabled = m.selected;
+      }
+    }
+    if (v.skyTrial) {
+      const t = v.skyTrial;
+      const best = t.best === null ? '' : `  ·  best ${t.best.toFixed(1)} s`;
+      const trial = h('button', {
+        class: t.open && !t.done ? 'btn primary' : 'btn ghost', attrs: { 'data-shrine': 'skytrial' },
+        text: !t.open ? 'Sky Trial · Unlock Dunemane first' : t.done ? `Sky Trial · Fly again${best}` : 'Sky Trial · Earn Skywing',
+        on: { click: () => this.handlers.skyTrial() },
+      });
+      trial.disabled = !t.open;
+      actions.append(trial);
+    }
 
     const travel = h('div', { class: 'shrine-travel' });
     for (const r of Object.values(regions)) {

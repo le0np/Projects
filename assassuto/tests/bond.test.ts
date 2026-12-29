@@ -133,8 +133,8 @@ describe('Emberfox save compatibility', () => {
     backend.write('save.slot1', JSON.stringify(old));
     const result = new SaveManager(backend).load();
     if (!result.ok) throw Error(result.reason);
-    if (version === 1) expect(result.migratedFrom).toBe(1);
-    else expect(result.migratedFrom).toBeUndefined();
+    // Every older version is upgraded; only a current save loads as is.
+    expect(result.migratedFrom).toBe(version);
     expect(loadBond(result.data)).toEqual(fresh());
     expect(result.data.creatures).toEqual({});
     expect(result.data.character.name).toBe('Aria');

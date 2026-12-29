@@ -9,8 +9,10 @@ import { CompanionFollow, changeCompanion, companionChoice } from '../creatures/
 import { isBonded, loadBond, saveBond } from '../creatures/bond';
 import { CreatureEncounter, interactionTarget } from '../creatures/encounter';
 import { creatureView, type CreatureView } from '../entities/CreatureView';
-import { dunemane } from '../config/mounts';
+import { dunemane, mountNames, skyTrialConfig, skywing, type MountId } from '../config/mounts';
 import { MountView } from '../entities/MountView';
+import { SkyTrialView, SkywingView } from '../entities/SkywingView';
+import { SkyTrial, skyTrialCourse } from '../world/SkyTrial';
 import { playerConfig } from '../config/player';
 import { cameraConfig } from '../config/camera';
 import { echoDefaults, echoFollow as follow, echoIntroLines } from '../config/echo';
@@ -43,7 +45,7 @@ import { attachWeapon, buildWeapon, detachWeapon } from '../combat/WeaponModels'
 import { combatConfig } from '../config/combat';
 import { Fx } from '../render/Fx';
 import { CombatHud } from '../ui/CombatHud';
-import { ShrinePanel } from '../ui/ShrinePanel';
+import { ShrinePanel, type ShrineView } from '../ui/ShrinePanel';
 import { abilities } from '../config/abilities';
 import { progressionConfig } from '../config/progression';
 import { skills } from '../config/skills';
@@ -88,6 +90,8 @@ export class Game {
   private region: Region | null = null;
   private atmosphere: Atmosphere | null = null;
   private mountView: MountView | null = null;
+  private skywingView: SkywingView | null = null;
+  private trial: { state: SkyTrial; view: SkyTrialView; last: { x: number; y: number; z: number } } | null = null;
   private player: Player | null = null;
   private rig: CameraRig | null = null;
   private companion: CompanionFollow | null = null;
@@ -178,6 +182,8 @@ export class Game {
     this.combatHud = new CombatHud(container);
     this.shrinePanel = new ShrinePanel(container, {
       mount: () => this.unlockMount(),
+      selectMount: (id) => this.selectMount(id),
+      skyTrial: () => void this.startSkyTrial(),
       upgrade: (el) => this.upgradeSkill(el),
       attune: () => this.attune(),
       rest: () => this.rest(),
@@ -330,6 +336,9 @@ export class Game {
     this.wild = null;
     this.mountView?.dispose();
     this.mountView = null;
+    this.skywingView?.dispose();
+    this.skywingView = null;
+    this.endSkyTrial();
     this.player?.view.dispose();
     this.player = null;
     this.preview?.dispose();
@@ -708,8 +717,9 @@ export class Game {
     if (this.wild) saveBond(this.save, this.wild.trust);
     return {
       ...this.save,
-      mount: { ...this.save.mount, riding: this.player.mount.riding },
-      world: { regionId: this.region.def.id, position: { x: m.x, y: m.y, z: m.z }, facing: this.player.facing, cameraYaw: this.rig?.yaw ?? 0 },
+      mount: { ...this.save.mount, riding: this.player.mount.riding && !this.trial },
+      // In the air the rider is saved standing on the ground below.
+      world: { regionId: this.region.def.id, position: { x: m.x, y: this.player.mount.flying ? this.region.collision.heightAt(m.x, m.z) : m.y, z: m.z }, facing: this.player.facing, cameraYaw: this.rig?.yaw ?? 0 },
       equipment: {
         ...this.save.equipment,
         weapon: this.player.weapon.id,
@@ -797,7 +807,7 @@ export class Game {
     }
     if (input.wasPressed('toggleDebug')) this.hud.toggleDebug();
     // The controls card covers the lower left; step it aside while a fight is on (#151).
-    this.hud.setHelpSuppressed(this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget);
+    this.hud.setHelpSuppressed(this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget || player.mount.flying);
     const mouse = input.consumeMouse();
     if (!this.paused && !this.shrinePanel.isOpen) {
       const target = this.updateDiscovery(input.wasPressed('interact'));
@@ -828,17 +838,24 @@ export class Game {
         }
         const pressed = input.wasPressed('interact');
         this.director.step(this.loop.step, now, player, input, camForward, this.region!, pressed && target === 'spear', this.companion);
+        if (this.trial) this.stepSkyTrial(player);
         if (this.wild) this.stepEncounter(this.wild, pressed && target === 'hand');
         input.endStep();
       }
       this.syncWeapon(player);
       if (this.wild) this.wildView!.update(dt, this.wild, this.region!.collision.heightAt(this.wild.x, this.wild.z));
       player.render(dt, alpha);
-      if (player.mount.riding && !this.mountView) {
+      if (player.mount.riding && !player.mount.flying && !this.mountView) {
         this.mountView = new MountView(this.assets);
         this.scene.add(this.mountView.object);
       }
+      if (player.mount.flying && !this.skywingView) {
+        this.skywingView = new SkywingView();
+        this.scene.add(this.skywingView.object);
+      }
       this.mountView?.update(dt, player);
+      this.skywingView?.update(dt, player);
+      this.trial?.view.update(dt, this.trial.state.next);
       player.view.weaponSocket.visible = !player.mount.riding;
       this.director.render(dt, alpha, player);
       if (this.deathTimer > 0) {
@@ -854,7 +871,7 @@ export class Game {
     } else input.endStep();
     const lock = this.director.lockTarget;
     rig.lockTarget = lock ? lock.renderPosition : null;
-    rig.update(realDt, player.renderPosition, player.sprinting, player.mount.riding);
+    rig.update(realDt, player.renderPosition, player.sprinting, player.mount.riding, player.mount.flying);
     if (this.shot) rig.finisher(this.shot, this.director.enemies);
     if (!this.paused && !this.shrinePanel.isOpen) {
       this.updateEcho(dt);
@@ -863,8 +880,9 @@ export class Game {
     this.atmosphere!.follow(player.renderPosition, this.time.realElapsed);
     this.combatHud.update(this.paused || this.shrinePanel.isOpen ? 0 : realDt, this.time.elapsed, this.renderer.camera, player, this.save!.character.name, this.director.enemies, lock, !!this.director.finisherCandidate(player), this.director.comboCount);
     const m = player.motor;
-    const stamina = player.mount.riding ? player.mount.stamina : player.stamina;
-    this.combatHud.setMount(this.save!.mount.selected === dunemane.id, player.mount.riding);
+    const stamina = player.mount.flying ? player.mount.wings : player.mount.riding ? player.mount.stamina : player.stamina;
+    const selected = this.save!.mount.selected as MountId | null;
+    this.combatHud.setMount(selected && selected in mountNames ? mountNames[selected] : null, player.mount.riding, player.mount.flying);
     this.hud.update(realDt, stamina.ratio, stamina.exhausted, {
       fps: this.fps,
       region: this.region!.def.id,
@@ -1058,12 +1076,16 @@ export class Game {
     this.bus.emit('discovered', { id, name });
   }
 
-  private shrineView() {
+  private shrineView(): ShrineView {
     const region = this.region!;
     const save = this.save!;
     return {
       regionId: region.def.id,
-      hasMount: save.mount.selected === dunemane.id,
+      hasMount: save.mount.unlocked.includes(dunemane.id),
+      mounts: save.mount.unlocked.filter((id): id is MountId => id in mountNames).map((id) => ({ id: id as MountId, name: mountNames[id as MountId], selected: save.mount.selected === id })),
+      skyTrial: region.def.id === skyTrialConfig.region
+        ? { open: save.mount.unlocked.includes(dunemane.id), done: save.mount.unlocked.includes(skywing.id), best: save.mount.skyTrialBest }
+        : null,
       bonded: !!companionChoice(save).selected,
       attuned: save.discoveries.includes(shrineId(region.def.id)),
       unlocked: this.player!.abilities.list,
@@ -1083,9 +1105,95 @@ export class Game {
   private unlockMount(): void {
     if (!this.save || !this.shrinePanel.isOpen || !companionChoice(this.save).selected) return;
     this.save.mount.selected = dunemane.id;
+    if (!this.save.mount.unlocked.includes(dunemane.id)) this.save.mount.unlocked.push(dunemane.id);
     this.saveNow(false);
     this.closeShrine();
     this.hud.showBanner('Dunemane', 'Mount unlocked');
+  }
+
+  /** Shrine: choose which unlocked mount M calls. */
+  private selectMount(id: MountId): void {
+    if (!this.save?.mount.unlocked.includes(id)) return;
+    this.save.mount.selected = id;
+    this.saveNow(false);
+    this.shrinePanel.render(this.shrineView());
+  }
+
+  // ---------------------------------------------------------------- Sky Trial (#154)
+
+  /** Galecrest shrine: a lent Skywing lifts the player into the ring course. */
+  startSkyTrial(): boolean {
+    const region = this.region, player = this.player, save = this.save;
+    if (!region || !player || !save || this.trial || region.def.id !== skyTrialConfig.region) return false;
+    if (!save.mount.unlocked.includes(dunemane.id)) return false;
+    if (this.director.enemies.some(e => e.engaged)) {
+      toast(this.ui, 'Cannot start the Sky Trial in combat.');
+      return false;
+    }
+    this.closeShrine();
+    const rings = skyTrialCourse(region.landmark, (x, z) => region.terrain.heightAt(x, z));
+    const view = new SkyTrialView(rings);
+    this.scene.add(view.group);
+    this.trial = { state: new SkyTrial(rings), view, last: { x: player.motor.x, y: player.motor.y, z: player.motor.z } };
+    player.mount.mountUp(skywing.id, player.motor);
+    // Face the first ring.
+    player.facing = Math.atan2(rings[0].x - player.motor.x, rings[0].z - player.motor.z);
+    this.rig?.snapBehind(player.facing);
+    this.hud.showBanner('Sky Trial', `Fly through ${rings.length} rings in ${skyTrialConfig.timeLimit} seconds`);
+    return true;
+  }
+
+  private stepSkyTrial(player: Player): void {
+    const trial = this.trial!;
+    if (!player.mount.flying) {
+      this.failSkyTrial('You left the saddle. Try again at the shrine.');
+      return;
+    }
+    const m = player.motor;
+    const now = { x: m.x, y: m.y, z: m.z };
+    const from = trial.last;
+    trial.last = now;
+    for (const e of trial.state.step(from, now, this.loop.step)) {
+      if (e.type === 'ring') this.fx.ring(new THREE.Vector3(m.x, m.y, m.z), 0xffd479, 3, 0.4);
+      else if (e.type === 'complete') this.completeSkyTrial(e.time);
+      else this.failSkyTrial('Time is up. Try again at the shrine.');
+    }
+    if (this.trial) {
+      const s = this.trial.state;
+      this.hud.notice(`Sky Trial  ·  Ring ${s.next + 1} / ${s.rings.length}  ·  ${Math.ceil(s.remaining)} s`);
+    }
+  }
+
+  private completeSkyTrial(time: number): void {
+    const save = this.save!;
+    const first = !save.mount.unlocked.includes(skywing.id);
+    const best = save.mount.skyTrialBest;
+    save.mount.skyTrialBest = best === null ? time : Math.min(best, time);
+    if (first) {
+      save.mount.unlocked.push(skywing.id);
+      save.mount.selected = skywing.id;
+    }
+    this.endSkyTrial();
+    if (first) this.awardXp(skyTrialConfig.xp);
+    this.hud.showBanner(first ? 'Skywing' : 'Sky Trial', first ? 'Mount unlocked' : `${time.toFixed(1)} s${best === null || time < best ? '  ·  New best' : ''}`);
+    this.saveNow(false);
+  }
+
+  private failSkyTrial(message: string): void {
+    const player = this.player!, region = this.region!;
+    this.endSkyTrial();
+    player.mount.dismount(player.motor);
+    const x = region.landmark.x + 3.5, z = region.landmark.z + 3;
+    player.motor.teleport(x, region.terrain.heightAt(x, z) + 0.7, z);
+    player.syncRender();
+    toast(this.ui, message, 3200);
+  }
+
+  private endSkyTrial(): void {
+    if (!this.trial) return;
+    this.trial.view.dispose();
+    this.trial = null;
+    this.hud.notice(null);
   }
 
   private openShrine(): void {
@@ -1222,6 +1330,8 @@ export class Game {
       projectiles: this.director.projectiles.list.filter((p) => !p.dead).length,
       discoveries: this.save?.discoveries ?? [],
       shrineOpen: this.shrinePanel.isOpen,
+      mount: this.player ? { kind: this.player.mount.kind, flying: this.player.mount.flying, landing: this.player.mount.landing, selected: this.save?.mount.selected ?? null, unlocked: this.save?.mount.unlocked ?? [] } : null,
+      trial: this.trial ? { next: this.trial.state.next, rings: this.trial.state.rings.length, remaining: this.trial.state.remaining } : null,
     };
   }
 }

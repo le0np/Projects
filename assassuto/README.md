@@ -2,7 +2,7 @@
 
 Third-person fantasy akcijski RPG za desktop browser, smješten u svijet četiri elementa (vatra, voda, zemlja, zrak). Igrač stvara lika, bira element i Echo duha čuvara, pa kreće u avanturu u jednoj od četiri regije. Projekt se radi po GDD-u u fazama. Gotove su **faze 1–5 od 8** prvog igrivog vertical slicea.
 
-**Faza 6 je u tijeku.** Svaka od četiri regije ima svoje stvorenje. Nakon stjecanja povjerenja tipkom **B** pozovi ili otpusti [pratitelja](docs/emberfox-companion.png), a tipkom **N** odaberi sljedećeg. Kad se sprijateljiš s prvim stvorenjem, na svetištu otključaj [Dunemanea](docs/dunemane.jpg) za jahanje.
+**Faza 6 je gotova.** Svaka od četiri regije ima svoje stvorenje. Nakon stjecanja povjerenja tipkom **B** pozovi ili otpusti [pratitelja](docs/emberfox-companion.png), a tipkom **N** odaberi sljedećeg. Kad se sprijateljiš s prvim stvorenjem, na svetištu otključaj [Dunemanea](docs/dunemane.jpg) za jahanje, a zatim u Galecrestu u Sky Trialu osvoji letećeg [Skywinga](docs/skywing.jpg).
 
 ## Nova igra
 
@@ -87,7 +87,11 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
   - Pritisni **M** na otvorenom, na tlu i izvan borbe za poziv. Ponovno pritisni **M** za silazak. Uz tebe i dalje mogu putovati Echo i jedan pratitelj.
   - Usmjeravaj Dunemanea tipkama **WASD** u odnosu na kameru. Pripazi na zalet i luk skretanja. Kas je 10 m/s, galop uz **Shift** 16 m/s, a sprint pješice 8,5 m/s. Traka izdržljivosti tijekom jahanja pripada Dunemaneu. Za sporiji hod drži **Ctrl**, za skok preko niske prepreke pritisni **Space**.
   - Napad ili pogodak skidaju te iz sedla. Za udarac zatim ponovno pritisni tipku napada. Waystone se pali u prolazu, a pri otvaranju svetišta automatski silaziš. U drugoj regiji opet pritisni **M**.
-  - Spremanje v2 bilježi odabir i jesi li jahao. **Continue** počinje na tlu. Igra automatski nadograđuje spremanja v1.
+  - Spremanje bilježi odabir i jesi li jahao. **Continue** počinje na tlu. Igra automatski nadograđuje starija spremanja (v1, v2) na v3.
+- **[Skywing](docs/skywing.jpg)** (leteći grifon) se osvaja u **Sky Trialu**. Kad imaš Dunemanea, na svetištu u **Galecrestu** odaberi **Sky Trial · Earn Skywing**. Posuđeni Skywing te podigne u zrak, a ti proletiš kroz 10 prstenova oko svetišta u 90 sekundi. Sljedeći prsten je zlatan, a broj prstenova i preostalo vrijeme su gore u sredini.
+  - Prvi prolaz otključava Skywinga, daje 120 XP i postavlja ga na **M**. Najbolje vrijeme se sprema. Kušnju možeš ponoviti, a isteklo vrijeme ili silazak iz sedla vraćaju te na svetište.
+  - Kad imaš oba mounta, na svetištu biraš koji se poziva tipkom **M** (**Ride Skywing with M** / **Ride Dunemane with M**).
+  - Let: **W** i miš za smjer (u odnosu na kameru), **Space** penjanje, **Ctrl** spuštanje, **Shift** potisak koji troši izdržljivost Skywinga. Leti se od 1,2 do 40 m iznad terena. **M** u zraku znači meko slijetanje, a pogodak te baca iz sedla. Skywing se ne može pozvati u borbi ni ispod zaklona.
 - **Echo** lebdi sa strane, obilazi stabla i stijene te prati sprint i Gale Rush. Dok istražuješ, povremeno odluta do obližnjeg shrinea, waystonea ili kristala. U borbi se povlači iza igrača na sigurniju stranu. Ispod zdravlja vidi se kada su obje zaštite spremne.
   - **Settings → Echo dialogue** određuje najkraći razmak između replika. Frequent je 6 s, Normal 16 s (zadano), Rare 45 s, a Off gasi sve replike tijekom igranja. Odabir se pamti i nakon ponovnog pokretanja. Intro zadržava titlove.
   - Replike ovise o osobnosti. Echo komentira prvi susret sa svakom vrstom i rast povjerenja, prvi ulazak u regiju, otkriće shrinea ili waystonea, ulazak u borbu, nisko zdravlje, pobjedu nad vođom i povratak preko Continue. Nakon 35 s mirovanja izvan borbe ponekad citira kratko sjećanje iz kreatora. Replika pri spašavanju ima prednost dok su replike uključene.

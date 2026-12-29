@@ -3,6 +3,7 @@ import { playerConfig } from '../src/config/player';
 import { dunemane } from '../src/config/mounts';
 import { flat, makePlayer } from './fixtures/playerHarness';
 import { MemoryBackend, SaveManager } from '../src/save/SaveManager';
+import { SAVE_VERSION } from '../src/save/SaveSchema';
 
 function rider() {
   const harness = makePlayer();
@@ -111,7 +112,7 @@ describe('Dunemane', () => {
     backend.write('save.slot1', JSON.stringify({ version: 1, mount: { selected: 'dunemane' }, progression: { xp: 42 } }));
     const old = saves.load();
     expect(old).toMatchObject({ ok: true, migratedFrom: 1, data: {
-      version: 2, mount: { selected: 'dunemane', riding: false }, progression: { xp: 42 },
+      version: SAVE_VERSION, mount: { selected: 'dunemane', riding: false, unlocked: ['dunemane'], skyTrialBest: null }, progression: { xp: 42 },
     } });
     if (!old.ok) return;
     old.data.mount.riding = true;

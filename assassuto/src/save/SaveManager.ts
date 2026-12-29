@@ -1,3 +1,5 @@
+import { levelForXp } from '../entities/Progression';
+import { progressionConfig } from '../config/progression';
 import { SAVE_VERSION, sanitizeSave, type SaveData } from './SaveSchema';
 
 /** Storage abstraction: local storage today, cloud sync later (GDD 14). */
@@ -48,6 +50,20 @@ export const migrations: Record<number, Migration> = {
     ...raw, version: 2,
     mount: { ...(typeof raw.mount === 'object' && raw.mount), riding: false },
   }),
+  // v3 (#154): several mounts. Saves from before levels (#144) also get the points for levels their XP already reached.
+  2: raw => {
+    const mount = (raw.mount && typeof raw.mount === 'object' ? raw.mount : {}) as Record<string, unknown>;
+    const pr = (raw.progression && typeof raw.progression === 'object' ? raw.progression : {}) as Record<string, unknown>;
+    const xp = typeof pr.xp === 'number' && Number.isFinite(pr.xp) ? pr.xp : 0;
+    const stored = typeof pr.level === 'number' && Number.isFinite(pr.level) ? Math.max(1, Math.floor(pr.level)) : 1;
+    const missed = Math.max(0, levelForXp(xp) - stored) * progressionConfig.pointsPerLevel;
+    const points = typeof pr.skillPoints === 'number' && Number.isFinite(pr.skillPoints) ? pr.skillPoints : 0;
+    return {
+      ...raw, version: 3,
+      mount: { ...mount, unlocked: typeof mount.selected === 'string' ? [mount.selected] : [], skyTrialBest: null },
+      progression: { ...pr, level: levelForXp(xp), skillPoints: points + missed },
+    };
+  },
 };
 
 export type LoadResult = { ok: true; data: SaveData; migratedFrom?: number } | { ok: false; reason: 'empty' | 'corrupt' | 'future' };

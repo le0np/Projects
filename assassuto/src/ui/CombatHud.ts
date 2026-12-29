@@ -107,10 +107,11 @@ export class CombatHud {
     parent.append(this.root);
   }
 
-  setMount(unlocked: boolean, riding: boolean) {
-    this.mount.hidden = !unlocked;
+  /** `name` of the mount M calls (null hides the hint). */
+  setMount(name: string | null, riding: boolean, flying = false) {
+    this.mount.hidden = !name && !riding;
     this.root.classList.toggle('riding', riding);
-    const label = riding ? 'Dismount · Shift to gallop' : 'Call Dunemane';
+    const label = flying ? 'Land' : riding ? 'Dismount · Shift to gallop' : `Call ${name}`;
     if (this.mountAction.textContent !== label) this.mountAction.textContent = label;
   }
 
@@ -197,7 +198,9 @@ export class CombatHud {
     this.hpFill.classList.toggle('low', ratio < 0.3);
     this.hpText.textContent = `${Math.ceil(c.health)} / ${c.opts.maxHealth}`;
     this.nameEl.textContent = playerName;
-    this.weaponEl.textContent = player.mount.riding
+    this.weaponEl.textContent = player.mount.flying
+      ? 'Skywing  ·  Space climb  ·  Ctrl dive  ·  Shift boost'
+      : player.mount.riding
       ? 'Dunemane  ·  Ctrl Walk  ·  Space Jump'
       : `${player.weapon.name}  ·  1 Unarmed  2 Sword  3 Spear  X Sheathe/Draw${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
     this.updateAbilities(player);
