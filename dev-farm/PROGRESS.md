@@ -735,6 +735,8 @@ Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreba
 
 ## Zadnja automatizirana provjera
 
+Djed i sajam · 293 testa, `tools/layout.mjs` i pregled u Chromiumu na hrvatskom i engleskom.
+
 30. 12. 2026. (engleski jezik): `npm test` 290 od 290, `tools/layout.mjs` prolazi u oba jezika.
 
 Prvi dan s djedom · 279 testova, cijeli prvi dan odigran u Chromiumu na 1400 i 1024 px bez JS grešaka (oko 2 minute do drugog dana).
@@ -1221,3 +1223,9 @@ Provjere: `npm test` 290 od 290; `tools/layout.mjs` na 1024×768, 1280×720 i 14
 Leon: pripremiti verziju za itch.io. `npm run itch` (`tools/itch.mjs`) slaže ZIP bez vanjskih paketa. Na itch.io igra radi u okviru na tuđoj domeni, pa je tako i provjerena: uvod, kreator, spremanje, povratak u izbornik i nastavak nakon osvježavanja. Ako preglednik u takvom okviru ne dopušta spremanje, igra to odmah javi i uputi na Preuzmi JSON. Prije se farma od deset sati mogla izgubiti bez riječi.
 
 Okvir je 1280 × 720. U toj visini prozor puta u grad i puna torba uz škrinju nisu stali bez skrolanja, pa su niski prozori (do 760 px) dobili zbijeniji raspored u `panels.css`. `tools/layout.mjs` sada provjerava i 1280 × 720. Spremanje se ne mijenja.
+
+## 30. 12. 2026. · Djed objašnjava sajam
+
+Leon: djed treba upozoriti na sajam i objasniti da je to glavni cilj igre. Prvi dan ima novi korak `fair` prije spavanja: djed kaže da je Seoski sajam 60. dana glavni cilj i što žiri ocjenjuje, a gumb otvara Roadmap. Tko djeda preskoči, istu poruku dobije kao obavijest.
+
+Dosad je na datum podsjećao samo kalendar, a mama se javila tek dan prije. Sada djed piše 30, 14 i 3 dana prije sajma (`FAIR.reminders`). Poruka preskače red, stiže i kao obavijest na karti i kaže što još fali u sajamskom sanduku (`crateGap`). Dani se računaju od `fairDay`, pa vrijede i na starim farmama s kasnijim sajmom. Verzija spremanja ostaje 27: farma spremljena na koraku za spavanje najprije vidi korak o sajmu.

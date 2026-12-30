@@ -3274,7 +3274,7 @@ export function advance(s, seconds, events = []) {
 // step: index in TUTORIAL.steps; picked: finds picked up; desk: the workbench has been opened;
 // x, y, dir, path: where Djed is (no path yet = he still has to set out for this step).
 function newTutorial() {
-  return { step: 0, picked: 0, desk: false, x: HOUSE_DOOR[0] + 1, y: HOUSE_DOOR[1] + 1, dir: 'down', path: null };
+  return { step: 0, picked: 0, desk: false, fair: false, x: HOUSE_DOOR[0] + 1, y: HOUSE_DOOR[1] + 1, dir: 'down', path: null };
 }
 
 export const tutorialStep = (s) => (s.tutorial ? TUTORIAL.steps[s.tutorial.step] : null);
@@ -3301,6 +3301,7 @@ function tutorialDone(s, id) {
     case 'desk': return s.tutorial.desk;
     case 'stand': return s.roadmap.stand > 0 || hasSellable(s.stand) || !hasSellable([...s.bag, ...s.chest]);
     case 'order': return s.orders.length > 0 || s.money < Math.min(...CROPS.filter((c) => isUnlocked(s, c.id)).map((c) => packPrice(c.id)));
+    case 'fair': return s.tutorial.fair;
     case 'sale': return s.roadmap.stand > 0 || !hasSellable(s.stand) || s.clock >= SHOP_CLOSE;
     default: return s.day > 1; // bed: later days end at the usual time
   }
@@ -3481,10 +3482,22 @@ export function deliverStory(s, events = []) {
     t.flags.push('eve');
     t.queue.unshift('bus');
   }
+  // Djed's warnings jump the queue: they are about a date
+  const left = s.roadmap.fairDay - s.day;
+  if (s.roadmap.score === null && FAIR.reminders.includes(left) && !t.flags.includes('fair' + left)) {
+    t.flags.push('fair' + left);
+    t.queue.unshift('fair' + left);
+  }
   const id = t.queue.shift();
   if (!id) return;
   t.inbox.push({ id, day: s.day, clock: Math.floor(s.clock) });
   events.push({ type: 'story', id });
+}
+
+// What the fair crate still needs: [different ★★★★★ crops, eggs or honey missing]
+export function crateGap(s) {
+  const v = roadmapValues(s);
+  return [Math.max(0, FAIR.fruit - v.fruit), !v.food];
 }
 
 export function storyShift(s, events = []) {

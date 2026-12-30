@@ -18,7 +18,7 @@ U kreatoru odaberi Muško ili Žensko. Frizura, boja kose, odjeća i šešir dos
 
 **Prijenos farme** — U Postavkama odaberi **Preuzmi JSON**. Za nastavak u drugom pregledniku pokreni farmu, odaberi **Uvezi JSON** pa provjeri ime, dan i težinu prije potvrde. **Vrati farmu prije uvoza** vraća posljednju zamijenjenu farmu iz tog preglednika. Za dugotrajnu kopiju sačuvaj datoteku.
 
-Na novoj farmi **Djed Stipe** prvi dan ide s tobom i pokaže svaki posao jednom: sjeme u kući, sadnju, zalijevanje, šumu, radni stol, štand, dostavu i prvog kupca. Žuta strelica pokazuje kamo kliknuti. Kad je sve gotovo, možeš odmah na spavanje i počinje drugi dan. **Preskoči** šalje djeda kući.
+Na novoj farmi **Djed Stipe** prvi dan ide s tobom i pokaže svaki posao jednom: sjeme u kući, sadnju, zalijevanje, šumu, radni stol, štand, dostavu i prvog kupca, a na kraju objasni da je glavni cilj Seoski sajam 60. dana. Na sajam opet upozori 30, 14 i 3 dana prije. Žuta strelica pokazuje kamo kliknuti. Kad je sve gotovo, možeš odmah na spavanje i počinje drugi dan. **Preskoči** šalje djeda kući.
 
 Za suha dana povremeno preleti do pet lastavica. Jata mijenjaju smjer, visinu i brzinu, a poneka ptica zakruži. Na mapi se u 6 h pojavljuje jutarnja izmaglica, od 17 h blago zlatno svjetlo koje oko 18 h postaje izraženije, uz duže sjene i nekoliko odsjaja na ribnjaku, a od 19 do 21 h plavi sumrak. U postavkama isključi **Animacije okoliša** za mirne krošnje i zrele usjeve te prikaz bez lastavica i krijesnica. Postavka se pamti u pregledniku.
 

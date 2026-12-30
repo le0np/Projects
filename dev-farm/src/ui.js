@@ -1912,7 +1912,8 @@ export function createUI(cb) {
     while (els.feed.childElementCount > 120) els.feed.firstElementChild.remove();
     if (atBottom) els.feed.scrollTop = els.feed.scrollHeight;
     if (!ui.phoneOpen || ui.phoneTab !== 'feed') ui.unread++;
-    if (!ui.phoneOpen && kind === 'err') toast(text, kind, key);
+    // 'fair': Djed about the fair, the goal of the game: on the map even with the phone open
+    if (kind === 'fair' || (!ui.phoneOpen && kind === 'err')) toast(text, kind, key);
   }
 
   function retract(key) {
@@ -1930,8 +1931,9 @@ export function createUI(cb) {
         els.toasts.offsetHeight > els.toasts.parentElement.clientHeight - 280)) {
       els.toasts.firstElementChild.remove();
     }
-    setTimeout(() => t.classList.add('gone'), 4200 + Math.min(4000, text.length * 25));
-    setTimeout(() => t.remove(), 4800 + Math.min(4000, text.length * 25));
+    const shown = kind === 'fair' ? 15000 : 4200 + Math.min(4000, text.length * 25);
+    setTimeout(() => t.classList.add('gone'), shown);
+    setTimeout(() => t.remove(), shown + 600);
   }
 
   // ---- the farmer's speech bubble
