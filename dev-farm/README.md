@@ -34,6 +34,10 @@ npm test           # testovi pravila igre
 
 Otvori `http://localhost:8080`. Drugi port: `PORT=3000 npm start`. Dvoklik na `index.html` ne radi jer browseri ne učitavaju JavaScript module s `file://`. Radi i bilo koji statički server, npr. `python3 -m http.server 8080` u ovoj mapi.
 
+## Paket za itch.io
+
+`npm run itch` slaže `dist/offline-opg-itch.zip` samo s datotekama koje preglednik učitava (Node 20+, bez paketa). Na itch.io odaberi HTML, označi ZIP s „This file will be played in the browser“, okvir 1280 × 720 i uključi gumb za cijeli zaslon. Test pazi da u paketu bude svaka datoteka na koju se igra poziva i da su sve putanje relativne.
+
 ## Kako se igra
 
 **Poruke 💬.** U 8 i 16 h na mobitel može stići po jedna poruka. Marko, Iva, mama, djed Stipe i Borna komentiraju napredak. Nakon trećeg sprinta Marko nudi 200 zl za dvije smjene po 8 sati različitih dana (48 ⚡ po smjeni). Prihvaćanjem krećeš prema laptopu ako si slobodan. Drugu smjenu pokreni iz Poruka idući dan ili kasnije. Prekinutu smjenu nastavi u UpWerku. Odbijanje vraća do 5 energije. Odgovor je dobrovoljan. Nakon povratka sa sajma nastavi igrati za završne poruke.

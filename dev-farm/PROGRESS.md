@@ -1199,3 +1199,9 @@ Leon: kad lik ide spavati, krevet mu je prevelik. Krevet je bio dug 60 px, a spa
 ## 30. 12. 2026. · Filtri u Dostavi
 
 Leon: na mobitelu u Dostavi želi filtrirati po stvarima za vrt, alatima, sjemenu itd. Na vrhu kataloga je devet gumba: Sve, Sjeme, Vrt, Alati, Materijal, Voda, Životinje, Uređenje i Otkup. Ostaju vidljivi pri skrolanju i rade i dok je igra pauzirana. Popis je u `SHOP_FILTERS` i `SHOP_GROUPS` (`src/data.js`), a test pazi da svaki artikl iz `SHOP_ITEMS` bude u točno jednoj skupini. Dostava se uvijek otvara na „Sve“, samo korak s Djedom Stipom otvara „Sjeme“. Uputa o dostavi piše samo pod „Sve“, da uz filter ostane više mjesta za robu. Spremanje se ne mijenja. [Snimka](docs/delivery-filters/filtri.png).
+
+## 30. 12. 2026. · Paket za itch.io
+
+Leon: pripremiti verziju za itch.io. `npm run itch` (`tools/itch.mjs`) slaže ZIP bez vanjskih paketa. Na itch.io igra radi u okviru na tuđoj domeni, pa je tako i provjerena: uvod, kreator, spremanje, povratak u izbornik i nastavak nakon osvježavanja. Ako preglednik u takvom okviru ne dopušta spremanje, igra to odmah javi i uputi na Preuzmi JSON. Prije se farma od deset sati mogla izgubiti bez riječi.
+
+Okvir je 1280 × 720. U toj visini prozor puta u grad i puna torba uz škrinju nisu stali bez skrolanja, pa su niski prozori (do 760 px) dobili zbijeniji raspored u `panels.css`. `tools/layout.mjs` sada provjerava i 1280 × 720. Spremanje se ne mijenja.

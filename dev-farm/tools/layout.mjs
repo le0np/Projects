@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 export async function checkLayout(browser, url) {
   await checkFarmActions(browser,url);
-  for (const [width, height] of [[1024,768],[1400,860]]) {
+  for (const [width, height] of [[1024,768],[1280,720],[1400,860]]) {
     const page = await browser.newPage({ viewport:{width,height} });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
