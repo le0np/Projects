@@ -126,3 +126,15 @@
 #bag:has(.slot:nth-child(9)) .slot { min-width:0; width:100%; aspect-ratio:auto; height:38px; padding:0 }
 #bag:has(.slot:nth-child(9)) .slot img { width:27px; height:27px; margin:0 }
 #bag-card:has(.slot:nth-child(9)) { padding-bottom:7px }
+
+/* a short window, such as the 1280×720 frame on itch.io: everything still fits without scrolling */
+@media (max-height:760px) {
+  .overlays:has(> #panel[data-place=market]:not([hidden])) { gap:6px; padding:4px 10px }
+  #panel[data-place=market] > .panel-head { padding:2px 12px }
+  .town section { gap:2px; padding:5px 8px }
+  .town h3 { padding-bottom:3px }
+  #panel .town .primary { padding:5px 4px }
+  .overlays > #bag-card { max-height:50% }
+  #bag:has(.slot:nth-child(9)) .slot { height:32px }
+  #bag:has(.slot:nth-child(9)) .slot img { width:23px; height:23px }
+}
