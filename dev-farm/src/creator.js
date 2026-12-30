@@ -1,7 +1,8 @@
+import { tr } from './i18n.js';
 import { DIFFICULTY, FARMER_NAMES, FARMER_OPTIONS, NAME_LIMIT } from './data.js';
 import { farmerImage } from './render.js';
 
-const labels = { beard: 'Brada', hair: 'Frizura', hairColor: 'Boja kose', outfit: 'Odjeća', hat: 'Šešir' };
+const labels = { beard: tr`Brada`, hair: tr`Frizura`, hairColor: tr`Boja kose`, outfit: tr`Odjeća`, hat: tr`Šešir` };
 export const editing = () => document.getElementById('creator').open;
 
 // A browser may force a close after a second Escape, bypassing cancel.
@@ -38,7 +39,7 @@ export function editFarmer(farmer, fresh, apply) {
   get('levels').hidden = !fresh;
   options.replaceChildren();
   function describe(level) {
-    get('level-note').textContent = level.description + ' Početak · ' + level.start + ' zl';
+    get('level-note').textContent = tr`${level.description} Početak · ${level.start} zl`;
   }
   for (const [id, level] of Object.entries(DIFFICULTY)) {
     const label = document.createElement('label');
@@ -59,11 +60,11 @@ export function editFarmer(farmer, fresh, apply) {
   let keepName = !fresh;
   input.oninput = () => {
     keepName = Boolean(input.value.trim());
-    input.setCustomValidity(keepName ? '' : 'Upiši ime.');
+    input.setCustomValidity(keepName ? '' : tr`Upiši ime.`);
   };
-  get('creator-title').textContent = fresh ? 'Novi farmer' : 'Izgled farmera';
-  get('start-farm').textContent = fresh ? 'Kreni na farmu' : 'Spremi';
-  get('cancel-look').textContent = fresh ? '◀ Natrag' : 'Odustani';
+  get('creator-title').textContent = fresh ? tr`Novi farmer` : tr`Izgled farmera`;
+  get('start-farm').textContent = fresh ? tr`Kreni na farmu` : tr`Spremi`;
+  get('cancel-look').textContent = fresh ? tr`◀ Natrag` : tr`Odustani`;
   get('cancel-look').onclick = () => {
     if (fresh) location.assign(location.pathname);
     else dialog.close();

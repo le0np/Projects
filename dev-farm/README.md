@@ -162,6 +162,7 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 - **Dostava:** radi kao web shop: svaki artikl ima cijenu (sitno, samo zlatnici i srebrenjaci) i brojač „− broj +“. Broj je koliko paketa stiže sutra; + naruči još jedan, − ga otkaže uz povrat novca u cijelosti. Traka na vrhu („📦 Sutra stiže 3 stavke · …“) je uvijek jedan red, pa se popis pri naručivanju ne pomiče i red koji gledaš ostaje na mjestu. Vodena pumpa se ne može naručiti dvaput: bunar treba samo jednu, pa je + zaključan kad je pumpa naručena, u torbi ili škrinji, ili već na bunaru.
 - **Gradnja (bunar, kokošinjac):** cijena piše na kartici plana, a nakon skiciranja radni stol pokazuje popis s kvačicama (novac, drva, kamen, snaga): što imaš, a što još fali. Ako farmer pokuša graditi bez svega, kaže točno što mu fali.
 - **Prebacivanje:** kad je otvorena škrinja, štand, kokošinjac ili kombi na parkingu, uz torbu biraš koliko jedan klik prebacuje: po 1, po 5 ili sve.
+- **Hrvatski i engleski:** igra prvi put odabere jezik prema pregledniku (hr, bs, sr → hrvatski, ostali → engleski). Mijenja se gumbom gore lijevo na početnom izborniku ili u ⚙ postavkama. Farma ostaje ista.
 - **⚙ Postavke:** „Vrijeme teče i kad igra nije na ekranu“ (zadano isključeno) i brisanje farme.
 - **Uz posao:** naslov taba pokazuje koliko je usjeva zrelo (`🌾 3 za berbu`). Dok je tab skriven, vrijeme stoji, pa ništa ne istrune dok si na sastanku. Igra se tiho sprema i kad zatvoriš tab, pa ne gubiš napredak ni bez spavanja.
 
@@ -211,12 +212,15 @@ Svaka razina ili postavljeni ukras vrijedi bod na sajmu, ukupno do 3 od 100. Dov
 │   ├── render.js     # kamera, svijet, likovi, noć, efekti
 │   ├── ui.js         # HUD, alati, torba, paneli, mobitel
 │   ├── guide.js      # priručnik na mobitelu (teme s brojkama iz data.js, tražilica)
+│   ├── i18n.js       # jezik igre: tr`…`, množina, izbor jezika
+│   ├── en.js         # engleski tekstovi
 │   ├── keys.js       # vlastiti raspored alata i tipki (čista logika)
 │   └── main.js       # petlja, klikovi, tipke, poruke
 └── tests/
     ├── sim.test.js
     ├── keys.test.js
-    └── guide.test.js
+    ├── guide.test.js
+    └── i18n.test.js
 ```
 
 ## Moguća poboljšanja

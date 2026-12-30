@@ -1,8 +1,9 @@
+import { tr } from './i18n.js';
 import { ledgerTotals } from './sim.js';
 
 export const apps = {
-  orders:'Narudžbe', story:'Poruke', gigs:'UpWerk', shop:'Dostava',
-  road:'Roadmap', ledgers:'Obračuni', guide:'Priručnik', feed:'Obavijesti'
+  orders:tr`Narudžbe`, story:tr`Poruke`, gigs:'UpWerk', shop:tr`Dostava`,
+  road:'Roadmap', ledgers:tr`Obračuni`, guide:tr`Priručnik`, feed:tr`Obavijesti`
 };
 
 export function ordersFor(s, filter = 'all') {
@@ -21,16 +22,16 @@ export function counts(s, feed) {
 export function today(s, money) {
   const due = ordersFor(s).filter(o=>o.due===s.day).length;
   const rows = [
-    'Dan ' + s.day + ' · ' + (s.weather==='rain' ? 'Kiša, ne treba zalijevati' : 'Sunčano'),
-    due ? 'Danas istječe: ' + due : 'Nema hitnih narudžbi'
+    tr`Dan ${s.day} · ${s.weather==='rain' ? tr`Kiša, ne treba zalijevati` : tr`Sunčano`}`,
+    due ? tr`Danas istječe: ${due}` : tr`Nema hitnih narudžbi`
   ];
   if (s.market.van) {
-    const where = {go:'na putu u grad',sell:'na tržnici',back:'na povratku'};
-    rows.push((s.market.worker?'Joža':'Kombi') + ' · ' + (where[s.market.trips.van?.phase] || 'na farmi'));
+    const where = {go:tr`na putu u grad`,sell:tr`na tržnici`,back:tr`na povratku`};
+    rows.push((s.market.worker?'Joža':tr`Kombi`) + ' · ' + (where[s.market.trips.van?.phase] || tr`na farmi`));
   }
   if (s.ledgers[0]?.day===s.day-1) {
     const {change} = ledgerTotals(s.ledgers[0]);
-    rows.push('Jučer · ' + (change<0?'−':'+') + money(Math.abs(change)));
+    rows.push(tr`Jučer · ${change<0?'−':'+'}${money(Math.abs(change))}`);
   }
   return rows;
 }

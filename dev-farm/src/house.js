@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { BUILDINGS, RENOVATIONS, COFFEE, MAX_ENERGY, GAME_MIN_PER_SEC, SLEEP_FROM, zl } from './data.js';
 import { canSleep, coffeeEnergy, houseLevel, sowPlanOn } from './sim.js';
 import { BED, houseRoom, roomPet, farmerLook, coffeeScene, COFFEE_SCENE } from './art.js';
@@ -5,8 +6,8 @@ import { toCanvas } from './render.js';
 import { createSowPlan } from './sowplan.js';
 
 const furniture = [
-  ['bed','Krevet',BED.x-1,BED.y-1,BED.w+2,BED.h], ['laptop','Laptop',123,49,56,44],
-  ['coffee','Kava',190,48,46,46], ['plan','Plan obnove',143,14,37,30],
+  ['bed',tr`Krevet`,BED.x-1,BED.y-1,BED.w+2,BED.h], ['laptop',tr`Laptop`,123,49,56,44],
+  ['coffee',tr`Kava`,190,48,46,46], ['plan',tr`Plan obnove`,143,14,37,30],
 ];
 
 function position(node,x,y,w,h) {
@@ -65,10 +66,10 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     if (id === 'bed') {
       const box = el('section','home-paper');
       if (!canSleep(s)) {
-        box.append(el('p','','Još je dan. Farmer nije junior da spava u podne.'), button('U redu',back));
+        box.append(el('p','',tr`Još je dan. Farmer nije junior da spava u podne.`), button(tr`U redu`,back));
       } else {
-        box.append(el('h2','','Spavati do 06:00?'), el('p','','Spavanjem završavaš dan i spremaš igru.'),
-          button('Da',cb.onSleep), button('Ne',back));
+        box.append(el('h2','',tr`Spavati do 06:00?`), el('p','',tr`Spavanjem završavaš dan i spremaš igru.`),
+          button(tr`Da`,cb.onSleep), button(tr`Ne`,back));
       }
       show('bed',box);
     } else if (id === 'coffee') {
@@ -87,7 +88,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
       bar.max = MAX_ENERGY;
       bar.value = before;
       box.append(pour,el('strong','', '+' + (s.energy-before) + ' ⚡'),bar);
-      if (++cups % 5 === 0) box.append(el('p','','Ruke ti se tresu kao na produkcijskom deployu petkom.'));
+      if (++cups % 5 === 0) box.append(el('p','',tr`Ruke ti se tresu kao na produkcijskom deployu petkom.`));
       show('coffee',box);
       const length = reduced.matches ? 0 : 2100, start = performance.now();
       paint(length ? 0 : 1);
@@ -104,7 +105,7 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     } else if (id === 'laptop') {
       const stale = s.day - (lastLaptop ?? 1) > 2 && s.day % 2 === 0;
       lastLaptop = s.day;
-      show('boot',el('strong','boot',stale ? 'Instaliram 47 ažuriranja…' : 'FarmOS se pokreće…'));
+      show('boot',el('strong','boot',stale ? tr`Instaliram 47 ažuriranja…` : tr`FarmOS se pokreće…`));
       timer = setTimeout(() => { show('laptop'); update(s); },reduced.matches ? 80 : 500);
     } else {
       show('plan');
@@ -119,9 +120,9 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     cards.replaceChildren();
     const next = levels[level];
     $('home-level').textContent = (level ? levels[level-1].name + ' ✔ · ' : '') +
-      (next ? 'Sljedeće: ' + next.name : 'Obnova završena');
+      (next ? tr`Sljedeće: ${next.name}` : tr`Obnova završena`);
     const canBrew = s.energy < MAX_ENERGY && s.money >= zl(COFFEE.price);
-    const hints = [canSleep(s) ? 'spavaj do 06:00' : 'od '+formatClock(SLEEP_FROM),s.gigs.active?.title ?? 'FarmOS',
+    const hints = [canSleep(s) ? tr`spavaj do 06:00` : tr`od ${formatClock(SLEEP_FROM)}`,tr(s.gigs.active?.title) ?? 'FarmOS',
       '+'+coffeeEnergy(s)+' ⚡',level+'/3'];
     furniture.forEach(([id,title,x,y,w,h],i) => {
       const disabled = id === 'coffee' && !canBrew;
@@ -133,13 +134,13 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
       card.append(el('small','',hints[i]));
       cards.append(card);
     });
-    cards.append(button('Spavaj do 06:00 i spremi',() => choose('bed'),{cls:'room-rest'}),
-      button('Skuhaj kavu · '+formatMoney(zl(COFFEE.price))+' · +'+coffeeEnergy(s)+' ⚡',
+    cards.append(button(tr`Spavaj do 06:00 i spremi`,() => choose('bed'),{cls:'room-rest'}),
+      button(tr`Skuhaj kavu · ${formatMoney(zl(COFFEE.price))} · +${coffeeEnergy(s)} ⚡`,
         () => choose('coffee'),{cls:'room-brew',disabled:!canBrew}));
     const pet = roomPet(s.pet?.kind,sleeping);
     if (pet) {
-      const b = button('',cb.onPat,{cls:'room-pet '+s.pet.kind});
-      b.setAttribute('aria-label','Pomazi '+s.pet.name);
+      const b = button('',cb.onPat,{cls:`room-pet ${s.pet.kind}`});
+      b.setAttribute('aria-label',tr`Pomazi ${s.pet.name}`);
       b.append(toCanvas(pet.sprite),el('span','',s.pet.patted === s.day ? '♥' : s.pet.name));
       room.append(position(b,pet.x,pet.y,22,pet.height));
     }
@@ -151,24 +152,24 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     if (key !== sceneKey) {
       sceneKey = key;
       const os = el('section','farm-os');
-      const header = el('header','','FarmOS 0.6   /   dev@farma');
+      const header = el('header','',tr`FarmOS 0.6   /   dev@farma`);
       header.append(button('✕ Esc',back));
       const ticket = el('article','');
       ticket.append(el('strong','','posao.ticket'));
       if (g) {
-        ticket.append(el('p','',g.title+' · '+formatMoney(g.pay)),el('progress',''));
-        if (!busy) ticket.append(button('Nastavi posao: '+g.title,cb.onGoWork));
-        else ticket.append(el('span','',' U tijeku…'));
-      } else ticket.append(el('p','','Nema aktivnog posla. Novi poslovi čekaju na mobitelu.'));
+        ticket.append(el('p','',tr(g.title)+' · '+formatMoney(g.pay)),el('progress',''));
+        if (!busy) ticket.append(button(tr`Nastavi posao: ${tr(g.title)}`,cb.onGoWork));
+        else ticket.append(el('span','',tr` U tijeku…`));
+      } else ticket.append(el('p','',tr`Nema aktivnog posla. Novi poslovi čekaju na mobitelu.`));
       const pipeline = el('article','pipeline');
       pipeline.append(...laptop(s));
       os.append(header,ticket);
       if (s.upgrades.replant) {
         const plan = el('article','');
         plan.append(el('strong','','plan-sadnje.py'));
-        if (s.upgrades.sowplan) plan.append(el('span','','Plan sadnje je ' + (sowPlanOn(s) ? 'uključen. ' : 'isključen. ')),
-          button('Otvori plan',() => { show('sowplan'); update(state); }));
-        else plan.append(el('span','','Odredi što dron sadi na koju parcelu. Program izradi na radnom stolu.'));
+        if (s.upgrades.sowplan) plan.append(el('span','',tr`Plan sadnje je ${sowPlanOn(s) ? tr`uključen. ` : tr`isključen. `}`),
+          button(tr`Otvori plan`,() => { show('sowplan'); update(state); }));
+        else plan.append(el('span','',tr`Odredi što dron sadi na koju parcelu. Program izradi na radnom stolu.`));
         os.append(plan);
       }
       os.append(pipeline);
@@ -182,16 +183,16 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     if (key === sceneKey) return;
     sceneKey = key;
     const paper = el('section','home-plan');
-    paper.append(button('✕ Esc',back),el('h2','','PLAN OBNOVE'));
+    paper.append(button('✕ Esc',back),el('h2','',tr`PLAN OBNOVE`));
     levels.forEach((step,i) => {
-      const row = el('article','', (i+1)+'. '+step.name+' · '+(i<level ? 'Gotovo ✔' : i>level ? 'Kasnije' : 'Sljedeće'));
+      const row = el('article','', (i+1)+'. '+step.name+' · '+(i<level ? tr`Gotovo ✔` : i>level ? tr`Kasnije` : tr`Sljedeće`));
       if (i === level) {
-        row.append(...needChips(s,step,'Imaš / treba',true));
-        if (!s.upgrades[step.plan]) row.append(el('p','','Skiciraj plan na radnom stolu.'));
+        row.append(...needChips(s,step,tr`Imaš / treba`,true));
+        if (!s.upgrades[step.plan]) row.append(el('p','',tr`Skiciraj plan na radnom stolu.`));
         else {
-          row.append(button('Obnovi kuću',cb.onRenovate,{disabled:Boolean(s.farmer.busy)}));
-          if (step.tool && !s.upgrades[step.tool]) row.append(' Treba ti čekić.');
-          if (s.farmer.busy?.what === RENOVATIONS[i]) row.append(' Obnova u tijeku…');
+          row.append(button(tr`Obnovi kuću`,cb.onRenovate,{disabled:Boolean(s.farmer.busy)}));
+          if (step.tool && !s.upgrades[step.tool]) row.append(tr` Treba ti čekić.`);
+          if (s.farmer.busy?.what === RENOVATIONS[i]) row.append(tr` Obnova u tijeku…`);
         }
       }
       paper.append(row);
@@ -227,9 +228,9 @@ export function createHouse({ui,cb,$,button,el,formatMoney,formatClock,laptop,ne
     if (ui.night && mode !== 'sleep') {
       const n = ui.night;
       const summary = el('section','dream');
-      summary.append(el('h2','', 'Dan '+(s.day-1)+' → Dan '+s.day),
-        el('strong','',n.saved ? 'Spremljeno ✓' : 'Spremanje nije uspjelo'),
-        el('p','','Sazrelo: '+n.ripened+' · '+(n.delivered ? 'Stigla je dostava' : 'Bez dostave')));
+      summary.append(el('h2','', tr`Dan ${s.day-1} → Dan ${s.day}`),
+        el('strong','',n.saved ? tr`Spremljeno ✓` : tr`Spremanje nije uspjelo`),
+        el('p','',tr`Sazrelo: ${n.ripened} · ${n.delivered ? tr`Stigla je dostava` : tr`Bez dostave`}`));
       show('sleep',summary);
       timer = setTimeout(back,reduced.matches ? 500 : 1900);
     } else if (mode === 'laptop') drawLaptop(s);

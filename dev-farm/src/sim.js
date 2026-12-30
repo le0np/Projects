@@ -1,3 +1,4 @@
+import { tr, locale } from './i18n.js';
 import { DIFFICULTY, IDLE, IDLE_FEED } from "./data.js";
 import { TUTORIAL, STORY, STORY_JOB, DEFAULT_FARMER, FAIR, ROADMAP } from "./data.js";
 // Pure game rules: no DOM, so all of it runs (and is tested) in Node.
@@ -322,13 +323,13 @@ function takeWhere(slots, pred, n) {
 // The stars a plot gives and where they come from: [[label, ±stars], …] (see STAR_FERT).
 export function qualityParts(p) {
   const waterFrac = p.growDays > 0 ? Math.min(1, p.wetDays / p.growDays) : p.wet ? 1 : 0;
-  const parts = [waterFrac >= 1 - EPS ? ['voda', 2] : ['malo vode', 1]];
+  const parts = [waterFrac >= 1 - EPS ? [tr`voda`, 2] : [tr`malo vode`, 1]];
   const fert = fertTier(p);
-  if (fert) parts.push(['gnojivo', STAR_FERT[fert]]);
-  if (p.pollen) parts.push(['pčele', 1]);
+  if (fert) parts.push([tr`gnojivo`, STAR_FERT[fert]]);
+  if (p.pollen) parts.push([tr`pčele`, 1]);
   const late = STAR_LATE[Math.min(STAR_LATE.length - 1, p.ripeDays ?? 0)];
-  if (late) parts.push(['prezrelo', -late]);
-  if (p.pecked >= PESTS.crows.points) parts.push(['vrane', -1]);
+  if (late) parts.push([tr`prezrelo`, -late]);
+  if (p.pecked >= PESTS.crows.points) parts.push([tr`vrane`, -1]);
   return parts;
 }
 export const plotStars = (p) => Math.max(1, Math.min(MAX_TIER, qualityParts(p).reduce((a, [, n]) => a + n, 0)));
@@ -555,7 +556,7 @@ function jobQuarry(s, events) {
   return breakStone(s, events);
 }
 
-// Which piece of plot work task `t` would do right now ('plant', 'harvest', …), or null when
+// Which piece of plot work task `tr` would do right now ('plant', 'harvest', …), or null when
 // there is nothing to do there or no energy for it: then it runs at once and says why.
 export function workAct(s, t) {
   if (!t) return null;
@@ -1263,7 +1264,7 @@ export function sortSlots(s, which, nameOf = (id) => id, events = []) {
   const slots = s[which];
   const totals = new Map();
   for (const it of slots) if (it) totals.set(it.id, (totals.get(it.id) ?? 0) + it.n);
-  const order = [...totals.keys()].sort((a, b) => totals.get(b) - totals.get(a) || String(nameOf(a)).localeCompare(String(nameOf(b)), 'hr'));
+  const order = [...totals.keys()].sort((a, b) => totals.get(b) - totals.get(a) || String(nameOf(a)).localeCompare(String(nameOf(b)), locale));
   slots.fill(null);
   let k = 0;
   for (const id of order) {
@@ -1324,7 +1325,7 @@ export function costNeeds(s, cost) {
   else if (cost.price) out.push({ what: 'money', need: zl(adjusted(s, 'cost', cost.price)), have: s.money });
   for (const m of Object.keys(MATERIALS)) if (cost[m]) out.push({ what: m, need: cost[m], have: matCount(s, m), where: MATERIAL_SOURCE[m] });
   if (cost.energy) out.push({ what: 'energy', need: adjusted(s, 'energy', cost.energy), have: s.energy });
-  if (cost.tool) out.push({ what: 'tool', id: cost.tool, need: 1, have: s.upgrades[cost.tool] ? 1 : 0, where: 'Dostava → Alati' });
+  if (cost.tool) out.push({ what: 'tool', id: cost.tool, need: 1, have: s.upgrades[cost.tool] ? 1 : 0, where: tr`Dostava → Alati` });
   for (const n of out) n.ok = n.have >= n.need;
   return out;
 }

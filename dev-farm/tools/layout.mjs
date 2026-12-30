@@ -1,11 +1,14 @@
 // The CI smoke test supplies its own Chromium instance and running game server.
 import { checkFarmActions } from './farm-checks.mjs';
 import assert from 'node:assert/strict';
+import { EN } from '../src/en.js';
 
 export async function checkLayout(browser, url) {
   await checkFarmActions(browser,url);
-  for (const [width, height] of [[1024,768],[1400,860]]) {
-    const page = await browser.newPage({ viewport:{width,height} });
+  // Both languages have to fit: the browser's language picks the one the game starts in.
+  for (const [width, height, locale] of [[1024,768,'hr-HR'],[1400,860,'hr-HR'],[1024,768,'en-US'],[1400,860,'en-US']]) {
+    const t = text => locale === 'hr-HR' ? text : EN[text];
+    const page = await browser.newPage({ viewport:{width,height}, locale });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -54,10 +57,10 @@ export async function checkLayout(browser, url) {
           return [canvas.left+a.x,canvas.top+a.y];
         },zoom);
         await page.mouse.move(...point);
-        await page.waitForFunction(()=> {
+        await page.waitForFunction(name=> {
           const card=document.querySelector('#hover-card');
-          return !card.hidden && card.textContent.includes('Parking');
-        });
+          return !card.hidden && card.textContent.includes(name);
+        },t('Parking'));
         assert.equal(await page.locator('#hover-frame').count(),0);
         assert.ok(await page.evaluate(async ()=>{
           const {LOT}=await import('/src/world.js');
@@ -112,8 +115,8 @@ export async function checkLayout(browser, url) {
       const all=await page.locator('.catalog-row').count();
       await page.locator('#phone-shop').evaluate(n=>{n.scrollTop=n.scrollHeight;});
       await visible('.shop-filters');
-      await page.click('.shop-filters >> text=Alati');
-      assert.deepEqual(await page.locator('#phone-shop .catalog-head').allInnerTexts(),['Alati']);
+      await page.click('.shop-filters >> text='+t('Alati'));
+      assert.deepEqual(await page.locator('#phone-shop .catalog-head').allInnerTexts(),[t('Alati')]);
       assert.equal(await page.locator('.catalog-row').count(),3);
       assert.ok(await page.locator('#phone-shop').evaluate(n=>n.scrollTop===0 && n.scrollWidth<=n.clientWidth+1));
       await page.click('#pause-btn');
@@ -122,11 +125,11 @@ export async function checkLayout(browser, url) {
       await page.click('[data-tab=shop]');
       const orders=()=>page.evaluate(()=>devFarm.state.orders.length);
       const before=await orders();
-      await page.click('.shop-filters >> text=Sjeme');
-      assert.match(await page.innerText('#phone-shop .catalog-head'),/^Sjeme/);
+      await page.click('.shop-filters >> text='+t('Sjeme'));
+      assert.ok((await page.innerText('#phone-shop .catalog-head')).startsWith(t('Sjeme')));
       await page.locator('.catalog-row .step').last().click({force:true});
       assert.equal(await orders(),before,'no ordering while paused');
-      await page.click('.shop-filters >> text=Sve');
+      await page.click('.shop-filters >> text='+t('Sve'));
       assert.equal(await page.locator('.catalog-row').count(),all);
       await page.click('#pause-btn');
       await page.click('#phone-btn');
@@ -222,11 +225,11 @@ export async function checkLayout(browser, url) {
       });
       await page.waitForSelector('#road-dialog .fair-row');
       assert.equal(await page.innerText('#hud-day'),'60');
-      assert.equal(await page.innerText('#fair-day'),'SAJAM');
+      assert.equal(await page.innerText('#fair-day'),t('SAJAM'));
       assert.equal(await page.locator('.toast:visible, #bubble:visible').count(),0);
       await panel('#road-dialog','#road-dialog h2','#road-dialog button');
       assert.deepEqual(errors,[]);
-      console.log('layout ok',width,height);
+      console.log('layout ok',width,height,locale);
     } finally {
       await page.close();
     }

@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { medalIndex, shopOpen } from "./sim.js";
 import { HOUSE_EXTRAS, RENOVATIONS, FAIR, IDLE, SWALLOWS } from "./data.js";
 // Draws the world with a camera that follows the farmer.
@@ -907,8 +908,8 @@ export function createRenderer(canvas) {
       if (Math.hypot(petState.x-x, petState.y-y) < 0.25) delivery.route.shift();
       if (!delivery.route.length) {
         const {name,n,item} = delivery;
-        const label = item === 'wood' ? 'drva' : item === 'stone' ? 'kamena' : 'kg gljiva';
-        fx.notes.push({at:'chest', text:'🐕 ' + name + ' je donio ' + n + ' ' + label, tone:'ok', t0:performance.now()});
+        const label = item === 'wood' ? tr`drva` : item === 'stone' ? tr`kamena` : tr`kg gljiva`;
+        fx.notes.push({at:'chest', text:tr`🐕 ${name} je donio ${n} ${label}`, tone:'ok', t0:performance.now()});
         delivery = null;
       }
     }

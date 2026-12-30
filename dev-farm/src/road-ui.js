@@ -1,3 +1,4 @@
+import { tr, decimal } from './i18n.js';
 import { drawAward, farmerImage, toCanvas } from './render.js';
 import { person, VILLAGERS, icon } from './art.js';
 import { DIFFICULTY, ROADMAP, FAIR, zl } from './data.js';
@@ -8,12 +9,12 @@ const duration = seconds => [Math.floor(seconds / 3600), Math.floor(seconds / 60
   Math.floor(seconds) % 60].map(n => String(n).padStart(2, '0')).join(':');
 
 const criteria = [
-  ['Plodovi', 'Izdvoji po 1 kg triju usjeva ★★★★★.'],
-  ['Popunjenost sanduka', 'Svako popunjeno mjesto donosi 5 bodova.'],
-  ['Jaja ili med', `Izdvoji ${FAIR.egg} jaja ili ${FAIR.honey} kg meda u sanduk.`],
-  ['Ugled', 'Na tržnici prodaj robu s barem 3 zvjezdice.'],
-  ['Zarada', `Zaradi ukupno ${FAIR.income} zl, bez odbijanja troškova.`],
-  ['Izgled farme', 'Svaka obnova kuće i svaki postavljeni ukras donose po bod.'],
+  [tr`Plodovi`, tr`Izdvoji po 1 kg triju usjeva ★★★★★.`],
+  [tr`Popunjenost sanduka`, tr`Svako popunjeno mjesto donosi 5 bodova.`],
+  [tr`Jaja ili med`, tr`Izdvoji ${FAIR.egg} jaja ili ${FAIR.honey} kg meda u sanduk.`],
+  [tr`Ugled`, tr`Na tržnici prodaj robu s barem 3 zvjezdice.`],
+  [tr`Zarada`, tr`Zaradi ukupno ${FAIR.income} zl, bez odbijanja troškova.`],
+  [tr`Izgled farme`, tr`Svaka obnova kuće i svaki postavljeni ukras donose po bod.`],
 ];
 
 function scoreCard(s, preview = false) {
@@ -21,10 +22,10 @@ function scoreCard(s, preview = false) {
   const rows = categories.map(({ points, max },i) => {
     const [name,tip] = criteria[i];
     const value = points === max ? max : Math.min(max - 0.01, Math.round(points * 100) / 100);
-    return `<div class="fair-row"><b>${name}</b><strong>${String(value).replace('.', ',')}/${max}</strong>
+    return `<div class="fair-row"><b>${name}</b><strong>${decimal(value)}/${max}</strong>
       <small>${tip}</small></div>`;
   });
-  return `<section class="fair-card"><h3>${preview ? 'Procjena za sajam · ' + score + '/100' : 'Bodovi po kategorijama'}</h3>
+  return tr`<section class="fair-card"><h3>${preview ? tr`Procjena za sajam · ${score}/100` : tr`Bodovi po kategorijama`}</h3>
     ${rows.join('')}<small>Bodovi se zbrajaju prije zaokruživanja. Sprintovi se ne boduju.</small></section>`;
 }
 
@@ -33,14 +34,14 @@ export function renderRoad(s) {
   const r = s.roadmap, v = roadmapValues(s);
   const sprint = ROADMAP[r.sprints.length];
   const lines = r.score === null ? [
-    '<strong>Sajam za ' + (r.fairDay - s.day) + ' dana · dan ' + r.fairDay + '</strong>',
-    '<h3>' + (sprint?.name ?? 'Spremno za sajam') + '</h3>',
+    tr`<strong>Sajam za ${r.fairDay - s.day} dana · dan ${r.fairDay}</strong>`,
+    '<h3>' + (sprint?.name ?? tr`Spremno za sajam`) + '</h3>',
     ...(sprint?.tasks ?? []).map(([key, title, goal = 1]) =>
       (r.tasks[key] ? '✓ ' : '□ ') + title + (!r.tasks[key] && goal > 1 ? ' · ' + Math.floor(v[key]) + '/' + goal : '')),
-    '<h3>Sajamski sanduk</h3>',
-    'Trajno izdvoji iz torbe po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja.',
-    'U sanduku · ' + (r.box.map(id => goodById[id].name).join(', ') || 'prazno'),
-  ] : ['<h3>Release v1.0 ✔ · ' + award(medalIndex(r.score, s)) + '</h3>', 'Bodovi · ' + r.score + '/100'];
+    tr`<h3>Sajamski sanduk</h3>`,
+    tr`Trajno izdvoji iz torbe po 1 kg triju različitih usjeva ★★★★★ te 3 kg meda ili 12 jaja.`,
+    tr`U sanduku · ${r.box.map(id => goodById[id].name).join(', ') || tr`prazno`}`,
+  ] : [tr`<h3>Release v1.0 ✔ · ${award(medalIndex(r.score, s))}</h3>`, tr`Bodovi · ${r.score}/100`];
   if (r.score === null) {
     const stock = new Map();
     for (const item of s.bag) {
@@ -51,8 +52,7 @@ export function renderRoad(s) {
     }
     for (const [id, n] of stock) {
       const need = FAIR[id] ?? 1;
-      lines.push('<button data-crop="' + id + '"' + (n < need ? ' disabled' : '') +
-        '>Izdvoji · ' + goodById[id].name + ' × ' + need + '</button>');
+      lines.push(tr`<button data-crop="${id}"${n < need ? ' disabled' : ''}>Izdvoji · ${goodById[id].name} × ${need}</button>`);
     }
   }
   const html = lines.map(line => '<p>' + line + '</p>').join('') + (r.score === null ? scoreCard(s,true) : '');
@@ -70,15 +70,13 @@ export function showLog(s) {
       duration(end.seconds) + '</td><td>' + duration(end.seconds - start) + '</td>' :
       '<td colspan="3">—</td>') + '</tr>';
   });
-  d.innerHTML = '<h2>Playtest log · ' + duration(r.seconds) + '</h2><table><tr><th>Sprint</th><th>Dan</th>' +
-    '<th>Ukupno</th><th>Trajanje</th></tr>' + rows.join('') +
-    '</table><button>Kopiraj kao JSON</button><button>Zatvori</button>';
+  d.innerHTML = tr`<h2>Playtest log · ${duration(r.seconds)}</h2><table><tr><th>Sprint</th><th>Dan</th><th>Ukupno</th><th>Trajanje</th></tr>${rows.join('')}</table><button>Kopiraj kao JSON</button><button>Zatvori</button>`;
   const [copy, close] = d.querySelectorAll('button');
   copy.onclick = async () => {
     const json = JSON.stringify(r, null, 2);
     try {
       await navigator.clipboard.writeText(json);
-      copy.textContent = 'Kopirano';
+      copy.textContent = tr`Kopirano`;
     } catch {
       const area = document.createElement('textarea');
       area.value = json;
@@ -90,7 +88,7 @@ export function showLog(s) {
   d.showModal();
 }
 
-const award = m => FAIR.medals[m] + (m < 3 ? ' medalja' : '');
+const award = m => FAIR.medals[m] + (m < 3 ? tr` medalja` : '');
 
 function fairScene(canvas, s, medal) {
   const c = canvas.getContext('2d');
@@ -147,16 +145,16 @@ export function showFair(s, onReturn) {
   const lines = FAIR.messages[medal];
   const inventions = ['pump', 'drone', 'replant', 'ads'].filter(k => s.upgrades[k]).length +
     s.sprinklers.length + Object.values(s.online.channels).filter(Boolean).length;
-  const ratio = s.totalSpent ? ((s.totalEarned - (s.earningsBaseline ?? 0)) / s.totalSpent).toFixed(2).replace('.', ',') : null;
-  const harvest = r.kg ? 'Berba ' + r.kg + ' kg · Klasa ' + '★'.repeat(r.best) : 'još nema berbe';
+  const ratio = s.totalSpent ? decimal(((s.totalEarned - (s.earningsBaseline ?? 0)) / s.totalSpent).toFixed(2)) : null;
+  const harvest = r.kg ? tr`Berba ${r.kg} kg · Klasa ${'★'.repeat(r.best)}` : tr`još nema berbe`;
   d.classList.remove('travelling');
-  d.innerHTML = `<canvas width="224" height="96"></canvas><h2>Seoski sajam · dan ${s.day}</h2>
+  d.innerHTML = tr`<canvas width="224" height="96"></canvas><h2>Seoski sajam · dan ${s.day}</h2>
     <strong>${award(medal)} · ${DIFFICULTY[s.fairDifficulty ?? s.difficulty].label} · ${r.score}/100</strong>
     <p>${lines[(r.score + s.farmer.name.length) % lines.length]}</p>
     ${scoreCard(s)}
     <p>Zarada ${s.totalEarned / zl(1)} zl · ${harvest}</p>
-    <p>Potrošeno ${s.totalSpent / zl(1)} zl${ratio ? ' · Zarada / potrošnja ' + ratio : ''}
-    ${s.earningsBaseline === null ? '' : '<br>(potrošnja i omjer od nadogradnje)'}</p>
+    <p>Potrošeno ${s.totalSpent / zl(1)} zl${ratio ? tr` · Zarada / potrošnja ${ratio}` : ''}
+    ${s.earningsBaseline === null ? '' : tr`<br>(potrošnja i omjer od nadogradnje)`}</p>
     <p>Izumi ${inventions} · Igranje ${duration(r.seconds)}</p><button>Nastavi igrati</button>`;
   d.querySelector('h2').prepend(s.farmer.name + ' · ');
   fairScene(d.querySelector('canvas'), s, medal);
