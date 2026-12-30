@@ -23,6 +23,11 @@ Stranica radi lokalno u Dockeru na besplatnoj temi Astra, s oglednim podacima. N
 - Vlasnik je odbio zeleno-žutu paletu. Nova: tamnosmeđa, koža povodca, pijesak i bijela, prema opremi i fotografijama.
 - Boje su u Astrinoj globalnoj paleti, pa se mijenjaju u Prilagodniku na jednom mjestu.
 
+### Detalji
+
+- Šav na gumbima, povodac s kopčom uz korake, cijene kao pločice s ogrlice, plus/minus na pitanjima.
+- Znak uz naziv i ikona kartice (`assets/mark.svg`) vrijede dok se ne postavi pravi logo i ikona stranice.
+
 ## Zadnja provjera
 
 Provedeno 30. prosinca 2026., WordPress 7.2 i Astra 4.14.6:

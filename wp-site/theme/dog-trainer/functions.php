@@ -5,6 +5,13 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'dog-trainer', get_stylesheet_uri(), array( 'astra-theme-css' ), (string) filemtime( __DIR__ . '/style.css' ) );
 }, 20 );
 
+// Browser tab icon until one is set in Settings > General.
+add_action( 'wp_head', function () {
+	if ( ! has_site_icon() ) {
+		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( get_stylesheet_directory_uri() . '/assets/mark.svg' ) );
+	}
+} );
+
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'editor-styles' );
 	add_editor_style( 'style.css' );

@@ -10,6 +10,10 @@
 }
 .dt-button, .dt-form button.dt-button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 2px solid transparent; border-radius: var(--dt-radius); background: var(--dt-accent); color: #fff; font: inherit; font-weight: 700; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s, transform .15s; }
 .dt-button:hover, .dt-button:focus, .dt-form button.dt-button:hover { background: var(--dt-ink); color: #fff; }
+/* Saddle stitching, as on a leather leash */
+.dt-button { position: relative; }
+.dt-button::after { content: ""; position: absolute; inset: 3px; border: 1.5px dashed currentColor; border-radius: 3px; opacity: .4; pointer-events: none; }
+.dt-button.dt-button-line::after { content: none; }
 .dt-button:active { transform: translateY(1px); }
 .dt-on-dark .dt-button, .dt-on-dark .dt-form button.dt-button { background: var(--dt-tan); color: var(--dt-ink); }
 .dt-on-dark .dt-button:hover, .dt-on-dark .dt-form button.dt-button:hover { background: #fff; color: var(--dt-ink); }
@@ -31,6 +35,8 @@ h2 + ul.dt-services.dt-services.dt-services { margin-top: 28px; }
 .dt-services h3, .dt-services p { margin: 0; }
 .dt-services h3 { font-size: 1.25rem; line-height: 1.3; }
 .dt-services .price { font-size: 1.5rem; font-weight: 750; line-height: 1.2; text-align: right; white-space: nowrap; color: var(--dt-ink); }
+/* Prices look like a tag on a collar: a hole on the left, the amount engraved */
+.dt-services .price span { display: inline-block; padding: 5px 14px 5px 32px; border-radius: 999px; background: radial-gradient(circle at 16px 50%, var(--dt-ground) 4.5px, transparent 5px), var(--dt-tan); font-size: 1.25rem; }
 .dt-services .about-service { max-width: 32rem; color: var(--dt-muted); }
 .dt-services .duration { text-align: right; color: var(--dt-muted); white-space: nowrap; }
 

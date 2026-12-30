@@ -22,6 +22,9 @@ html { scroll-padding-top: 88px; }
 #masthead #ast-mobile-header .site-primary-header-wrap { padding-inline: var(--dt-gap); }
 .site-below-footer-wrap .menu-link { padding-inline: 0; }
 body.page:not(.home) .site-content { padding-block: clamp(32px, 6vw, 72px); }
+/* Collar tag next to the name, until the owner uploads a logo */
+body:not(.wp-custom-logo) .site-title a { display: inline-flex; align-items: center; gap: 10px; }
+body:not(.wp-custom-logo) .site-title a::before { content: ""; flex: none; width: 34px; height: 40px; background: url(assets/mark.svg) center / contain no-repeat; }
 .ast-builder-html-element p { margin: 0; }
 #masthead .dt-button { min-height: 46px; padding-block: 8px; white-space: nowrap; }
 
@@ -49,14 +52,20 @@ h1, h2 { font-stretch: 112%; letter-spacing: -.02em; text-wrap: balance; }
 .dt-hero .wp-block-button__link { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border: 2px solid #fff; color: #fff; background: transparent; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
 .dt-hero .wp-block-button__link:hover { background: #fff; color: var(--ast-global-color-6); }
 
-ol.dt-steps.dt-steps { margin: 28px 0 0; padding-left: 1.4em; }
-.dt-steps li { padding: 0 0 20px 10px; }
-.dt-steps li::marker { font-weight: 750; color: var(--ast-global-color-0); }
+/* Steps hang on a leather leash that ends in a snap hook */
+ol.dt-steps.dt-steps { --rivet: 40px; position: relative; margin: 32px 0 0; padding: 0 0 58px; list-style: none; counter-reset: step; }
+ol.dt-steps::before { content: ""; position: absolute; top: 20px; bottom: 52px; left: calc(var(--rivet) / 2 - 5px); width: 10px; border-radius: 5px; background: repeating-linear-gradient(var(--ast-global-color-8) 0 6px, transparent 6px 11px) center / 1.5px 100% no-repeat, var(--ast-global-color-0); }
+ol.dt-steps::after { content: ""; position: absolute; bottom: 0; left: calc(var(--rivet) / 2 - 13px); width: 26px; height: 56px; background: url(assets/clip.svg) center / contain no-repeat; }
+.dt-steps.dt-steps li { position: relative; margin: 0; padding: 5px 0 24px calc(var(--rivet) + 20px); counter-increment: step; }
+.dt-steps li::before { content: counter(step); position: absolute; z-index: 1; top: 0; left: 0; display: grid; place-items: center; width: var(--rivet); height: var(--rivet); border: 3px solid var(--ast-global-color-8); border-radius: 50%; background: var(--ast-global-color-6); color: #fff; font-weight: 700; line-height: 1; }
 .dt-steps strong { font-size: 1.2rem; color: var(--ast-global-color-2); }
 
 .dt-section .wp-block-details { margin: 0; border-bottom: 1px solid var(--ast-global-color-7); }
-.dt-section .wp-block-details summary { padding: 18px 0; font-size: 1.2rem; font-weight: 700; color: var(--ast-global-color-2); cursor: pointer; }
+.dt-section .wp-block-details summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; list-style: none; padding: 18px 0; font-size: 1.2rem; font-weight: 700; color: var(--ast-global-color-2); cursor: pointer; }
 .dt-section .wp-block-details summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.dt-section .wp-block-details summary::-webkit-details-marker { display: none; }
+.dt-section .wp-block-details summary::after { content: ""; flex: none; width: 18px; height: 18px; background: linear-gradient(currentColor 0 0) center / 100% 2.5px no-repeat, linear-gradient(currentColor 0 0) center / 2.5px 100% no-repeat; color: var(--ast-global-color-0); transition: background-size .18s; }
+.dt-section .wp-block-details[open] summary::after { background-size: 100% 2.5px, 2.5px 0; }
 .dt-section .wp-block-details p { max-width: 38rem; margin: 0; padding-bottom: 20px; }
 
 @media (max-width: 921px) {
@@ -67,6 +76,7 @@ ol.dt-steps.dt-steps { margin: 28px 0 0; padding-left: 1.4em; }
 	.dt-hero.dt-hero.dt-hero.dt-hero > .wp-block-media-text__content { padding: 40px var(--dt-gap) 36px; grid-row: 1; }
 	.dt-hero.dt-hero.dt-hero.dt-hero > .wp-block-media-text__media { grid-row: 2; aspect-ratio: 1; }
 }
+@media (prefers-reduced-motion: reduce) { .dt-section summary::after { transition: none !important; } }
 @media (max-width: 782px) { .admin-bar #masthead { top: 46px; } }
 @media (max-width: 600px) {
 	.admin-bar #masthead { top: 0; }
