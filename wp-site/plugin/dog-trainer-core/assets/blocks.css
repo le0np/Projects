@@ -10,6 +10,9 @@
 }
 .dt-button, .dt-form button.dt-button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 2px solid transparent; border-radius: var(--dt-radius); background: var(--dt-accent); color: #fff; font: inherit; font-weight: 700; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s, transform .15s; }
 .dt-button:hover, .dt-button:focus, .dt-form button.dt-button:hover { background: var(--dt-ink); color: #fff; }
+/* The theme may name its heading font in --dt-display */
+.dt-button.dt-button, .dt-problems li a, .dt-services .price, .dt-contact .big-phone { font-family: var(--dt-display, inherit); }
+
 /* Saddle stitching, as on a leather leash */
 .dt-button { position: relative; }
 .dt-button::after { content: ""; position: absolute; inset: 3px; border: 1.5px dashed currentColor; border-radius: 3px; opacity: .4; pointer-events: none; }
@@ -26,8 +29,8 @@ h2 + ul.dt-services.dt-services.dt-services { margin-top: 28px; }
 .dt-button.dt-button.dt-button.dt-button, .dt-problems.dt-problems.dt-problems li a { text-decoration: none; }
 .dt-problems { border-top: 2px solid var(--dt-ink); }
 .dt-problems li { border-bottom: 2px solid var(--dt-ink); }
-.dt-problems li a { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; color: var(--dt-ink); font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 700; font-stretch: 108%; line-height: 1.2; text-decoration: none; transition: padding .18s, background-color .18s, color .18s; }
-.dt-problems li a::after { content: "Pošaljite upit"; flex: none; font-size: 1rem; font-weight: 600; font-stretch: 100%; text-decoration: underline; text-underline-offset: .2em; }
+.dt-problems li a { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; color: var(--dt-ink); font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 700; line-height: 1.2; text-decoration: none; transition: padding .18s, background-color .18s, color .18s; }
+.dt-problems li a::after { content: "Pošaljite upit"; flex: none; font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 .dt-problems li a:hover, .dt-problems li a:focus-visible { padding-inline: 18px; background: var(--dt-ink); color: var(--dt-tan); }
 
 .dt-services { border-top: 1px solid var(--dt-line); }
@@ -46,7 +49,7 @@ h2 + ul.dt-services.dt-services.dt-services { margin-top: 28px; }
 .dt-reviews blockquote p { margin: 0; font-size: 1.15rem; }
 .dt-reviews footer { margin-top: 14px; font-weight: 700; }
 
-.dt-contact .big-phone { display: inline-block; font-size: clamp(1.9rem, 3.3vw, 2.75rem); font-weight: 750; font-stretch: 105%; line-height: 1.2; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.dt-contact .big-phone { display: inline-block; font-size: clamp(1.9rem, 3.3vw, 2.75rem); font-weight: 750; line-height: 1.2; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .dt-on-dark .dt-contact .big-phone { color: var(--dt-tan); }
 .dt-contact dl { display: grid; gap: 14px; margin: 24px 0 0; }
 .dt-contact dt { font-weight: 700; }

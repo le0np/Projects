@@ -8,16 +8,18 @@ Requires PHP: 8.0
 License: GPL-2.0-or-later
 Text Domain: dog-trainer
 */
-@font-face { font-family: "Archivo Local"; src: url(assets/fonts/archivo-latin.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Archivo Local"; src: url(assets/fonts/archivo-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Baloo Local"; src: url(assets/fonts/baloo-2-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Baloo Local"; src: url(assets/fonts/baloo-2-latin-ext.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Nunito Local"; src: url(assets/fonts/nunito-latin.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Nunito Local"; src: url(assets/fonts/nunito-latin-ext.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0; }
 
-:root { --dt-gap: clamp(20px, 4vw, 56px); --dt-space: clamp(64px, 9vw, 128px); }
+:root { --dt-display: "Baloo Local", Arial, sans-serif; --dt-gap: clamp(20px, 4vw, 56px); --dt-space: clamp(64px, 9vw, 128px); }
 html { scroll-padding-top: 88px; }
 
 /* Sticky header: Astra has this only in Pro */
 #masthead { position: sticky; top: 0; z-index: 99; }
 .admin-bar #masthead { top: 32px; }
-.site-title { font-stretch: 112%; letter-spacing: -.01em; }
+.site-title { letter-spacing: -.01em; }
 #masthead .site-primary-header-wrap, .site-below-footer-wrap .ast-builder-grid-row-container-inner { max-width: none; padding-inline: max(var(--dt-gap), (100% - 1240px) / 2); }
 #masthead #ast-mobile-header .site-primary-header-wrap { padding-inline: var(--dt-gap); }
 .site-below-footer-wrap .menu-link { padding-inline: 0; }
@@ -28,8 +30,9 @@ body:not(.wp-custom-logo) .site-title a::before { content: ""; flex: none; width
 .ast-builder-html-element p { margin: 0; }
 #masthead .dt-button { min-height: 46px; padding-block: 8px; white-space: nowrap; }
 
-h1, h2 { font-stretch: 112%; letter-spacing: -.02em; text-wrap: balance; }
-.entry-content h1, .entry-content h2 { margin: 0; line-height: 1.04; }
+h1, h2 { letter-spacing: -.01em; text-wrap: balance; }
+.entry-content h1, .entry-content h2 { margin: 0; line-height: 1.06; }
+.dt-steps strong, .dt-steps li::before, .wp-block-details summary, .dt-hero .wp-block-button__link { font-family: var(--dt-display); }
 
 /* Repeated class names below are deliberate: they outrank Astra's own block spacing. */
 
@@ -46,7 +49,7 @@ h1, h2 { font-stretch: 112%; letter-spacing: -.02em; text-wrap: balance; }
 .dt-hero.dt-hero.dt-hero { min-height: min(760px, calc(100svh - 81px)); }
 .dt-hero.dt-hero.dt-hero.dt-hero > .wp-block-media-text__content { padding: 56px var(--dt-gap) 56px max(var(--dt-gap), (100vw - 1240px) / 2); }
 .dt-hero.dt-hero.dt-hero > .wp-block-media-text__media { width: 100%; max-width: none; margin: 0; }
-.dt-hero h1 { font-size: clamp(2.5rem, 5.2vw, 4.75rem); }
+.dt-hero h1 { font-size: clamp(2.7rem, 5.6vw, 5.1rem); }
 .dt-hero p { max-width: 34rem; margin: 24px 0 0; font-size: 1.2rem; line-height: 1.55; }
 .dt-hero .dt-actions { margin-top: 36px; gap: 12px; }
 .dt-hero .wp-block-button__link { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border: 2px solid #fff; color: #fff; background: transparent; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
@@ -59,6 +62,40 @@ ol.dt-steps::after { content: ""; position: absolute; bottom: 0; left: calc(var(
 .dt-steps.dt-steps li { position: relative; margin: 0; padding: 5px 0 24px calc(var(--rivet) + 20px); counter-increment: step; }
 .dt-steps li::before { content: counter(step); position: absolute; z-index: 1; top: 0; left: 0; display: grid; place-items: center; width: var(--rivet); height: var(--rivet); border: 3px solid var(--ast-global-color-8); border-radius: 50%; background: var(--ast-global-color-6); color: #fff; font-weight: 700; line-height: 1; }
 .dt-steps strong { font-size: 1.2rem; color: var(--ast-global-color-2); }
+
+/*
+ * Transitions. Each one belongs to the lower section and lies over the one above it,
+ * so sections can be reordered in the editor and the edges still fit.
+ */
+.dt-section { position: relative; }
+.dt-section::before, .dt-section::after { position: absolute; pointer-events: none; }
+/* grass growing over the hero photo */
+.dt-problems-section::before { content: ""; right: 0; bottom: calc(100% - 1px); left: 0; height: 44px; background: var(--ast-global-color-5); -webkit-mask: url(assets/edge-grass.svg) repeat-x 0 100%; mask: url(assets/edge-grass.svg) repeat-x 0 100%; }
+/* a loose leash */
+.dt-services-section::before, .dt-services-section::after { content: ""; right: 0; bottom: calc(100% - 1px); left: 0; height: clamp(48px, 7vw, 110px); }
+.dt-services-section::before { background: var(--ast-global-color-4); -webkit-mask: url(assets/edge-curve.svg) 0 0 / 100% 100%; mask: url(assets/edge-curve.svg) 0 0 / 100% 100%; }
+.dt-services-section::after { background: url(assets/leash.svg) 0 0 / 100% 100%; }
+.dt-problems-section.dt-problems-section.dt-problems-section.dt-problems-section { padding-bottom: calc(var(--dt-space) + clamp(24px, 5vw, 72px)); }
+/* paw prints crossing from one section to the next */
+.dt-about-section::after { content: ""; top: 0; right: 6%; width: min(38vw, 480px); aspect-ratio: 560 / 180; transform: translateY(-50%); background: var(--ast-global-color-7); -webkit-mask: url(assets/paws.svg) center / contain no-repeat; mask: url(assets/paws.svg) center / contain no-repeat; }
+/* a plain saddle-stitched seam */
+.dt-questions-section::before { content: ""; top: 9px; right: 0; left: 0; border-top: 2px dashed var(--ast-global-color-8); }
+/* a border collie looking over the edge */
+.dt-contact-section::before, .dt-contact-section::after { content: ""; bottom: calc(100% - 1px); left: max(var(--dt-gap), (100% - 1240px) / 2); width: clamp(112px, 14vw, 176px); aspect-ratio: 180 / 130; }
+.dt-contact-section::before { background: var(--ast-global-color-6); -webkit-mask: url(assets/dog-head.svg) 0 100% / contain no-repeat; mask: url(assets/dog-head.svg) 0 100% / contain no-repeat; }
+.dt-contact-section::after { background: url(assets/dog-face.svg) 0 100% / contain no-repeat; }
+@media (min-width: 782px) {
+	/* the photo hangs over into the next section */
+	.dt-services-section { z-index: 1; }
+	.dt-services-section .wp-block-column:has(> .wp-block-image:only-child) { position: relative; min-height: 420px; }
+	.dt-services-section .wp-block-column > .wp-block-image:only-child { position: absolute; inset: 0 0 calc(var(--dt-space) * -1.5); }
+	.dt-services-section .wp-block-column > .wp-block-image:only-child img { height: 100%; aspect-ratio: auto !important; object-position: 40% 50%; }
+}
+@media (max-width: 781px) {
+	/* room for the dog under the last question */
+	.dt-questions-section.dt-questions-section.dt-questions-section.dt-questions-section { padding-bottom: 132px; }
+	.dt-about-section::after { width: 210px; }
+}
 
 .dt-section .wp-block-details { margin: 0; border-bottom: 1px solid var(--ast-global-color-7); }
 .dt-section .wp-block-details summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; list-style: none; padding: 18px 0; font-size: 1.2rem; font-weight: 700; color: var(--ast-global-color-2); cursor: pointer; }

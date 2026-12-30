@@ -28,6 +28,15 @@ Stranica radi lokalno u Dockeru na besplatnoj temi Astra, s oglednim podacima. N
 - Šav na gumbima, povodac s kopčom uz korake, cijene kao pločice s ogrlice, plus/minus na pitanjima.
 - Znak uz naziv i ikona kartice (`assets/mark.svg`) vrijede dok se ne postavi pravi logo i ikona stranice.
 
+### Tipografija
+
+- Vlasnik je tražio slova koja pristaju uz pse: Baloo 2 za naslove i gumbe, Nunito za tekst. Fredoka je otpala jer nema č.
+
+### Prijelazi između sekcija
+
+- Vlasniku su ravni rubovi bili monotoni. Redom: trava, labav povodac, fotografija preko ruba, tragovi šapa, šav, border collie iznad kontakta.
+- Prijelaz pripada donjoj sekciji (klase `dt-*-section`), pa ostaje ispravan i kad se sekcije premjeste.
+
 ## Zadnja provjera
 
 Provedeno 30. prosinca 2026., WordPress 7.2 i Astra 4.14.6:
