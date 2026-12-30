@@ -3,22 +3,35 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'dog-trainer', get_stylesheet_uri(), array( 'astra-theme-css' ), (string) filemtime( __DIR__ . '/style.css' ) );
+	// Buttons, prices and problems follow the heading font chosen in the Customizer.
+	$font = astra_get_option( 'headings-font-family' );
+	if ( $font && 'inherit' !== $font ) {
+		wp_add_inline_style( 'dog-trainer', ':root{--dt-display:' . wp_strip_all_tags( str_replace( array( ';', '{', '}' ), '', $font ) ) . '}' );
+	}
 }, 20 );
+
+// Browser tab icon until one is set in Settings > General.
+add_action( 'wp_head', function () {
+	if ( ! has_site_icon() ) {
+		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( get_stylesheet_directory_uri() . '/assets/mark.svg' ) );
+	}
+} );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'editor-styles' );
 	add_editor_style( 'style.css' );
 }, 20 );
 
-// Offers the bundled font in Astra's typography settings. Its own name keeps Astra from loading Google's copy.
+// Offers the bundled fonts in Astra's typography settings. Their own names keep Astra from loading Google's copies.
 add_filter( 'astra_system_fonts', function ( $fonts ) {
-	$fonts['Archivo Local'] = array( 'fallback' => 'Arial, sans-serif', 'weights' => array( '400', '500', '600', '700', '800' ) );
+	$fonts['Baloo Local']  = array( 'fallback' => 'Arial, sans-serif', 'weights' => array( '400', '500', '600', '700', '800' ) );
+	$fonts['Nunito Local'] = array( 'fallback' => 'Arial, sans-serif', 'weights' => array( '400', '500', '600', '700', '800' ) );
 	return $fonts;
 } );
 
-// Astra asks Google for every font it does not know, including this one; the file is already here.
+// Astra asks Google for every font it does not know, including these two; their files are already here.
 add_filter( 'astra_render_fonts', function ( $fonts ) {
-	return array_filter( $fonts, fn( $name ) => ! str_contains( $name, 'Archivo Local' ), ARRAY_FILTER_USE_KEY );
+	return array_filter( $fonts, fn( $name ) => ! str_contains( $name, 'Baloo Local' ) && ! str_contains( $name, 'Nunito Local' ), ARRAY_FILTER_USE_KEY );
 } );
 
 add_action( 'admin_notices', function () {
@@ -35,7 +48,8 @@ function dtt_setup_astra(): void {
 	if ( get_option( 'dtt_astra_ready' ) ) {
 		return;
 	}
-	$palette = array( '#17452b', '#14201a', '#14201a', '#38463e', '#ffffff', '#edf2ec', '#14201a', '#cfd9d0', '#dcec4b' );
+	// Leash leather, dark coat, sand: accent, hover, headings, text, page, soft section, dark section, lines, button on dark.
+	$palette = array( '#7a4420', '#2b1d14', '#2b1d14', '#54463b', '#ffffff', '#f4eee6', '#2b1d14', '#dccfc0', '#e0a458' );
 
 	$palettes = get_option( 'astra-color-palettes' ) ?: Astra_Global_Palette::get_default_color_palette();
 	$palettes['currentPalette']        = 'palette_1';
@@ -58,14 +72,14 @@ function dtt_setup_astra(): void {
 		'global-color-palette'      => array( 'palette' => $palette ),
 		'site-content-width'        => 1240,
 		'scroll-to-top-enable'      => false,
-		'body-font-family'          => "'Archivo Local', Arial, sans-serif",
+		'body-font-family'          => "'Nunito Local', Arial, sans-serif",
 		'body-font-weight'          => '400',
 		'font-size-body'            => $size( 17, 17, 17 ),
-		'headings-font-family'      => "'Archivo Local', Arial, sans-serif",
+		'headings-font-family'      => "'Baloo Local', Arial, sans-serif",
 		'headings-font-weight'      => '700',
-		'font-size-h1'              => $size( 60, 46, 38 ),
-		'font-size-h2'              => $size( 48, 38, 31 ),
-		'font-size-site-title'      => $size( 20, 20, 19 ),
+		'font-size-h1'              => $size( 64, 50, 42 ),
+		'font-size-h2'              => $size( 52, 42, 35 ),
+		'font-size-site-title'      => $size( 22, 22, 20 ),
 		'button-radius-fields'      => array( 'desktop' => $round, 'tablet' => $round, 'mobile' => $round, 'desktop-unit' => 'px', 'tablet-unit' => 'px', 'mobile-unit' => 'px' ),
 		'header-desktop-items'      => $header,
 		'header-html-1'             => '[trener_telefon]',
