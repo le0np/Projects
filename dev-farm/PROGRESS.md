@@ -735,6 +735,8 @@ Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreba
 
 ## Zadnja automatizirana provjera
 
+30. 12. 2026. (engleski jezik): `npm test` 290 od 290, `tools/layout.mjs` prolazi u oba jezika.
+
 Prvi dan s djedom · 279 testova, cijeli prvi dan odigran u Chromiumu na 1400 i 1024 px bez JS grešaka (oko 2 minute do drugog dana).
 
 #133 · 270 testova, standardni balance prije i poslije identičan. Devet usporedbi u PR-u.
@@ -869,6 +871,8 @@ Provedeno 19. studenog 2026. nakon v46: `npm test` 129/129 (+ `keys.test.js`). H
 
 ## Poznata ograničenja
 
+- 30. 12.: promjena jezika ponovno učitava stranicu; engleski prijevod nije pregledao izvorni govornik.
+
 Prvi dan s djedom · Djed ne izbjegava farmera (mogu stajati na istom polju). Trajanje je mjereno gumbima na kartici; igrač koji čita i klika sam treba više.
 
 #133 · Količine i šanse potvrđene na tri seeda.
@@ -992,6 +996,8 @@ Spremanja prije v10 nemaju povijest prihoda samo sa štanda, poslanih paketa, ub
 
 ## Sljedeći koraci
 
+- 30. 12.: završni ZIP i snimke za itch.io s engleskom verzijom.
+
 Prvi dan s djedom · Leon isproba novu farmu i javi je li tempo dobar.
 
 #133 · Čeka PM pregled ekonomije.
@@ -1031,6 +1037,8 @@ Ideje koje su predložene, a još nisu napravljene:
 7. ~~Biranje gnojiva pri gnojenju~~ (v41). ~~Ime ljubimca po izboru~~ (v41); ~~ljubimac s korisnom navikom~~ (v45).
 
 ## Handoff za novi chat
+
+30. 12.: novi tekst u igri piši kao tr`…` i dodaj engleski u `src/en.js`; `tests/i18n.test.js` javlja što nedostaje.
 
 #133 · Čeka PM pregled ekonomije.
 
@@ -1199,6 +1207,14 @@ Leon: kad lik ide spavati, krevet mu je prevelik. Krevet je bio dug 60 px, a spa
 ## 30. 12. 2026. · Filtri u Dostavi
 
 Leon: na mobitelu u Dostavi želi filtrirati po stvarima za vrt, alatima, sjemenu itd. Na vrhu kataloga je devet gumba: Sve, Sjeme, Vrt, Alati, Materijal, Voda, Životinje, Uređenje i Otkup. Ostaju vidljivi pri skrolanju i rade i dok je igra pauzirana. Popis je u `SHOP_FILTERS` i `SHOP_GROUPS` (`src/data.js`), a test pazi da svaki artikl iz `SHOP_ITEMS` bude u točno jednoj skupini. Dostava se uvijek otvara na „Sve“, samo korak s Djedom Stipom otvara „Sjeme“. Uputa o dostavi piše samo pod „Sve“, da uz filter ostane više mjesta za robu. Spremanje se ne mijenja. [Snimka](docs/delivery-filters/filtri.png).
+
+## 30. 12. 2026. · Engleski jezik
+
+Leon: za itch.io treba verzija na engleskom. Igra sada ima oba jezika u istim datotekama. Prvi put odabere jezik prema pregledniku (hr, bs, sr → hrvatski, svi ostali → engleski), a kasnije vrijedi izbor igrača (`dev-farm/lang` u localStorage). Jezik se mijenja gumbom gore lijevo na početnom izborniku ili u postavkama; farma se spremi i stranica učita iznova.
+
+Hrvatski tekst u kodu je ujedno ključ: tr`Dan ${n}` traži `'Dan {0}'` u `src/en.js` (oko 2000 tekstova). Bez prijevoda ostaje hrvatski. Množinu rješava `noun()`, a decimalni zarez `decimal()`. Kupci, honorarci i nalazi ostaju u spremljenoj farmi na hrvatskom i prevode se pri prikazu (`STORED`), pa ista farma radi u oba jezika. Valuta je na engleskom gp i sp. Tipke su iste. Ime Offline OPG ostaje, a Zasluge na engleskom objašnjavaju što je OPG. Spremanje se ne mijenja.
+
+Provjere: `npm test` 290 od 290; `tools/layout.mjs` na 1024×768, 1280×720 i 1400×860 u oba jezika; oko 20 dana ubrzane igre na engleskom uz traženje zaostalog hrvatskog teksta. Prijevod nije čitao izvorni govornik engleskog.
 
 ## 30. 12. 2026. · Paket za itch.io
 

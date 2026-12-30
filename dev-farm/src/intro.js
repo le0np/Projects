@@ -1,3 +1,4 @@
+import { tr, lang, LANGUAGES } from './i18n.js';
 import { createState } from './sim.js';
 import { CROPS } from './data.js';
 import { PLOTS_A, PLOTS_B } from './world.js';
@@ -45,13 +46,20 @@ function camera(t, canvas) {
     y:clamp(mix(2)*32-h*(.5+.15*Math.min(1,Math.max(0,t-TIMES.arrive+1))),32*32-h) };
 }
 
-export function launch(saved, seen, sound, remember, enter) {
+export function launch(saved, seen, sound, remember, enter, switchLanguage) {
   const root = document.createElement('section');
   root.id = 'opening';
-  root.innerHTML = `<canvas></canvas><aside><b>● REC　 ALT 30 m</b><span>BAT ▮▮▯▯ 12 %</span></aside>
+  root.innerHTML = tr`<canvas></canvas><aside><b>● REC　 ALT 30 m</b><span>BAT ▮▮▯▯ 12 %</span></aside>
     <div class="black"><span class="paper">Za 60 dana tvoja farma izgleda ovako…</span></div>
     <header><div></div>OFFLINE OPG<small>od laptopa do motike</small></header>
     <nav></nav><button class="paper credits" hidden>Offline OPG<br>Leon · Claude · Codex<br>DejaVu Sans Mono · licenca DejaVu<br><br>Zatvori</button>`;
+  const other = Object.keys(LANGUAGES).find(id => id !== lang);
+  const flag = document.createElement('button');
+  flag.className = 'paper lang';
+  flag.lang = other;
+  flag.textContent = LANGUAGES[other];
+  flag.onclick = () => switchLanguage(other);
+  root.append(flag);
   document.body.append(root);
   const get = selector => root.querySelector(selector);
   const canvas = get('canvas'), renderer = createRenderer(canvas), demo = demoFarm();
@@ -68,8 +76,8 @@ export function launch(saved, seen, sound, remember, enter) {
   credits.onclick = () => credits.hidden = true;
   const ids = choices(saved);
   let selected = 0, ready = false, stopped = false;
-  const names = ['', 'Nastavi','Nova igra','Učitaj','Postavke','Zasluge'];
-  const cmds = ['', './nastavi --dan '+saved?.day,'git init farma','cat farma.json','vim postavke','man zasluge'];
+  const names = ['', tr`Nastavi`,tr`Nova igra`,tr`Učitaj`,tr`Postavke`,tr`Zasluge`];
+  const cmds = ['', tr`./nastavi --dan ${saved?.day}`,tr`git init farma`,tr`cat farma.json`,tr`vim postavke`,tr`man zasluge`];
   function select(i) {
     selected = (i+ids.length)%ids.length;
     buttons.forEach((el,j) => el.classList.toggle('chosen',j===selected));
@@ -83,10 +91,10 @@ export function launch(saved, seen, sound, remember, enter) {
   }
   const buttons = ids.map((id,i) => {
     const btn = document.createElement('button');
-    btn.innerHTML = '<code>farmer@opg:~$<br>'+'<em>'+cmds[id]+'</em></code>'+id+' '+names[id];
+    btn.innerHTML = `<code>farmer@opg:~$<br><em>${cmds[id]}</em></code>${id} ${names[id]}`;
     if (id===1) {
       const comment = document.createElement('span');
-      comment.textContent = '# ' + saved.farmer.name + ' · dan ' + saved.day;
+      comment.textContent = tr`# ${saved.farmer.name} · dan ${saved.day}`;
       comment.title = comment.textContent;
       btn.querySelector('code').append(comment);
     }
@@ -140,7 +148,7 @@ export function launch(saved, seen, sound, remember, enter) {
       ctx.save();
       ctx.resetTransform();
       ctx.globalAlpha = .36;
-      ctx.filter = 'brightness(0)';
+      ctx.filter = `brightness(0)`;
       ctx.drawImage(frames[0],canvas.width*.47,canvas.height*.68,84,44);
       ctx.restore();
     }

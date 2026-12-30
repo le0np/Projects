@@ -57,7 +57,7 @@ Za dev-farm se radi **preko pull requestova u granu `dev`** (ovo vrijedi samo za
 ## Pravila (obavezno)
 
 - **Samo ova mapa.** Radi u `dev-farm/` (i u `.github/workflows/dev-farm.yml` ako ti issue to traži). Drugi projekti u repou nisu tvoji.
-- **Jezik.** Dokumentacija (`PROGRESS.md`, `README.md`, PR-ovi, komentari) je na hrvatskom. Kod, imena datoteka i commit poruke su na engleskom. **Tekst u igri je na hrvatskom** (kao do sada).
+- **Jezik.** Dokumentacija (`PROGRESS.md`, `README.md`, PR-ovi, komentari) je na hrvatskom. Kod, imena datoteka i commit poruke su na engleskom. **Tekst u igri piše se na hrvatskom i prevodi na engleski:** u kodu ide kao tr`Dan ${n}` (iz `src/i18n.js`), a prijevod kao redak `'Dan {0}': 'Day {0}'` u `src/en.js`. Tekst iz `index.html` prevodi se istim popisom. Imena koja se spremaju u farmu ostaju hrvatska i prevode se tek pri prikazu (`STORED`). `tests/i18n.test.js` padne ako prijevod nedostaje. Engleski mora stati u iste ploče (`tools/layout.mjs` provjerava oba jezika).
 - **Bez ovisnosti i build koraka.** Igra je čisti HTML/CSS/JS (ES moduli); `npm start` diže mali Node server, `npm test` pokreće `node --test`. Ne dodaji npm pakete u igru. Alati za provjeru (npr. Playwright) smiju biti u devDependencies ili se pokretati izvana, ali igra mora raditi bez njih.
 - **Arhitektura:** `src/data.js` (sve brojke i tablice) → `src/sim.js` (čista pravila, bez DOM-a, pokrivena testovima) → `src/render.js` + `src/art.js` + `src/pixel.js` (crtanje) i `src/ui.js` (DOM) → `src/main.js` (petlja, ulaz). Brojke ne idu u logiku nego u `data.js`.
 - **Spremanje** je verzionirano (`src/save.js`, trenutno v9). Ako mijenjaš oblik stanja, podigni verziju, dodaj prijenos starijih spremanja i test za to. Stara farma se mora učitati bez gubitka.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function checkFarmActions(browser,url) {
-  const page=await browser.newPage({viewport:{width:1400,height:860}});
+  const page=await browser.newPage({viewport:{width:1400,height:860},locale:'hr-HR'});
   try {
     await page.goto(url+'?nointro');
     await page.click('#start-farm');

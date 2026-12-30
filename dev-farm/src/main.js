@@ -1,3 +1,4 @@
+import { tr, noun, lang, LANGUAGES, LANG_KEY, translatePage } from './i18n.js';
 import { FEED_ORDERS, TUTORIAL } from './data.js';
 import { launch } from './intro.js';
 import { answerStory, storyShift } from './sim.js';
@@ -38,6 +39,7 @@ const storage = {
   remove(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
 
+translatePage(); // before anything reads or fills in index.html
 const loaded = deserialize([SAVE_KEY, ...OLDER_KEYS].map((k) => storage.get(k)).find((v) => v) ?? null);
 let state = loaded.state;
 let hoverPoint = null;
@@ -91,95 +93,95 @@ const name = (crop) => cropById[crop].name.toLowerCase();
 // What a building needs, next to what the farmer has: "Za bunar trebam 150 zl, … Imam 30 zl, …"
 function buildingNeeds(id) {
   const b = BUILDINGS[id];
-  const what = { well: 'bunar', coop: 'popravak kokošinjca' }[id] ?? b.name.toLowerCase();
-  const missing = costNeeds(state, b).filter((n) => !n.ok).map((n) => (n.what === 'money' ? `još ${formatMoney(n.need - n.have)}`
-    : n.what === 'energy' ? `snage (${adjusted(state, 'energy', b.energy)} ⚡)` : n.what === 'tool' ? 'čekić' : `${n.need - n.have} ${MATERIALS[n.what].gen}`));
+  const what = { well: tr`bunar`, coop: tr`popravak kokošinjca` }[id] ?? b.name.toLowerCase();
+  const missing = costNeeds(state, b).filter((n) => !n.ok).map((n) => (n.what === 'money' ? tr`još ${formatMoney(n.need - n.have)}`
+    : n.what === 'energy' ? tr`snage (${adjusted(state, 'energy', b.energy)} ⚡)` : n.what === 'tool' ? tr`čekić` : `${n.need - n.have} ${MATERIALS[n.what].gen}`));
   const where = [...new Set(costNeeds(state, b).filter((n) => !n.ok && n.where).map((n) => n.where))];
-  return `Za ${what} trebam ${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${matsText(b)} i ${adjusted(state, 'energy', b.energy)} ⚡. Fali mi ${missing.join(', ')}.${where.length ? ` (${where.join('; ')})` : ''}`;
+  return tr`Za ${what} trebam ${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${matsText(b)} i ${adjusted(state, 'energy', b.energy)} ⚡. Fali mi ${missing.join(', ')}.${where.length ? ` (${where.join('; ')})` : ''}`;
 }
 
 function farmerSays(e) {
   switch (e.reason) {
-    case 'tired': return e.what && BUILDINGS[e.what] ? buildingNeeds(e.what) : 'Nemam više snage… Kava, nešto za pojesti ili krevet.';
+    case 'tired': return e.what && BUILDINGS[e.what] ? buildingNeeds(e.what) : tr`Nemam više snage… Kava, nešto za pojesti ili krevet.`;
     case 'coins':
       if (e.what && BUILDINGS[e.what]) return buildingNeeds(e.what);
-      return e.need ? `Nemam dovoljno novca: treba ${formatMoney(e.need)}, a imam ${formatMoney(state.money)}.` : 'Nemam dovoljno novca za to.';
-    case 'canempty': return state.upgrades.well ? 'Kanta je prazna. Idem po vodu na bunar ili ribnjak.' : 'Kanta je prazna. Moram po vodu na ribnjak.';
-    case 'wet': return 'Ova je još dobro zalivena.';
-    case 'bagfull': return 'Torba je puna. Nešto moram odložiti u škrinju ili na štand.';
-    case 'nofert': return e.tier ? `Nemam više gnojiva ${stars(e.tier)} u torbi. Ispod alata mogu odabrati drugo ili „Najbolje prvo“.` : 'Nemam gnojiva u torbi. Kompost se radi na radnom stolu od 5 kg ploda, a može se i naručiti (📖 Priručnik → Gnojivo).';
-    case 'compostkg': return `Za kompost trebam 5 kg iste vrste ploda u torbi, a imam ${e.have} kg.`;
-    case 'notcompost': return 'Od toga nema komposta. Treba plod s polja.';
-    case 'fertilized': return 'Ova je već pognojena.';
-    case 'needseed': return 'Za sadnju moram uzeti sjeme u ruku (2).';
+      return e.need ? tr`Nemam dovoljno novca: treba ${formatMoney(e.need)}, a imam ${formatMoney(state.money)}.` : tr`Nemam dovoljno novca za to.`;
+    case 'canempty': return state.upgrades.well ? tr`Kanta je prazna. Idem po vodu na bunar ili ribnjak.` : tr`Kanta je prazna. Moram po vodu na ribnjak.`;
+    case 'wet': return tr`Ova je još dobro zalivena.`;
+    case 'bagfull': return tr`Torba je puna. Nešto moram odložiti u škrinju ili na štand.`;
+    case 'nofert': return e.tier ? tr`Nemam više gnojiva ${stars(e.tier)} u torbi. Ispod alata mogu odabrati drugo ili „Najbolje prvo“.` : tr`Nemam gnojiva u torbi. Kompost se radi na radnom stolu od 5 kg ploda, a može se i naručiti (📖 Priručnik → Gnojivo).`;
+    case 'compostkg': return tr`Za kompost trebam 5 kg iste vrste ploda u torbi, a imam ${e.have} kg.`;
+    case 'notcompost': return tr`Od toga nema komposta. Treba plod s polja.`;
+    case 'fertilized': return tr`Ova je već pognojena.`;
+    case 'needseed': return tr`Za sadnju moram uzeti sjeme u ruku (2).`;
     case 'noseeds':
-      if (!state.found.house) return 'Nemam sjemena… Možda u kući nešto ima?';
-      return e.crop ? `Nemam više sjemena za ${name(e.crop)}. Izvadit ću ga iz ploda ili naručiti.` : 'Nemam sjemena.';
+      if (!state.found.house) return tr`Nemam sjemena… Možda u kući nešto ima?`;
+      return e.crop ? tr`Nemam više sjemena za ${name(e.crop)}. Izvadit ću ga iz ploda ili naručiti.` : tr`Nemam sjemena.`;
     case 'locked': return e.field === 'a' || (e.field === 'b' && state.upgrades.field2)
-      ? `Ova parcela je zarasla. Parcele se kupuju na radnom stolu (Polje)${e.price ? `, sljedeća košta ${formatMoney(e.price)}` : ''}.`
-      : 'Sve je zaraslo. Za ovo treba plan: git clone polje.';
-    case 'fieldfull': return 'Sve parcele na ovom polju su već kupljene.';
-    case 'nopath': return 'Ne mogu doći do tamo.';
-    case 'placeplot': return 'Prskalica ide na križanje gdje se dodiruju parcele.';
-    case 'nowell': return state.upgrades.wellPlan ? 'Prvo treba sazidati bunar.' : 'Za navodnjavanje trebam bunar. Plan ću skicirati na radnom stolu.';
-    case 'nopump': return 'Treba mi vodena pumpa na bunaru. Naručit ću je na mobitelu (Dostava).';
-    case 'nohose': return `Treba mi ${HOSE_PER_SPRINKLER} m crijeva po prskalici, a imam ${e.hose ?? 0} m.`;
-    case 'nosprinkler': return 'Nemam prskalicu u torbi.';
-    case 'full': return 'Energija mi je puna.';
-    case 'nowell': return 'Ovdje bi bio dobar bunar. Mogu ga sazidati na radnom stolu.';
-    case 'notfruit': return 'Iz toga nema sjemena.';
-    case 'standfull': return 'Štand je pun.';
-    case 'needtool': return 'Raste. Mogu je zaliti kantom (3) ili pognojiti (4).';
-    case 'nofreeplots': return 'Nema slobodnih parcela.';
-    case 'nothingthere': return 'Na tim parcelama nemam što raditi s ovim alatom.';
-    case 'tooearly': return 'Još je rano za spavanje. Ima posla do večeri.';
-    case 'nothingdry': return 'Sve je već zaliveno.';
-    case 'coopbroken': return 'Kokoši mogu doći tek kad popravim kokošinjac.';
+      ? tr`Ova parcela je zarasla. Parcele se kupuju na radnom stolu (Polje)${e.price ? tr`, sljedeća košta ${formatMoney(e.price)}` : ''}.`
+      : tr`Sve je zaraslo. Za ovo treba plan: git clone polje.`;
+    case 'fieldfull': return tr`Sve parcele na ovom polju su već kupljene.`;
+    case 'nopath': return tr`Ne mogu doći do tamo.`;
+    case 'placeplot': return tr`Prskalica ide na križanje gdje se dodiruju parcele.`;
+    case 'nowell': return state.upgrades.wellPlan ? tr`Prvo treba sazidati bunar.` : tr`Za navodnjavanje trebam bunar. Plan ću skicirati na radnom stolu.`;
+    case 'nopump': return tr`Treba mi vodena pumpa na bunaru. Naručit ću je na mobitelu (Dostava).`;
+    case 'nohose': return tr`Treba mi ${HOSE_PER_SPRINKLER} m crijeva po prskalici, a imam ${e.hose ?? 0} m.`;
+    case 'nosprinkler': return tr`Nemam prskalicu u torbi.`;
+    case 'full': return tr`Energija mi je puna.`;
+    case 'nowell': return tr`Ovdje bi bio dobar bunar. Mogu ga sazidati na radnom stolu.`;
+    case 'notfruit': return tr`Iz toga nema sjemena.`;
+    case 'standfull': return tr`Štand je pun.`;
+    case 'needtool': return tr`Raste. Mogu je zaliti kantom (3) ili pognojiti (4).`;
+    case 'nofreeplots': return tr`Nema slobodnih parcela.`;
+    case 'nothingthere': return tr`Na tim parcelama nemam što raditi s ovim alatom.`;
+    case 'tooearly': return tr`Još je rano za spavanje. Ima posla do večeri.`;
+    case 'nothingdry': return tr`Sve je već zaliveno.`;
+    case 'coopbroken': return tr`Kokoši mogu doći tek kad popravim kokošinjac.`;
     case 'nomats': {
       if (e.what && BUILDINGS[e.what]) return buildingNeeds(e.what);
       const need = matsText(e.mats);
-      if (!need) return 'Nemam dovoljno materijala.';
+      if (!need) return tr`Nemam dovoljno materijala.`;
       const machine = e.mats.iron || e.mats.plastic;
-      return `Za ovo trebam ${need} u torbi. ${machine ? 'Željezo i plastika se naručuju na mobitelu (Dostava), a ponekad se nađu među odbačenim dijelovima u šumi.' : 'Drva i kamenja ima uz rub šume.'}`;
+      return tr`Za ovo trebam ${need} u torbi. ${machine ? tr`Željezo i plastika se naručuju na mobitelu (Dostava), a ponekad se nađu među odbačenim dijelovima u šumi.` : tr`Drva i kamenja ima uz rub šume.`}`;
     }
-    case 'pumpfull': return `Pumpa pogoni najviše ${UPGRADES.pump.values[state.levels.pump - 1]} prskalica. Jaču pumpu nadograđujem na radnom stolu (Voda).`;
-    case 'notank': return 'Pumpa radi. Da prskalice i gnoje, trebaju mlaznice razine 4 (radni stol → Voda).';
-    case 'tankfull': return `Spremnik gnojiva je pun (${TANK_SIZE} doza).`;
-    case 'max': return 'To je već najbolje što može biti.';
-    case 'notfood': return 'To kokoši ne jedu.';
-    case 'feederfull': return 'Hranilica je puna.';
-    case 'nothingtofert': return 'Nema ništa za pognojiti.';
-    case 'noplan': return e.what === 'coop' ? 'Stari kokošinjac. Za popravak trebam plan: skicirat ću ga na radnom stolu.' : 'Ovdje bi bio dobar bunar, ali treba mi plan. Skicirat ću ga na radnom stolu.';
-    case 'coopfull': return `U kokošinjcu ima mjesta za najviše ${e.max} kokoši. Proširuje se na radnom stolu (Kokošinjac).`;
-    case 'nothingripe': return 'Još ništa nije zrelo.';
-    case 'nomulch': return 'Nemam malča u torbi. Radim ga na radnom stolu od 2 drva ili ga naručim.';
-    case 'mulched': return 'Ova je već malčirana.';
-    case 'noname': return 'Ime ne može biti prazno.';
-    case 'nothingtomulch': return 'Nema parcela bez malča.';
-    case 'placegrass': return 'To ide samo na travu.';
-    case 'placetaken': return 'Tu je već nešto.';
-    case 'placeblocks': return 'Tu ne može: zatvorilo bi put do farme.';
-    case 'hivemax': return `Nema više cvijeća za još jednu košnicu: najviše ${HIVES.max}, zajedno s onima u torbi i škrinji. Višak se može prodati u Otkupu.`;
+    case 'pumpfull': return tr`Pumpa pogoni najviše ${UPGRADES.pump.values[state.levels.pump - 1]} prskalica. Jaču pumpu nadograđujem na radnom stolu (Voda).`;
+    case 'notank': return tr`Pumpa radi. Da prskalice i gnoje, trebaju mlaznice razine 4 (radni stol → Voda).`;
+    case 'tankfull': return tr`Spremnik gnojiva je pun (${TANK_SIZE} doza).`;
+    case 'max': return tr`To je već najbolje što može biti.`;
+    case 'notfood': return tr`To kokoši ne jedu.`;
+    case 'feederfull': return tr`Hranilica je puna.`;
+    case 'nothingtofert': return tr`Nema ništa za pognojiti.`;
+    case 'noplan': return e.what === 'coop' ? tr`Stari kokošinjac. Za popravak trebam plan: skicirat ću ga na radnom stolu.` : tr`Ovdje bi bio dobar bunar, ali treba mi plan. Skicirat ću ga na radnom stolu.`;
+    case 'coopfull': return tr`U kokošinjcu ima mjesta za najviše ${e.max} kokoši. Proširuje se na radnom stolu (Kokošinjac).`;
+    case 'nothingripe': return tr`Još ništa nije zrelo.`;
+    case 'nomulch': return tr`Nemam malča u torbi. Radim ga na radnom stolu od 2 drva ili ga naručim.`;
+    case 'mulched': return tr`Ova je već malčirana.`;
+    case 'noname': return tr`Ime ne može biti prazno.`;
+    case 'nothingtomulch': return tr`Nema parcela bez malča.`;
+    case 'placegrass': return tr`To ide samo na travu.`;
+    case 'placetaken': return tr`Tu je već nešto.`;
+    case 'placeblocks': return tr`Tu ne može: zatvorilo bi put do farme.`;
+    case 'hivemax': return tr`Nema više cvijeća za još jednu košnicu: najviše ${HIVES.max}, zajedno s onima u torbi i škrinji. Višak se može prodati u Otkupu.`;
     case 'noremove': return null;
-    case 'nohoney': return 'Pčele još rade. Med će biti za dan-dva.';
-    case 'nojars': return `Med je spreman (${e.honey} kg), ali nemam tegle u torbi. Naručit ću ih na mobitelu (Dostava → Tegle za med).`;
-    case 'requestshort': return `Za narudžbu mi fali još ${e.request.kg} kg dovoljno dobrog ploda u torbi.`;
-    case 'fishdark': return 'Prekasno je za pecanje, već je mrak. Sutra ujutro.';
-    case 'noaxe': return 'Nemam sjekiru. Naručit ću je na mobitelu (Dostava → Alati).';
-    case 'notree': return 'Tu nema stabla.';
-    case 'chopped': return 'Za danas je dosta sječe ovog stabla. Sutra opet, ili drugo stablo.';
-    case 'nohammer': return 'Za gradnju mi treba čekić (Dostava → Alati).';
-    case 'nopickaxe': return 'Za kamen mi treba kramp (Dostava → Alati).';
-    case 'quarrydone': return `Za danas je dosta kamena (${e.daily ?? QUARRY.daily}). Sutra opet.`;
-    case 'havetool': return 'Taj alat već imam (ili je naručen).';
-    case 'norod': return 'Nemam pecaljku. Napravit ću je na radnom stolu od 2 drva (📖 Priručnik → Pecanje).';
-    case 'nostall': return 'Prvo moram zakupiti klupu na tržnici.';
-    case 'nothingtosell': return 'Nemam ništa za prodaju u torbi.';
-    case 'toolate': return 'Prekasno je za tržnicu, dok stignem bit će zatvorena.';
-    case 'noparcels': return 'Nemam spakiranih paketa. Pakiraju se kod kutije na parkingu.';
-    case 'posttoolate': return 'Prekasno je za poštu, dok stignem bit će zatvorena. Sutra ujutro.';
-    case 'nowebshop': return 'Prvo trebam napraviti web shop.';
-    case 'packed': return 'To je već spakirano.';
+    case 'nohoney': return tr`Pčele još rade. Med će biti za dan-dva.`;
+    case 'nojars': return tr`Med je spreman (${e.honey} kg), ali nemam tegle u torbi. Naručit ću ih na mobitelu (Dostava → Tegle za med).`;
+    case 'requestshort': return tr`Za narudžbu mi fali još ${e.request.kg} kg dovoljno dobrog ploda u torbi.`;
+    case 'fishdark': return tr`Prekasno je za pecanje, već je mrak. Sutra ujutro.`;
+    case 'noaxe': return tr`Nemam sjekiru. Naručit ću je na mobitelu (Dostava → Alati).`;
+    case 'notree': return tr`Tu nema stabla.`;
+    case 'chopped': return tr`Za danas je dosta sječe ovog stabla. Sutra opet, ili drugo stablo.`;
+    case 'nohammer': return tr`Za gradnju mi treba čekić (Dostava → Alati).`;
+    case 'nopickaxe': return tr`Za kamen mi treba kramp (Dostava → Alati).`;
+    case 'quarrydone': return tr`Za danas je dosta kamena (${e.daily ?? QUARRY.daily}). Sutra opet.`;
+    case 'havetool': return tr`Taj alat već imam (ili je naručen).`;
+    case 'norod': return tr`Nemam pecaljku. Napravit ću je na radnom stolu od 2 drva (📖 Priručnik → Pecanje).`;
+    case 'nostall': return tr`Prvo moram zakupiti klupu na tržnici.`;
+    case 'nothingtosell': return tr`Nemam ništa za prodaju u torbi.`;
+    case 'toolate': return tr`Prekasno je za tržnicu, dok stignem bit će zatvorena.`;
+    case 'noparcels': return tr`Nemam spakiranih paketa. Pakiraju se kod kutije na parkingu.`;
+    case 'posttoolate': return tr`Prekasno je za poštu, dok stignem bit će zatvorena. Sutra ujutro.`;
+    case 'nowebshop': return tr`Prvo trebam napraviti web shop.`;
+    case 'packed': return tr`To je već spakirano.`;
     case 'chestfull': return null; // the drone's problem: goes to the phone
     default: return null;
   }
@@ -200,13 +202,13 @@ async function onNotifySetting(on) {
   if (on && typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
     const answer = await Notification.requestPermission().catch(() => 'denied');
     if (answer !== 'granted') {
-      ui.notify('🔔 Browser nije dopustio obavijesti. Dopuštenje se mijenja u postavkama stranice (ikona lokota uz adresu).', 'err');
+      ui.notify(tr`🔔 Browser nije dopustio obavijesti. Dopuštenje se mijenja u postavkama stranice (ikona lokota uz adresu).`, 'err');
       on = false;
     }
   }
   onSetting('notify', on);
   ui.setSettings(settings);
-  if (on) ui.notify('🔔 Obavijesti u browseru su uključene. Stižu kad igra nije u fokusu.', 'ok');
+  if (on) ui.notify(tr`🔔 Obavijesti u browseru su uključene. Stižu kad igra nije u fokusu.`, 'ok');
 }
 
 // ------------------------------------------------------------------ routing events
@@ -233,8 +235,7 @@ function warnOnce(key, text) {
 }
 let jobTally = null; // quality counts while "harvest all" runs
 let gathered = 0; // wood or stone brought in while a chop or quarry series runs
-// Croatian plural: 1 stablo, 2–4 stabla, 5+ stabala (11–14 count as many)
-const trees = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'stablo' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'stabla' : 'stabala');
+const trees = (n) => noun(n, 'stablo', 'stabla', 'stabala');
 
 const tallyText = (t) => [5, 4, 3, 2, 1].filter((k) => t[k]).map((k) => `${stars(k)} ${t[k]} kg`).join(', ');
 
@@ -246,136 +247,136 @@ function report(events) {
       case 'fail': {
         if (state.farmer.job || events.some((x) => x.type === 'jobend')) break; // the job summary says it
         if (['pumpinstalled', 'pumpordered', 'pumphave'].includes(e.reason)) {
-          ui.notify({ pumpinstalled: '📦 Pumpa je već na bunaru, druga ne treba.', pumpordered: '📦 Pumpa je već naručena i stiže sutra.', pumphave: '📦 Pumpu već imaš (torba ili škrinja).' }[e.reason], 'err');
+          ui.notify({ pumpinstalled: tr`📦 Pumpa je već na bunaru, druga ne treba.`, pumpordered: tr`📦 Pumpa je već naručena i stiže sutra.`, pumphave: tr`📦 Pumpu već imaš (torba ili škrinja).` }[e.reason], 'err');
           break;
         }
         if (e.reason === 'intown') {
           // the farmer is away: say it on the phone, not too often
-          if (performance.now() - lastAwayNote > 6000) ui.notify('🧺 ' + state.farmer.name + ' je u gradu na tržnici. Klik na 🧺 u gornjoj traci omogućuje raniji povratak.', 'info');
+          if (performance.now() - lastAwayNote > 6000) ui.notify(tr`🧺 ${state.farmer.name} je u gradu na tržnici. Klik na 🧺 u gornjoj traci omogućuje raniji povratak.`, 'info');
           lastAwayNote = performance.now();
           break;
         }
         if (e.who === 'packer') {
-          ui.notify(`📦 ${ONLINE.packer.name} danas ne pakira: nema novca za dnevnicu (${formatMoney(e.need)}).`, 'err');
+          ui.notify(tr`📦 ${ONLINE.packer.name} danas ne pakira: nema novca za dnevnicu (${formatMoney(e.need)}).`, 'err');
           break;
         }
         if (e.who === 'van') {
-          ui.notify(`🚐 ${MARKET.worker} danas ne vozi: ${e.reason === 'coins' ? `nema novca za dnevnicu (${formatMoney(e.need)})` : 'nešto nije u redu'}.`, 'err');
+          ui.notify(tr`🚐 ${MARKET.worker} danas ne vozi: ${e.reason === 'coins' ? tr`nema novca za dnevnicu (${formatMoney(e.need)})` : tr`nešto nije u redu`}.`, 'err');
           break;
         }
         const text = farmerSays(e);
         if (text) ui.say(text, ['needseed', 'needtool', 'wet', 'nowell', 'fertilized', 'full'].includes(e.reason) ? '' : 'sad');
-        else if (e.reason === 'chestfull') ui.notify('🚁 Dron: škrinja je puna, stao sam s berbom.', 'err');
-        else if (e.reason === 'notincatalog') ui.notify('📦 Toga još nema u katalogu.', 'err');
-        else if (e.reason === 'gigbusy') ui.notify('💼 Već radiš jedan posao.', 'err');
+        else if (e.reason === 'chestfull') ui.notify(tr`🚁 Dron: škrinja je puna, stao sam s berbom.`, 'err');
+        else if (e.reason === 'notincatalog') ui.notify(tr`📦 Toga još nema u katalogu.`, 'err');
+        else if (e.reason === 'gigbusy') ui.notify(tr`💼 Već radiš jedan posao.`, 'err');
         break;
       }
       case 'rain':
-        mapNote('house', e.n === 0 ? '🌧️ Pada kiša.' : `🌧️ Kiša je zalila sve posađeno (${e.n})`);
+        mapNote('house', e.n === 0 ? tr`🌧️ Pada kiša.` : tr`🌧️ Kiša je zalila sve posađeno (${e.n})`);
         break;
       case 'chestdecay':
-        ui.notify(`📦 Plodovi u škrinji gube kvalitetu (${e.n} ${e.n === 1 ? 'hrpa' : 'hrpe'} pale za klasu). Hladnjača s radnog stola ih čuva.`, 'err');
+        ui.notify(tr`📦 Plodovi u škrinji gube kvalitetu (${e.n} ${noun(e.n, 'hrpa', 'hrpe', 'hrpa')} pale za klasu). Hladnjača s radnog stola ih čuva.`, 'err');
         break;
       case 'request':
         if (e.feed) {
-          const note=e.who+' traži '+e.kg+' kg '+cropById[e.crop].gen+' za stočnu hranu. '+FEED_ORDERS.notes[e.who];
+          const note=tr`${tr(e.who)} traži ${e.kg} kg ${cropById[e.crop].gen} za stočnu hranu. ${FEED_ORDERS.notes[e.who]}`;
           ui.notify(note,'info');
-          browserNote('🌾 Stočna hrana',note);
+          browserNote(tr`🌾 Stočna hrana`,note);
           break;
         }
-        ui.notify(`📝 Narudžba: ${e.who} želi ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)} ili bolje do ${dayNameGen(e.due)}. Predaje se na štandu.`, 'info');
-        browserNote('📝 Nova narudžba', `${e.who}: ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)}`);
+        ui.notify(tr`📝 Narudžba: ${e.who} želi ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)} ili bolje do ${dayNameGen(e.due)}. Predaje se na štandu.`, 'info');
+        browserNote(tr`📝 Nova narudžba`, `${tr(e.who)}: ${e.kg} kg ${cropById[e.crop].gen} ${stars(e.tier)}`);
         break;
       case 'requestmissed':
-        ui.notify(`📝 Narudžba je propala: ${e.who} nije dobio ${e.kg} kg ${cropById[e.crop].gen}.`, 'err');
+        ui.notify(tr`📝 Narudžba je propala: ${e.who} nije dobio ${e.kg} kg ${cropById[e.crop].gen}.`, 'err');
         break;
       case 'requestdone':
-        if (e.by === 'packer') ui.notify(`🧺 ${ONLINE.packer.name} je predala narudžbu: ${e.who} plaća +${formatMoney(e.pay)}.`, 'ok');
-        else ui.say(`Narudžba predana! ${e.who} plaća +${formatMoney(e.pay)}.`, 'happy');
+        if (e.by === 'packer') ui.notify(tr`🧺 ${ONLINE.packer.name} je predala narudžbu: ${e.who} plaća +${formatMoney(e.pay)}.`, 'ok');
+        else ui.say(tr`Narudžba predana! ${e.who} plaća +${formatMoney(e.pay)}.`, 'happy');
         break;
       case 'placeditem':
         break;
       case 'removeditem':
-        ui.say(`${itemName(e.id)} je natrag u torbi.`);
+        ui.say(tr`${itemName(e.id)} je natrag u torbi.`);
         break;
       case 'honey':
-        ui.say(`Med! +${e.n} kg u teglama.${e.left ? ` U košnici je ostalo još ${e.left} kg: fale tegle.` : ''}`, 'happy');
+        ui.say(tr`Med! +${e.n} kg u teglama.${e.left ? tr` U košnici je ostalo još ${e.left} kg: fale tegle.` : ''}`, 'happy');
         break;
       case 'hatched':
-        mapNote('coop', `🐣 Izlegla se kokoš (sad ${e.hens})`, 'ok');
+        mapNote('coop', tr`🐣 Izlegla se kokoš (sad ${e.hens})`, 'ok');
         break;
       case 'adopted':
-        ui.say(`Dobrodošao${e.kind === 'cat' ? 'la' : ''}, ${e.name}!`, 'happy');
+        ui.say(tr`Dobrodošao${e.kind === 'cat' ? 'la' : ''}, ${e.name}!`, 'happy');
         break;
       case 'petnamed':
-        ui.say(`${e.name}! ${e.kind === 'dog' ? 'Mahne repom.' : 'Zamijauče.'}`, 'happy');
+        ui.say(`${e.name}! ${e.kind === 'dog' ? tr`Mahne repom.` : tr`Zamijauče.`}`, 'happy');
         break;
       case 'patted':
-        ui.say((e.gain ? `${e.kind === 'dog' ? 'Dobar pas' : 'Dobra maca'}, ${e.name}! +${e.gain} ⚡` : `${e.kind === 'dog' ? 'Vau!' : 'Mjau.'} 💛`)
-          + (e.notreat ? ' Za dresuru mi treba poslastica u torbi: jaje ili 1 kg bilo kojeg usjeva.' : ''), 'happy');
+        ui.say((e.gain ? `${e.kind === 'dog' ? tr`Dobar pas` : tr`Dobra maca`}, ${e.name}! +${e.gain} ⚡` : `${e.kind === 'dog' ? tr`Vau!` : tr`Mjau.`} 💛`)
+          + (e.notreat ? tr` Za dresuru mi treba poslastica u torbi: jaje ili 1 kg bilo kojeg usjeva.` : ''), 'happy');
         break;
       case 'trained': {
         const t = parseItem(e.treat);
-        const snack = t.crop === 'egg' ? 'jaje' : `1 kg ${cropById[t.crop].gen} ${stars(t.tier)}`;
+        const snack = t.crop === 'egg' ? tr`jaje` : `1 kg ${cropById[t.crop].gen} ${stars(t.tier)}`;
         const left = DOG.days - (e.lessons % DOG.days);
-        const next = e.level >= DOG.limits.length && e.lessons % DOG.days === 0 ? 'Dresura je završena!'
-          : e.lessons % DOG.days === 0 ? `Nova razina ${e.level}: ujutro donosi do ${DOG.limits[e.level - 1]} komada u škrinju.`
-            : `Dresura: još ${left} ${left === 1 ? 'dan' : 'dana'} do sljedeće razine.`;
-        ui.say(`Dobar pas, ${e.name}! Pojeo je ${snack}.${e.gain ? ` +${e.gain} ⚡.` : ''} ${next}`, 'happy');
+        const next = e.level >= DOG.limits.length && e.lessons % DOG.days === 0 ? tr`Dresura je završena!`
+          : e.lessons % DOG.days === 0 ? tr`Nova razina ${e.level}: ujutro donosi do ${DOG.limits[e.level - 1]} komada u škrinju.`
+            : tr`Dresura: još ${left} ${noun(left, 'dan', 'dana', 'dana')} do sljedeće razine.`;
+        ui.say(tr`Dobar pas, ${e.name}! Pojeo je ${snack}.${e.gain ? ` +${e.gain} ⚡.` : ''} ${next}`, 'happy');
         break;
       }
       case 'standempty':
-        ui.notify('🏪 Štand je prazan. Kupci nemaju što kupiti.', 'err', 'standempty');
+        ui.notify(tr`🏪 Štand je prazan. Kupci nemaju što kupiti.`, 'err', 'standempty');
         standEmptyNote = true;
-        browserNote('🏪 Štand je prazan', 'Kupci nemaju što kupiti.');
+        browserNote(tr`🏪 Štand je prazan`, tr`Kupci nemaju što kupiti.`);
         break;
       case 'cast':
-        ui.say('Pecam. Ovo može potrajati… 🎣 Pozovi me kad me trebaš.');
+        ui.say(tr`Pecam. Ovo može potrajati… 🎣 Pozovi me kad me trebaš.`);
         break;
       case 'caught':
-        ui.say(`Na udici! ${goodById[e.fish].name} ${stars(e.tier)}, ${e.kg} kg.`, 'happy');
+        ui.say(tr`Na udici! ${goodById[e.fish].name} ${stars(e.tier)}, ${e.kg} kg.`, 'happy');
         break;
       case 'fishstop': {
-        const catchText = e.caught ? `Ulov danas: ${e.caught} ${e.caught === 1 ? 'riba' : e.caught < 5 ? 'ribe' : 'riba'}.` : 'Danas ništa nije zagrizlo.';
+        const catchText = e.caught ? tr`Ulov danas: ${e.caught} ${e.caught === 1 ? 'riba' : e.caught < 5 ? 'ribe' : 'riba'}.` : tr`Danas ništa nije zagrizlo.`;
         if (e.reason === 'dark') {
-          ui.say(`Pao je mrak, spremam pecaljku. ${catchText}`);
-        } else if (e.reason === 'tired') ui.say(`Nemam više snage za pecanje. ${catchText}`, 'sad');
-        else if (e.reason !== 'bagfull') ui.say(`Spremam pecaljku. ${catchText}`);
+          ui.say(tr`Pao je mrak, spremam pecaljku. ${catchText}`);
+        } else if (e.reason === 'tired') ui.say(tr`Nemam više snage za pecanje. ${catchText}`, 'sad');
+        else if (e.reason !== 'bagfull') ui.say(tr`Spremam pecaljku. ${catchText}`);
         break;
       }
       case 'stallrented':
-        ui.say('Klupa na tržnici je moja! Sad samo napuniti torbu.', 'happy');
+        ui.say(tr`Klupa na tržnici je moja! Sad samo napuniti torbu.`, 'happy');
         break;
       case 'vanbought':
-        ui.say('Kombi! Malo je star, ali vozi. Sad još vozač i roba u kombiju.', 'happy');
+        ui.say(tr`Kombi! Malo je star, ali vozi. Sad još vozač i roba u kombiju.`, 'happy');
         break;
       case 'hired':
-        mapNote('lot', `🚐 ${MARKET.worker} je zaposlen: vozi u 6 h`, 'ok');
+        mapNote('lot', tr`🚐 ${MARKET.worker} je zaposlen: vozi u 6 h`, 'ok');
         break;
       case 'fired':
-        mapNote('lot', `🚐 ${MARKET.worker} više ne vozi`);
+        mapNote('lot', tr`🚐 ${MARKET.worker} više ne vozi`);
         break;
       case 'tripstart':
         if (e.who === 'farmer') {
           closePanel();
         } else {
-          const where = e.market && e.parcels ? `na poštu (${e.parcels} ${e.parcels === 1 ? 'paket' : 'paketa'}) i na tržnicu` : e.parcels ? `pakete na poštu (${e.parcels})` : 'na tržnicu';
-          mapNote('lot', `🚐 ${MARKET.worker} vozi ${where} · −${formatMoney(e.wage)}`);
+          const where = e.market && e.parcels ? tr`na poštu (${e.parcels} ${noun(e.parcels, 'paket', 'paketa', 'paketa')}) i na tržnicu` : e.parcels ? tr`pakete na poštu (${e.parcels})` : tr`na tržnicu`;
+          mapNote('lot', tr`🚐 ${MARKET.worker} vozi ${where} · −${formatMoney(e.wage)}`);
         }
         break;
       case 'tripdone':
         if (e.who === 'farmer') {
-          ui.say(e.kg || e.pcs ? `Doma sam! Na tržnici prodano ${soldText(e.kg, e.pcs)}, +${formatMoney(e.money)}.` : 'Doma sam.', e.kg || e.pcs ? 'happy' : '');
+          ui.say(e.kg || e.pcs ? tr`Doma sam! Na tržnici prodano ${soldText(e.kg, e.pcs)}, +${formatMoney(e.money)}.` : tr`Doma sam.`, e.kg || e.pcs ? 'happy' : '');
         } else {
-          if (!e.kg && !e.pcs && !e.left) mapNote('lot', `🚐 ${MARKET.worker} se vratio`, 'ok');
+          if (!e.kg && !e.pcs && !e.left) mapNote('lot', tr`🚐 ${MARKET.worker} se vratio`, 'ok');
           else {
-            mapNote('lot', `🚐 Prodano ${soldText(e.kg, e.pcs)} · +${formatMoney(e.money)}${e.left ? ` · ostalo ${e.left}` : ''}`, 'ok');
-            browserNote('🚐 Kombi se vratio', `Prodano ${soldText(e.kg, e.pcs)} · +${formatMoney(e.money)}`);
+            mapNote('lot', tr`🚐 Prodano ${soldText(e.kg, e.pcs)} · +${formatMoney(e.money)}${e.left ? tr` · ostalo ${e.left}` : ''}`, 'ok');
+            browserNote(tr`🚐 Kombi se vratio`, tr`Prodano ${soldText(e.kg, e.pcs)} · +${formatMoney(e.money)}`);
           }
         }
         break;
       case 'vanidle':
-        mapNote('lot', '🚐 Kombi je prazan, danas ne vozi');
+        mapNote('lot', tr`🚐 Kombi je prazan, danas ne vozi`);
         break;
       case 'open':
         ui.state.panel = e.panel;
@@ -384,143 +385,143 @@ function report(events) {
         break;
       case 'found':
         ui.say(e.what === 'ladica u kući'
-          ? `U ladici je vrećica sjemena: ${e.n}× ${name(e.crop)}!`
-          : `${e.what[0].toUpperCase()}${e.what.slice(1)}! ${e.n}× sjeme (${name(e.crop)}).`, 'happy');
+          ? tr`U ladici je vrećica sjemena: ${e.n}× ${name(e.crop)}!`
+          : tr`${tr(e.what)[0].toUpperCase()}${tr(e.what).slice(1)}! ${e.n}× sjeme (${name(e.crop)}).`, 'happy');
         break;
       case 'foraged': {
         const f = forageById[e.what];
-        const what = { wood: `${e.n} drva`, stone: `${e.n} kamena`, iron: `${e.n} željeza`, plastic: `${e.n} plastike`, hose: `${e.n} m crijeva`, sprinkler: 'cijela prskalica' }[e.item] ?? `${e.n} kg`;
+        const what = { wood: tr`${e.n} drva`, stone: tr`${e.n} kamena`, iron: tr`${e.n} željeza`, plastic: tr`${e.n} plastike`, hose: tr`${e.n} m crijeva`, sprinkler: tr`cijela prskalica` }[e.item] ?? `${e.n} kg`;
         ui.say(`${f.name[0].toUpperCase()}${f.name.slice(1)}! +${what}.`, 'happy');
         break;
       }
       case 'laid':
-        if (e.n) mapNote('coop', `🥚 +${e.n} ${e.n === 1 ? 'jaje' : 'jaja'}`, 'ok');
-        if (e.hungry) ui.notify(`🐔 Gladnih kokoši: ${e.hungry}. Stavi plodove u hranilicu.`, 'err');
+        if (e.n) mapNote('coop', `🥚 +${e.n} ${noun(e.n, 'jaje', 'jaja', 'jaja')}`, 'ok');
+        if (e.hungry) ui.notify(tr`🐔 Gladnih kokoši: ${e.hungry}. Stavi plodove u hranilicu.`, 'err');
         break;
       case 'eggs':
-        ui.say(`Jaja! +${e.n}`, 'happy');
+        ui.say(tr`Jaja! +${e.n}`, 'happy');
         break;
       case 'fed':
-        ui.say(`Hranilica: +${e.n} kg.`);
+        ui.say(tr`Hranilica: +${e.n} kg.`);
         break;
       case 'gigaccepted':
-        ui.say(e.online ? `Idem doma raditi: ${e.title}.` : 'Prihvaćeno. Idem doma za laptop.');
+        ui.say(e.online ? tr`Idem doma raditi: ${e.title}.` : tr`Prihvaćeno. Idem doma za laptop.`);
         break;
       case 'onlinebuilt': {
         const c = channelById[e.channel];
-        ui.say(`${c.name} je gotov! 🌐`, 'happy');
+        ui.say(tr`${c.name} je gotov! 🌐`, 'happy');
         ui.notify(e.channel === 'webshop'
-          ? `🌐 Web shop farme je online. Narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više; pakiraju se u kutiju na parkingu i nose na poštu u grad.`
-          : `🌐 ${c.name} je gotov: online narudžbi će biti više.`, 'ok');
+          ? tr`🌐 Web shop farme je online. Narudžbe stižu ujutro i plaćaju ${Math.round(ONLINE.markup * 100)} % više; pakiraju se u kutiju na parkingu i nose na poštu u grad.`
+          : tr`🌐 ${c.name} je gotov: online narudžbi će biti više.`, 'ok');
         break;
       }
       case 'onlineorder':
-        ui.notify(`🌐 Online narudžba: ${e.who} želi ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}${cropById[e.crop] ? ` ${stars(e.tier)} ili bolje` : ''}, poslati do ${dayNameGen(e.due)} · ${formatMoney(e.pay)}. Pakira se kod kutije na parkingu.`, 'info');
-        browserNote('🌐 Online narudžba', `${e.who}: ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}`);
+        ui.notify(tr`🌐 Online narudžba: ${e.who} želi ${e.kg} ${tr(goodById[e.crop].unit)} ${goodById[e.crop].gen}${cropById[e.crop] ? tr` ${stars(e.tier)} ili bolje` : ''}, poslati do ${dayNameGen(e.due)} · ${formatMoney(e.pay)}. Pakira se kod kutije na parkingu.`, 'info');
+        browserNote(tr`🌐 Online narudžba`, `${tr(e.who)}: ${e.kg} ${tr(goodById[e.crop].unit)} ${goodById[e.crop].gen}`);
         break;
       case 'onlinemissed':
-        ui.notify(`🌐 Online narudžba je propala: ${e.who} nije dobio ${e.kg} ${goodById[e.crop].unit} ${goodById[e.crop].gen}.${e.packed ? ' Paket se vratio u škrinju.' : ''}`, 'err');
+        ui.notify(tr`🌐 Online narudžba je propala: ${e.who} nije dobio ${e.kg} ${tr(goodById[e.crop].unit)} ${goodById[e.crop].gen}.${e.packed ? tr` Paket se vratio u škrinju.` : ''}`, 'err');
         break;
       case 'crows':
-        if (e.chased) mapNote([23, 9], `🐕 ${e.name} je otjerao vrane s polja`, 'ok');
-        else if (e.scarecrow) mapNote([23, 9], '🐦‍⬛ Vrane kruže, ali strašilo ih plaši', 'ok');
+        if (e.chased) mapNote([23, 9], tr`🐕 ${e.name} je otjerao vrane s polja`, 'ok');
+        else if (e.scarecrow) mapNote([23, 9], tr`🐦‍⬛ Vrane kruže, ali strašilo ih plaši`, 'ok');
         else {
-          const tips = [state.decor.some((d) => d.kind === 'scarecrow') ? '' : ' Strašilo ih drži podalje (Dostava → Uređenje ili radni stol).', state.pet ? '' : ' Pas bi ih tjerao (Dostava → Životinje).'].join('');
-          ui.notify(`🐦‍⬛ Vrane su sletjele na ${e.n} ${plots(e.n)} i kljucaju! Otjeraj ih prije 9 h (samo im priđi), inače svaka ta biljka gubi 1★.${tips}`, 'err');
-          mapNote(e.at[0], '🐦‍⬛ Vrane kljucaju!', 'err');
+          const tips = [state.decor.some((d) => d.kind === 'scarecrow') ? '' : tr` Strašilo ih drži podalje (Dostava → Uređenje ili radni stol).`, state.pet ? '' : tr` Pas bi ih tjerao (Dostava → Životinje).`].join('');
+          ui.notify(tr`🐦‍⬛ Vrane su sletjele na ${e.n} ${plots(e.n)} i kljucaju! Otjeraj ih prije 9 h (samo im priđi), inače svaka ta biljka gubi 1★.${tips}`, 'err');
+          mapNote(e.at[0], tr`🐦‍⬛ Vrane kljucaju!`, 'err');
         }
         break;
       case 'crowsfled':
-        ui.say(e.left ? `Šu! Šu! Ima ih još ${e.left}.` : 'Šu! Šu! Marš s moje kode... ovaj, zemlje.', 'happy');
-        mapNote(e.at, '🐦‍⬛ Odletjele!', 'ok');
+        ui.say(e.left ? tr`Šu! Šu! Ima ih još ${e.left}.` : tr`Šu! Šu! Marš s moje kode... ovaj, zemlje.`, 'happy');
+        mapNote(e.at, tr`🐦‍⬛ Odletjele!`, 'ok');
         break;
       case 'mice':
-        if (e.caught) mapNote('chest', `🐈 ${e.name} je ulovila miša`, 'ok');
-        else ui.notify(`🐭 Miševi su noćas u škrinji pojeli ${e.n} ${goodById[e.crop].unit} ${goodById[e.crop].gen ?? goodById[e.crop].name.toLowerCase()}.${state.pet ? '' : ' Mačka bi ih ulovila (Dostava → Životinje).'}`, 'err');
+        if (e.caught) mapNote('chest', tr`🐈 ${e.name} je ulovila miša`, 'ok');
+        else ui.notify(tr`🐭 Miševi su noćas u škrinji pojeli ${e.n} ${tr(goodById[e.crop].unit)} ${goodById[e.crop].gen ?? goodById[e.crop].name.toLowerCase()}.${state.pet ? '' : tr` Mačka bi ih ulovila (Dostava → Životinje).`}`, 'err');
         break;
       case 'plotbought':
-        ui.say(`Nova parcela! Raščišćena za ${formatMoney(e.price)}.`, 'happy');
-        renderer.note([e.x, e.y], `🌱 +1 parcela · −${formatMoney(e.price)}`, 'ok');
+        ui.say(tr`Nova parcela! Raščišćena za ${formatMoney(e.price)}.`, 'happy');
+        renderer.note([e.x, e.y], tr`🌱 +1 parcela · −${formatMoney(e.price)}`, 'ok');
         break;
       case 'packerhired':
-        mapNote('lot', `📦 ${ONLINE.packer.name} pakira u 6 h i puni štand kad se oslobodi mjesto`, 'ok');
+        mapNote('lot', tr`📦 ${ONLINE.packer.name} pakira u 6 h i puni štand kad se oslobodi mjesto`, 'ok');
         break;
       case 'packerfired':
-        mapNote('lot', `📦 ${ONLINE.packer.name} više ne pakira`);
+        mapNote('lot', tr`📦 ${ONLINE.packer.name} više ne pakira`);
         break;
-      case 'kataempty': mapNote('stand','Škrinja je prazna ili je roba rezervirana.'); break;
+      case 'kataempty': mapNote('stand',tr`Škrinja je prazna ili je roba rezervirana.`); break;
       case 'staffload':
-        if (e.kg || e.pcs) ui.notify((e.target === 'cargo' ? 'Joža je utovario ' : 'Kata je stavila na štand ') + soldText(e.kg, e.pcs), 'ok');
+        if (e.kg || e.pcs) ui.notify((e.target === 'cargo' ? tr`Joža je utovario ` : tr`Kata je stavila na štand `) + soldText(e.kg, e.pcs), 'ok');
         break;
       case 'packerdone':
-        mapNote('lot', `📦 ${ONLINE.packer.name} je spakirala ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} · −${formatMoney(e.wage)}`, 'ok');
+        mapNote('lot', tr`📦 ${ONLINE.packer.name} je spakirala ${e.n} ${noun(e.n, 'paket', 'paketa', 'paketa')} · −${formatMoney(e.wage)}`, 'ok');
         break;
       case 'packed':
-        ui.say(`Spakirano za ${e.who}. 📦`, 'happy');
+        ui.say(tr`Spakirano za ${e.who}. 📦`, 'happy');
         break;
       case 'posted':
-        mapNote('lot', `📮 Pošta: ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} · +${formatMoney(e.money)}`, 'ok');
-        if (e.who === 'van') ui.notify(`📮 ${MARKET.worker} je predao ${e.n} ${e.n === 1 ? 'paket' : 'paketa'} na pošti · +${formatMoney(e.money)}`, 'ok');
-        else ui.say(`Paketi su poslani! +${formatMoney(e.money)}`, 'happy');
+        mapNote('lot', tr`📮 Pošta: ${e.n} ${noun(e.n, 'paket', 'paketa', 'paketa')} · +${formatMoney(e.money)}`, 'ok');
+        if (e.who === 'van') ui.notify(tr`📮 ${MARKET.worker} je predao ${e.n} ${noun(e.n, 'paket', 'paketa', 'paketa')} na pošti · +${formatMoney(e.money)}`, 'ok');
+        else ui.say(tr`Paketi su poslani! +${formatMoney(e.money)}`, 'happy');
         break;
       case 'storyBreak':
-        ui.say('Prva smjena gotova. Drugu sutra pokrećeš u Porukama.');
+        ui.say(tr`Prva smjena gotova. Drugu sutra pokrećeš u Porukama.`);
         save();
         break;
       case 'story':
         sound.play('notice');
         break;
       case 'gigstart':
-        ui.say('Kodiram… 💻');
+        ui.say(tr`Kodiram… 💻`);
         break;
       case 'gigpause':
-        ui.say('Posao čeka, nastavit ću poslije.');
+        ui.say(tr`Posao čeka, nastavit ću poslije.`);
         break;
       case 'gigdone':
         if (e.story) save();
-        ui.say(`Gotovo! +${formatMoney(e.pay)}`, 'happy');
-        mapNote('house', `💼 Plaćeno: +${formatMoney(e.pay)}`, 'ok');
+        ui.say(tr`Gotovo! +${formatMoney(e.pay)}`, 'happy');
+        mapNote('house', tr`💼 Plaćeno: +${formatMoney(e.pay)}`, 'ok');
         break;
       case 'composted':
-        ui.say(`Kompost je gotov: vreća gnojiva ${stars(e.tier)}, ${e.doses} doza.${e.tier === 3 ? ' S ovim plod može biti za sajam!' : ''}`, 'happy');
+        ui.say(tr`Kompost je gotov: vreća gnojiva ${stars(e.tier)}, ${e.doses} doza.${e.tier === 3 ? tr` S ovim plod može biti za sajam!` : ''}`, 'happy');
         break;
       case 'extracted':
-        ui.say(`${e.n} ${e.n < 5 ? 'sjemenke' : 'sjemenki'} (${name(e.crop)}).`, e.n >= 7 ? 'happy' : '');
-        mapNote('farmer', `🌱 +${e.n} sjemena · ${name(e.crop)}`, 'ok');
+        ui.say(`${e.n} ${noun(e.n, 'sjemenka', 'sjemenke', 'sjemenki')} (${name(e.crop)}).`, e.n >= 7 ? 'happy' : '');
+        mapNote('farmer', tr`🌱 +${e.n} sjemena · ${name(e.crop)}`, 'ok');
         ui.state.extracted = { crop: e.crop, n: e.n, total: e.total, t: performance.now() };
         break;
       case 'jobstart':
         jobTally = e.kind === 'harvest' || e.kind === 'series' ? {} : null;
         gathered = 0;
         ui.say({
-          chop: `Idem sjeći drva: ${e.total} ${trees(e.total)}, dok ima snage i mjesta u torbi.`,
-          quarry: `Idem razbijati kamen, do ${e.total * QUARRY.stone} komada.`,
-          harvest: e.pickups ? 'Krećem u zajedničku berbu. Broj mjesta za obilazak: '+e.total+'.' : undefined,
-          plant: `Idem sijati: ${e.total} ${plots(e.total)}.`,
-          water: `Idem zalijevati: ${e.total} ${plots(e.total)}.`,
-          fertilize: `Idem gnojiti: ${e.total} ${plots(e.total)}.`,
-          mulch: `Idem malčirati: ${e.total} ${plots(e.total)}.`,
-          series: `Idem: berba, sadnja i zalijevanje, ${e.total} ${plots(e.total)}.`,
-        }[e.kind] ?? `Idem u berbu: ${e.total} ${plots(e.total)} (trule čistim).`);
+          chop: tr`Idem sjeći drva: ${e.total} ${trees(e.total)}, dok ima snage i mjesta u torbi.`,
+          quarry: tr`Idem razbijati kamen, do ${e.total * QUARRY.stone} komada.`,
+          harvest: e.pickups ? tr`Krećem u zajedničku berbu. Broj mjesta za obilazak: ${e.total}.` : undefined,
+          plant: tr`Idem sijati: ${e.total} ${plots(e.total)}.`,
+          water: tr`Idem zalijevati: ${e.total} ${plots(e.total)}.`,
+          fertilize: tr`Idem gnojiti: ${e.total} ${plots(e.total)}.`,
+          mulch: tr`Idem malčirati: ${e.total} ${plots(e.total)}.`,
+          series: tr`Idem: berba, sadnja i zalijevanje, ${e.total} ${plots(e.total)}.`,
+        }[e.kind] ?? tr`Idem u berbu: ${e.total} ${plots(e.total)} (trule čistim).`);
         break;
       case 'jobcancel':
         jobTally = null;
-        ui.say(`Dobro, prekidam ${{ chop: 'sječu', quarry: 'kamenolom', plant: 'sadnju', harvest: 'berbu', water: 'zalijevanje', fertilize: 'gnojenje', mulch: 'malčiranje', series: 'seriju' }[e.kind]}.`);
+        ui.say(tr`Dobro, prekidam ${{ chop: tr`sječu`, quarry: tr`kamenolom`, plant: tr`sadnju`, harvest: tr`berbu`, water: tr`zalijevanje`, fertilize: tr`gnojenje`, mulch: tr`malčiranje`, series: tr`seriju` }[e.kind]}.`);
         break;
       case 'jobend': {
         const cleared = jobTally?.cleared ?? 0;
         const picked = e.done - cleared;
-        const what = e.kind === 'chop' ? `Sječa: ${e.done} ${trees(e.done)} (+${gathered} drva)`
-          : e.kind === 'quarry' ? `Kamenolom: +${gathered} kamena`
-          : e.kind === 'series' ? `Serija na ${e.done} ${plots(e.done)}`
-          : e.kind === 'harvest' && cleared ? `Ubrano ${picked}, očišćeno trulih ${cleared}`
-            : `${{ plant: 'Posađeno', harvest: 'Ubrano', water: 'Zaliveno', fertilize: 'Pognojeno', mulch: 'Malčirano' }[e.kind]} ${e.done}`;
+        const what = e.kind === 'chop' ? tr`Sječa: ${e.done} ${trees(e.done)} (+${gathered} drva)`
+          : e.kind === 'quarry' ? tr`Kamenolom: +${gathered} kamena`
+          : e.kind === 'series' ? tr`Serija na ${e.done} ${plots(e.done)}`
+          : e.kind === 'harvest' && cleared ? tr`Ubrano ${picked}, očišćeno trulih ${cleared}`
+            : `${{ plant: tr`Posađeno`, harvest: tr`Ubrano`, water: tr`Zaliveno`, fertilize: tr`Pognojeno`, mulch: tr`Malčirano` }[e.kind]} ${e.done}`;
         const tally = jobTally ? tallyText(jobTally) : '';
         const detail = tally ? ` (${tally})` : '';
         jobTally = null;
         if (e.reason && (e.kind === 'chop' || e.kind === 'quarry')) ui.say(`${farmerSays(e)} ${what}.`, e.reason === 'quarrydone' ? 'happy' : 'sad');
-        else if (e.reason) ui.say(`${farmerSays(e)} ${what} od ${e.total}${detail}.`, 'sad');
-        else ui.say(`Gotovo! ${what}${detail}.`, 'happy');
+        else if (e.reason) ui.say(tr`${farmerSays(e)} ${what} od ${e.total}${detail}.`, 'sad');
+        else ui.say(tr`Gotovo! ${what}${detail}.`, 'happy');
         break;
       }
       case 'clear':
@@ -532,127 +533,127 @@ function report(events) {
         else ui.say(`${cropById[e.crop].name} ${stars(e.tier)}, ${TIER_NAMES[e.tier]}! ${e.kg} kg.`, e.tier >= 3 ? 'happy' : e.tier === 1 ? 'sad' : '');
         break;
       case 'sale':
-        mapNote('stand', `🛒 ${e.qty} ${goodById[e.crop].unit} ${goodById[e.crop].name.toLowerCase()}${cropById[e.crop] || fishById[e.crop] ? ` ${stars(e.tier)}` : ''} · +${formatMoney(e.money)}`, 'ok');
+        mapNote('stand', `🛒 ${e.qty} ${tr(goodById[e.crop].unit)} ${goodById[e.crop].name.toLowerCase()}${cropById[e.crop] || fishById[e.crop] ? ` ${stars(e.tier)}` : ''} · +${formatMoney(e.money)}`, 'ok');
         break;
       case 'nosale':
-        mapNote('stand', '🛒 Kupac nije našao ništa');
+        mapNote('stand', tr`🛒 Kupac nije našao ništa`);
         break;
       case 'refill':
-        ui.say(`Kanta je puna (${e.water}).`);
+        ui.say(tr`Kanta je puna (${e.water}).`);
         break;
       case 'rot':
-        ui.notify(`⚠️ ${cropById[e.crop].name} je istrunula na polju.`, 'err');
+        ui.notify(tr`⚠️ ${cropById[e.crop].name} je istrunula na polju.`, 'err');
         break;
       case 'unlock':
-        ui.notify(`📦 Novo u katalogu dostave: ${cropById[e.crop].name}.`, 'ok');
+        ui.notify(tr`📦 Novo u katalogu dostave: ${cropById[e.crop].name}.`, 'ok');
         break;
       case 'chopped':
         gathered += e.n;
-        ui.say(`+${e.n} drva.`, 'happy');
+        ui.say(tr`+${e.n} drva.`, 'happy');
         break;
       case 'quarried':
         gathered += e.n;
-        ui.say(`+${e.n} kamena. Danas još ${e.left}.`, 'happy');
+        ui.say(tr`+${e.n} kamena. Danas još ${e.left}.`, 'happy');
         break;
       case 'delivered':
-        if (shopItemById[e.item]?.cosmetic) ui.notify("🏡 Stiglo na kuću · " + shopItemById[e.item].name, "ok");
-        else if (e.tool) ui.notify(`📦 Stigao je alat: ${shopItemById[e.item].name}.${e.item === 'axe' ? ' Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva dok ima snage.' : e.item === 'pickaxe' ? ' Krampom se razbija kamen u kamenolomu na jugu.' : ' Čekićem se grade bunar, kokošinjac i obnova kuće.'}`, 'ok');
-        else if (e.item === 'hen') mapNote('coop', `🐔 Stiglo kokoši: ${e.n}`, 'ok');
-        else mapNote('chest', e.item ? `📦 ${shopItemById[e.item].name} · ${e.n} ${shopItemById[e.item].unit}` : `📦 Sjeme: ${name(e.crop)} × ${e.n}`, 'ok');
+        if (shopItemById[e.item]?.cosmetic) ui.notify(tr`🏡 Stiglo na kuću · ${shopItemById[e.item].name}`, "ok");
+        else if (e.tool) ui.notify(tr`📦 Stigao je alat: ${shopItemById[e.item].name}.${e.item === 'axe' ? tr` Sjekira je alat 7: klik na stablo u šumi i farmer siječe drva dok ima snage.` : e.item === 'pickaxe' ? tr` Krampom se razbija kamen u kamenolomu na jugu.` : tr` Čekićem se grade bunar, kokošinjac i obnova kuće.`}`, 'ok');
+        else if (e.item === 'hen') mapNote('coop', tr`🐔 Stiglo kokoši: ${e.n}`, 'ok');
+        else mapNote('chest', e.item ? `📦 ${shopItemById[e.item].name} · ${e.n} ${tr(shopItemById[e.item].unit)}` : tr`📦 Sjeme: ${name(e.crop)} × ${e.n}`, 'ok');
         break;
       case 'buildstart':
-        if (BUILDINGS[e.what]?.renovation) { ui.say('Obnavljam kuću…'); break; }
-        ui.say({ pump: 'Montiram pumpu na bunar…', coop: 'Popravljam kokošinjac…' }[e.what] ?? 'Plan je tu. Zidam bunar…');
+        if (BUILDINGS[e.what]?.renovation) { ui.say(tr`Obnavljam kuću…`); break; }
+        ui.say({ pump: tr`Montiram pumpu na bunar…`, coop: tr`Popravljam kokošinjac…` }[e.what] ?? tr`Plan je tu. Zidam bunar…`);
         break;
       case 'buildcancel':
-        ui.say('Gradnju ću dovršiti drugi put.');
+        ui.say(tr`Gradnju ću dovršiti drugi put.`);
         break;
       case "sprint":
-        ui.notify(e.name + " dovršen!" + (e.reward ? " +" + e.reward + " zl" : ""), "ok");
+        ui.notify(tr`${e.name} dovršen!${e.reward ? tr` +${e.reward} zl` : ""}`, "ok");
         break;
       case 'built':
-        if (BUILDINGS[e.what]?.renovation) { ui.notify('🏡 Obnova gotova · ' + BUILDINGS[e.what].name, 'ok'); break; }
+        if (BUILDINGS[e.what]?.renovation) { ui.notify(tr`🏡 Obnova gotova · ${BUILDINGS[e.what].name}`, 'ok'); break; }
         if (e.what === 'coop') {
-          ui.say('Kokošinjac je popravljen! Sad još trebaju kokoši.', 'happy');
-          ui.notify('🐔 Kokošinjac je popravljen. Kokoši naruči na mobitelu (Dostava), jednu po jednu.', 'ok');
+          ui.say(tr`Kokošinjac je popravljen! Sad još trebaju kokoši.`, 'happy');
+          ui.notify(tr`🐔 Kokošinjac je popravljen. Kokoši naruči na mobitelu (Dostava), jednu po jednu.`, 'ok');
         } else if (e.what === 'pump') {
-          ui.say('Pumpa je na bunaru! Sad trebam crijevo i prskalice.', 'happy');
-          ui.notify('💧 Pumpa je montirana. Prskalice stavi na križanja parcela (10 m crijeva po prskalici).', 'ok');
+          ui.say(tr`Pumpa je na bunaru! Sad trebam crijevo i prskalice.`, 'happy');
+          ui.notify(tr`💧 Pumpa je montirana. Prskalice stavi na križanja parcela (10 m crijeva po prskalici).`, 'ok');
         } else {
-          ui.say('Bunar je sazidan! Voda je sad blizu.', 'happy');
-          ui.notify('🪣 Bunar je sazidan. Za navodnjavanje trebaju pumpa, crijevo i prskalice (Dostava na mobitelu).', 'ok');
+          ui.say(tr`Bunar je sazidan! Voda je sad blizu.`, 'happy');
+          ui.notify(tr`🪣 Bunar je sazidan. Za navodnjavanje trebaju pumpa, crijevo i prskalice (Dostava na mobitelu).`, 'ok');
         }
         break;
       case 'upgraded': {
         const u = UPGRADES[e.line];
-        ui.say(`${u.name}, razina ${e.level}: ${u.text(e.value, e.level)}.`, 'happy');
+        ui.say(tr`${u.name}, razina ${e.level}: ${u.text(e.value, e.level)}.`, 'happy');
         break;
       }
       case 'tankfilled':
-        ui.say(`+${e.n} doza gnojiva u spremnik, sad ih je ${e.total}. Prskalice ga svako jutro razvode.`, 'happy');
+        ui.say(tr`+${e.n} doza gnojiva u spremnik, sad ih je ${e.total}. Prskalice ga svako jutro razvode.`, 'happy');
         break;
       case 'fertigated':
-        mapNote('pump', `🧪 Pognojeno ${e.n} ${plots(e.n)} · u spremniku ${e.left}`);
+        mapNote('pump', tr`🧪 Pognojeno ${e.n} ${plots(e.n)} · u spremniku ${e.left}`);
         break;
       case 'tankempty':
-        warnOnce('tank', '🧪 Spremnik gnojiva kod pumpe je prazan, a ima nepognojenih parcela. Uzmi gnojivo u torbu i klikni pumpu kraj bunara.');
+        warnOnce('tank', tr`🧪 Spremnik gnojiva kod pumpe je prazan, a ima nepognojenih parcela. Uzmi gnojivo u torbu i klikni pumpu kraj bunara.`);
         break;
       case 'droneshort':
-        if (e.what === 'fert') warnOnce('dronefert', '🚁 Dron nema gnojiva: replant.py gnoji iz škrinje, a ondje ga više nema. Stavi gnojivo u škrinju.');
-        else warnOnce(`droneseeds:${e.crop}`, `🚁 Dron nema sjemena (${name(e.crop)}): parcela ostaje prazna. Naruči ga ili izvadi iz plodova.`);
+        if (e.what === 'fert') warnOnce('dronefert', tr`🚁 Dron nema gnojiva: replant.py gnoji iz škrinje, a ondje ga više nema. Stavi gnojivo u škrinju.`);
+        else warnOnce(`droneseeds:${e.crop}`, tr`🚁 Dron nema sjemena (${name(e.crop)}): parcela ostaje prazna. Naruči ga ili izvadi iz plodova.`);
         break;
       case 'replantswitch':
-        mapNote('drone', e.on ? '🚁 Sadnja uključena' : '🚁 Sadnja isključena, samo berem', 'ok');
+        mapNote('drone', e.on ? tr`🚁 Sadnja uključena` : tr`🚁 Sadnja isključena, samo berem`, 'ok');
         break;
       case 'sowplanswitch':
-        mapNote('drone', e.on ? '🚁 Plan sadnje uključen' : '🚁 Plan sadnje isključen', 'ok');
+        mapNote('drone', e.on ? tr`🚁 Plan sadnje uključen` : tr`🚁 Plan sadnje isključen`, 'ok');
         break;
       case 'unloaded':
-        mapNote('drone', `🚁 ${e.plots} ${plots(e.plots)} · ${e.kg} kg u škrinju`, 'ok');
+        mapNote('drone', tr`🚁 ${e.plots} ${plots(e.plots)} · ${e.kg} kg u škrinju`, 'ok');
         break;
       case 'droneleft':
-        mapNote('drone', `🚁 Ostavio ${e.n} ${plots(e.n)} (bolje od ${stars(e.tier)})`);
+        mapNote('drone', tr`🚁 Ostavio ${e.n} ${plots(e.n)} (bolje od ${stars(e.tier)})`);
         break;
       case 'craft': {
         const r = recipeById[e.recipe];
         const bld = Object.entries(BUILDINGS).find(([, b]) => b.plan === e.recipe);
         if (bld) {
           const [id, b] = bld;
-          if (b.renovation) { ui.say('Plan je spreman. Otvori kuću pa odaberi obnovu.'); break; }
-          const cost = `${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${b.wood} drva, ${b.stone} kamena i ${adjusted(state, 'energy', b.energy)} ⚡`;
-          ui.say(id === 'well' ? `Plan bunara je gotov! Za zidanje trebam ${cost}. Zida se na gradilištu kod kuće.`
-            : `Plan je gotov! Za popravak kokošinjca trebam ${cost}.`, 'happy');
-          ui.notify(`📐 ${r.name}: gradnja košta ${cost}. Klikni gradilište kad sve imaš (popis je i na radnom stolu).`, 'info');
+          if (b.renovation) { ui.say(tr`Plan je spreman. Otvori kuću pa odaberi obnovu.`); break; }
+          const cost = tr`${formatMoney(zl(adjusted(state, 'cost', b.price)))}, ${b.wood} drva, ${b.stone} kamena i ${adjusted(state, 'energy', b.energy)} ⚡`;
+          ui.say(id === 'well' ? tr`Plan bunara je gotov! Za zidanje trebam ${cost}. Zida se na gradilištu kod kuće.`
+            : tr`Plan je gotov! Za popravak kokošinjca trebam ${cost}.`, 'happy');
+          ui.notify(tr`📐 ${r.name}: gradnja košta ${cost}. Klikni gradilište kad sve imaš (popis je i na radnom stolu).`, 'info');
         } else if (e.recipe === 'ads') {
-          ui.notify('📞 Na plakatu je tvoj broj. Uskoro očekuj prve narudžbe na štandu.', 'ok');
+          ui.notify(tr`📞 Na plakatu je tvoj broj. Uskoro očekuj prve narudžbe na štandu.`, 'ok');
         } else if (e.recipe === 'rod') {
-          ui.say('Pecaljka je gotova! Uzmi je (tipka 5) i klikni ribnjak.', 'happy');
+          ui.say(tr`Pecaljka je gotova! Uzmi je (tipka 5) i klikni ribnjak.`, 'happy');
         } else if (e.recipe === 'sowplan') {
-          ui.say('plan-sadnje.py je spreman! Plan crtam na laptopu u kući.', 'happy');
-        } else ui.say(`Gotovo: ${r.name}!`, 'happy');
+          ui.say(tr`plan-sadnje.py je spreman! Plan crtam na laptopu u kući.`, 'happy');
+        } else ui.say(tr`Gotovo: ${r.name}!`, 'happy');
         break;
       }
       case 'placed':
-        ui.say('Prskalica postavljena. water.sh zalijeva svako jutro u 6 h.', 'happy');
+        ui.say(tr`Prskalica postavljena. water.sh zalijeva svako jutro u 6 h.`, 'happy');
         break;
       case 'pickup':
-        ui.say(`Prskalica i ${HOSE_PER_SPRINKLER} m crijeva su u torbi.`);
+        ui.say(tr`Prskalica i ${HOSE_PER_SPRINKLER} m crijeva su u torbi.`);
         break;
       case 'coffee':
-        ui.say(`Ahh, kava. +${e.gain} ⚡`, 'happy');
+        ui.say(tr`Ahh, kava. +${e.gain} ⚡`, 'happy');
         break;
       case 'eat':
-        ui.say(`Njam. +${e.gain} ⚡`);
+        ui.say(tr`Njam. +${e.gain} ⚡`);
         break;
       case 'shop':
-        mapNote('stand', e.open ? '🏪 Otvoreno' : '🏪 Zatvoreno za danas');
+        mapNote('stand', e.open ? tr`🏪 Otvoreno` : tr`🏪 Zatvoreno za danas`);
         break;
       case 'tutorial':
         sound.play('notice');
         break;
       case 'tutorialdone':
-        ui.notify('🌱 Djed Stipe: ' + TUTORIAL.morning, 'info');
-        ui.say('Rotkvice su zrele! Uzimam Ruke (1), pa s njima na štand.', 'happy');
+        ui.notify(tr`🌱 Djed Stipe: ${TUTORIAL.morning}`, 'info');
+        ui.say(tr`Rotkvice su zrele! Uzimam Ruke (1), pa s njima na štand.`, 'happy');
         break;
       case 'slept':
       case 'passout':
@@ -669,21 +670,21 @@ function nightReport(e, delivered) {
     ui.state.night = { saved, delivered, ripened: e.summary.ripened };
   }
   closePanel();
-  if (e.type === 'passout') ui.say('Zzz… Ovo je bio predug dan.', 'sad');
-  else ui.say('Dobro jutro! Novi dan na farmi.', 'happy');
-  const parts = [`🌙 Dan ${e.day}.`, saved ? 'Igra je spremljena.' : 'Spremanje nije uspjelo (browser ne dopušta).'];
-  if (e.type === 'passout') parts.push('San na nogama! Danas imaš pola energije.');
+  if (e.type === 'passout') ui.say(tr`Zzz… Ovo je bio predug dan.`, 'sad');
+  else ui.say(tr`Dobro jutro! Novi dan na farmi.`, 'happy');
+  const parts = [tr`🌙 Dan ${e.day}.`, saved ? tr`Igra je spremljena.` : tr`Spremanje nije uspjelo (browser ne dopušta).`];
+  if (e.type === 'passout') parts.push(tr`San na nogama! Danas imaš pola energije.`);
   if (e.summary.ripened) {
-    parts.push(`Preko noći sazrelo: ${e.summary.ripened}.`);
-    browserNote('🌾 Sazrelo je', `Za berbu: ${e.summary.ripened}. Dan ${e.day}.`);
+    parts.push(tr`Preko noći sazrelo: ${e.summary.ripened}.`);
+    browserNote(tr`🌾 Sazrelo je`, tr`Za berbu: ${e.summary.ripened}. Dan ${e.day}.`);
   }
-  if (e.summary.rotted) parts.push(`Istrunulo: ${e.summary.rotted}.`);
+  if (e.summary.rotted) parts.push(tr`Istrunulo: ${e.summary.rotted}.`);
   ui.notify(parts.join(' '), e.type === 'passout' ? 'err' : 'ok', '', e.summary);
 }
 
 
 function phoneTitle() {
-  document.querySelector('.phone-title').textContent = '📱 Mobitel · ' + state.farmer.name;
+  document.querySelector('.phone-title').textContent = tr`📱 Mobitel · ${state.farmer.name}`;
 }
 
 const levelSelect = document.getElementById('set-level');
@@ -699,10 +700,10 @@ function displayLevel() {
 }
 levelSelect.onchange = () => {
   const id = levelSelect.value;
-  if (window.confirm('Prijeći na ' + DIFFICULTY[id].label + '? Povratak na težu razinu nije moguć. Novac na računu ostaje isti.') &&
+  if (window.confirm(tr`Prijeći na ${DIFFICULTY[id].label}? Povratak na težu razinu nije moguć. Novac na računu ostaje isti.`) &&
       lowerDifficulty(state, id)) {
     save();
-    ui.notify('Nova težina · ' + DIFFICULTY[id].label, 'ok');
+    ui.notify(tr`Nova težina · ${DIFFICULTY[id].label}`, 'ok');
     refresh();
   }
   displayLevel();
@@ -845,7 +846,7 @@ function onSendVan() { act((ev) => sendVan(state, ev)); }
 function onComeBack() { act((ev) => comeBack(state, 'farmer', ev)); }
 function onGoMarket() {
   act((ev) => goToMarket(state, ev));
-  if (state.farmer.task?.type === 'town') ui.say('Idem u grad na tržnicu!');
+  if (state.farmer.task?.type === 'town') ui.say(tr`Idem u grad na tržnicu!`);
 }
 
 // ---- selling online
@@ -856,15 +857,22 @@ function onBuildOnline(id) {
 function onPack(id) { act((ev) => packOrder(state, id, ev)); }
 function onGoPost() {
   act((ev) => goToPost(state, ev));
-  if (state.farmer.task?.type === 'town') ui.say('Nosim pakete na poštu!');
+  if (state.farmer.task?.type === 'town') ui.say(tr`Nosim pakete na poštu!`);
 }
 
 // ---- settings, and time passing while the game is not on screen
+// The texts are translated as the page loads, so a new language means a new page (pagehide saves the farm).
+function switchLanguage(id) {
+  if (id !== lang && storage.set(LANG_KEY, id)) window.location.reload();
+}
+const langSelect = document.getElementById('set-lang');
+langSelect.append(...Object.entries(LANGUAGES).map(([id, name]) => new Option(name, id, id === lang, id === lang)));
+langSelect.onchange = () => switchLanguage(langSelect.value);
 // the toolbar order and keys are settings too
 let keys = keymap(settings.keys);
 const mute = document.getElementById('mute-audio');
 function muteLabel() {
-  mute.textContent = (settings.muted ? 'Uključi zvuk' : 'Isključi zvuk') +
+  mute.textContent = (settings.muted ? tr`Uključi zvuk` : tr`Isključi zvuk`) +
     (keys.mute ? ' (' + keys.mute.toUpperCase() + ')' : '');
   mute.setAttribute('aria-pressed', String(Boolean(settings.muted)));
 }
@@ -910,7 +918,7 @@ function catchUp() {
   report(events.filter((e) => !quiet.has(e.type)));
   if (gap >= 60) {
     const earned = sales.reduce((a, e) => a + e.money, 0);
-    ui.notify(`⏱ Dok igra nije bila na ekranu (${Math.round(gap / 60)} min): kupaca ${sales.length}, zarada ${formatMoney(earned)}.`, 'info');
+    ui.notify(tr`⏱ Dok igra nije bila na ekranu (${Math.round(gap / 60)} min): kupaca ${sales.length}, zarada ${formatMoney(earned)}.`, 'info');
   }
   refresh();
 }
@@ -949,14 +957,14 @@ function onPlaceItem(id) {
   ui.state.placing = id;
   ui.state.panel = null;
   ui.state.bagOpen = false;
-  ui.say('Gdje da to stavim? Klikni travu. Esc kad završim.');
+  ui.say(tr`Gdje da to stavim? Klikni travu. Esc kad završim.`);
   refresh();
 }
 
 function onRemoveMode() {
   ui.state.placing = ui.state.placing === 'remove' ? false : 'remove';
   ui.state.phoneOpen = false;
-  if (ui.state.placing) ui.say('Što da maknem? Klikni košnicu ili ukras. Esc kad završim.');
+  if (ui.state.placing) ui.say(tr`Što da maknem? Klikni košnicu ili ukras. Esc kad završim.`);
   refresh();
 }
 
@@ -971,7 +979,7 @@ function onPlace() {
   if (!countWhere(state.bag, (id) => id === 'sprinkler')) return;
   ui.state.placing = true;
   ui.state.panel = null;
-  ui.say('Gdje da je stavim? Klikni križanje parcela.');
+  ui.say(tr`Gdje da je stavim? Klikni križanje parcela.`);
   refresh();
 }
 
@@ -1041,17 +1049,17 @@ function onZoom(dir) {
 document.querySelector('#export-farm').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([serialize(state)], { type: 'application/json' }));
-  link.download = 'offline-opg-dan-' + state.day + '.json';
+  link.download = tr`offline-opg-dan-${state.day}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 
 function importFarm(raw) {
   const next = readBackup(raw);
-  if (!next) return window.alert('Neispravna ili nepodržana kopija farme. Odaberi JSON iz igre Offline OPG od verzije spremanja 15.');
-  const preview = [next.farmer.name, 'Dan ' + next.day, DIFFICULTY[next.difficulty].label].join(' · ');
-  if (!window.confirm(preview + '\nZamijeniti trenutnu farmu? Sačuvat će se samo posljednja farma prije uvoza.')) return;
-  if (!replaceFarm(storage, state, next)) return window.alert('Spremanje nije uspjelo. Trenutna farma ostaje aktivna.');
+  if (!next) return window.alert(tr`Neispravna ili nepodržana kopija farme. Odaberi JSON iz igre Offline OPG od verzije spremanja 15.`);
+  const preview = [next.farmer.name, tr`Dan ${next.day}`, DIFFICULTY[next.difficulty].label].join(' · ');
+  if (!window.confirm(tr`${preview}\nZamijeniti trenutnu farmu? Sačuvat će se samo posljednja farma prije uvoza.`)) return;
+  if (!replaceFarm(storage, state, next)) return window.alert(tr`Spremanje nije uspjelo. Trenutna farma ostaje aktivna.`);
   state = next; // pagehide saves again during reload
   window.location.reload();
 }
@@ -1064,7 +1072,7 @@ farmFile.onchange = async () => {
   if (!file) return;
   let raw;
   try { raw = await file.text(); }
-  catch { return window.alert('Datoteka se ne može pročitati.'); }
+  catch { return window.alert(tr`Datoteka se ne može pročitati.`); }
   importFarm(raw);
 };
 const restoreFarm = document.querySelector('#restore-farm');
@@ -1072,7 +1080,7 @@ restoreFarm.hidden = !storage.get(PREVIOUS_KEY);
 restoreFarm.onclick = () => importFarm(storage.get(PREVIOUS_KEY));
 
 function onReset() {
-  if (!window.confirm('Obrisati farmu i krenuti ispočetka?')) return;
+  if (!window.confirm(tr`Obrisati farmu i krenuti ispočetka?`)) return;
   storage.remove(SAVE_KEY);
   OLDER_KEYS.forEach((k) => storage.remove(k));
   state = createState(Date.now() % 2147483646 + 1);
@@ -1199,7 +1207,7 @@ const pauseScreen = document.getElementById('pause-screen');
 const resume = document.getElementById('resume');
 function pauseLabel() {
   const paused = isPaused(state);
-  const label = paused ? 'Nastavi' : 'Pauza';
+  const label = paused ? tr`Nastavi` : tr`Pauza`;
   pauseButton.textContent = paused ? '▶' : '⏸';
   const shortcuts = keys.pause ? [keyLabel(keys.pause)] : [];
   if (keys.pause !== 'Pause' && actionFor(keys, 'Pause') === 'pause') shortcuts.push('Pause');
@@ -1394,7 +1402,7 @@ function phonePose(now, elapsed) {
   if (scrolling && !result.scrolling) ui.dismissPost();
   scrolling = Boolean(result.scrolling);
   if (result.post) ui.say(result.post, 'idle-post');
-  if (result.offer) ui.notify("📱 Na UpWerku · " + result.offer.title.split(" · ").at(-1) + " · Mobitel → UpWerk", "ok");
+  if (result.offer) ui.notify(tr`📱 Na UpWerku · ${tr(result.offer.title).split(" · ").at(-1)} · Mobitel → UpWerk`, "ok");
   if (scrolling) return 'scroll';
   const f = state.farmer;
   if (now < pocketUntil && !f.busy && !f.path.length && !f.job && !f.task) return 'pocket';
@@ -1493,8 +1501,8 @@ window.addEventListener('pagehide', save);
 let closeOpening;
 function enterFarm(fresh) {
   if (fresh && loaded.restored) {
-    if (!confirm('Pokrenuti novu igru? Stara farma ostat će kao prethodna kopija.')) return;
-    if (!storage.set(PREVIOUS_KEY,serialize(state))) return alert('Kopija nije spremljena.');
+    if (!confirm(tr`Pokrenuti novu igru? Stara farma ostat će kao prethodna kopija.`)) return;
+    if (!storage.set(PREVIOUS_KEY,serialize(state))) return alert(tr`Kopija nije spremljena.`);
     restoreFarm.hidden = false;
     state = createState(Date.now() % 2147483646 + 1);
   }
@@ -1506,7 +1514,7 @@ function enterFarm(fresh) {
   else resumeFarm();
   // embedded pages (itch.io) may not store anything when the browser blocks third-party data
   if (!storage.set(SETTINGS_KEY, JSON.stringify(settings))) {
-    ui.notify('💾 Preglednik ovdje ne dopušta spremanje. Dopusti kolačiće za ovu stranicu ili prije izlaska preuzmi farmu: Postavke → Preuzmi JSON.', 'err');
+    ui.notify(tr`💾 Preglednik ovdje ne dopušta spremanje. Dopusti kolačiće za ovu stranicu ili prije izlaska preuzmi farmu: Postavke → Preuzmi JSON.`, 'err');
   }
   phoneTitle();
   displayLevel();
@@ -1516,11 +1524,11 @@ function enterFarm(fresh) {
 }
 
 function resumeFarm() {
-  if (loaded.migrated) ui.notify("Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan " + state.roadmap.fairDay + ".", "info");
-  if (loaded.restored) ui.notify(`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
+  if (loaded.migrated) ui.notify(tr`Roadmap je preuzeo poznate ciljeve bez retroaktivnih nagrada. Sajam je na dan ${state.roadmap.fairDay}.`, "info");
+  if (loaded.restored) ui.notify(tr`👋 Dan ${state.day}: farma je tu gdje je i bila.`, 'info');
 
   if (state.posterNotice) {
-    ui.notify('📞 Za nove narudžbe na štandu izradi Reklame i plakate na radnom stolu. Postojeće narudžbe vrijede do roka.', 'info');
+    ui.notify(tr`📞 Za nove narudžbe na štandu izradi Reklame i plakate na radnom stolu. Postojeće narudžbe vrijede do roka.`, 'info');
     state.posterNotice = false;
     save();
   }
@@ -1531,11 +1539,11 @@ displayLevel();
 document.getElementById('main-menu').onclick = () => {
   togglePause();
   if (save()) location.assign(location.pathname);
-  else { togglePause(); alert('Spremanje nije uspjelo.'); }
+  else { togglePause(); alert(tr`Spremanje nije uspjelo.`); }
 };
 if (opening) {
   closeOpening = launch(loaded.restored ? state : null, settings.introSeen, sound,
-    () => onSetting('introSeen', true), enterFarm);
+    () => onSetting('introSeen', true), enterFarm, switchLanguage);
 } else enterFarm(!loaded.restored);
 
 // for poking around in the browser console: devFarm.state, devFarm.redraw(), devFarm.skip(30)

@@ -8,6 +8,7 @@
 //   V  parking lot by the road: the way to town (market, van)
 //   R  the quarry at the south edge of the woods (stone, with the hammer)
 
+import { tr } from './i18n.js';
 export const W = 48;
 export const H = 32;
 
@@ -148,17 +149,17 @@ export const POND_CENTER = (() => {
 })();
 
 export const OBJECTS = {
-  house: { name: 'Kuća', access: [HOUSE_DOOR] },
-  chest: { name: 'Škrinja', access: [[11, 9]] },
-  stand: { name: 'Štand', access: [[41, 12], [39, 11]] },
-  coop: { name: 'Kokošinjac', access: [[12, 5], [13, 5]] },
-  well: { name: 'Bunar', access: [[15, 7]] },
-  workbench: { name: 'Radni stol', access: [[3, 9]] },
-  pond: { name: 'Ribnjak', access: pondAccess() },
-  market: { name: 'Put u grad', access: [[LOT.x + 1, 13], [LOT.x + 2, 13], [LOT.x + 2, 16]] },
-  quarry: { name: 'Kamenolom', access: [[21, 27], [22, 27], [20, 27], [23, 27]] },
-  tap: { name: 'Slavina', access: [[TAP[0], TAP[1] + 1], [TAP[0], TAP[1] - 1]] }, // only once it is built
-  pump: { name: 'Pumpa', access: [[PUMP[0], PUMP[1] + 1], [PUMP[0] + 1, PUMP[1]], [15, 7]] }, // only once it is mounted
+  house: { name: tr`Kuća`, access: [HOUSE_DOOR] },
+  chest: { name: tr`Škrinja`, access: [[11, 9]] },
+  stand: { name: tr`Štand`, access: [[41, 12], [39, 11]] },
+  coop: { name: tr`Kokošinjac`, access: [[12, 5], [13, 5]] },
+  well: { name: tr`Bunar`, access: [[15, 7]] },
+  workbench: { name: tr`Radni stol`, access: [[3, 9]] },
+  pond: { name: tr`Ribnjak`, access: pondAccess() },
+  market: { name: tr`Put u grad`, access: [[LOT.x + 1, 13], [LOT.x + 2, 13], [LOT.x + 2, 16]] },
+  quarry: { name: tr`Kamenolom`, access: [[21, 27], [22, 27], [20, 27], [23, 27]] },
+  tap: { name: tr`Slavina`, access: [[TAP[0], TAP[1] + 1], [TAP[0], TAP[1] - 1]] }, // only once it is built
+  pump: { name: tr`Pumpa`, access: [[PUMP[0], PUMP[1] + 1], [PUMP[0] + 1, PUMP[1]], [15, 7]] }, // only once it is mounted
 };
 
 const CHAR_OBJECT = { H: 'house', S: 'stand', C: 'chest', W: 'well', B: 'workbench', K: 'coop', V: 'market', '~': 'pond', R: 'quarry' };

@@ -110,6 +110,7 @@ body { overflow:hidden; }
 .recent { position:absolute; bottom:calc(var(--rim) + 6px); width:min(23vw,335px); font-size:15px; pointer-events:none; }
 .recent { right:calc(var(--rim) + 10px); transform:rotate(1deg); }
 .recent:empty::after { content:'Poruke stižu na mobitel.'; }
+:lang(en) .recent:empty::after { content:'Messages arrive on the phone.'; }
 .recent > div { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; padding:1px 0; border-bottom:1px dotted #c9ad7899; overflow:hidden; overflow-wrap:anywhere; pointer-events:auto; }
 .recent > div:last-child { border-bottom:0; }
 .recent > div:hover { display:block; }
@@ -211,6 +212,8 @@ body:has(#panel[data-place=market]:not([hidden])) #bubble { visibility:hidden; }
 #opening em { font-style:normal }
 @keyframes cursor { 50% { opacity:0 } }
 #opening .credits { position:absolute; inset:0; margin:auto; width:fit-content; height:fit-content; font:inherit; line-height:2 }
+#opening .lang { display:none; position:absolute; z-index:2; top:5vh; left:4vw; padding:6px 16px; font:inherit; font-size:16px; cursor:pointer }
+#opening.ready .lang { display:block }
 #opening .settings { position:fixed; top:6vh; right:5vw; text-align:left; font-size:14px }
 #opening :is(#settings-btn,#edit-farmer,#playlog,#reset,#settings>fieldset:not(.audio-controls),#settings>label:first-child,#settings>small) { display:none }
 

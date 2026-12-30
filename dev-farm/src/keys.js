@@ -1,27 +1,28 @@
 // The player's own toolbar layout and keys (settings, kept in the browser like the other
 // settings, not in the save). Pure functions: no DOM, so they are tested like the rules.
 
+import { tr } from './i18n.js';
 export const TOOL_ORDER = ['hand', 'seed', 'can', 'fert', 'rod', 'mulch', 'axe'];
 
 // Everything that has a key. Tools are picked by key; jobs run on everything (like ▾).
 export const ACTIONS = [
-  { id: 'tool:hand', name: 'Ruke', key: '1' },
-  { id: 'tool:seed', name: 'Sjeme', key: '2' },
-  { id: 'tool:can', name: 'Kanta', key: '3' },
-  { id: 'tool:fert', name: 'Gnojivo', key: '4' },
-  { id: 'tool:rod', name: 'Pecaljka', key: '5' },
-  { id: 'tool:mulch', name: 'Malč', key: '6' },
-  { id: 'tool:axe', name: 'Sjekira', key: '7' },
-  { id: 'job:plant', name: 'Posadi sve', key: 'p' },
-  { id: 'job:harvest', name: 'Poberi sve', key: 'b' },
-  { id: 'job:water', name: 'Zalij sve', key: 'z' },
-  { id: 'job:fertilize', name: 'Pognoji sve', key: 'g' },
-  { id: 'bag', name: 'Torba', key: 't' },
-  { id: 'phone', name: 'Mobitel', key: 'm' },
-  { id: 'zoomIn', name: 'Približi', key: '+' },
-  { id: 'zoomOut', name: 'Udalji', key: '-' },
-  { id: 'mute', name: 'Uključi ili isključi zvuk', key: 'n' },
-  { id: 'pause', name: 'Pauza / nastavi', key: ' ' },
+  { id: 'tool:hand', name: tr`Ruke`, key: '1' },
+  { id: 'tool:seed', name: tr`Sjeme`, key: '2' },
+  { id: 'tool:can', name: tr`Kanta`, key: '3' },
+  { id: 'tool:fert', name: tr`Gnojivo`, key: '4' },
+  { id: 'tool:rod', name: tr`Pecaljka`, key: '5' },
+  { id: 'tool:mulch', name: tr`Malč`, key: '6' },
+  { id: 'tool:axe', name: tr`Sjekira`, key: '7' },
+  { id: 'job:plant', name: tr`Posadi sve`, key: 'p' },
+  { id: 'job:harvest', name: tr`Poberi sve`, key: 'b' },
+  { id: 'job:water', name: tr`Zalij sve`, key: 'z' },
+  { id: 'job:fertilize', name: tr`Pognoji sve`, key: 'g' },
+  { id: 'bag', name: tr`Torba`, key: 't' },
+  { id: 'phone', name: tr`Mobitel`, key: 'm' },
+  { id: 'zoomIn', name: tr`Približi`, key: '+' },
+  { id: 'zoomOut', name: tr`Udalji`, key: '-' },
+  { id: 'mute', name: tr`Uključi ili isključi zvuk`, key: 'n' },
+  { id: 'pause', name: tr`Pauza / nastavi`, key: ' ' },
 ];
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map((a) => [a.id, a.key]));
 
@@ -76,7 +77,7 @@ export function actionFor(map, key) {
 // How a key is written on the toolbar and in titles.
 export function keyLabel(k) {
   if (!k) return '–';
-  if (k === ' ') return 'Razmak';
+  if (k === ' ') return tr`Razmak`;
   const words = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Backspace: '⌫', Delete: 'Del' };
   return words[k] ?? (k.length === 1 ? k.toUpperCase() : k);
 }

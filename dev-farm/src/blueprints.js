@@ -1,13 +1,14 @@
+import { tr } from './i18n.js';
 import { BUILDINGS, RECIPES, ROADMAP, UPGRADES } from './data.js';
 import { canCraft, costNeeds, cropById, nextPlot, nextStep, owns, parseItem, plotPrice, upgradeProblem } from './sim.js';
 
 // Drawers follow the parts of the farm (owner, 24. 12.), so a thing and its upgrades are together.
 // key: [name, icon, heading above the drawer]
 export const drawers = {
-  all: ['Sve', 'axe'],
-  field: ['Polje', 'field', 'Farma'], water: ['Voda', 'well'], animals: ['Kokoši i pčele', 'coop'], fishing: ['Ribolov', 'rod'],
-  drone: ['Dron i skripte', 'drone', 'Posao'], sales: ['Prodaja', 'poster'],
-  home: ['Kuća i zalihe', 'coldroom', 'Dom'], decor: ['Uređenje', 'deco:bench'],
+  all: [tr`Sve`, 'axe'],
+  field: [tr`Polje`, 'field', tr`Farma`], water: [tr`Voda`, 'well'], animals: [tr`Kokoši i pčele`, 'coop'], fishing: [tr`Ribolov`, 'rod'],
+  drone: [tr`Dron i skripte`, 'drone', tr`Posao`], sales: [tr`Prodaja`, 'poster'],
+  home: [tr`Kuća i zalihe`, 'coldroom', tr`Dom`], decor: [tr`Uređenje`, 'deco:bench'],
 };
 // the drawer of a recipe, a building or what an upgrade belongs to (`of`); renovations and the rest go home
 const DRAWER = {
@@ -41,16 +42,16 @@ export function blueprints(s) {
     add(r.id, drawerOf(r.id), r.name, r.id, {price: r.price, ...r.mats}, canCraft(s, r.id), { r });
   }
   const fruits = s.bag.map((it, i) => [it, i]).filter(([it]) => it && parseItem(it.id).kind === 'crop' && cropById[parseItem(it.id).crop]);
-  add('seeds', 'field', 'Sjeme i kompost', 'seeds', {}, fruits.length ? null : 'fruit', { fruits });
+  add('seeds', 'field', tr`Sjeme i kompost`, 'seeds', {}, fruits.length ? null : 'fruit', { fruits });
   for (const f of ['a', 'b']) {
     if (f === 'b' && !s.upgrades.field2) continue;
     const full = nextPlot(s, f) === null;
     const silver = full ? 0 : plotPrice(s, f);
-    add('plot-' + f, 'field', f === 'a' ? 'Prvo polje' : 'Drugo polje', 'field', {silver},
+    add('plot-' + f, 'field', f === 'a' ? tr`Prvo polje` : tr`Drugo polje`, 'field', {silver},
       full ? 'max' : s.money < silver ? 'coins' : null, { f });
   }
   const irrigation = [upgradeProblem(s,'pump'), upgradeProblem(s,'nozzles')];
-  add('water', 'water', 'Navodnjavanje', 'pump', {}, !s.upgrades.well ? 'requires' :
+  add('water', 'water', tr`Navodnjavanje`, 'pump', {}, !s.upgrades.well ? 'requires' :
     irrigation.includes(null) ? null : irrigation.every(p => p === 'max') ? 'max' : 'parts');
   for (const [line, u] of Object.entries(UPGRADES)) {
     add('up-' + line, drawerOf(u.of), u.name, line === 'backpack' ? line : u.of, nextStep(s, line) ?? {}, upgradeProblem(s, line), { line });
