@@ -4,6 +4,7 @@ import { createState, sleep, command, advance, cropItem } from '../src/sim.js';
 import { serialize,deserialize } from '../src/save.js';
 import { counts, ordersFor, today } from '../src/phone.js';
 import { STAND } from '../src/world.js';
+import { SHOP_FILTERS, SHOP_GROUPS, SHOP_ITEMS } from '../src/data.js';
 
 test('phone combines sources by deadline and highest class, with counts and filters',()=>{
   const s=createState();
@@ -43,4 +44,11 @@ test('handoff waits for arrival, saves outcomes and drops older days',()=>{
   assert.deepEqual(deserialize(serialize(s)).state.orderHistory.map(o=>o.delivered),[false,true]);
   sleep(s,[],true);
   assert.equal(s.orderHistory.length,1);
+});
+test('every delivery item is in one filtered group, and every group has a filter button',()=>{
+  const listed=SHOP_GROUPS.flatMap(g=>g.items);
+  assert.deepEqual([...listed].sort(),SHOP_ITEMS.map(it=>it.id).sort());
+  const filters=SHOP_FILTERS.map(([id])=>id);
+  assert.equal(filters[0],'all');
+  for (const g of SHOP_GROUPS) assert.ok(filters.includes(g.filter),g.title);
 });

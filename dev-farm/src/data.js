@@ -253,6 +253,23 @@ export const SCARECROW = { reach: 5 };
 
 SHOP_ITEMS.push(...decorShopItems(DECOR));
 
+// The filters above the delivery catalogue on the phone (owner, 30. 12.), and the groups of goods each one
+// shows. Seeds, the pet and the buyback are not SHOP_ITEMS; ui.js draws them under their own filter.
+export const SHOP_FILTERS = [
+  ['all', 'Sve'], ['seeds', 'Sjeme'], ['garden', 'Vrt'], ['tools', 'Alati'], ['materials', 'Materijal'],
+  ['water', 'Voda'], ['animals', 'Životinje'], ['decor', 'Uređenje'], ['buyback', 'Otkup'],
+];
+export const SHOP_GROUPS = [
+  { filter: 'garden', title: 'Vrt', items: ['fertilizer', 'mulch', 'jar'] },
+  { filter: 'tools', title: 'Alati', items: ['axe', 'pickaxe', 'hammer'] },
+  { filter: 'materials', title: 'Građevinski materijal', items: ['wood', 'stone', 'nails', 'paint'] },
+  { filter: 'materials', title: 'Materijal za strojeve', items: ['iron', 'plastic'] },
+  { filter: 'water', title: 'Navodnjavanje', items: ['pump', 'hose', 'sprinkler'] },
+  { filter: 'animals', title: 'Kokošinjac', items: ['hen'] },
+  { filter: 'decor', title: 'Kuća · samo izgled', items: HOUSE_EXTRAS.map((it) => it.id) },
+  { filter: 'decor', title: 'Uređenje farme', items: SHOP_ITEMS.filter((it) => it.decor).map((it) => it.id) },
+];
+
 // Pests (owner, 19. 11.: the pet gets a useful habit). From day `from`, some mornings crows land on the
 // field and peck a few growing plots; some nights mice nibble a stack of produce in the chest. A dog chases
 // the crows off, a cat catches the mice.

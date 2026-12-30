@@ -425,7 +425,7 @@ function report(events) {
         if (e.chased) mapNote([23, 9], `🐕 ${e.name} je otjerao vrane s polja`, 'ok');
         else if (e.scarecrow) mapNote([23, 9], '🐦‍⬛ Vrane kruže, ali strašilo ih plaši', 'ok');
         else {
-          const tips = [state.decor.some((d) => d.kind === 'scarecrow') ? '' : ' Strašilo ih drži podalje (Dostava → Uređenje ili radni stol).', state.pet ? '' : ' Pas bi ih tjerao (Dostava → Ljubimac).'].join('');
+          const tips = [state.decor.some((d) => d.kind === 'scarecrow') ? '' : ' Strašilo ih drži podalje (Dostava → Uređenje ili radni stol).', state.pet ? '' : ' Pas bi ih tjerao (Dostava → Životinje).'].join('');
           ui.notify(`🐦‍⬛ Vrane su sletjele na ${e.n} ${plots(e.n)} i kljucaju! Otjeraj ih prije 9 h (samo im priđi), inače svaka ta biljka gubi 1★.${tips}`, 'err');
           mapNote(e.at[0], '🐦‍⬛ Vrane kljucaju!', 'err');
         }
@@ -436,7 +436,7 @@ function report(events) {
         break;
       case 'mice':
         if (e.caught) mapNote('chest', `🐈 ${e.name} je ulovila miša`, 'ok');
-        else ui.notify(`🐭 Miševi su noćas u škrinji pojeli ${e.n} ${goodById[e.crop].unit} ${goodById[e.crop].gen ?? goodById[e.crop].name.toLowerCase()}.${state.pet ? '' : ' Mačka bi ih ulovila (Dostava → Ljubimac).'}`, 'err');
+        else ui.notify(`🐭 Miševi su noćas u škrinji pojeli ${e.n} ${goodById[e.crop].unit} ${goodById[e.crop].gen ?? goodById[e.crop].name.toLowerCase()}.${state.pet ? '' : ' Mačka bi ih ulovila (Dostava → Životinje).'}`, 'err');
         break;
       case 'plotbought':
         ui.say(`Nova parcela! Raščišćena za ${formatMoney(e.price)}.`, 'happy');
@@ -754,8 +754,8 @@ document.querySelector('#first-action').onclick = () => {
     ui.state.panel = null;
     ui.toggle('phone', true);
     ui.state.phoneTab = 'shop';
+    ui.state.shopFilter = 'seeds';
     refresh();
-    document.querySelector('#phone-shop .seed-head')?.scrollIntoView({ block: 'start' });
     return;
   }
   const target = tutorialTarget(state);
@@ -1239,7 +1239,7 @@ document.getElementById('pause-desk').onclick = () => {
 
 // The remote bench and the inventory are for inspection only. Keep tabs,
 // filters and item selection usable without issuing commands to the farmer.
-const pauseActions = '#desk-detail button,#bag-sort,#bag-info button,#phone-shop button,#phone-story button,#phone-road button,#phone-gigs button,#phone-orders button,#tracked-plan button';
+const pauseActions = '#desk-detail button,#bag-sort,#bag-info button,#phone-shop :is(.catalog-row,.row) button,#phone-shop > button,#phone-story button,#phone-road button,#phone-gigs button,#phone-orders button,#tracked-plan button';
 document.addEventListener('click', e => {
   if (isPaused(state) && e.target.closest(pauseActions)) {
     e.preventDefault();
@@ -1325,6 +1325,7 @@ hintGo.onclick = () => {
   if (step.tab) {
     ui.state.phoneOpen = true;
     ui.state.phoneTab = step.tab;
+    ui.state.shopFilter = 'all';
     return refresh();
   }
   if (step.plan) ui.selectPlan(step.plan);

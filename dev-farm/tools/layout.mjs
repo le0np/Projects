@@ -107,6 +107,29 @@ export async function checkLayout(browser, url) {
       assert.ok(await page.locator('#phone-orders').evaluate(n=>n.scrollWidth<=n.clientWidth+1 && n.scrollHeight>n.clientHeight));
       await page.locator('.phone-order').last().scrollIntoViewIfNeeded();
       await page.keyboard.press('Escape');
+      // The delivery filters show only their own goods, fit the phone and work while the game is paused.
+      await page.click('[data-tab=shop]');
+      const all=await page.locator('.catalog-row').count();
+      await page.locator('#phone-shop').evaluate(n=>{n.scrollTop=n.scrollHeight;});
+      await visible('.shop-filters');
+      await page.click('.shop-filters >> text=Alati');
+      assert.deepEqual(await page.locator('#phone-shop .catalog-head').allInnerTexts(),['Alati']);
+      assert.equal(await page.locator('.catalog-row').count(),3);
+      assert.ok(await page.locator('#phone-shop').evaluate(n=>n.scrollTop===0 && n.scrollWidth<=n.clientWidth+1));
+      await page.click('#pause-btn');
+      await page.waitForFunction(()=>document.querySelector('#pause-btn').getAttribute('aria-pressed')==='true');
+      await page.click('#phone-btn');
+      await page.click('[data-tab=shop]');
+      const orders=()=>page.evaluate(()=>devFarm.state.orders.length);
+      const before=await orders();
+      await page.click('.shop-filters >> text=Sjeme');
+      assert.match(await page.innerText('#phone-shop .catalog-head'),/^Sjeme/);
+      await page.locator('.catalog-row .step').last().click({force:true});
+      assert.equal(await orders(),before,'no ordering while paused');
+      await page.click('.shop-filters >> text=Sve');
+      assert.equal(await page.locator('.catalog-row').count(),all);
+      await page.click('#pause-btn');
+      await page.click('#phone-btn');
       await page.click('[data-tab=guide]');
       const topics=await page.locator('.guide-topic').count();
       for (let i=0;i<topics;i++) {
