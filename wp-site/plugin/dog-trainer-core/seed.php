@@ -24,20 +24,20 @@ function dt_seed(): void {
 		) );
 	}
 
-	$questions = array(
-		'Je li moj pas prestar za školovanje?'     => 'Nije. Odrasli psi uče jednako dobro, samo stare navike traže više ponavljanja.',
-		'Moram li ja biti na treningu?'            => 'Da. Pas živi s vama, pa vježbamo zajedno. Većinu treninga vodite vi, a ja vas ispravljam.',
-		'Što trebam pripremiti?'                   => 'Povodac, ogrlicu ili prsluk koji pas već nosi i sitne poslastice koje voli.',
-		'Što ako moram otkazati?'                  => 'Javite se dan ranije i dogovorit ćemo drugi termin.',
-	);
-	$content = '';
-	foreach ( $questions as $question => $answer ) {
-		$content .= "<!-- wp:details -->\n<details class=\"wp-block-details\"><summary>$question</summary><!-- wp:paragraph -->\n<p>$answer</p>\n<!-- /wp:paragraph --></details>\n<!-- /wp:details -->\n\n";
-	}
-	$front = wp_insert_post( array(
-		'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Naslovnica (česta pitanja)', 'post_name' => 'naslovnica',
-		'post_content' => $content, 'meta_input' => array( '_dt_sample' => 1 ),
-	) );
+	$front = wp_insert_post( wp_slash( array(
+		'post_type'    => 'page',
+		'post_status'  => 'publish',
+		'post_title'   => 'Školovanje pasa u Osijeku i okolici',
+		'post_name'    => 'naslovnica',
+		'post_excerpt' => 'Individualni treninzi za pse kod vas doma, u dvorištu ili u parku. Pogledajte cijene, nazovite ili pošaljite upit.',
+		'post_content' => dt_front_page_content(),
+		// Astra's own page settings: edge-to-edge sections, no automatic title.
+		'meta_input'   => array(
+			'ast-site-content-layout' => 'full-width-container',
+			'site-sidebar-layout'     => 'no-sidebar',
+			'site-post-title'         => 'disabled',
+		),
+	) ) );
 	if ( 'posts' === get_option( 'show_on_front' ) ) {
 		update_option( 'page_on_front', $front );
 		update_option( 'show_on_front', 'page' );
@@ -60,4 +60,17 @@ function dt_seed(): void {
 	// Hidden from search engines until the sample details are replaced (see the admin notice).
 	update_option( 'blog_public', 0 );
 	update_option( 'dt_seeded', 1 );
+}
+
+/** The front page as ordinary blocks, with the bundled photos added to the media library. */
+function dt_front_page_content(): string {
+	$content = (string) file_get_contents( __DIR__ . '/content/front-page.html' );
+	foreach ( dt_import_stock_photos() as $name => $id ) {
+		$content = str_replace(
+			array( "http://photo.invalid/$name.webp", (string) dt_stock_photos()[ $name ]['token'] ),
+			array( wp_get_attachment_image_url( $id, 'full' ), (string) $id ),
+			$content
+		);
+	}
+	return $content;
 }

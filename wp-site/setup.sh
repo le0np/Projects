@@ -23,8 +23,10 @@ fi
 wp language core install hr --activate || echo "Hrvatski prijevod nije preuzet; pokreni setup.sh ponovno."
 wp option update timezone_string Europe/Zagreb
 wp rewrite structure '/%postname%/'
-wp theme activate dog-trainer
 wp plugin activate dog-trainer-core
+wp theme is-installed astra || wp theme install astra
+wp theme activate dog-trainer
+wp eval 'dtt_setup_astra();'
 CLI
 
 echo

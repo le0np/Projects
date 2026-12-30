@@ -12,17 +12,11 @@ function dt_fields(): array {
 		'phone'        => array( 'contact', 'Telefon', 'text', '091 000 0000', 'sample' => true ),
 		'email'        => array( 'contact', 'E-mail na koji stižu upiti', 'email', 'info@example.com', 'sample' => true ),
 		'area'         => array( 'contact', 'Gdje radite (npr. „u Osijeku i okolici“)', 'text', 'u Osijeku i okolici', 'sample' => true ),
-		'hours'        => array( 'contact', 'Kad se javljate na telefon', 'text', 'Radnim danom od 9 do 19 h, subotom do 13 h', 'sample' => true ),
+		'hours'        => array( 'contact', 'Kad se javljate na telefon', 'text', 'Radnim danom od 9 do 19 h, subotom do 13 h', 'sample' => true ),
 		'instagram'    => array( 'contact', 'Instagram (cijela adresa, nije obavezno)', 'url', '' ),
 		'facebook'     => array( 'contact', 'Facebook (cijela adresa, nije obavezno)', 'url', '' ),
 		'legal'        => array( 'contact', 'Podaci o obrtu ili tvrtki za dno stranice (naziv, sjedište, OIB)', 'textarea', '' ),
-		'hero_title'   => array( 'home', 'Glavni naslov (iza njega se dodaje gdje radite)', 'text', 'Školovanje pasa' ),
-		'hero_text'    => array( 'home', 'Tekst ispod naslova', 'textarea', 'Individualni treninzi kod vas doma, u dvorištu ili u parku. Opišite mi što se događa, a ja ću vam reći mogu li pomoći i koliko to košta.' ),
-		'hero_image'   => array( 'home', 'Glavna fotografija (uspravna)', 'image', 0, 'sample' => true ),
-		'problems'     => array( 'home', 'Česti problemi, svaki u svom retku', 'textarea', "Vuče na povodcu\nNe dolazi na poziv\nLaje na zvono i goste\nSkače na ljude\nReagira na druge pse\nGrize ruke i namještaj" ),
-		'trainer_name' => array( 'about', 'Ime i prezime', 'text', 'Ime Prezime', 'sample' => true ),
-		'about'        => array( 'about', 'O vama', 'textarea', "Ovdje ide kratka priča o vama: koliko dugo radite s psima, gdje ste se školovali i kojeg psa imate doma.\n\nDodajte i kako radite: čime nagrađujete psa, koju opremu koristite i što ne radite nikad.", 'sample' => true ),
-		'about_image'  => array( 'about', 'Vaša fotografija s psom', 'image', 0, 'sample' => true ),
+		'problems'     => array( 'contact', 'Česti problemi, svaki u svom retku', 'textarea', "Vuče na povodcu\nNe dolazi na poziv\nLaje na zvono i goste\nSkače na ljude\nReagira na druge pse\nGrize ruke i namještaj" ),
 	);
 }
 
@@ -59,7 +53,7 @@ function dt_problems(): array {
 
 add_action( 'customize_register', function ( WP_Customize_Manager $customizer ) {
 	$customizer->add_panel( 'dt', array( 'title' => 'Podaci o treneru', 'priority' => 1 ) );
-	foreach ( array( 'contact' => 'Kontakt', 'home' => 'Naslovnica', 'about' => 'O treneru' ) as $id => $title ) {
+	foreach ( array( 'contact' => 'Kontakt i česti problemi' ) as $id => $title ) {
 		$customizer->add_section( "dt_$id", array( 'title' => $title, 'panel' => 'dt' ) );
 	}
 	$sanitizers = array(
@@ -67,7 +61,6 @@ add_action( 'customize_register', function ( WP_Customize_Manager $customizer ) 
 		'textarea' => 'sanitize_textarea_field',
 		'email'    => 'sanitize_email',
 		'url'      => 'esc_url_raw',
-		'image'    => 'absint',
 	);
 	foreach ( dt_fields() as $key => $field ) {
 		list( $section, $label, $type, $default ) = $field;
@@ -77,12 +70,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $customizer ) 
 			'sanitize_callback' => $sanitizers[ $type ],
 		) );
 		$args = array( 'label' => $label, 'section' => "dt_$section" );
-		if ( 'image' === $type ) {
-			$args['mime_type'] = 'image';
-			$customizer->add_control( new WP_Customize_Media_Control( $customizer, "dt_$key", $args ) );
-		} else {
-			$customizer->add_control( "dt_$key", $args + array( 'type' => $type ) );
-		}
+		$customizer->add_control( "dt_$key", $args + array( 'type' => $type ) );
 	}
 } );
 
@@ -99,6 +87,21 @@ function dt_todo(): array {
 	}
 	if ( '' === trim( (string) dt_opt( 'legal' ) ) ) {
 		$todo[] = array( 'Podaci o obrtu ili tvrtki', admin_url( 'customize.php?autofocus[control]=dt_legal' ) );
+	}
+	$front   = (int) get_option( 'page_on_front' );
+	$content = $front ? (string) get_post_field( 'post_content', $front ) : '';
+	$markers = array(
+		'Osijek'                   => 'Naslovnica: mjesto u naslovu',
+		'Ime Prezime'              => 'Naslovnica: ime i prezime',
+		'Ovdje ide kratka priča'   => 'Naslovnica: tekst o vama',
+	);
+	foreach ( dt_stock_photos_in( $content ) as $photo ) {
+		$markers[ 'wp-image-' . $photo['id'] ] = 'Naslovnica: fotografija (' . $photo['alt'] . ')';
+	}
+	foreach ( $markers as $marker => $label ) {
+		if ( str_contains( $content, $marker ) ) {
+			$todo[] = array( $label, get_edit_post_link( $front, 'raw' ) );
+		}
 	}
 	$samples = get_posts( array( 'post_type' => array( 'dt_service', 'page' ), 'meta_key' => '_dt_sample', 'numberposts' => -1 ) );
 	foreach ( $samples as $post ) {

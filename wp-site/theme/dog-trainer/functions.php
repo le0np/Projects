@@ -1,86 +1,114 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-// All content comes from the plugin; without it, say so instead of crashing.
-if ( ! function_exists( 'dt_opt' ) ) {
-	add_action( 'admin_notices', function () {
-		echo '<div class="notice notice-error"><p>Tema „Trener pasa“ treba dodatak „Trener pasa: podaci i upiti“. Uključite ga u izborniku Dodaci.</p></div>';
-	} );
-	add_action( 'template_redirect', function () {
-		wp_die( 'Stranica je trenutačno u pripremi.', 'U pripremi', array( 'response' => 503 ) );
-	} );
-	return;
-}
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style( 'dog-trainer', get_stylesheet_uri(), array( 'astra-theme-css' ), (string) filemtime( __DIR__ . '/style.css' ) );
+}, 20 );
 
 add_action( 'after_setup_theme', function () {
-	add_theme_support( 'title-tag' );
-	add_theme_support( 'post-thumbnails' );
-	add_theme_support( 'html5', array( 'style', 'script', 'gallery', 'caption' ) );
-	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'editor-styles' );
+	add_editor_style( 'style.css' );
+}, 20 );
+
+// Offers the bundled font in Astra's typography settings. Its own name keeps Astra from loading Google's copy.
+add_filter( 'astra_system_fonts', function ( $fonts ) {
+	$fonts['Archivo Local'] = array( 'fallback' => 'Arial, sans-serif', 'weights' => array( '400', '500', '600', '700', '800' ) );
+	return $fonts;
 } );
 
-add_action( 'wp_enqueue_scripts', function () {
-	$dir = get_template_directory();
-	wp_enqueue_style( 'dog-trainer', get_stylesheet_uri(), array(), (string) filemtime( "$dir/style.css" ) );
-	wp_enqueue_script( 'dog-trainer', get_theme_file_uri( 'assets/site.js' ), array(), (string) filemtime( "$dir/assets/site.js" ), array( 'strategy' => 'defer' ) );
+// Astra asks Google for every font it does not know, including this one; the file is already here.
+add_filter( 'astra_render_fonts', function ( $fonts ) {
+	return array_filter( $fonts, fn( $name ) => ! str_contains( $name, 'Archivo Local' ), ARRAY_FILTER_USE_KEY );
 } );
 
-add_filter( 'document_title_parts', function ( $parts ) {
-	return is_front_page() ? array( 'title' => dtt_headline(), 'site' => get_bloginfo( 'name' ) ) : $parts;
+add_action( 'admin_notices', function () {
+	if ( ! function_exists( 'dt_opt' ) ) {
+		echo '<div class="notice notice-error"><p>Uključite i dodatak „Trener pasa: podaci i upiti“. Bez njega nema telefona, usluga ni obrasca.</p></div>';
+	}
 } );
 
-function dtt_headline(): string {
-	return trim( dt_opt( 'hero_title' ) . ' ' . dt_opt( 'area' ) );
-}
-
-/** The owner's photo from the media library, or the bundled stand-in. */
-function dtt_photo( string $key, string $file, string $alt, int $width, int $height, array $attr = array() ): void {
-	$id = $key ? (int) dt_opt( $key ) : 0;
-	if ( $id && wp_attachment_is_image( $id ) ) {
-		echo wp_get_attachment_image( $id, 'large', false, $attr );
+/**
+ * Starting values for Astra, written once on activation. Afterwards everything
+ * is changed in Appearance > Customize and never overwritten.
+ */
+function dtt_setup_astra(): void {
+	if ( get_option( 'dtt_astra_ready' ) ) {
 		return;
 	}
-	$attr += array( 'loading' => 'lazy' );
-	$html  = '';
-	foreach ( $attr as $name => $value ) {
-		$html .= sprintf( ' %s="%s"', esc_attr( $name ), esc_attr( $value ) );
-	}
-	printf( '<img src="%s" alt="%s" width="%d" height="%d"%s>', esc_url( get_theme_file_uri( "assets/img/$file" ) ), esc_attr( $alt ), $width, $height, $html ); // phpcs:ignore
-}
+	$palette = array( '#17452b', '#14201a', '#14201a', '#38463e', '#ffffff', '#edf2ec', '#14201a', '#cfd9d0', '#dcec4b' );
 
-/** Attribution that the CC BY-SA licences of the bundled photos require. */
-function dtt_photo_credits(): string {
-	$link = '<a href="%s">%s</a> (<a href="%s">%s</a>)';
-	return 'Fotografije: '
-		. sprintf( $link, 'https://commons.wikimedia.org/wiki/File:Girl_walking_dog_at_Lake_Johnson.jpg', 'Dennis Ludlow', 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0' ) . ', '
-		. sprintf( $link, 'https://commons.wikimedia.org/wiki/File:Red_and_white_dog_puppy_sitting_in_grass.jpg', 'Andrew Filer', 'https://creativecommons.org/licenses/by-sa/2.0/', 'CC BY-SA 2.0' )
-		. ', Joselodos i Mark Buckawicki (CC0). Fotografije su izrezane i smanjene.';
-}
+	$palettes = get_option( 'astra-color-palettes' ) ?: Astra_Global_Palette::get_default_color_palette();
+	$palettes['currentPalette']        = 'palette_1';
+	$palettes['palettes']['palette_1'] = $palette;
+	update_option( 'astra-color-palettes', $palettes );
 
-add_action( 'wp_head', function () {
-	if ( ! is_front_page() ) {
-		return;
-	}
-	$image = dt_opt( 'hero_image' ) ? wp_get_attachment_image_url( (int) dt_opt( 'hero_image' ), 'large' ) : get_theme_file_uri( 'assets/img/hero.webp' );
-	$text  = dt_opt( 'hero_text' );
-	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $text ) );
-	foreach ( array( 'title' => dtt_headline(), 'description' => $text, 'type' => 'website', 'url' => home_url( '/' ), 'image' => $image, 'locale' => 'hr_HR' ) as $name => $value ) {
-		printf( '<meta property="og:%s" content="%s">' . "\n", esc_attr( $name ), esc_attr( $value ) );
-	}
-	// Structured data only once the contact details are real.
-	if ( dt_is_sample( 'phone' ) || dt_is_sample( 'area' ) ) {
-		return;
-	}
-	$schema = array(
-		'@context'    => 'https://schema.org',
-		'@type'       => 'LocalBusiness',
-		'name'        => get_bloginfo( 'name' ),
-		'description' => $text,
-		'url'         => home_url( '/' ),
-		'image'       => $image,
-		'telephone'   => substr( dt_phone_href( dt_opt( 'phone' ) ), 4 ),
-		'email'       => dt_opt( 'email' ),
-		'sameAs'      => array_values( array_filter( array( dt_opt( 'instagram' ), dt_opt( 'facebook' ) ) ) ),
+	$size  = fn( $desktop, $tablet, $mobile ) => array(
+		'desktop' => $desktop, 'tablet' => $tablet, 'mobile' => $mobile,
+		'desktop-unit' => 'px', 'tablet-unit' => 'px', 'mobile-unit' => 'px',
 	);
-	echo '<script type="application/ld+json">' . wp_json_encode( array_filter( $schema ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "</script>\n"; // phpcs:ignore
-} );
+	$round = array( 'top' => 6, 'right' => 6, 'bottom' => 6, 'left' => 6 );
+
+	$header                                       = astra_get_option( 'header-desktop-items' );
+	$header['primary']['primary_right']           = array( 'menu-1', 'html-1' );
+	$footer                                       = astra_get_option( 'footer-desktop-items' );
+	$footer['below']['below_1']                   = array( 'copyright' );
+	$footer['below']['below_2']                   = array( 'menu' );
+
+	$settings = array_merge( (array) get_option( 'astra-settings', array() ), array(
+		'global-color-palette'      => array( 'palette' => $palette ),
+		'site-content-width'        => 1240,
+		'scroll-to-top-enable'      => false,
+		'body-font-family'          => "'Archivo Local', Arial, sans-serif",
+		'body-font-weight'          => '400',
+		'font-size-body'            => $size( 17, 17, 17 ),
+		'headings-font-family'      => "'Archivo Local', Arial, sans-serif",
+		'headings-font-weight'      => '700',
+		'font-size-h1'              => $size( 60, 46, 38 ),
+		'font-size-h2'              => $size( 48, 38, 31 ),
+		'font-size-site-title'      => $size( 20, 20, 19 ),
+		'button-radius-fields'      => array( 'desktop' => $round, 'tablet' => $round, 'mobile' => $round, 'desktop-unit' => 'px', 'tablet-unit' => 'px', 'mobile-unit' => 'px' ),
+		'header-desktop-items'      => $header,
+		'header-html-1'             => '[trener_telefon]',
+		'footer-desktop-items'      => $footer,
+		'hbb-footer-column'         => '2',
+		'hbb-footer-layout'         => array( 'desktop' => '2-equal', 'tablet' => '2-equal', 'mobile' => 'full' ),
+		'footer-copyright-editor'   => '© [current_year] [site_title][trener_pravni_podaci][trener_autori_fotografija]',
+		'footer-copyright-alignment' => array( 'desktop' => 'left', 'tablet' => 'left', 'mobile' => 'left' ),
+		'footer-menu-alignment'     => array( 'desktop' => 'flex-end', 'tablet' => 'flex-end', 'mobile' => 'flex-start' ),
+	) );
+	// Marks a fresh install, so Astra does not switch on compatibility with its old versions.
+	$settings += array( 'theme-auto-version' => ASTRA_THEME_VERSION );
+	update_option( 'astra-settings', $settings );
+
+	$menus     = array(
+		'Glavni izbornik' => array( 'usluge' => 'Usluge i cijene', 'o-treneru' => 'O treneru', 'pitanja' => 'Česta pitanja', 'upit' => 'Upit' ),
+		'Podnožje'        => array(),
+	);
+	$menu_ids  = array();
+	foreach ( $menus as $name => $links ) {
+		$menu = wp_get_nav_menu_object( $name );
+		$id   = $menu ? $menu->term_id : wp_create_nav_menu( $name );
+		if ( is_wp_error( $id ) ) {
+			continue;
+		}
+		$menu_ids[ $name ] = $id;
+		foreach ( $menu ? array() : $links as $anchor => $label ) {
+			wp_update_nav_menu_item( $id, 0, array( 'menu-item-title' => $label, 'menu-item-url' => home_url( "/#$anchor" ), 'menu-item-status' => 'publish' ) );
+		}
+		$privacy = (int) get_option( 'wp_page_for_privacy_policy' );
+		if ( ! $menu && ! $links && $privacy ) {
+			wp_update_nav_menu_item( $id, 0, array( 'menu-item-object-id' => $privacy, 'menu-item-object' => 'page', 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ) );
+		}
+	}
+	$locations = (array) get_theme_mod( 'nav_menu_locations', array() );
+	if ( isset( $menu_ids['Glavni izbornik'] ) ) {
+		$locations['primary']     = $menu_ids['Glavni izbornik'];
+		$locations['mobile_menu'] = $menu_ids['Glavni izbornik'];
+	}
+	if ( isset( $menu_ids['Podnožje'] ) ) {
+		$locations['footer_menu'] = $menu_ids['Podnožje'];
+	}
+	set_theme_mod( 'nav_menu_locations', $locations );
+	update_option( 'dtt_astra_ready', 1 );
+}
+add_action( 'after_switch_theme', 'dtt_setup_astra' );

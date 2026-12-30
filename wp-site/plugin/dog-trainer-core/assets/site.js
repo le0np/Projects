@@ -15,8 +15,8 @@ if (topic) {
 }
 
 // The phone bar steps aside while the hero buttons or the form are on screen.
-const bar = document.querySelector('.call-bar');
-const spots = [document.querySelector('.hero .actions'), contact].filter(Boolean);
+const bar = document.querySelector('.dt-call-bar');
+const spots = [document.querySelector('.dt-actions'), contact].filter(Boolean);
 if (bar && spots.length) {
 	const visible = new Set();
 	const observer = new IntersectionObserver((entries) => {

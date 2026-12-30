@@ -29,28 +29,33 @@ docker compose stop    # zaustavljanje
 
 | Što | Gdje u adminu |
 | --- | --- |
-| Telefon, e-mail, mjesto, tekstovi, problemi, dvije fotografije | Izgled › Prilagodi › Podaci o treneru |
+| Tekstovi, fotografije i redoslijed sekcija | Stranice › Školovanje pasa… (obični WordPress blokovi) |
+| Telefon, e-mail, mjesto rada, radno vrijeme, česti problemi | Izgled › Prilagodi › Podaci o treneru |
+| Boje, fontovi, zaglavlje i podnožje | Izgled › Prilagodi (Astrine postavke) |
+| Izbornik | Izgled › Izbornici |
 | Usluge i cijene | Usluge (tekst ide u „Izvadak“) |
 | Iskustva klijenata | Iskustva klijenata (tekst ide u „Izvadak“) |
-| Česta pitanja | Stranice › Naslovnica |
 | Naziv stranice | Postavke › Općenito |
 
-Ogledni podaci prijavljenom vlasniku imaju ružičasti isprekidani okvir, a na nadzornoj ploči je popis svega što treba zamijeniti.
+Na nadzornoj ploči je popis svih oglednih podataka koje treba zamijeniti.
+
+Blokovi koje dodaje dodatak mogu se umetnuti na bilo koju stranicu: Gumb za poziv, Česti problemi, Usluge i cijene, Iskustva klijenata, Kontakt podaci i Obrazac za upit.
 
 ## Objava na hosting
 
 1. `./pack.sh` napravi `dist/dog-trainer-core.zip` i `dist/dog-trainer.zip`.
-2. U adminu na hostingu prvo instaliraj i uključi dodatak, zatim temu. Početni sadržaj nastaje sam.
+2. U adminu na hostingu redom: instaliraj i uključi dodatak, instaliraj temu **Astra** (Izgled › Teme › Dodaj), pa instaliraj i uključi `dog-trainer.zip`. Sadržaj, izbornici i Astrine postavke nastaju sami.
 3. Postavi SMTP dodatak i pošalji probni upit. Bez toga mailovi s hostinga često završe u neželjenoj pošti.
 4. Zamijeni ogledne podatke, pregledaj tekst o privatnosti, pa u Postavke › Čitanje dopusti tražilicama pristup.
 
 ## Kako je napravljeno
 
-- **Vlastita tema i mali dodatak, bez page buildera i tuđih dodataka:** manje za ažurirati i brže učitavanje. Podaci i upiti su u dodatku, pa ostaju i ako se promijeni tema.
-- **Prilagodnik za podatke:** trener odmah vidi promjenu, bez posebnog sučelja.
+- **Besplatna Astra i mala child tema:** poznata tema koju održava netko drugi, a trener sam mijenja izgled. Child tema jednom upiše početne postavke i poslije ih ne dira. Astra Pro nije potrebna.
+- **Vlastiti dodatak za podatke i upite:** ostaje i ako se tema promijeni.
+- **Naslovnica od običnih blokova.** Klase `dt-section`, `dt-on-green` i slične daju razmake i boje sekcija; pri kopiranju sekcije ostaju same.
 - **Obrazac bez noncea:** posjetitelji su anonimni, a uz cache bi istekli nonce gubio upite. Od spama štite skriveno polje i ograničenje od 10 upita na sat po adresi.
-- **Font Archivo (OFL)** je na samoj stranici, bez poziva prema Googleu.
-- **Fotografije** su zamjenske, s Wikimedia Commonsa (CC0 i CC BY-SA); autori su u podnožju.
+- **Font Archivo (OFL)** je na samoj stranici. Ako se u Astri odabere drugi Googleov font, preglednik posjetitelja zvat će Google.
+- **Fotografije** su zamjenske, s Wikimedia Commonsa (CC0 i CC BY-SA). Autori u podnožju nestaju sami kad se fotografija zamijeni.
 
 ## Struktura
 
@@ -59,11 +64,10 @@ Ogledni podaci prijavljenom vlasniku imaju ružičasti isprekidani okvir, a na n
 ├── compose.yaml               # WordPress, MariaDB, Mailpit
 ├── setup.sh / pack.sh         # lokalna instalacija / zipovi za hosting
 ├── docker/dev-mail.php        # samo lokalno: mail ide u Mailpit
-├── theme/dog-trainer/         # izgled
-└── plugin/dog-trainer-core/   # podaci, usluge, iskustva, upiti
+├── theme/dog-trainer/         # child tema za Astru
+└── plugin/dog-trainer-core/   # blokovi, podaci, usluge, upiti, početni sadržaj
 ```
 
 ## Moguća poboljšanja
 
 - Raspored grupnih tečajeva s prijavama.
-- Zamjena svih fotografija iz admina (sada glavna i fotografija trenera).

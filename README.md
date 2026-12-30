@@ -12,7 +12,7 @@ Radionica za projekte: ja zamislim ideju, Claude je napravi. Svaki projekt živi
 | [dev-farm](dev-farm) | 2D farma za browser: farmer, kvaliteta uroda, štand, tržnica u gradu, izumi i navodnjavanje | HTML, CSS, JavaScript | 🚧 u izradi |
 | [life-simulation](life-simulation) | Kratka igra života u browseru: jedan život u 6 poglavlja (san, mana, posao, stalni likovi, tajne); stari multiplayer grad u stvarnom vremenu je skriven | TypeScript, React, Fastify, Socket.IO, PostgreSQL | 🚧 u izradi (Sprint 5a: nova jezgra, čeka test) |
 | [pixel-runner](pixel-runner) | Endless runner: skači preko puževa i muha | Python, Pygame | ✅ gotovo |
-| [wp-site](wp-site) | WordPress stranica za lokalnog trenera pasa: usluge, cijene, poziv i upit | WordPress, PHP, Docker | 🚧 u izradi (radi lokalno, čeka prave podatke) |
+| [wp-site](wp-site) | WordPress stranica za lokalnog trenera pasa: usluge, cijene, poziv i upit | WordPress, Astra, PHP, Docker | 🚧 u izradi (radi lokalno, čeka prave podatke) |
 
 Statusi: 💡 ideja · 🚧 u izradi · ✅ gotovo · 🧊 pauzirano
 

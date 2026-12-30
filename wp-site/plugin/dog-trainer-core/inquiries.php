@@ -117,7 +117,7 @@ function dt_mail_inquiry( array $values ): bool {
 
 function dt_render_form(): void {
 	if ( isset( $_GET['poslano'] ) ) {
-		echo '<div class="form-done" role="status"><h3>Upit je poslan</h3><p>Javit ću vam se na broj ili e-mail koji ste upisali. Ako je hitno, nazovite.</p></div>';
+		echo '<div class="dt-done" role="status"><h3>Upit je poslan</h3><p>Javit ću vam se na broj ili e-mail koji ste upisali. Ako je hitno, nazovite.</p></div>';
 		return;
 	}
 	$state  = dt_form_state();
@@ -139,7 +139,7 @@ function dt_render_form(): void {
 		echo '</div>';
 	};
 	?>
-	<form class="inquiry" method="post" action="<?php echo esc_url( home_url( '/#upit' ) ); ?>">
+	<form class="dt-form" method="post" action="<?php echo esc_url( home_url( '/#upit' ) ); ?>">
 		<?php if ( $errors ) : ?>
 			<p class="form-error" role="alert"><?php echo esc_html( $errors['form'] ?? 'Upit još nije poslan. Provjerite označena polja.' ); ?></p>
 		<?php endif; ?>
@@ -166,7 +166,7 @@ function dt_render_form(): void {
 			<?php $error( 'message' ); ?>
 		</div>
 		<div class="wide form-end">
-			<button class="button button-bright" type="submit">Pošaljite upit</button>
+			<button class="dt-button" type="submit">Pošaljite upit</button>
 			<?php $privacy = get_privacy_policy_url(); ?>
 			<p>Podatke koristim samo da vam odgovorim.<?php if ( $privacy ) : ?> <a href="<?php echo esc_url( $privacy ); ?>">Zaštita privatnosti</a><?php endif; ?></p>
 		</div>

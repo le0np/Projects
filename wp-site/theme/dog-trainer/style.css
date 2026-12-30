@@ -1,193 +1,74 @@
 /*
-Theme Name: Trener pasa
-Description: Jednostavna stranica za lokalnog trenera pasa: usluge, cijene, poziv i upit.
-Version: 1.0.0
+Theme Name: Trener pasa (Astra)
+Template: astra
+Description: Child tema za Astru: početne postavke, font i izgled sekcija na stranici trenera pasa.
+Version: 2.0.0
 Requires at least: 6.5
 Requires PHP: 8.0
 License: GPL-2.0-or-later
 Text Domain: dog-trainer
 */
-@font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Archivo Local"; src: url(assets/fonts/archivo-latin.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo Local"; src: url(assets/fonts/archivo-latin-ext.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0; }
 
-:root {
-	--ink: #14201a;
-	--muted: #4f5d55;
-	--ground: #ffffff;
-	--mist: #edf2ec;
-	--line: #cfd9d0;
-	--field: #17452b;       /* deep lawn green */
-	--ball: #dcec4b;        /* tennis ball */
-	--ball-press: #c9da33;
-	--alert: #a3210f;
-	--gap: clamp(20px, 4vw, 56px);
-	--space: clamp(64px, 9vw, 128px);
-	--radius: 6px;
+:root { --dt-gap: clamp(20px, 4vw, 56px); --dt-space: clamp(64px, 9vw, 128px); }
+html { scroll-padding-top: 88px; }
+
+/* Sticky header: Astra has this only in Pro */
+#masthead { position: sticky; top: 0; z-index: 99; }
+.admin-bar #masthead { top: 32px; }
+.site-title { font-stretch: 112%; letter-spacing: -.01em; }
+#masthead .site-primary-header-wrap, .site-below-footer-wrap .ast-builder-grid-row-container-inner { max-width: none; padding-inline: max(var(--dt-gap), (100% - 1240px) / 2); }
+#masthead #ast-mobile-header .site-primary-header-wrap { padding-inline: var(--dt-gap); }
+.site-below-footer-wrap .menu-link { padding-inline: 0; }
+body.page:not(.home) .site-content { padding-block: clamp(32px, 6vw, 72px); }
+.ast-builder-html-element p { margin: 0; }
+#masthead .dt-button { min-height: 46px; padding-block: 8px; white-space: nowrap; }
+
+h1, h2 { font-stretch: 112%; letter-spacing: -.02em; text-wrap: balance; }
+.entry-content h1, .entry-content h2 { margin: 0; line-height: 1.04; }
+
+/* Repeated class names below are deliberate: they outrank Astra's own block spacing. */
+
+/* Sections: ordinary Group blocks with these classes under "Advanced" */
+.dt-section.dt-section.dt-section { padding: var(--dt-space) var(--dt-gap); }
+.entry-content > .dt-section, .entry-content > .dt-hero { margin-block: 0; }
+.dt-section .wp-block-columns { gap: var(--dt-gap); margin: 0; }
+.dt-section .wp-block-column > * + * { margin-top: 24px; margin-bottom: 0; }
+.dt-section .wp-block-image { margin: 0; }
+.dt-section .wp-block-image img { width: 100%; border-radius: 6px; }
+.dt-on-green.dt-on-green, .dt-on-green.dt-on-green :is(h1, h2, p) { color: #fff; }
+.dt-on-green :focus-visible { outline-color: var(--ast-global-color-8); }
+
+.dt-hero.dt-hero.dt-hero { min-height: min(760px, calc(100svh - 81px)); }
+.dt-hero.dt-hero.dt-hero.dt-hero > .wp-block-media-text__content { padding: 56px var(--dt-gap) 56px max(var(--dt-gap), (100vw - 1240px) / 2); }
+.dt-hero.dt-hero.dt-hero > .wp-block-media-text__media { width: 100%; max-width: none; margin: 0; }
+.dt-hero h1 { font-size: clamp(2.5rem, 5.2vw, 4.75rem); }
+.dt-hero p { max-width: 34rem; margin: 24px 0 0; font-size: 1.2rem; line-height: 1.55; }
+.dt-hero .dt-actions { margin-top: 36px; gap: 12px; }
+.dt-hero .wp-block-button__link { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border: 2px solid #fff; color: #fff; background: transparent; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.dt-hero .wp-block-button__link:hover { background: #fff; color: var(--ast-global-color-0); }
+
+ol.dt-steps.dt-steps { margin: 28px 0 0; padding-left: 1.4em; }
+.dt-steps li { padding: 0 0 20px 10px; }
+.dt-steps li::marker { font-weight: 750; color: var(--ast-global-color-0); }
+.dt-steps strong { font-size: 1.2rem; color: var(--ast-global-color-2); }
+
+.dt-section .wp-block-details { margin: 0; border-bottom: 1px solid var(--ast-global-color-7); }
+.dt-section .wp-block-details summary { padding: 18px 0; font-size: 1.2rem; font-weight: 700; color: var(--ast-global-color-2); cursor: pointer; }
+.dt-section .wp-block-details summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.dt-section .wp-block-details p { max-width: 38rem; margin: 0; padding-bottom: 20px; }
+
+@media (max-width: 921px) {
+	#masthead .dt-button { min-height: 44px; }
 }
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 88px; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif; }
-img { display: block; max-width: 100%; height: auto; }
-h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
-h1, h2 { font-stretch: 112%; font-weight: 750; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
-h1 { font-size: clamp(2.5rem, 5.2vw, 4.75rem); }
-h2 { font-size: clamp(1.9rem, 3.6vw, 3.1rem); }
-h3 { font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
-a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--field); outline-offset: 3px; }
-.on-green :focus-visible { outline-color: var(--ball); }
-.wrap { width: min(1240px, 100% - 2 * var(--gap)); margin-inline: auto; }
-.section { padding-block: var(--space); }
-.skip { position: absolute; left: 12px; top: -80px; z-index: 30; padding: 12px 18px; background: var(--ink); color: #fff; }
-.skip:focus { top: 12px; }
-
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 2px solid transparent; border-radius: var(--radius); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s, transform .15s; }
-.button:active { transform: translateY(1px); }
-.button-bright { background: var(--ball); color: var(--ink); }
-.button-bright:hover { background: var(--ball-press); }
-.button-line { border-color: currentColor; }
-.button-line:hover { background: #fff; color: var(--field); border-color: #fff; }
-.button-dark { background: var(--field); color: #fff; }
-.button-dark:hover { background: var(--ink); }
-
-/* Header */
-.site-header { position: sticky; top: 0; z-index: 20; background: var(--ground); border-bottom: 1px solid var(--line); }
-.admin-bar .site-header { top: 32px; }
-.site-header .wrap { display: flex; align-items: center; gap: 32px; min-height: 72px; }
-.brand { margin-right: auto; font-size: 1.2rem; font-weight: 800; font-stretch: 112%; letter-spacing: -.01em; text-decoration: none; line-height: 1.2; }
-.site-header nav { display: flex; gap: 28px; }
-.site-header nav a { padding-block: 12px; text-decoration: none; font-weight: 550; }
-.site-header nav a:hover { text-decoration: underline; }
-.site-header .button { min-height: 46px; padding-block: 8px; white-space: nowrap; }
-
-/* Hero */
-.hero { background: var(--field); color: #fff; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: min(760px, calc(100svh - 73px)); }
-.hero-text { align-self: center; padding: 56px var(--gap) 56px max(var(--gap), (100vw - 1240px) / 2); }
-.hero-text p { max-width: 34rem; margin-top: 24px; font-size: 1.2rem; line-height: 1.55; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-.hero-text .hours { margin-top: 18px; font-size: 1rem; color: #d5e2d8; }
-.hero-photo { position: relative; min-height: 100%; }
-.hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-
-/* Problems: each one opens the form with the topic already chosen */
-.problems { background: var(--ball); }
-.problems .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--gap); }
-.problems p { max-width: 26rem; margin-top: 18px; }
-.problems ul { list-style: none; border-top: 2px solid var(--ink); }
-.problems li { border-bottom: 2px solid var(--ink); }
-.problems li a { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 700; font-stretch: 108%; line-height: 1.2; text-decoration: none; transition: padding .18s, background-color .18s, color .18s; }
-.problems li a::after { content: "Pošaljite upit"; flex: none; font-size: 1rem; font-weight: 600; font-stretch: 100%; text-decoration: underline; text-underline-offset: .2em; }
-.problems li a:hover, .problems li a:focus-visible { padding-inline: 18px; background: var(--ink); color: var(--ball); }
-
-/* Services */
-.services .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
-.services ul { list-style: none; margin-top: 32px; border-top: 1px solid var(--line); }
-.services li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 32px; padding: 22px 0; border-bottom: 1px solid var(--line); }
-.services .about-service { grid-column: 1; max-width: 32rem; color: var(--muted); }
-.services .price { font-size: 1.5rem; font-weight: 750; line-height: 1.2; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.services .duration { grid-column: 2; grid-row: 2; text-align: right; color: var(--muted); white-space: nowrap; }
-.photo { overflow: hidden; border-radius: var(--radius); }
-.photo img { width: 100%; height: 100%; object-fit: cover; }
-.services .photo { aspect-ratio: 4 / 5; }
-.services .photo img { object-position: 38% 100%; }
-
-/* First steps */
-.steps { background: var(--mist); }
-.steps .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: center; }
-.steps .photo { aspect-ratio: 1; }
-.steps .photo img { object-position: 55% 50%; }
-.steps ol { margin-top: 28px; padding-left: 1.4em; }
-.steps li { padding: 0 0 22px 10px; }
-.steps li::marker { font-weight: 750; font-size: 1.25rem; color: var(--field); }
-.steps li p { color: var(--muted); }
-
-/* About */
-.about .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--gap); align-items: center; }
-.about .photo { aspect-ratio: 5 / 4; order: 2; }
-.about .photo img { object-position: 40% 50%; }
-.about .prose { margin-top: 22px; }
-.prose > * + * { margin-top: 1em; }
-.prose { max-width: 38rem; }
-
-/* Reviews */
-.reviews { background: var(--mist); }
-.reviews .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--gap); margin-top: 32px; }
-.reviews blockquote p { font-size: 1.15rem; }
-.reviews footer { margin-top: 14px; font-weight: 700; }
-
-/* Questions: core Details blocks from the front page */
-.questions { border-top: 1px solid var(--line); }
-.questions .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--gap); }
-.wp-block-details { border-bottom: 1px solid var(--line); }
-.wp-block-details summary { padding: 18px 0; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
-.wp-block-details summary:hover { text-decoration: underline; text-underline-offset: .2em; }
-.wp-block-details p { max-width: 38rem; padding-bottom: 20px; color: var(--muted); }
-
-/* Contact */
-.contact { background: var(--field); color: #fff; }
-.contact .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--gap); align-items: start; }
-.contact .big-phone { display: inline-block; margin-top: 28px; font-size: clamp(1.9rem, 3.3vw, 2.75rem); font-weight: 750; font-stretch: 105%; line-height: 1.2; color: var(--ball); white-space: nowrap; }
-.contact dl { margin-top: 24px; display: grid; gap: 14px; }
-.contact dt { font-weight: 700; }
-.contact dd a { overflow-wrap: anywhere; }
-.inquiry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.wide, .form-error { grid-column: 1 / -1; }
-.field label { display: block; margin-bottom: 6px; font-weight: 600; }
-.field input, .field select, .field textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 2px solid transparent; border-radius: var(--radius); background: #fff; color: var(--ink); font: inherit; }
-.field textarea { display: block; resize: vertical; }
-.contact .field :focus-visible { outline: 3px solid var(--ball); outline-offset: 2px; }
-.field { align-self: end; }
-.field:has(.field-error) { align-self: start; }
-.field [aria-invalid] { border-color: #ff9c8a; }
-.field-error { margin-top: 6px; color: #ffc4b8; font-weight: 600; }
-.form-error { padding: 14px 16px; border-radius: var(--radius); background: #fff; color: var(--alert); font-weight: 650; }
-.form-end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
-.form-end p { flex: 1 1 260px; font-size: 1rem; color: #d5e2d8; }
-.form-done { padding: 32px; border-radius: var(--radius); background: #fff; color: var(--ink); }
-.form-done h3 { font-size: 1.6rem; margin-bottom: 8px; }
-.hp { position: absolute; left: -9999px; }
-
-/* Footer, inner pages */
-.site-footer { padding-block: 40px; font-size: 1rem; color: var(--muted); }
-.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 48px; }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.site-footer nav a { padding-block: 10px; }
-.site-footer .credits { flex-basis: 100%; font-size: .875rem; }
-.page-body { min-height: 60vh; }
-.page-body .prose { margin-top: 32px; }
-.page-body .button { margin-top: 28px; }
-
-.call-bar { display: none; }
-.is-sample { outline: 2px dashed #d6409f; outline-offset: 4px; }
-
-@media (max-width: 900px) {
-	.site-header nav { display: none; }
-	.hero-grid { grid-template-columns: 1fr; min-height: 0; }
-	.hero-text { padding: 40px var(--gap) 36px; }
-	.hero-photo { min-height: 0; aspect-ratio: 1; }
-	.problems .wrap, .services .wrap, .steps .wrap, .about .wrap, .questions .wrap, .contact .wrap { grid-template-columns: minmax(0, 1fr); }
-	.about .photo { order: 0; }
-	.services .photo { aspect-ratio: 1; }
-}
-@media (max-width: 782px) { .admin-bar .site-header { top: 46px; } }
 @media (max-width: 600px) {
-	.admin-bar .site-header { top: 0; }
-	.site-header .button { display: none; }
-	.site-header .wrap { min-height: 60px; }
-	.actions .button, .form-end .button { width: 100%; }
-	.inquiry { grid-template-columns: minmax(0, 1fr); }
-	.form-end p { flex-basis: 100%; }
-	.problems li a::after { content: "Upit"; }
-	.services li { gap: 4px 16px; }
-	.call-bar { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px var(--gap) calc(10px + env(safe-area-inset-bottom)); background: var(--ground); border-top: 1px solid var(--line); transition: transform .2s, visibility .2s; }
-	.call-bar .button { padding-inline: 10px; }
-	.call-bar .button-line:hover { background: var(--field); border-color: var(--field); color: #fff; }
-	.call-bar.is-hidden { transform: translateY(100%); visibility: hidden; }
-	.site-footer { padding-bottom: 100px; }
+	.dt-hero.dt-hero.dt-hero { min-height: 0; }
+	.dt-hero.dt-hero.dt-hero.dt-hero > .wp-block-media-text__content { padding: 40px var(--dt-gap) 36px; grid-row: 1; }
+	.dt-hero.dt-hero.dt-hero.dt-hero > .wp-block-media-text__media { grid-row: 2; aspect-ratio: 1; }
 }
-@media (prefers-reduced-motion: reduce) {
-	html { scroll-behavior: auto; }
-	* { transition: none !important; }
+@media (max-width: 782px) { .admin-bar #masthead { top: 46px; } }
+@media (max-width: 600px) {
+	.admin-bar #masthead { top: 0; }
+	.dt-hero .dt-actions > *, .dt-hero .dt-actions .wp-block-button, .dt-hero .dt-actions a { width: 100%; }
 }
