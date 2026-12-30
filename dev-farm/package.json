@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "balance": "node tools/balance.js",
+    "itch": "node tools/itch.mjs",
     "test": "node --test"
   },
   "engines": {

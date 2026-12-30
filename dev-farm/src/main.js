@@ -1512,6 +1512,10 @@ function enterFarm(fresh) {
   lastFrame = performance.now();
   if (fresh) customize(true);
   else resumeFarm();
+  // embedded pages (itch.io) may not store anything when the browser blocks third-party data
+  if (!storage.set(SETTINGS_KEY, JSON.stringify(settings))) {
+    ui.notify(tr`💾 Preglednik ovdje ne dopušta spremanje. Dopusti kolačiće za ovu stranicu ili prije izlaska preuzmi farmu: Postavke → Preuzmi JSON.`, 'err');
+  }
   phoneTitle();
   displayLevel();
   refresh();

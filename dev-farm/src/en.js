@@ -1979,6 +1979,7 @@ export const EN = {
 
   'offline-opg-dan-{0}.json': 'offline-opg-day-{0}.json',
 
+  '💾 Preglednik ovdje ne dopušta spremanje. Dopusti kolačiće za ovu stranicu ili prije izlaska preuzmi farmu: Postavke → Preuzmi JSON.': "💾 The browser won't let the game save here. Allow cookies for this page, or download your farm before you leave: Settings → Download JSON.",
   jaje: 'an egg',
   rast: 'growth',
   napredak: 'progress',

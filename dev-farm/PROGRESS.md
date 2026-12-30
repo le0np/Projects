@@ -735,7 +735,7 @@ Stočari traže pšenicu ili kukuruz čim ih imaš na farmi. Plakat nije potreba
 
 ## Zadnja automatizirana provjera
 
-30. 12. 2026. (engleski jezik): `npm test` 288 od 288, `tools/layout.mjs` prolazi u oba jezika.
+30. 12. 2026. (engleski jezik): `npm test` 290 od 290, `tools/layout.mjs` prolazi u oba jezika.
 
 Prvi dan s djedom · 279 testova, cijeli prvi dan odigran u Chromiumu na 1400 i 1024 px bez JS grešaka (oko 2 minute do drugog dana).
 
@@ -1214,4 +1214,10 @@ Leon: za itch.io treba verzija na engleskom. Igra sada ima oba jezika u istim da
 
 Hrvatski tekst u kodu je ujedno ključ: tr`Dan ${n}` traži `'Dan {0}'` u `src/en.js` (oko 2000 tekstova). Bez prijevoda ostaje hrvatski. Množinu rješava `noun()`, a decimalni zarez `decimal()`. Kupci, honorarci i nalazi ostaju u spremljenoj farmi na hrvatskom i prevode se pri prikazu (`STORED`), pa ista farma radi u oba jezika. Valuta je na engleskom gp i sp. Tipke su iste. Ime Offline OPG ostaje, a Zasluge na engleskom objašnjavaju što je OPG. Spremanje se ne mijenja.
 
-Provjere: `npm test` 288 od 288; `tools/layout.mjs` na 1024×768 i 1400×860 u oba jezika; 26 dana ubrzane igre na engleskom uz traženje zaostalog hrvatskog teksta. Prijevod nije čitao izvorni govornik engleskog.
+Provjere: `npm test` 290 od 290; `tools/layout.mjs` na 1024×768, 1280×720 i 1400×860 u oba jezika; oko 20 dana ubrzane igre na engleskom uz traženje zaostalog hrvatskog teksta. Prijevod nije čitao izvorni govornik engleskog.
+
+## 30. 12. 2026. · Paket za itch.io
+
+Leon: pripremiti verziju za itch.io. `npm run itch` (`tools/itch.mjs`) slaže ZIP bez vanjskih paketa. Na itch.io igra radi u okviru na tuđoj domeni, pa je tako i provjerena: uvod, kreator, spremanje, povratak u izbornik i nastavak nakon osvježavanja. Ako preglednik u takvom okviru ne dopušta spremanje, igra to odmah javi i uputi na Preuzmi JSON. Prije se farma od deset sati mogla izgubiti bez riječi.
+
+Okvir je 1280 × 720. U toj visini prozor puta u grad i puna torba uz škrinju nisu stali bez skrolanja, pa su niski prozori (do 760 px) dobili zbijeniji raspored u `panels.css`. `tools/layout.mjs` sada provjerava i 1280 × 720. Spremanje se ne mijenja.

@@ -6,7 +6,7 @@ import { EN } from '../src/en.js';
 export async function checkLayout(browser, url) {
   await checkFarmActions(browser,url);
   // Both languages have to fit: the browser's language picks the one the game starts in.
-  for (const [width, height, locale] of [[1024,768,'hr-HR'],[1400,860,'hr-HR'],[1024,768,'en-US'],[1400,860,'en-US']]) {
+  for (const [width, height, locale] of ['hr-HR','en-US'].flatMap(l => [[1024,768,l],[1280,720,l],[1400,860,l]])) {
     const t = text => locale === 'hr-HR' ? text : EN[text];
     const page = await browser.newPage({ viewport:{width,height}, locale });
     const errors = [];
