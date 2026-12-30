@@ -52,7 +52,7 @@ Blokovi koje dodaje dodatak mogu se umetnuti na bilo koju stranicu: Gumb za pozi
 
 - **Besplatna Astra i mala child tema:** poznata tema koju održava netko drugi, a trener sam mijenja izgled. Child tema jednom upiše početne postavke i poslije ih ne dira. Astra Pro nije potrebna.
 - **Vlastiti dodatak za podatke i upite:** ostaje i ako se tema promijeni.
-- **Naslovnica od običnih blokova.** Klase `dt-section`, `dt-on-green` i slične daju razmake i boje sekcija; pri kopiranju sekcije ostaju same.
+- **Naslovnica od običnih blokova.** Klase `dt-section`, `dt-on-dark` i slične daju razmake i boje sekcija; pri kopiranju sekcije ostaju same.
 - **Obrazac bez noncea:** posjetitelji su anonimni, a uz cache bi istekli nonce gubio upite. Od spama štite skriveno polje i ograničenje od 10 upita na sat po adresi.
 - **Font Archivo (OFL)** je na samoj stranici. Ako se u Astri odabere drugi Googleov font, preglednik posjetitelja zvat će Google.
 - **Fotografije** su zamjenske, s Wikimedia Commonsa (CC0 i CC BY-SA). Autori u podnožju nestaju sami kad se fotografija zamijeni.

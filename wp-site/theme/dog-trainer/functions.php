@@ -35,7 +35,8 @@ function dtt_setup_astra(): void {
 	if ( get_option( 'dtt_astra_ready' ) ) {
 		return;
 	}
-	$palette = array( '#17452b', '#14201a', '#14201a', '#38463e', '#ffffff', '#edf2ec', '#14201a', '#cfd9d0', '#dcec4b' );
+	// Leash leather, dark coat, sand: accent, hover, headings, text, page, soft section, dark section, lines, button on dark.
+	$palette = array( '#7a4420', '#2b1d14', '#2b1d14', '#54463b', '#ffffff', '#f4eee6', '#2b1d14', '#dccfc0', '#e0a458' );
 
 	$palettes = get_option( 'astra-color-palettes' ) ?: Astra_Global_Palette::get_default_color_palette();
 	$palettes['currentPalette']        = 'palette_1';
