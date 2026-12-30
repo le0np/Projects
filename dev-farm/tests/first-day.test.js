@@ -23,6 +23,7 @@ function follow(s, until, events = []) {
       advance(s, 0.1, events);
       continue;
     } else if (id === 'order') { orderSeeds(s, 'carrot', events); advance(s, 0.1, events); continue; }
+    else if (id === 'fair') s.tutorial.fair = true;
     else if (tutorialTarget(s)) { go(s, events); continue; }
     advance(s, 20, events);
   }
@@ -83,13 +84,13 @@ test('no step is a dead end', () => {
   assert.equal(at(eaten), 'order');
   eaten.money = 0;
   advance(eaten, 1);
-  assert.equal(at(eaten), 'sleep');
+  assert.equal(at(eaten), 'fair');
 
   const late = createState();
   follow(late, 'sale');
   late.clock = SHOP_CLOSE;
   advance(late, 0.1);
-  assert.equal(at(late), 'sleep');
+  assert.equal(at(late), 'fair');
 
   const slow = createState();
   follow(slow, 'woods');

@@ -603,6 +603,7 @@ export const FAIR = {
     [tr`Bravo! Bronca stiže kući.`, tr`Bravo! Tvoja je farma na postolju.`, tr`Bravo! Susjedi već pripremaju doček.`],
     [tr`Žiri je pohvalio entuzijazam. Iduće godine!`, tr`Prvi korak je doći. Drugi je ponijeti više uroda!`, tr`Vrpca je tu, a vrt već kuje plan za dogodine.`],
   ],
+  reminders: [30, 14, 3], // days before the fair when Djed Stipe writes (STORY: 'fair30'…)
   day: 60, grace: 20, fruit: 3, honey: 3, egg: 12, income: 6000,
   thresholds: [85, 60, 30, 0], medals: [tr`Zlatna`, tr`Srebrna`, tr`Brončana`, tr`Sudjelovanje`],
   colors: ['#ffce43', '#e4ecff', '#df8956', '#95cb86'], appearance: 3, weights: [30, 20, 10, 20, 17, 3] };
@@ -728,8 +729,11 @@ export const TUTORIAL = {
     { id: 'stand', at: [38, 12], button: tr`Do štanda`, say: tr`U torbu ti stavljam 3 kg mrkve iz svog vrta. Izloži je na štand, da vidiš kako se zarađuje bez faktura na 60 dana.`, how: tr`Klikni štand, odaberi „sve“ pa klikni mrkvu u torbi.` },
     { id: 'order', at: null, button: tr`Otvori Dostavu`, say: tr`Dok čekamo kupca, naruči sjeme za sutra. Ja sam po njega išao biciklom, a ti imaš taj mobitel.`, how: tr`Mobitel (M) → Dostava → sjeme mrkve.` },
     { id: 'sale', at: null, button: '', say: tr`Štand radi od 8 do 19 h. Stoj ravno i ne spominji sprintove.`, how: tr`Pričekaj prvog kupca.` },
+    { id: 'fair', at: null, button: tr`Otvori Roadmap`, say: tr`A sad ono glavno: Seoski sajam, ${FAIR.day}. dana. Sve što radimo, radimo za njega. Žiri gleda plodove, sajamski sanduk, jaja ili med, ugled, zaradu i izgled farme.`, how: tr`Mobitel (M) → Roadmap. Ondje je i procjena bodova.` },
     { id: 'sleep', at: [9, 10], button: tr`Idi do kreveta`, say: tr`To je za danas sve. Rotkvica raste i bez nadzora, a tebi treba san.`, how: tr`Klikni kuću pa krevet. Danas možeš leći kad hoćeš.` },
   ],
+  // what a player who sends Djed home still has to hear
+  goal: tr`Zapamti samo jedno: glavni cilj je Seoski sajam ${FAIR.day}. dana. Mobitel → Roadmap kaže što ti još treba.`,
   morning: tr`Rotkvice su zrele. Uzmi Ruke (1), poberi ih i odnesi na štand. Dalje znaš, a ja sam na mobitelu.`,
 };
 
@@ -764,6 +768,9 @@ export const STORY = [
   ['box','start4','dev',tr`Release v1.0! Ako treba netko za testiranje jestivosti izložaka, prijavljujem se.`],
   ['land','day49','dev',tr`Našla sam oglas za komad zemlje. Ozbiljno pitam, koliko papira treba za OPG?`],
   ['crate','day54','stipe',tr`Stavi papir na dno sanduka. Na zavoju kod mlina i najbolja jabuka dobije modricu.`],
+  ['fair30','fair30','stipe',tr`Još 30 dana do sajma! Žiri najviše cijeni tri različita ploda s pet zvjezdica, a njih nema bez dobrog gnojiva. Kreni na vrijeme.`],
+  ['fair14','fair14','stipe',tr`Dva tjedna do sajma. Najbolje prvo u sajamski sanduk, a tek onda na štand. Ja sam jednom prodao pobjedničku bundevu.`],
+  ['fair3','fair3','stipe',tr`Za tri dana je sajam. Što nije u sanduku, žiri neće ni vidjeti. Provjeri Roadmap još večeras.`],
   ['bus','eve','mom',tr`Sutra dolazim prvim autobusom. Vidjet ćeš me po žutoj torbi. I po tome što mašem objema rukama.`],
   ['shipped','end4','dev',tr`Stigla je verzija 1.0! Prvi put nakon izlaska proizvoda ne moram dežurati cijelu noć.`],
   ['tomato','after','boss',tr`Dobro, priznajem. Kupio sam tvoju rajčicu na sajmu. Prvi put u tri godine ručao sam dalje od tipkovnice.`],

@@ -1,5 +1,5 @@
 import { tr, noun, lang, LANGUAGES, LANG_KEY, translatePage } from './i18n.js';
-import { FEED_ORDERS, TUTORIAL } from './data.js';
+import { FEED_ORDERS, TUTORIAL, STORY } from './data.js';
 import { launch } from './intro.js';
 import { answerStory, storyShift } from './sim.js';
 import { createAudio, soundFor, volume } from './audio.js';
@@ -23,7 +23,7 @@ import {
 import { ONLINE } from './data.js';
 import { TIER_NAMES, HOSE_PER_SPRINKLER, MARKET, BUILDINGS, zl, HIVES, UPGRADES, TANK_SIZE, PESTS, MATERIALS, QUARRY } from './data.js';
 import { SAVE_KEY, OLDER_KEYS, PREVIOUS_KEY, readBackup, replaceFarm, serialize, deserialize } from './save.js';
-import { tutorialStep, tutorialTarget } from './sim.js';
+import { tutorialStep, tutorialTarget, crateGap } from './sim.js';
 import { HOUSE_SEEDS, DOG } from './data.js';
 import { takeHint, nextHintKey, hintStep, hintMessage } from './sprint-hint.js';
 import { HOUSE_DOOR, isPlotTile, COOP_AREA, STAND, LOT } from './world.js';
@@ -470,6 +470,13 @@ function report(events) {
         break;
       case 'story':
         sound.play('notice');
+        if (/^fair\d/.test(e.id)) {
+          // too important to wait in the inbox: also on the map, with what the crate still needs
+          const [fruit, food] = crateGap(state);
+          const need = [fruit && tr`različitih plodova ★★★★★: ${fruit}`, food && tr`${FAIR.egg} jaja ili ${FAIR.honey} kg meda`].filter(Boolean).join(', ');
+          const text = STORY.find((m) => m.id === e.id).text;
+          ui.notify(tr`🏅 Djed Stipe: ${text}` + ' ' + (need ? tr`U sanduku još fali: ${need}.` : tr`Sanduk je pun, svaka čast!`), 'fair');
+        }
         break;
       case 'gigstart':
         ui.say(tr`Kodiram… 💻`);
@@ -734,7 +741,9 @@ function intro() {
 }
 
 document.querySelector('#first-dismiss').onclick = () => {
+  const told = state.tutorial?.fair;
   state.tutorial = null;
+  if (!told) ui.notify(tr`🌱 Djed Stipe: ${TUTORIAL.goal}`, 'fair');
   save();
   refresh();
 };
@@ -751,11 +760,11 @@ document.querySelector('#first-action').onclick = () => {
     onTool('can');
     return onJob('water');
   }
-  if (step.id === 'order') {
+  if (step.id === 'order' || step.id === 'fair') {
     ui.state.panel = null;
     ui.toggle('phone', true);
-    ui.state.phoneTab = 'shop';
-    ui.state.shopFilter = 'seeds';
+    ui.state.phoneTab = step.id === 'fair' ? 'road' : 'shop';
+    if (step.id === 'order') ui.state.shopFilter = 'seeds';
     refresh();
     return;
   }
@@ -1370,6 +1379,7 @@ function updateHint() {
 function refresh() {
   if (ui.state.phoneOpen && !phoneWasOpen) sound.play('phone');
   phoneWasOpen = ui.state.phoneOpen;
+  if (state.tutorial && ui.state.phoneOpen && ui.state.phoneTab === 'road') state.tutorial.fair = true;
   updateHint();
   // The camera can move underneath a stationary pointer.
   if (hoverPoint) {

@@ -72,7 +72,7 @@ export function deserialize(raw) {
   const s = fresh.state;
   // before v27 the first day was three steps kept as a word; a farm still on them starts with Djed
   if (d.version >= 27 ? !validTutorial(d.tutorial) : !(d.version >= 17 && OLD_TUTORIAL.includes(d.tutorial) && d.day === 1)) s.tutorial = null;
-  else if (d.version >= 27) Object.assign(s.tutorial, { step: d.tutorial.step, picked: int(d.tutorial.picked, 0, 1e6, 0), desk: d.tutorial.desk === true,
+  else if (d.version >= 27) Object.assign(s.tutorial, { step: d.tutorial.step, picked: int(d.tutorial.picked, 0, 1e6, 0), desk: d.tutorial.desk === true, fair: d.tutorial.fair === true,
     x: Math.round(d.tutorial.x), y: Math.round(d.tutorial.y) });
   if (d.version >= 13 && Object.hasOwn(DIFFICULTY, d.difficulty)) s.difficulty = d.difficulty;
   const big = Number.MAX_SAFE_INTEGER;
