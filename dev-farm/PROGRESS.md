@@ -1195,3 +1195,7 @@ Spremanje v27: `tutorial` je `{ step, picked, desk, x, y }` ili null. Farma iz s
 ## 29. 12. 2026. · Manji krevet u kući
 
 Leon: kad lik ide spavati, krevet mu je prevelik. Krevet je bio dug 60 px, a spavač stisnut na 26 px. Sada je krevet dug 44 px (`BED` u `src/art.js`), a farmer je u pravoj veličini sa svojom frizurom, glavom na jastuku, zatvorenih očiju i pokriven dekom. Spavača crta `houseRoom`, pa je na istoj mreži piksela kao soba. Mačka i dalje skoči na noge kreveta, a pas legne pokraj njega. Spremanje se ne mijenja.
+
+## 30. 12. 2026. · Filtri u Dostavi
+
+Leon: na mobitelu u Dostavi želi filtrirati po stvarima za vrt, alatima, sjemenu itd. Na vrhu kataloga je devet gumba: Sve, Sjeme, Vrt, Alati, Materijal, Voda, Životinje, Uređenje i Otkup. Ostaju vidljivi pri skrolanju i rade i dok je igra pauzirana. Popis je u `SHOP_FILTERS` i `SHOP_GROUPS` (`src/data.js`), a test pazi da svaki artikl iz `SHOP_ITEMS` bude u točno jednoj skupini. Dostava se uvijek otvara na „Sve“, samo korak s Djedom Stipom otvara „Sjeme“. Uputa o dostavi piše samo pod „Sve“, da uz filter ostane više mjesta za robu. Spremanje se ne mijenja. [Snimka](docs/delivery-filters/filtri.png).

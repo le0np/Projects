@@ -10,7 +10,7 @@ import { renderRoad } from "./road-ui.js";
 
 import {
   CROPS, RECIPES, MAX_ENERGY, EAT_ENERGY, TIER_NAMES, SHOP_OPEN, SHOP_CLOSE, ROT_DAY,
-  SEEDS_FROM_FRUIT, SEED_PACK, WELL_BUILD, zl, COOP, SHOP_ITEMS, HOSE_PER_SPRINKLER, BUILDINGS, MARKET,
+  SEEDS_FROM_FRUIT, SEED_PACK, WELL_BUILD, zl, COOP, SHOP_FILTERS, SHOP_GROUPS, HOSE_PER_SPRINKLER, BUILDINGS, MARKET,
   COMPOST_KG, FERT_DOSES, DECOR, PETS, DOG, REQUESTS, HIVES, UPGRADES, TANK_SIZE, MATERIALS, ONLINE, GIG_ENERGY_PER_HOUR, REPUTATION, HAND_TOOLS, CHOP, QUARRY,
 } from './data.js';
 import {
@@ -511,7 +511,7 @@ export function createUI(cb) {
   };
   els.trip.addEventListener('click', () => cb.onComeBack());
   const ui = {
-    panel: null, selected: -1, placing: false, phoneTab: 'home', guideTopic: null, orderFilter:'all', unread: 0, clock: 360, moveN: 1,
+    panel: null, selected: -1, placing: false, phoneTab: 'home', guideTopic: null, orderFilter:'all', shopFilter:'all', unread: 0, clock: 360, moveN: 1,
     bagOpen: false, phoneOpen: false, // the bag and the phone float over the map when open
   };
   // buildings where the bag is needed next to the panel (moving things, seeds from fruit)
@@ -524,7 +524,7 @@ export function createUI(cb) {
       ui.panel = null;
     } else {
       ui[key] = open ?? !ui[key];
-      if (key === 'phoneOpen' && ui[key]) ui.phoneTab = 'home';
+      if (key === 'phoneOpen' && ui[key]) { ui.phoneTab = 'home'; ui.shopFilter = 'all'; }
     }
     cb.onChange();
   }
@@ -811,6 +811,7 @@ export function createUI(cb) {
     tab.addEventListener('click', () => {
       ui.phoneTab = tab.dataset.tab;
       ui.orderFilter = 'all';
+      ui.shopFilter = 'all';
       ui.guideTopic = null;
       els.guideSearch.value = '';
       cb.onChange();
@@ -1683,9 +1684,21 @@ export function createUI(cb) {
     els.badge.hidden = !ui.unread;
     if (ui.phoneTab !== 'shop') return;
     const pump = pumpStatus(s);
-    const sig = JSON.stringify(['shop', s.upgrades, s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, s.day, dogTreat(s), ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer, s.upgrades.pickaxe]);
+    const sig = JSON.stringify(['shop', ui.shopFilter, s.upgrades, s.money, s.totalEarned, s.orders, s.coop.built, pump, buybackList(s), s.pet, s.day, dogTreat(s), ui.placing === 'remove', s.upgrades.axe, s.upgrades.hammer, s.upgrades.pickaxe]);
     renderIfChanged(els.shopTab, sig, () => {
-      const out = [];
+      const filters = el('div', 'shop-filters');
+      for (const [id, label] of SHOP_FILTERS) {
+        const on = id === ui.shopFilter;
+        const b = button(label, () => {
+          ui.shopFilter = id;
+          els.shopTab.scrollTop = 0;
+          cb.onChange();
+        }, { cls: on ? 'btn on' : 'btn' });
+        b.setAttribute('aria-pressed', String(on));
+        filters.append(b);
+      }
+      const shows = (filter) => ui.shopFilter === 'all' || ui.shopFilter === filter;
+      const out = [filters];
       // Like a web shop: every row has its price and a "− count +" stepper. The count is how many
       // packs are on their way; "−" cancels one (money back), "+" orders one more. Nothing above
       // the catalogue grows when ordering, so the row being clicked stays where it is.
@@ -1696,7 +1709,7 @@ export function createUI(cb) {
       out.push(el('p', 'small cart', totalPacks
         ? `📦 Sutra stiže ${totalPacks} ${totalPacks % 10 === 1 && totalPacks % 100 !== 11 ? 'stavka' : plots(totalPacks) === 'parcele' ? 'stavke' : 'stavki'} · ${formatMoney(paid)}`
         : '📦 Košarica je prazna'));
-      out.push(el('p', 'small muted', `Sve stiže sutra ujutro i do jutra se može otkazati (−), novac se vraća u cijelosti. Sjeme (paket od ${SEED_PACK}) ide u vrećicu, kokoši u kokošinjac, ostalo u škrinju.`));
+      if (ui.shopFilter === 'all') out.push(el('p', 'small muted', `Sve stiže sutra ujutro i do jutra se može otkazati (−), novac se vraća u cijelosti. Sjeme (paket od ${SEED_PACK}) ide u vrećicu, kokoši u kokošinjac, ostalo u škrinju.`));
       const stepper = (k, o, plus, { plusOff, plusTitle }) => {
         const box = el('div', 'stepper');
         const n = packs(o);
@@ -1726,81 +1739,86 @@ export function createUI(cb) {
           }));
         return row;
       };
-      const group = (title, ids) => {
-        out.push(el('p', 'small catalog-head', title));
-        for (const id of ids) out.push(shopRow(shopItemById[id]));
-      };
-      group('Vrt', ['fertilizer', 'mulch', 'jar']);
-      group('Alati', ['axe', 'pickaxe', 'hammer']);
-      group('Građevinski materijal', ['wood', 'stone', 'nails', 'paint']);
-      group('Materijal za strojeve', ['iron', 'plastic']);
-      group('Navodnjavanje', ['pump', 'hose', 'sprinkler']);
-      group('Kokošinjac', ['hen']);
-      out.push(el('p', 'small catalog-head seed-head', `Sjeme (paket od ${SEED_PACK} sjemenki)`));
-      for (const c of CROPS) {
-        const row = el('div', 'catalog-row');
-        row.append(icon(seedIcon(c.id)));
-        if (isUnlocked(s, c.id)) {
-          const cost = packPrice(c.id);
-          const k = orderIndex((o) => !o.item && o.crop === c.id);
-          // what the crop sells for next to what the seeds cost, so they can be compared
-          row.append(nameBox(c.name, `plod ${formatMoney(salePrice(c.id, 2, s))}/kg · ${c.yield} kg po parceli`), price(cost),
-            stepper(k, s.orders[k], () => cb.onOrder(c.id), {
-              plusOff: s.money < cost,
-              plusTitle: s.money < cost ? `Fali ti ${formatMoney(cost - s.money)}` : `Naruči još jedan paket (${SEED_PACK} sjemenki)`,
-            }));
-        } else {
-          row.classList.add('locked');
-          row.append(el('span', 'grow', `${c.name} · 🔒 kad ukupno zaradiš ${formatMoney(zl(c.unlock))}`));
+      const groups = (list) => {
+        for (const g of list) {
+          if (!shows(g.filter)) continue;
+          out.push(el('p', 'small catalog-head', g.title));
+          for (const id of g.items) out.push(shopRow(shopItemById[id]));
         }
-        out.push(row);
+      };
+      groups(SHOP_GROUPS.filter((g) => g.filter !== 'decor'));
+      if (shows('seeds')) {
+        out.push(el('p', 'small catalog-head', `Sjeme (paket od ${SEED_PACK} sjemenki)`));
+        for (const c of CROPS) {
+          const row = el('div', 'catalog-row');
+          row.append(icon(seedIcon(c.id)));
+          if (isUnlocked(s, c.id)) {
+            const cost = packPrice(c.id);
+            const k = orderIndex((o) => !o.item && o.crop === c.id);
+            // what the crop sells for next to what the seeds cost, so they can be compared
+            row.append(nameBox(c.name, `plod ${formatMoney(salePrice(c.id, 2, s))}/kg · ${c.yield} kg po parceli`), price(cost),
+              stepper(k, s.orders[k], () => cb.onOrder(c.id), {
+                plusOff: s.money < cost,
+                plusTitle: s.money < cost ? `Fali ti ${formatMoney(cost - s.money)}` : `Naruči još jedan paket (${SEED_PACK} sjemenki)`,
+              }));
+          } else {
+            row.classList.add('locked');
+            row.append(el('span', 'grow', `${c.name} · 🔒 kad ukupno zaradiš ${formatMoney(zl(c.unlock))}`));
+          }
+          out.push(row);
+        }
       }
 
       // decorating the farm: order, then put down from the bag; take back with "Ukloni"
-      group('Kuća · samo izgled', HOUSE_EXTRAS.map(it => it.id));
-      group('Uređenje farme', SHOP_ITEMS.filter((it) => it.decor).map((it) => it.id));
-      out.push(el('p', 'small muted', 'Ukrasi stižu u škrinju; iz torbe se postave na travu. Ograda i klupa zaprečuju prolaz, ali nikad ne smiju zatvoriti put.'));
-      out.push(button(ui.placing === 'remove' ? 'Uklanjanje je uključeno (Esc za kraj)' : '🧹 Ukloni košnicu ili ukras', () => cb.onRemoveMode(), { cls: 'btn' }));
+      groups(SHOP_GROUPS.filter((g) => g.filter === 'decor'));
+      if (shows('decor')) {
+        out.push(el('p', 'small muted', 'Ukrasi stižu u škrinju; iz torbe se postave na travu. Ograda i klupa zaprečuju prolaz, ali nikad ne smiju zatvoriti put.'));
+        out.push(button(ui.placing === 'remove' ? 'Uklanjanje je uključeno (Esc za kraj)' : '🧹 Ukloni košnicu ili ukras', () => cb.onRemoveMode(), { cls: 'btn' }));
+      }
 
       // a pet from the shelter
-      out.push(el('p', 'small catalog-head', 'Ljubimac'));
-      if (s.pet) {
-        out.push(el('p', 'small', `${s.pet.kind === 'dog' ? '🐕' : '🐈'} ${s.pet.name} te prati po farmi. Klik na ${s.pet.kind === 'dog' ? 'njega' : 'nju'}: maženje (jednom na dan +${PETS.pat} ⚡).`));
-        if (s.pet.kind === 'dog') {
-          const level = dogLevel(s);
-          const done = level === DOG.limits.length;
-          const today = s.pet.trainedDay === s.day;
-          const treat = dogTreat(s);
-          const snack = !treat ? 'poslasticu' : parseItem(treat).crop === 'egg' ? 'jaje' :
-            '1 kg ' + cropById[parseItem(treat).crop].gen + ' ' + stars(parseItem(treat).tier);
-          const progress = done ? 'završena' : (s.pet.lessons % DOG.days) + '/' + DOG.days;
-          out.push(el('strong', 'small', 'Dresura ' + progress + ' · razina ' + level + '/' + DOG.limits.length));
-          if (level) out.push(el('p', 'small', 'Ujutro donosi do ' + DOG.limits[level-1] + ' komada u škrinju.'));
-          if (!done) {
-            out.push(el('p', 'small', today ? 'Danas ste već vježbali. Nastavite sutra.' :
-              treat ? 'Klikni psa na farmi i dobit će poslasticu iz torbe: ' + snack + '.'
-                : 'Za dresuru stavi u torbu jaje ili 1 kg bilo kojeg usjeva, pa klikni psa na farmi.'));
+      if (shows('animals')) {
+        out.push(el('p', 'small catalog-head', 'Ljubimac'));
+        if (s.pet) {
+          out.push(el('p', 'small', `${s.pet.kind === 'dog' ? '🐕' : '🐈'} ${s.pet.name} te prati po farmi. Klik na ${s.pet.kind === 'dog' ? 'njega' : 'nju'}: maženje (jednom na dan +${PETS.pat} ⚡).`));
+          if (s.pet.kind === 'dog') {
+            const level = dogLevel(s);
+            const done = level === DOG.limits.length;
+            const today = s.pet.trainedDay === s.day;
+            const treat = dogTreat(s);
+            const snack = !treat ? 'poslasticu' : parseItem(treat).crop === 'egg' ? 'jaje' :
+              '1 kg ' + cropById[parseItem(treat).crop].gen + ' ' + stars(parseItem(treat).tier);
+            const progress = done ? 'završena' : (s.pet.lessons % DOG.days) + '/' + DOG.days;
+            out.push(el('strong', 'small', 'Dresura ' + progress + ' · razina ' + level + '/' + DOG.limits.length));
+            if (level) out.push(el('p', 'small', 'Ujutro donosi do ' + DOG.limits[level-1] + ' komada u škrinju.'));
+            if (!done) {
+              out.push(el('p', 'small', today ? 'Danas ste već vježbali. Nastavite sutra.' :
+                treat ? 'Klikni psa na farmi i dobit će poslasticu iz torbe: ' + snack + '.'
+                  : 'Za dresuru stavi u torbu jaje ili 1 kg bilo kojeg usjeva, pa klikni psa na farmi.'));
+            }
           }
+          out.push(button('✏️ Promijeni ime', () => {
+            const name = window.prompt(`Kako se zove ${s.pet.kind === 'dog' ? 'tvoj pas' : 'tvoja mačka'}?`, s.pet.name);
+            if (name !== null) cb.onRenamePet(name);
+          }, { cls: 'btn small-btn' }));
+        } else {
+          const row = el('div', 'row');
+          for (const kind of ['dog', 'cat']) row.append(button(`Udomi: ${PETS[kind].species} (${PETS[kind].name}) · ${formatMoney(zl(PETS.adopt))}`, () => cb.onAdopt(kind), { disabled: s.money < zl(PETS.adopt) }));
+          out.push(el('p', 'small muted', 'Iz skloništa, uz cijepljenje. Prati farmera i veseli se maženju.'), row);
         }
-        out.push(button('✏️ Promijeni ime', () => {
-          const name = window.prompt(`Kako se zove ${s.pet.kind === 'dog' ? 'tvoj pas' : 'tvoja mačka'}?`, s.pet.name);
-          if (name !== null) cb.onRenamePet(name);
-        }, { cls: 'btn small-btn' }));
-      } else {
-        const row = el('div', 'row');
-        for (const kind of ['dog', 'cat']) row.append(button(`Udomi: ${PETS[kind].species} (${PETS[kind].name}) · ${formatMoney(zl(PETS.adopt))}`, () => cb.onAdopt(kind), { disabled: s.money < zl(PETS.adopt) }));
-        out.push(el('p', 'small muted', 'Iz skloništa, uz cijepljenje. Prati farmera i veseli se maženju.'), row);
       }
 
       // selling back what is no longer needed: half the price, from the chest first
-      out.push(el('p', 'small catalog-head', 'Otkup (prodaja viška)'));
-      const extra = buybackList(s);
-      if (!extra.length) out.push(el('p', 'small muted', 'Nemaš ništa za otkup. Otkupljuju se dijelovi, gnojivo, malč, ukrasi i košnice iz škrinje i torbe, za pola cijene.'));
-      for (const b of extra) {
-        const row = el('div', 'catalog-row');
-        row.append(icon(iconName(parseItem(b.id))), el('span', 'grow', `${itemName(b.id)} · imaš ${b.n} ${unitOf(b.id)}`),
-          button(`Prodaj ${b.pack} · ${formatMoney(b.price * b.pack)}`, () => cb.onSellBack(b.id), { title: `${formatMoney(b.price)} po ${unitOf(b.id)}` }));
-        out.push(row);
+      if (shows('buyback')) {
+        out.push(el('p', 'small catalog-head', 'Otkup (prodaja viška)'));
+        const extra = buybackList(s);
+        if (!extra.length) out.push(el('p', 'small muted', 'Nemaš ništa za otkup. Otkupljuju se dijelovi, gnojivo, malč, ukrasi i košnice iz škrinje i torbe, za pola cijene.'));
+        for (const b of extra) {
+          const row = el('div', 'catalog-row');
+          row.append(icon(iconName(parseItem(b.id))), el('span', 'grow', `${itemName(b.id)} · imaš ${b.n} ${unitOf(b.id)}`),
+            button(`Prodaj ${b.pack} · ${formatMoney(b.price * b.pack)}`, () => cb.onSellBack(b.id), { title: `${formatMoney(b.price)} po ${unitOf(b.id)}` }));
+          out.push(row);
+        }
       }
       return out;
     });

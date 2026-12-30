@@ -383,7 +383,7 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       see('quality'),
     ] },
     { id: 'pet', icon: '🐕', title: 'Ljubimac', body: [
-      `Mobitel → Dostava → Ljubimac: udomi psa ili mačku za ${zl(PETS.adopt)}. Ondje mu mijenjaš i ime.`,
+      `Mobitel → Dostava → Životinje: udomi psa ili mačku za ${zl(PETS.adopt)}. Ondje mu mijenjaš i ime.`,
       rows(['Pas', 'tjera vrane'], ['Mačka', 'lovi miševe']),
       `Klik na ljubimca je maženje. Jednom dnevno daje +${PETS.pat} ⚡.`,
       h('Dresura psa'),
@@ -597,17 +597,17 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       ),
       rows(...RENOVATIONS.map((id) => [BUILDINGS[id].name, cost(BUILDINGS[id].price)])),
       h('Izgled kuće'),
-      'Dostava → Kuća nudi boje, cvijeće, vjetrokaz, kućice za ljubimce i natpis s imenom. Postavljaju se idućeg jutra i ostaju trajno.',
+      'Dostava → Uređenje nudi boje, cvijeće, vjetrokaz, kućice za ljubimce i natpis s imenom. Postavljaju se idućeg jutra i ostaju trajno.',
     ] },
     { id: 'decor', icon: '🌼', title: 'Uređenje farme', body: [
       steps(
-        'Naruči ukras: Dostava → Uređenje farme.',
+        'Naruči ukras: Dostava → Uređenje.',
         'Ujutro ga prebaci iz škrinje u torbu.',
         'Klikni ga, odaberi „Postavi na travu“ pa klikni travu. Esc za kraj.',
       ),
       rows(...Object.values(DECOR).map((d) => [d.n > 1 ? `${d.name}, ${d.n} kom` : d.name, zl(d.price)])),
       'Ograda, klupa i strašilo zaprečuju prolaz, ali igra ne da da zatvoriš put. Lampion noću svijetli.',
-      'Za micanje odaberi Dostava → „Ukloni košnicu ili ukras“ pa klikni ukras. Vraća se u torbu.',
+      'Za micanje odaberi Dostava → Uređenje → „Ukloni košnicu ili ukras“ pa klikni ukras. Vraća se u torbu.',
     ] },
 
     { id: 'storage', icon: '🎒', title: 'Torba i škrinja', body: [
@@ -625,8 +625,9 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
     { id: 'delivery', icon: '📦', title: 'Dostava', body: [
       'Mobitel → Dostava. Sve naručeno stiže sutra ujutro.',
       rows(['Sjeme', 'u vrećicu'], ['Kokoši', 'u kokošinjac'], ['Ostalo', 'u škrinju']),
+      'Gumbi na vrhu filtriraju ponudu: sjeme, vrt, alati, materijal, voda, životinje, uređenje i otkup. Sve opet pokaže cijeli katalog.',
       'Gumb + naruči još jedan paket. Gumb − ga otkaže i vrati novac, sve do jutra.',
-      'Traka na vrhu pokazuje koliko stiže i koliko je plaćeno.',
+      'Traka ispod filtara pokazuje koliko stiže i koliko je plaćeno.',
       see('buyback'),
     ] },
     { id: 'coldroom', icon: '❄️', title: 'Hladnjača', body: [

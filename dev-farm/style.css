@@ -684,6 +684,9 @@ button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .order-filters { position:sticky; top:-4px; display:flex; gap:5px; padding:6px 0; background:#17181c; z-index:1 }
 .order-filters button { flex:1; font-size:12px }
 .order-filters .on { background:#365941; color:#d5ffd9 }
+.shop-filters { position:sticky; top:-4px; display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:6px 0; background:#17181c; z-index:1 }
+.shop-filters button { min-width:0; padding:2px; background:#22252a; border-color:#3c3f44; color:var(--muted); font-size:12px }
+.shop-filters button.on { background:#365941; border-color:var(--green); color:#d5ffd9; font-weight:700 }
 .phone-order { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:center; margin:8px 0; padding:10px; background:#22262e; border-radius:9px; overflow-wrap:anywhere }
 .phone-order small { font-size:12px; line-height:1.4 }
 .phone-order button { background:#ffce69; color:#30210a; font-size:12px; font-weight:bold; padding:5px }
