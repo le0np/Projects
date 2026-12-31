@@ -416,12 +416,9 @@ function addMoney(s, sr, events, source) {
 
 // ---------------------------------------------------------------- farmer commands
 
-// Player clicked tile (x, y). mode 'place' = placing a sprinkler.
-// mode: 'auto' (go there and do what fits), 'place'/'pickup' (a sprinkler on a crossing),
-// 'placeitem' (put item `itemId` from the bag on the grass) or 'removeitem' (take it back).
-export function command(s, x, y, mode = 'auto', events = [], itemId = null) {
+// A new order from the player ends whatever the farmer was doing.
+function dropWork(s, events) {
   const f = s.farmer;
-  if (s.market.trips.farmer) return fail(events, 'intown');
   if (f.job) {
     events.push({ type: 'jobcancel', kind: f.job.kind, done: f.job.done });
     f.job = null;
@@ -435,6 +432,48 @@ export function command(s, x, y, mode = 'auto', events = [], itemId = null) {
     }
     f.busy = null;
   }
+}
+
+// Walking with the keys: dx, dy in -1, 0, 1 is where the held keys point (0, 0 = let go).
+// Called every frame. The farmer stays on the tile grid: he turns and stops on whole tiles.
+export function walk(s, dx, dy, events = []) {
+  const f = s.farmer;
+  if (s.market.trips.farmer) return { ok: false };
+  const free = walkFn(s);
+  const next = f.path[0] ?? [Math.round(f.x), Math.round(f.y)];
+  // the whole tile the step in progress leads to
+  const ahead = [[f.x, next[0]], [f.y, next[1]]].map(([a, b]) => (b > a ? Math.ceil(a - EPS) : Math.floor(a + EPS)));
+  const onTile = Math.abs(f.x - ahead[0]) < EPS && Math.abs(f.y - ahead[1]) < EPS;
+  const x = Math.round(f.x);
+  const y = Math.round(f.y);
+  // no cutting corners; against a wall a diagonal slides along it
+  const step = [[dx, dy], [dx, 0], [0, dy]].find(([a, b]) => (a || b) && free(x + a, y + b) && free(x + a, y) && free(x, y + b));
+  if (!step) {
+    if (f.task || f.job || f.busy) return { ok: false };
+    f.path = onTile ? [] : [ahead];
+    if (onTile && (dx || dy)) f.dir = dx ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    return { ok: false };
+  }
+  dropWork(s, events);
+  f.task = null;
+  // already on the line through this tile: go on (or straight back); otherwise finish the step, then turn
+  const inLine = Math.abs((f.x - x) * step[1] - (f.y - y) * step[0]) < EPS;
+  if (inLine) {
+    if (!step[0]) f.x = x; // drop the rounding error of the last steps
+    if (!step[1]) f.y = y;
+    f.path = [[x + step[0], y + step[1]]];
+  } else if (free(ahead[0] + step[0], ahead[1] + step[1]) && free(ahead[0] + step[0], ahead[1]) && free(ahead[0], ahead[1] + step[1])) f.path = [ahead, [ahead[0] + step[0], ahead[1] + step[1]]];
+  else f.path = [ahead];
+  return { ok: true };
+}
+
+// Player clicked tile (x, y). mode 'place' = placing a sprinkler.
+// mode: 'auto' (go there and do what fits), 'place'/'pickup' (a sprinkler on a crossing),
+// 'placeitem' (put item `itemId` from the bag on the grass) or 'removeitem' (take it back).
+export function command(s, x, y, mode = 'auto', events = [], itemId = null) {
+  const f = s.farmer;
+  if (s.market.trips.farmer) return fail(events, 'intown');
+  dropWork(s, events);
   let task = null;
   let goals;
   const obj = objectOn(s, x, y);
@@ -953,7 +992,7 @@ function moveFarmer(s, dt, events) {
     const dy = ty - f.y;
     const d = Math.hypot(dx, dy);
     if (d > EPS) {
-      f.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+      f.dir = Math.abs(dx) > Math.abs(dy) - 1e-6 ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
     }
     if (d <= move) {
       f.x = tx;

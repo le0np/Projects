@@ -14,7 +14,7 @@ import { exhibit, checkRoadmap } from "./sim.js";
 // everything else (customers, drone, deliveries, the stand) arrives on the phone.
 
 import {
-  createState, liveFrame, isPaused, setPaused, advance, command, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
+  createState, liveFrame, isPaused, setPaused, advance, command, walk, sleep, coffee, eat, moveItem, craft, cropById, recipeById,
   toggleReplant, toggleSowPlan, countWhere, extractSeeds, makeCompost, orderSeeds, startJob, upgrade, orderItem, feedHens, acceptGig, sprinklerAt,
   goWork, goodById, forageById, shopItemById, matCount, matsText, cancelOrder, stopFishing, fishById,
   placeItem, removeItem, fulfillRequest, sellBack, adoptPet, trainDog, patPet, clickPet, parseItem, dayNameGen, rentStall, buyVan, hireWorker, goToMarket, sendVan, comeBack,
@@ -1225,6 +1225,7 @@ function pauseLabel() {
   pauseButton.setAttribute('aria-pressed', String(paused));
 }
 function togglePause() {
+  held.clear();
   if (opening || editing() || creating || state.roadmap.pending) return;
   const paused = !isPaused(state);
   setPaused(state, paused);
@@ -1264,6 +1265,27 @@ document.addEventListener('click', e => {
   }
 }, true);
 
+// Walking with the keys: the held keys, by their place on the keyboard so Shift or Caps Lock cannot leave one stuck.
+const held = new Map(); // e.code → [dx, dy]
+const WALK = { 'walk:up': [0, -1], 'walk:left': [-1, 0], 'walk:down': [0, 1], 'walk:right': [1, 0] };
+let walking = false; // the keys lead the farmer
+let stopping = false; // let go: he is finishing his step
+window.addEventListener('keyup', (e) => held.delete(e.code));
+window.addEventListener('blur', () => held.clear());
+function steer(events) {
+  if (held.size && (ui.state.night || document.querySelector('dialog[open]'))) held.clear();
+  if (!held.size) {
+    stopping = walking || (stopping && state.farmer.path.length === 1 && !state.farmer.task);
+    if (walking) walk(state, 0, 0, events);
+    walking = false;
+    return;
+  }
+  const sum = (i) => Math.sign([...held.values()].reduce((n, v) => n + v[i], 0));
+  const moved = walk(state, sum(0), sum(1), events).ok;
+  walking = true;
+  if (moved) ui.state.panel = null; // he walks away from the building
+}
+
 window.addEventListener('keydown', (e) => {
   if (opening) return;
   if (actionFor(keys, e.key) === 'mute' && !e.ctrlKey && !e.metaKey && !e.altKey &&
@@ -1298,7 +1320,11 @@ window.addEventListener('keydown', (e) => {
     else if (action === 'phone') ui.toggle('phone');
     return;
   }
-  if (action?.startsWith('tool:')) onTool(action.slice(5));
+  if (Object.hasOwn(WALK, action ?? '')) {
+    if (e.target.matches?.('select,textarea')) return;
+    e.preventDefault(); // the arrows would scroll the page around the game
+    held.set(e.code, WALK[action]);
+  } else if (action?.startsWith('tool:')) onTool(action.slice(5));
   else if (action?.startsWith('job:')) onJob(action.slice(4));
   else if (action === 'bag') ui.toggle('bag');
   else if (action === 'phone') ui.toggle('phone');
@@ -1480,13 +1506,15 @@ function frame(now) {
     return;
   }
   if (!document.hidden && dt > 0) {
-    const events = liveFrame(state, dt, elapsed);
+    const events = [];
+    steer(events);
+    events.push(...liveFrame(state, dt, elapsed));
     if (events.length) {
       report(events);
       renderer.notify(events, state, now);
     }
   }
-  renderer.draw(state, now, { environment: settings.environment, placing: ui.state.placing, sleeping: Boolean(ui.state.night), idlePose: phonePose(now, elapsed) });
+  renderer.draw(state, now, { environment: settings.environment, placing: ui.state.placing, steering: walking || stopping, sleeping: Boolean(ui.state.night), idlePose: phonePose(now, elapsed) });
   const head = renderer.worldToCanvas(state.farmer.x * 32 + 16, state.farmer.y * 32 - 4);
   ui.placeBubble(head.x, head.y, now);
   if (now - lastUi > 120) {

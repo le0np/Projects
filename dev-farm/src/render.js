@@ -1176,7 +1176,7 @@ export function createRenderer(canvas) {
 
   function drawMarkers(s, now, opts) {
     const f = s.farmer;
-    if (f.path.length) {
+    if (f.path.length && !opts.steering) {
       const [tx, ty] = f.path[f.path.length - 1];
       const pulse = Math.floor(now / 200) % 2;
       corners(tx * TS + 6 - pulse, ty * TS + 6 - pulse, 20 + pulse * 2, 20 + pulse * 2, 4, 'rgba(255,240,180,.85)');
