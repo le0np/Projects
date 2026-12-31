@@ -1229,3 +1229,9 @@ Okvir je 1280 × 720. U toj visini prozor puta u grad i puna torba uz škrinju n
 Leon: djed treba upozoriti na sajam i objasniti da je to glavni cilj igre. Prvi dan ima novi korak `fair` prije spavanja: djed kaže da je Seoski sajam 60. dana glavni cilj i što žiri ocjenjuje, a gumb otvara Roadmap. Tko djeda preskoči, istu poruku dobije kao obavijest.
 
 Dosad je na datum podsjećao samo kalendar, a mama se javila tek dan prije. Sada djed piše 30, 14 i 3 dana prije sajma (`FAIR.reminders`). Poruka preskače red, stiže i kao obavijest na karti i kaže što još fali u sajamskom sanduku (`crateGap`). Dani se računaju od `fairDay`, pa vrijede i na starim farmama s kasnijim sajmom. Verzija spremanja ostaje 27: farma spremljena na koraku za spavanje najprije vidi korak o sajmu.
+
+## 31. 12. 2026. · Hodanje tipkama WASD
+
+Leon: dodati WASD kretanje. Farmer hoda dok držiš W A S D ili strelice, ukoso s dvije tipke, a uz prepreku klizi. Ostaje na mreži polja kao i kod klika: kratak pritisak je jedno polje, a skreće i staje na cijelom polju, pa posao, spremanje i put klikom rade isto kao prije. Hodanje tipkama prekida posao u tijeku i zatvara prozor zgrade. Udarac u prepreku ne prekida ništa. Posao se i dalje pokreće klikom.
+
+Pravilo je `walk` u `src/sim.js`, a tipke su u `src/keys.js` i mijenjaju se u postavkama. Tko je ranije na W, A, S ili D stavio nešto svoje, zadržava to, a strelice i dalje hodaju. Spremanje se ne mijenja.

@@ -23,6 +23,11 @@ export const ACTIONS = [
   { id: 'zoomOut', name: tr`Udalji`, key: '-' },
   { id: 'mute', name: tr`Uključi ili isključi zvuk`, key: 'n' },
   { id: 'pause', name: tr`Pauza / nastavi`, key: ' ' },
+  // last, so a key the player gave to something else before these existed stays there
+  { id: 'walk:up', name: tr`Hodaj gore`, key: 'w' },
+  { id: 'walk:left', name: tr`Hodaj lijevo`, key: 'a' },
+  { id: 'walk:down', name: tr`Hodaj dolje`, key: 's' },
+  { id: 'walk:right', name: tr`Hodaj desno`, key: 'd' },
 ];
 export const DEFAULT_KEYS = Object.fromEntries(ACTIONS.map((a) => [a.id, a.key]));
 
@@ -64,12 +69,16 @@ export function bindKey(map, action, key) {
   return next;
 }
 
+// The arrows walk too, unless the player gave them another job.
+const ARROWS = { ArrowUp: 'walk:up', ArrowLeft: 'walk:left', ArrowDown: 'walk:down', ArrowRight: 'walk:right' };
+
 // Which action a pressed key runs (null: none). "=" zooms in too while "+" does (no Shift needed).
 export function actionFor(map, key) {
   const k = normKey(key);
   const hit = Object.keys(map).find((id) => map[id] && map[id] === k);
   if (hit) return hit;
   if (k === 'Pause') return 'pause';
+  if (Object.hasOwn(ARROWS, k)) return ARROWS[k];
   if (k === '=' && map.zoomIn === '+') return 'zoomIn';
   return null;
 }

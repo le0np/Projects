@@ -91,6 +91,9 @@ export function guideTopics(s = { difficulty: 'srednje' }) {
       see('seeds', 'water', 'stand'),
     ] },
     { id: 'keys', icon: '⌨️', title: tr`Tipke`, body: [
+      h(tr`Hodanje`),
+      rows([tr`Gore, lijevo, dolje, desno`, tr`W A S D ili strelice`]),
+      tr`Možeš hodati i klikom na mapu. Posao na mjestu i dalje pokrećeš klikom, a hodanje tipkama prekida posao u tijeku.`,
       h(tr`Alati`),
       rows([tr`Ruke`, '1'], [tr`Sjeme`, '2'], [tr`Kanta`, '3'], [tr`Gnojivo`, '4'], [tr`Pecaljka`, '5'], [tr`Malč`, '6'], [tr`Sjekira, kramp i čekić`, '7']),
       h(tr`Cijelo polje odjednom`),
