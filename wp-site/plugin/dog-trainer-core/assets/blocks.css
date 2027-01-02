@@ -1,0 +1,99 @@
+/* Works with any theme; colours follow Astra's global palette when it is there. */
+:root {
+	--dt-accent: var(--ast-global-color-0, #7a4420);
+	--dt-ink: var(--ast-global-color-2, #2b1d14);
+	--dt-ground: var(--ast-global-color-4, #fff);
+	--dt-line: var(--ast-global-color-7, #dccfc0);
+	--dt-tan: var(--ast-global-color-8, #e0a458);
+	--dt-muted: var(--ast-global-color-3, #54463b);
+	--dt-radius: 6px;
+}
+.dt-button, .dt-form button.dt-button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 2px solid transparent; border-radius: var(--dt-radius); background: var(--dt-accent); color: #fff; font: inherit; font-weight: 700; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s, transform .15s; }
+.dt-button:hover, .dt-button:focus, .dt-form button.dt-button:hover { background: var(--dt-ink); color: #fff; }
+/* The theme may name its heading font in --dt-display */
+.dt-button.dt-button, .dt-problems li a, .dt-services .price, .dt-contact .big-phone { font-family: var(--dt-display, inherit); }
+
+/* Saddle stitching, as on a leather leash */
+.dt-button { position: relative; }
+.dt-button::after { content: ""; position: absolute; inset: 3px; border: 1.5px dashed currentColor; border-radius: 3px; opacity: .4; pointer-events: none; }
+.dt-button.dt-button-line::after { content: none; }
+.dt-button:active { transform: translateY(1px); }
+.dt-on-dark .dt-button, .dt-on-dark .dt-form button.dt-button { background: var(--dt-tan); color: var(--dt-ink); }
+.dt-on-dark .dt-button:hover, .dt-on-dark .dt-form button.dt-button:hover { background: #fff; color: var(--dt-ink); }
+.dt-button.dt-button-line { background: transparent; border-color: currentColor; color: var(--dt-ink); }
+.dt-button.dt-button-line:hover { background: var(--dt-accent); border-color: var(--dt-accent); color: #fff; }
+
+.dt-problems, .dt-services { list-style: none; }
+ul.dt-problems.dt-problems.dt-problems, ul.dt-services.dt-services.dt-services { margin: 0; padding: 0; }
+h2 + ul.dt-services.dt-services.dt-services { margin-top: 28px; }
+.dt-button.dt-button.dt-button.dt-button, .dt-problems.dt-problems.dt-problems li a { text-decoration: none; }
+.dt-problems { border-top: 2px solid var(--dt-ink); }
+.dt-problems li { border-bottom: 2px solid var(--dt-ink); }
+.dt-problems li a { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px 0; color: var(--dt-ink); font-size: clamp(1.3rem, 2.3vw, 1.85rem); font-weight: 700; line-height: 1.2; text-decoration: none; transition: padding .18s, background-color .18s, color .18s; }
+.dt-problems li a::after { content: "Pošaljite upit"; flex: none; font-size: 1rem; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.dt-problems li a:hover, .dt-problems li a:focus-visible { padding-inline: 18px; background: var(--dt-ink); color: var(--dt-tan); }
+
+.dt-services { border-top: 1px solid var(--dt-line); }
+.dt-services li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 32px; padding: 22px 0; border-bottom: 1px solid var(--dt-line); }
+.dt-services h3, .dt-services p { margin: 0; }
+.dt-services h3 { font-size: 1.25rem; line-height: 1.3; }
+.dt-services .price { font-size: 1.5rem; font-weight: 750; line-height: 1.2; text-align: right; white-space: nowrap; color: var(--dt-ink); }
+/* Prices look like a tag on a collar: a hole on the left, the amount engraved */
+.dt-services .price span { display: inline-block; padding: 5px 14px 5px 32px; border-radius: 999px; background: radial-gradient(circle at 16px 50%, var(--dt-ground) 4.5px, transparent 5px), var(--dt-tan); font-size: 1.25rem; }
+.dt-services .about-service { max-width: 32rem; color: var(--dt-muted); }
+.dt-services .duration { text-align: right; color: var(--dt-muted); white-space: nowrap; }
+
+.dt-reviews { padding-block: clamp(64px, 9vw, 128px); }
+.dt-reviews .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(20px, 4vw, 56px); margin-top: 32px; }
+.dt-reviews blockquote { margin: 0; padding: 0; border: 0; background: none; font-style: normal; color: inherit; }
+.dt-reviews blockquote p { margin: 0; font-size: 1.15rem; }
+.dt-reviews footer { margin-top: 14px; font-weight: 700; }
+
+.dt-contact .big-phone { display: inline-block; font-size: clamp(1.9rem, 3.3vw, 2.75rem); font-weight: 750; line-height: 1.2; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.dt-on-dark .dt-contact .big-phone { color: var(--dt-tan); }
+.dt-contact dl { display: grid; gap: 14px; margin: 24px 0 0; }
+.dt-contact dt { font-weight: 700; }
+.dt-contact dd { margin: 0; }
+.dt-contact dd a { overflow-wrap: anywhere; text-decoration: underline; }
+.dt-on-dark .dt-contact dd a { color: inherit; }
+
+.dt-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; }
+.dt-form .wide, .dt-form .form-error { grid-column: 1 / -1; }
+.dt-form p { margin: 0; }
+.dt-form .field { align-self: end; }
+.dt-form .field:has(.field-error) { align-self: start; }
+.dt-form .field label { display: block; margin-bottom: 6px; color: inherit; font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.dt-form .field input, .dt-form .field select, .dt-form .field textarea { display: block; width: 100%; height: auto; min-height: 52px; padding: 12px 14px; border: 2px solid var(--dt-line); border-radius: var(--dt-radius); background-color: #fff; color: var(--dt-ink); font: inherit; line-height: 1.5; }
+.dt-form .field textarea { resize: vertical; }
+.dt-form .field :focus-visible { outline: 3px solid var(--dt-accent); outline-offset: 2px; }
+.dt-on-dark .dt-form .field :focus-visible { outline-color: var(--dt-tan); }
+.dt-form .field [aria-invalid] { border-color: #ff9c8a; }
+.dt-form .field-error { margin-top: 6px; color: #a3210f; font-weight: 600; }
+.dt-on-dark.dt-on-dark .dt-form .field-error { color: #ffc4b8; }
+.dt-form.dt-form .form-error { padding: 14px 16px; border-radius: var(--dt-radius); background: #fff; font-weight: 650; }
+.dt-form.dt-form .form-error, .dt-on-dark.dt-on-dark .dt-form.dt-form .form-error { color: #a3210f; }
+.dt-form .form-end { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.dt-form .form-end p { flex: 1 1 260px; font-size: 1rem; }
+.dt-form .form-end a { color: inherit; text-decoration: underline; }
+.dt-form .hp { position: absolute; left: -9999px; }
+.dt-done { padding: 32px; border-radius: var(--dt-radius); background: #fff; color: var(--dt-ink); }
+.dt-done h3 { margin: 0 0 8px; font-size: 1.6rem; }
+.dt-on-dark.dt-on-dark .dt-done :is(h3, p) { color: var(--dt-ink); }
+.dt-done p { margin: 0; }
+
+.dt-credits, .dt-legal { display: block; margin-top: 8px; font-size: .875rem; }
+.dt-call-bar { display: none; }
+.is-sample { outline: 2px dashed #d6409f; outline-offset: 4px; }
+
+@media (max-width: 600px) {
+	.dt-problems li a::after { content: "Upit"; }
+	.dt-services li { column-gap: 16px; }
+	.dt-form { grid-template-columns: minmax(0, 1fr); }
+	.dt-form .form-end .dt-button { width: 100%; }
+	.dt-form .form-end p { flex-basis: 100%; }
+	.dt-call-bar { position: fixed; inset: auto 0 0; z-index: 90; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: var(--dt-ground); border-top: 1px solid var(--dt-line); transition: transform .2s, visibility .2s; }
+	.dt-call-bar .dt-button { padding-inline: 10px; }
+	.dt-call-bar.is-hidden { transform: translateY(100%); visibility: hidden; }
+	body { padding-bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .dt-button, .dt-problems a, .dt-call-bar { transition: none !important; } }

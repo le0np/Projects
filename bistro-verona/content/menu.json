@@ -1,0 +1,1917 @@
+{
+  "categories": [
+    {
+      "id": "pizze",
+      "name": "Pizze",
+      "online": true,
+      "items": [
+        {
+          "id": "bianco",
+          "name": "Bianco",
+          "desc": "vrhnje, sir, šunka, gljive, slanina, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2300
+            }
+          ]
+        },
+        {
+          "id": "capriciosa",
+          "name": "Capriciosa",
+          "desc": "rajčica, šunka, gljive, sir",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 550
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 680
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1100
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2100
+            }
+          ]
+        },
+        {
+          "id": "pizze-verona",
+          "name": "Verona",
+          "desc": "rajčica, sir, gljive, šunka, pršut, punjeni šampinjoni, speck, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 650
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 800
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1300
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2400
+            }
+          ]
+        },
+        {
+          "id": "certissa",
+          "name": "Certissa",
+          "desc": "rajčica, sir, gljive, suhi vrat, svježa rajčica",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2300
+            }
+          ]
+        },
+        {
+          "id": "domino",
+          "name": "Domino",
+          "desc": "rajčica, gljive, sir, šunke, suhi vrat, vrhnje, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2300
+            }
+          ]
+        },
+        {
+          "id": "grill-pizza",
+          "name": "Grill pizza",
+          "desc": "rajčica, sve s roštilja – tijesto, piletina, gljive, slanina, luk, paprika",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 700
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 800
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1300
+            }
+          ]
+        },
+        {
+          "id": "mexicana",
+          "name": "Mexicana",
+          "desc": "rajčica, sir, kulen, feferoni, grah, kukuruz, čili",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2200
+            }
+          ]
+        },
+        {
+          "id": "funghi",
+          "name": "Funghi",
+          "desc": "rajčica, gljive, sir",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 500
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 600
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1100
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2000
+            }
+          ]
+        },
+        {
+          "id": "frutti-di-mare",
+          "name": "Frutti di mare",
+          "desc": "rajčica, sir, morski plodovi, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 800
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2200
+            }
+          ]
+        },
+        {
+          "id": "dalmatino",
+          "name": "Dalmatino",
+          "desc": "rajčica, sir, morski plodovi, domaća slanina, pršut, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 650
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 800
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1300
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2400
+            }
+          ]
+        },
+        {
+          "id": "margarita",
+          "name": "Margarita",
+          "desc": "rajčica, sir, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 500
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 600
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1100
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2000
+            }
+          ]
+        },
+        {
+          "id": "istriana",
+          "name": "Istriana",
+          "desc": "rajčica, rukola, gljive, sir, pršut, vrhnje, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 650
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 800
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1300
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2400
+            }
+          ]
+        },
+        {
+          "id": "mijesana",
+          "name": "Miješana",
+          "desc": "rajčica, gljive, sir, paprika, kulen, pršut, masline, origano, hamburger",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 550
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 800
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1300
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2400
+            }
+          ]
+        },
+        {
+          "id": "vesuvio",
+          "name": "Vesuvio",
+          "desc": "rajčica, šunka, sir",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 500
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 650
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1050
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2000
+            }
+          ]
+        },
+        {
+          "id": "pizze-quattro-formaggi",
+          "name": "Quattro formaggi",
+          "desc": "rajčica, 4 vrste sira, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2000
+            }
+          ]
+        },
+        {
+          "id": "slavoncica",
+          "name": "Slavončica",
+          "desc": "rajčica, gljive, sir, slanina, kulen, jaje, ajvar, luk, feferoni",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 750
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1300
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2400
+            }
+          ]
+        },
+        {
+          "id": "picant",
+          "name": "Picant",
+          "desc": "rajčica, gljive, sir, kulen, slanina, čili, feferoni",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2200
+            }
+          ]
+        },
+        {
+          "id": "tono",
+          "name": "Tono",
+          "desc": "rajčica, sir, tunjevina, luk, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2200
+            }
+          ]
+        },
+        {
+          "id": "calzone",
+          "name": "Calzone",
+          "desc": "preklopljena, rajčica, sir, šunka",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "vegetariana",
+          "name": "Vegetariana",
+          "desc": "rajčica, gljive, sir, povrće, rikola, masline",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 600
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 700
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1200
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2000
+            }
+          ]
+        },
+        {
+          "id": "djakovacka",
+          "name": "Đakovačka",
+          "desc": "rajčica, gljive, sir, kulen, slanina, kobasica",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 650
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 800
+            },
+            {
+              "id": "jumbo",
+              "label": "Jumbo",
+              "cents": 1300
+            },
+            {
+              "id": "giga",
+              "label": "Giga",
+              "cents": 2400
+            }
+          ]
+        },
+        {
+          "id": "slatka-bomba",
+          "name": "Slatka bomba",
+          "desc": "rub punjen nutellom, marmelada, voće, preljev od čokolade",
+          "prices": [
+            {
+              "id": "mala",
+              "label": "Mala",
+              "cents": 700
+            },
+            {
+              "id": "normalna",
+              "label": "Normalna",
+              "cents": 850
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rostilj",
+      "name": "Jela s roštilja",
+      "online": true,
+      "items": [
+        {
+          "id": "cevapi-u-lepinji",
+          "name": "Ćevapi u lepinji",
+          "desc": "ajvar, luk",
+          "prices": [
+            {
+              "id": "manja",
+              "label": "Manja porcija",
+              "cents": 550
+            },
+            {
+              "id": "veca",
+              "label": "Veća porcija",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "cevapi-s-pommesom",
+          "name": "Ćevapi s pommesom",
+          "desc": "pommes frites, ajvar, luk, somun",
+          "prices": [
+            {
+              "id": "manja",
+              "label": "Manja porcija",
+              "cents": 620
+            },
+            {
+              "id": "veca",
+              "label": "Veća porcija",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "slavonski-dorucak",
+          "name": "Slavonski doručak",
+          "desc": "jaje, ćevapi, kobasica, ražnjić, ajvar, luk, pommes frites, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "sampinjoni-s-rostilja",
+          "name": "Šampinjoni s roštilja",
+          "desc": "pommes frites, ajvar, luk, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 600
+            }
+          ]
+        },
+        {
+          "id": "polusicilijana",
+          "name": "Polusicilijana",
+          "desc": "pileći file, rajčica, vrat, sir, pommes frites, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "polugorgonzola",
+          "name": "Polugorgonzola",
+          "desc": "pileći file, poriluk, gljive, vrhnje za kuhanje, pommes frites, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "polufungi",
+          "name": "Polufungi",
+          "desc": "pileći file, gljive, špinat, pommes frites, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "raznjici-pileci-svinjski",
+          "name": "Ražnjići pileći, svinjski",
+          "desc": "pommes frites, ajvar, luk, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 720
+            }
+          ]
+        },
+        {
+          "id": "pileci-raznjici-u-slanini",
+          "name": "Pileći ražnjići u slanini",
+          "desc": "pommes frites, luk, ajvar, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "piletina-sa-zara",
+          "name": "Piletina sa žara",
+          "desc": "iskošteni batak-zabatak, đuveč, krumpir, salata, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 820
+            }
+          ]
+        },
+        {
+          "id": "mijesano-meso",
+          "name": "Miješano meso",
+          "desc": "pileći file, ćevapi, ražnjići, kobasice, pljeskavice, carsko meso, pommes frites, gljive, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1000
+            }
+          ]
+        },
+        {
+          "id": "hrskava-pileca-krilca",
+          "name": "Hrskava pileća krilca",
+          "desc": "pommes frites, ljuti umak, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "pljeskavica",
+          "name": "Pljeskavica",
+          "desc": "krumpir, đuveč, salata, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "punjena-pljeskavica",
+          "name": "Punjena pljeskavica",
+          "desc": "sir, gljive, pommes frites, luk, ajvar, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "pikantna-pljeskavica",
+          "name": "Pikantna pljeskavica",
+          "desc": "svježi sir, feferoni, kulen, pommes frites, luk, ajvar, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 880
+            }
+          ]
+        },
+        {
+          "id": "hamburger",
+          "name": "Hamburger",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 350
+            }
+          ]
+        },
+        {
+          "id": "cheeseburger",
+          "name": "Cheeseburger",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 420
+            }
+          ]
+        },
+        {
+          "id": "verona-burger",
+          "name": "Verona burger",
+          "desc": "mljeveno meso, jaje, slanina, umak, salata, pommes frites",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 650
+            }
+          ]
+        },
+        {
+          "id": "gurmanska-pljeskavica",
+          "name": "Gurmanska pljeskavica",
+          "desc": "sir, ljute papričice, pommes frites, ajvar, luk, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "cevapi-u-slanini",
+          "name": "Ćevapi u slanini",
+          "desc": "somun, ajvar, luk",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 820
+            }
+          ]
+        },
+        {
+          "id": "pikantni-vrat-s-rostilja",
+          "name": "Pikantni vrat s roštilja",
+          "desc": "đuveč, pommes frites, senf, luk, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "pileca-prsa-s-mozzarellom-i-pancetom",
+          "name": "Pileća prsa s mozzarellom i pancetom",
+          "desc": "pommes frites, vrhnje, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 850
+            }
+          ]
+        },
+        {
+          "id": "ustipci-u-vrhnju-i-langosici",
+          "name": "Uštipci u vrhnju i langošici",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "pileci-file-s-rostilja",
+          "name": "Pileći file s roštilja",
+          "desc": "ajvar, luk, pommes frites, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 780
+            }
+          ]
+        },
+        {
+          "id": "punjeni-pileci-file-u-maramici",
+          "name": "Punjeni pileći file u maramici",
+          "desc": "vrat, sir, kiseli krastavci, lađice od krumpira, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 880
+            }
+          ]
+        },
+        {
+          "id": "sokacki-uzitak",
+          "name": "Šokački užitak",
+          "desc": "2 jaja, slanina, domaća kobasica, čvarci, povrće s roštilja, pečeni luk, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "torta-od-cevapa",
+          "name": "Torta od ćevapa",
+          "desc": "ajvar, luk, somun",
+          "online": false,
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 3300
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riba",
+      "name": "Riblji specijaliteti",
+      "online": true,
+      "note": "Prilozi po izboru: pommes frites, blitva krumpir, krumpir, krumpir salata, đuveč, kroketi, povrće",
+      "items": [
+        {
+          "id": "panirani-som",
+          "name": "Panirani som",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 620
+            }
+          ]
+        },
+        {
+          "id": "pohani-saran",
+          "name": "Pohani šaran",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 850
+            }
+          ]
+        },
+        {
+          "id": "oslic-file",
+          "name": "Oslić file",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "oslic-frigani",
+          "name": "Oslić frigani",
+          "desc": "bez glave",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "skusa-sa-zara",
+          "name": "Skuša sa žara",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "girice",
+          "name": "Girice",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 600
+            }
+          ]
+        },
+        {
+          "id": "lignje-sa-zara",
+          "name": "Lignje sa žara",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1000
+            }
+          ]
+        },
+        {
+          "id": "punjene-lignje",
+          "name": "Punjene lignje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1070
+            }
+          ]
+        },
+        {
+          "id": "frigane-lignje",
+          "name": "Frigane lignje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1000
+            }
+          ]
+        },
+        {
+          "id": "pohane-lignje",
+          "name": "Pohane lignje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1050
+            }
+          ]
+        },
+        {
+          "id": "riblja-plata",
+          "name": "Riblja plata",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 3500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tjestenine",
+      "name": "Tjestenine",
+      "online": true,
+      "items": [
+        {
+          "id": "spaghetti-bolognese",
+          "name": "Spaghetti bolognese",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "spaghetti-s-plodovima-mora",
+          "name": "Spaghetti s plodovima mora",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "tjestenine-quattro-formaggi",
+          "name": "Quattro formaggi",
+          "desc": "njoke, mozzarella, gorgonzola, gauda, vrhnje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "mariano",
+          "name": "Mariano",
+          "desc": "pileći file, kulen, paprika, rajčica, fusili",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "pollo-carbonara",
+          "name": "Pollo carbonara",
+          "desc": "piletina, slanina, vrhnje, fusili, gauda",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "kuku-lele",
+          "name": "Kuku lele",
+          "desc": "tunjevina, kukuruz, rajčica, paprika, vrhnje, fusili",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 700
+            }
+          ]
+        },
+        {
+          "id": "lasagne",
+          "name": "Lasagne",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "zeleni-rezanci-s-gamberima",
+          "name": "Zeleni rezanci s gamberima",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "tortellini-s-prsutom-i-mozzarellom",
+          "name": "Tortellini s pršutom i mozzarellom",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "specijaliteti",
+      "name": "Specijaliteti kuće",
+      "online": true,
+      "items": [
+        {
+          "id": "djakovacki-odrezak",
+          "name": "Đakovački odrezak",
+          "desc": "kulen, gljive, sir, umak od bijelog vina",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1070
+            }
+          ]
+        },
+        {
+          "id": "lungic-u-kosuljici",
+          "name": "Lungić u košuljici",
+          "desc": "krumpir ploške, povrće",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1000
+            }
+          ]
+        },
+        {
+          "id": "zagrebacki-odrezak-pileci-ili-svinjski",
+          "name": "Zagrebački odrezak pileći ili svinjski",
+          "desc": "pečeni krumpir, pommes frites",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 850
+            }
+          ]
+        },
+        {
+          "id": "becki-odrezak-pileci-ili-svinjski",
+          "name": "Bečki odrezak pileći ili svinjski",
+          "desc": "pečeni krumpir, pommes frites",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "pariski-odrezak",
+          "name": "Pariški odrezak",
+          "desc": "pečeni krumpir, pommes frites",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 800
+            }
+          ]
+        },
+        {
+          "id": "verona-odrezak",
+          "name": "Verona odrezak",
+          "desc": "svinjski file punjen svježim sirom omotan u slaninu, pekarski krumpir, povrće sa žara, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 900
+            }
+          ]
+        },
+        {
+          "id": "naravni-u-umaku-od-gljiva",
+          "name": "Naravni u umaku od gljiva",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 850
+            }
+          ]
+        },
+        {
+          "id": "lungic-u-umaku",
+          "name": "Lungić u umaku",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1000
+            }
+          ]
+        },
+        {
+          "id": "piletina-u-bijelom",
+          "name": "Piletina u bijelom",
+          "desc": "piletina u umaku s rižom, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 750
+            }
+          ]
+        },
+        {
+          "id": "pohani-sir",
+          "name": "Pohani sir",
+          "desc": "pommes frites, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 650
+            }
+          ]
+        },
+        {
+          "id": "vege-plata",
+          "name": "Vege plata",
+          "desc": "pohani sir, povrće s roštilja, gljive, pohana riža, pommes frites, pohane tikvice, lepinje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1800
+            }
+          ]
+        },
+        {
+          "id": "punjeni-panirani-odrezak",
+          "name": "Punjeni panirani odrezak",
+          "desc": "svinjetina punjena pršutom i sirom, povrće, lepinje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 950
+            }
+          ]
+        },
+        {
+          "id": "rolice-od-piletine",
+          "name": "Rolice od piletine",
+          "desc": "njoki, umak, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 850
+            }
+          ]
+        },
+        {
+          "id": "pileci-stapici-sa-sezamom",
+          "name": "Pileći štapići sa sezamom",
+          "desc": "pekarski krumpir, umak, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 820
+            }
+          ]
+        },
+        {
+          "id": "maiale-odrezak",
+          "name": "Maiale odrezak",
+          "desc": "svinjski file punjen suhim vratom, kiselim krastavcima i sirom, krumpir, lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 1100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plate",
+      "name": "Plate po narudžbi",
+      "online": false,
+      "note": "Plate po narudžbi naručuju se telefonom: 031 812 313.",
+      "items": [
+        {
+          "id": "grill-plata",
+          "name": "Grill plata",
+          "desc": "ražnjići, ćevapi, carsko, kobasice, punjene pljeskavice, pileći file, pommes, povrće, ajvar, luk, lepinje",
+          "prices": [
+            {
+              "id": "p1",
+              "label": "Manja",
+              "cents": 2000
+            },
+            {
+              "id": "p2",
+              "label": "Srednja",
+              "cents": 2800
+            },
+            {
+              "id": "p3",
+              "label": "Veća",
+              "cents": 3500
+            },
+            {
+              "id": "p4",
+              "label": "Najveća",
+              "cents": 4300
+            }
+          ]
+        },
+        {
+          "id": "mijesana-plata",
+          "name": "Miješana plata",
+          "desc": "zagrebački, bečki, naravni u umaku, ražnjići, ćevapi, pekarski krumpir, riža, kroketi, povrće, lepinje",
+          "prices": [
+            {
+              "id": "p1",
+              "label": "Manja",
+              "cents": 2800
+            },
+            {
+              "id": "p2",
+              "label": "Srednja",
+              "cents": 3800
+            },
+            {
+              "id": "p3",
+              "label": "Veća",
+              "cents": 4500
+            }
+          ]
+        },
+        {
+          "id": "plata-verona",
+          "name": "Plata Verona",
+          "desc": "zagrebački, bečki, naravni u umaku, krumpir, riža, kroketi, povrće, lepinje",
+          "prices": [
+            {
+              "id": "p1",
+              "label": "Manja",
+              "cents": 2300
+            },
+            {
+              "id": "p2",
+              "label": "Srednja",
+              "cents": 3200
+            },
+            {
+              "id": "p3",
+              "label": "Veća",
+              "cents": 3800
+            },
+            {
+              "id": "p4",
+              "label": "Najveća",
+              "cents": 4700
+            }
+          ]
+        },
+        {
+          "id": "plata-piletina",
+          "name": "Plata piletina",
+          "desc": "od 4 do 6 osoba, ražnjići, file, bečki, rolice, sezam štapići, pommes, vrhnje, ajvar, luk, kroketi, lepinje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 3300
+            }
+          ]
+        },
+        {
+          "id": "gurmanska-plata",
+          "name": "Gurmanska plata",
+          "desc": "mesni uštipci, ćevapi u slanini, vrat s roštilja, pileće rolice, sezam štapići, pohane gljive, pohana riža, krumpir, đuveč, kroketi, tartar umak, urnebes umak, lepinja",
+          "prices": [
+            {
+              "id": "p1",
+              "label": "Manja",
+              "cents": 3500
+            },
+            {
+              "id": "p2",
+              "label": "Veća",
+              "cents": 4500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sendvici",
+      "name": "Sendviči",
+      "online": true,
+      "items": [
+        {
+          "id": "piletina",
+          "name": "Piletina",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "sunka",
+          "name": "Šunka",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 380
+            }
+          ]
+        },
+        {
+          "id": "suhi-vrat",
+          "name": "Suhi vrat",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 380
+            }
+          ]
+        },
+        {
+          "id": "prsut",
+          "name": "Pršut",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 450
+            }
+          ]
+        },
+        {
+          "id": "tuna",
+          "name": "Tuna",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "kulen",
+          "name": "Kulen",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 380
+            }
+          ]
+        },
+        {
+          "id": "slavonski",
+          "name": "Slavonski",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "sendvici-verona",
+          "name": "Verona",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "mijesani",
+          "name": "Miješani",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 450
+            }
+          ]
+        },
+        {
+          "id": "vatrogasac",
+          "name": "Vatrogasac",
+          "desc": "mljeveno meso, čili, luk, grah, kukuruz, majoneza",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 650
+            }
+          ]
+        },
+        {
+          "id": "vegetarijanski",
+          "name": "Vegetarijanski",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "struca-suhi-vrat",
+          "name": "Štruca suhi vrat",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "struca-sunka",
+          "name": "Štruca šunka",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "struca-kulen",
+          "name": "Štruca kulen",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prilozi",
+      "name": "Prilozi",
+      "online": true,
+      "items": [
+        {
+          "id": "krumpir-pekarski",
+          "name": "Krumpir pekarski",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 250
+            }
+          ]
+        },
+        {
+          "id": "pommes-frites",
+          "name": "Pommes frites",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 250
+            }
+          ]
+        },
+        {
+          "id": "carsko-povrce",
+          "name": "Carsko povrće",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 250
+            }
+          ]
+        },
+        {
+          "id": "sampinjoni",
+          "name": "Šampinjoni",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 300
+            }
+          ]
+        },
+        {
+          "id": "kroketi",
+          "name": "Kroketi",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 280
+            }
+          ]
+        },
+        {
+          "id": "djuvec-riza",
+          "name": "Đuveč riža",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 250
+            }
+          ]
+        },
+        {
+          "id": "tartar",
+          "name": "Tartar",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 150
+            }
+          ]
+        },
+        {
+          "id": "majoneza",
+          "name": "Majoneza",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 150
+            }
+          ]
+        },
+        {
+          "id": "kecap",
+          "name": "Kečap",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 150
+            }
+          ]
+        },
+        {
+          "id": "vrhnje",
+          "name": "Vrhnje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 200
+            }
+          ]
+        },
+        {
+          "id": "jaje",
+          "name": "Jaje",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 100
+            }
+          ]
+        },
+        {
+          "id": "lepinja",
+          "name": "Lepinja",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salate",
+      "name": "Salate",
+      "online": true,
+      "items": [
+        {
+          "id": "zelena-kupus-rajcica",
+          "name": "Zelena, kupus, rajčica",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 280
+            }
+          ]
+        },
+        {
+          "id": "mijesana-salata",
+          "name": "Miješana salata",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 380
+            }
+          ]
+        },
+        {
+          "id": "sopska-salata",
+          "name": "Šopska salata",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 420
+            }
+          ]
+        },
+        {
+          "id": "pileca-salata",
+          "name": "Pileća salata",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 650
+            }
+          ]
+        },
+        {
+          "id": "svjezi-krastavac-s-vrhnjem",
+          "name": "Svježi krastavac s vrhnjem",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 380
+            }
+          ]
+        },
+        {
+          "id": "rajcica",
+          "name": "Rajčica",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 300
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "juhe",
+      "name": "Juhe",
+      "online": true,
+      "items": [
+        {
+          "id": "govedja-juha-pileca-juha",
+          "name": "Goveđa juha / pileća juha",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 250
+            }
+          ]
+        },
+        {
+          "id": "juha-od-rajcice",
+          "name": "Juha od rajčice",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 280
+            }
+          ]
+        },
+        {
+          "id": "krem-juha-od-gljiva",
+          "name": "Krem juha od gljiva",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 300
+            }
+          ]
+        },
+        {
+          "id": "krem-juha-od-povrca",
+          "name": "Krem juha od povrća",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 300
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desert",
+      "name": "Desert",
+      "online": true,
+      "items": [
+        {
+          "id": "palacinke-s-marmeladom",
+          "name": "Palačinke s marmeladom",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "palacinke-s-cokoladom",
+          "name": "Palačinke s čokoladom",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 400
+            }
+          ]
+        },
+        {
+          "id": "palacinke-s-orasima",
+          "name": "Palačinke s orasima",
+          "prices": [
+            {
+              "id": "std",
+              "label": "",
+              "cents": 450
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

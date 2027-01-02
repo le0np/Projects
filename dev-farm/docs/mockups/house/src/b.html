@@ -1,0 +1,102 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.dlg{left:110px;top:44px;width:1180px;height:772px}
+.lid{position:absolute;inset:0 0 34px 0;background:#23262c;border:4px solid #0d0f12;border-radius:14px 14px 4px 4px;padding:22px 22px 18px;box-shadow:inset 0 0 0 3px #3a3e46}
+.cam{position:absolute;left:50%;top:8px;width:6px;height:6px;background:#0d0f12;border-radius:50%;box-shadow:0 0 0 2px #3a3e46}
+.base{position:absolute;left:-30px;right:-30px;bottom:0;height:38px;background:linear-gradient(#b8bec7,#8c939d);border:4px solid #0d0f12;border-radius:2px 2px 16px 16px}
+.base:before{content:"";position:absolute;left:44%;width:12%;top:0;height:8px;background:#6d747e;border-radius:0 0 8px 8px}
+.sticker{position:absolute;right:46px;bottom:6px;background:#ffd45a;color:#2a1c14;font-size:10px;padding:2px 6px;transform:rotate(-3deg);border:2px solid #2a1c14;font-weight:bold}
+.screen{position:relative;height:100%;overflow:hidden;border:3px solid #0d0f12;
+ background:linear-gradient(#7fc4e8 0 42%,#a9dcf0 42% 47%,#6aa84f 47% 60%,#5d9e40 60% 75%,#4d8a36 75%);image-rendering:pixelated}
+.screen:before{content:"";position:absolute;left:0;right:0;top:47%;height:53%;background:repeating-linear-gradient(90deg,#0000 0 30px,#0001 30px 34px),repeating-linear-gradient(0deg,#0000 0 16px,#3c6e2a55 16px 20px)}
+.sun{position:absolute;right:120px;top:40px;width:56px;height:56px;background:#ffd45a;box-shadow:0 0 0 6px #ffe48a88}
+.bar{position:relative;z-index:2;display:flex;align-items:center;gap:14px;height:28px;padding:0 12px;background:#1b1e23;color:#cfd6df;font-size:12px}
+.bar b{color:#adffca}.bar .sp{margin-left:auto}
+.batt{display:inline-flex;align-items:center;gap:5px}.batt i{display:inline-block;width:34px;height:12px;border:2px solid #cfd6df;position:relative}.batt i:before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:46%;background:#ffd45a}
+.win{position:absolute;z-index:2;background:#f2f0ea;color:#22252a;border:3px solid #15171b;box-shadow:6px 6px 0 #0005}
+.win .t{display:flex;align-items:center;gap:8px;background:#2e5f9e;color:#fff;padding:4px 8px;font-size:12px;font-weight:bold}
+.win.dim .t{background:#5c6670}
+.win .t i{margin-left:auto;font-style:normal;display:flex;gap:4px}.win .t i:before,.win .t i:after{content:"";width:10px;height:10px;background:#f2f0ea;border:2px solid #15171b}
+.win .c{padding:10px 12px}
+.y{background:#ffd45a;color:#2a1c14;border:3px solid #15171b;box-shadow:inset 0 -3px 0 #d9a92a;font-weight:bold;padding:8px 10px}
+.g{background:#5d9e40;color:#fff;border:3px solid #15171b;box-shadow:inset 0 -3px 0 #3c6e2a;font-weight:bold;padding:5px 8px;font-size:12px}
+.mut{color:#6a717b;font-size:12px}
+.tk{display:flex;gap:8px;align-items:center;margin-bottom:6px}.tk .id{background:#c0463a;color:#fff;font-size:11px;padding:1px 6px;font-weight:bold}
+.prog{height:12px;border:2px solid #15171b;background:#fff;margin:8px 0}.prog b{display:block;height:100%;width:50%;background:#5d9e40}
+.pipe{display:flex;flex-direction:column;gap:0}
+.st{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:7px 0;position:relative}
+.st .n{width:26px;height:26px;display:grid;place-items:center;border:3px solid #15171b;font-weight:bold;background:#fff;position:relative;z-index:1}
+.st.done .n{background:#5d9e40;color:#fff}.st.next .n{background:#ffd45a}
+.st:not(:last-child):after{content:"";position:absolute;left:12px;top:30px;bottom:-12px;width:3px;background:#15171b}
+.st.done:not(:last-child):after{background:#5d9e40}
+.st small{display:block;color:#6a717b;font-size:11px}
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.col{background:#e4e0d4;border:2px solid #15171b;padding:6px;min-height:200px}
+.col h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;color:#5c6670}
+.card{background:#fff;border:2px solid #15171b;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12px}
+.card.lock{opacity:.5}
+.need{display:flex;gap:8px;justify-content:center;font-size:11px}.need .ok{color:#3c6e2a;font-weight:bold}.need .no{color:#c0463a;font-weight:bold}
+.dock{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:10px;align-items:stretch;padding:8px 10px;background:#1b1e23e6;border:3px solid #0d0f12}
+.app{width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#cfd6df;font-size:10px;background:#2c3038;border:2px solid #444a55}
+.app.on{border-color:#ffd45a}
+.pw{background:#4f7dc4;color:#fff;border:3px solid #0d0f12;font-weight:bold;padding:6px 14px;box-shadow:inset 0 -4px 0 #34588f;text-align:left}
+.cf{background:#e9d6ab;color:#3b2412;border:3px solid #0d0f12;font-weight:bold;padding:6px 14px;box-shadow:inset 0 -4px 0 #c9ad7c;text-align:left}
+.pw small,.cf small{display:block;font-weight:normal;font-size:11px}
+.toast{position:absolute;z-index:3;right:14px;top:520px;width:260px;background:#1b1e23;color:#e8edf2;border:2px solid #444a55;padding:8px 10px;font-size:12px}
+.toast b{color:#8fd3ff}
+.ico{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-size:11px;text-shadow:1px 1px 0 #000;width:80px}
+</style>
+<div class="dlg">
+<div class="lid"><i class="cam"></i>
+<div class="screen"><i class="sun"></i>
+ <div class="bar"><b>FarmOS 0.6</b><span>dev@farma</span><span>Datoteka</span><span>Posao</span><span>Pomoć</span><span class="sp">📶 Wi-Fi: „Susjed_Mara_5G“</span><span>Dan 23 · 19:41</span><span class="batt">⚡<i></i>46/100</span><span>✕ Esc</span></div>
+
+ <div class="ico" style="left:16px;top:44px"><span data-spr="h1" data-s="3"></span>slike_kuce/</div>
+ <div class="ico" style="left:16px;top:120px">📄<span>cv_final_v7.docx</span></div>
+ <div class="ico" style="left:16px;top:180px">🗑️<span>Smeće (stari job)</span></div>
+
+ <div class="win" style="left:110px;top:46px;width:430px">
+  <div class="t">💼 posao.ticket<i></i></div>
+  <div class="c">
+   <div class="tk"><span class="id">LOV-12</span><b>Excel tablica za lovačko društvo</b></div>
+   <div class="mut">Naručio: predsjednik društva. „Samo da se zbraja, ništa komplicirano.“</div>
+   <div class="prog"><b></b></div>
+   <div style="display:flex;justify-content:space-between;align-items:center"><span class="mut">1 h od 2 h · plaća 8–12 zl</span><button class="y">▶ Nastavi · 1 h · 6 ⚡</button></div>
+  </div>
+ </div>
+
+ <div class="win" style="left:110px;top:226px;width:560px">
+  <div class="t">🏡 obnova.md — plan kuće<i></i></div>
+  <div class="c kb">
+   <div class="col"><h4>✔ GOTOVO</h4><div class="card"><span data-spr="h1" data-s="5"></span><b>Nova fasada i kapci</b><span class="mut">kava +2 ⚡</span></div></div>
+   <div class="col" style="background:#fff3c4"><h4>▶ SLJEDEĆE · 2/3</h4><div class="card"><span data-spr="h2" data-s="5"></span><b>Trijem s lampionima</b>
+     <div class="need"><span class="ok">750/750 zl</span><span class="no">🪨 3/6</span><span class="ok">📌 10/10</span></div>
+     <button class="y" disabled style="opacity:.6;font-size:12px;padding:5px">Fali 3 kamena</button></div></div>
+   <div class="col"><h4>⋯ KASNIJE</h4><div class="card lock"><span data-spr="h3" data-s="5"></span><b>Zimski vrt</b><span class="mut">prvo trijem</span></div></div>
+  </div>
+ </div>
+
+ <div class="win" style="left:700px;top:96px;width:400px">
+  <div class="t">🌐 prodaja-online — pipeline<i></i></div>
+  <div class="c"><div class="pipe">
+   <div class="st done"><span class="n">✔</span><span>Web shop<small>stranica farme s katalogom</small></span><span class="mut">radi</span></div>
+   <div class="st done"><span class="n">✔</span><span>Google Business profil<small>farma na karti, s recenzijama</small></span><span class="mut">radi</span></div>
+   <div class="st next"><span class="n">3</span><span>SEO za web shop<small>shop se nađe na tražilici</small></span><button class="g">Pokreni · 3 h · 18 ⚡</button></div>
+   <div class="st"><span class="n">4</span><span>Društvene mreže<small>slike s farme, pratitelji</small></span><button class="g">2 h · 12 ⚡</button></div>
+  </div>
+  <div style="margin-top:10px;border-top:2px dashed #b8bec7;padding-top:8px;font-size:12px">📦 <b>3 narudžbe</b> otvorene, 1 spakirana. Pakiraju se u kutiju na parkiralištu.</div></div>
+ </div>
+
+ <div class="toast"><b>UpWerk</b> · nova ponuda: „Migracija servera za vinariju“ (3 h). Pogledaj na mobitelu.</div>
+
+ <div class="dock">
+  <div class="app on"><span data-spr="laptop" data-s="2"></span>posao</div>
+  <div class="app on"><span data-spr="plan" data-s="3"></span>obnova</div>
+  <div class="app on">🌐<span>shop</span></div>
+  <button class="cf">☕ kava.exe<small>1,50 zl · +37 ⚡</small></button>
+  <button class="pw">⏻ Ugasi dan<small>spavaj do 06:00 i spremi</small></button>
+ </div>
+</div></div>
+<div class="base"><span class="sticker">I ♥ KRUMPIR</span></div>
+</div>
+<script src="px.js"></script>

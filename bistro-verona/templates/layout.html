@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="Bistro Verona u Đakovu: pizza u četiri veličine, jela s roštilja, tjestenine i slavonski specijaliteti. Besplatna dostava po Đakovu, terasa s pogledom na katedralu. Narudžbe: 031 812 313.">
+<meta name="theme-color" content="#b3122a">
+<meta property="og:title" content="Bistro Verona Đakovo">
+<meta property="og:description" content="Pizza, roštilj i slavonska kuhinja. Besplatna dostava po Đakovu.">
+<meta property="og:image" content="/static/img/hrana-plata.jpg">
+<link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/site.css">
+</head>
+<body class="{{BODY_CLASS}}">
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/" aria-label="Bistro Verona, početna"><span class="brand-small">Bistro</span> Verona</a>
+    <nav class="topnav" aria-label="Glavna navigacija">
+      <a href="/#jelovnik">Jelovnik</a><a href="/#o-nama">O nama</a><a href="/#galerija">Galerija</a><a href="/#kontakt">Kontakt</a>
+    </nav>
+    <a class="btn btn-call btn-small" href="{{PHONE_HREF}}"><span aria-hidden="true">☎</span> {{PHONE}}</a>
+  </div>
+</header>
+{{BODY}}
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div>
+      <div class="brand brand-footer"><span class="brand-small">Bistro</span> Verona</div>
+      <p>{{STREET}}, {{CITY}}<br><a href="{{PHONE_HREF}}">{{PHONE}}</a> · <a href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>
+    </div>
+    <div class="footer-links">
+      <a href="{{FACEBOOK}}" rel="noopener" target="_blank">Facebook</a>
+      <a href="{{INSTAGRAM}}" rel="noopener" target="_blank">Instagram</a>
+      <a href="/privatnost">Privatnost</a>
+    </div>
+  </div>
+  <div class="wrap footer-legal">{{COMPANY}} · Fotografije: djakovoinfo.com</div>
+</footer>
+{{SCRIPTS}}
+</body>
+</html>

@@ -1,0 +1,660 @@
+[
+  {
+    "id": "payback",
+    "kind": "revenge",
+    "title": "Payback for {target}",
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "crush_with_friend"
+          ]
+        },
+        "text": "{target} has been on your list for a while. You still remember that first date. Tonight {target.his} car is parked right under your window.",
+        "callback": true
+      },
+      {
+        "when": {
+          "flags": [
+            "posted_video"
+          ]
+        },
+        "text": "{target} has been on your list for a while, ever since the fountain business. Tonight {target.his} car is parked right under your window.",
+        "callback": true
+      },
+      {
+        "text": "{target} has been on your list for a while. Tonight {target.his} car is parked right under your window."
+      }
+    ],
+    "choices": [
+      {
+        "id": "tyres",
+        "label": "Let {target}'s tyres down",
+        "tags": [
+          "brave"
+        ],
+        "base": 70,
+        "ok": {
+          "text": "{target} walks to work in the rain. You watch from your window, sipping tea.",
+          "emoji": "🛞",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "remember": "Let {target}'s tyres down. Never caught."
+            }
+          ]
+        },
+        "fail": {
+          "text": "The doorbell camera across the road catches everything. {target} prints the photo and frames it.",
+          "emoji": "📸",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -3
+            },
+            {
+              "rep": -10
+            },
+            {
+              "remember": "Got caught letting {target}'s tyres down."
+            }
+          ]
+        }
+      },
+      {
+        "id": "letter",
+        "label": "Send an anonymous complaint to {target}'s boss",
+        "tags": [
+          "lie"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "{target} has a “little chat” with HR. You have a big, quiet smile.",
+          "emoji": "✉️",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "secret": {
+                "id": "letter",
+                "text": "You wrote the anonymous letter about {target}",
+                "years": 2,
+                "reveal": {
+                  "text": "HR shows {target} the letter. The handwriting is yours. So is the coffee stain.",
+                  "emoji": "✍️",
+                  "effects": [
+                    {
+                      "rel": "target",
+                      "n": -2
+                    },
+                    {
+                      "rep": -10
+                    }
+                  ]
+                },
+                "about": "target"
+              }
+            },
+            {
+              "remember": "Got {target} in trouble at work with an anonymous letter."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You signed it. Out of habit. {target} reads it out at the office party.",
+          "emoji": "✍️",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -3
+            },
+            {
+              "rep": -5
+            },
+            {
+              "remember": "Wrote {target} an anonymous letter. It wasn't anonymous enough."
+            }
+          ]
+        }
+      },
+      {
+        "id": "forgive",
+        "label": "Forgive {target}",
+        "tags": [
+          "calm"
+        ],
+        "ok": {
+          "text": "You leave a note on {target}'s car: “We're good.” {target} reads it as a threat, but it's a start.",
+          "emoji": "🕊️",
+          "effects": [
+            {
+              "rel": "target",
+              "n": 2
+            },
+            {
+              "remember": "Forgave {target}."
+            }
+          ]
+        }
+      },
+      {
+        "id": "sabotage",
+        "label": "Loosen {target}'s windscreen wipers, just a bit",
+        "career": "mechanic",
+        "ok": {
+          "text": "It rains. The wipers wave goodbye at the first junction. {target} never knows how.",
+          "emoji": "🌧️",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "remember": "Gave {target}'s wipers a little freedom."
+            }
+          ]
+        }
+      },
+      {
+        "id": "ticket",
+        "label": "Give {target} a parking ticket. Legally",
+        "career": "police_officer",
+        "ok": {
+          "text": "{target} is parked on a yellow line. You write the ticket slowly, so {target.he} can watch.",
+          "emoji": "🎫",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "rep": 5
+            },
+            {
+              "remember": "Gave {target} a perfectly legal parking ticket."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "group_chat",
+    "kind": "revenge",
+    "title": "The Group Chat",
+    "text": "You've been added to a group chat by mistake. It's {target}'s friends. They're planning a surprise party for {target}.",
+    "choices": [
+      {
+        "id": "spoil",
+        "label": "Tell {target} about the surprise",
+        "base": 70,
+        "ok": {
+          "text": "{target} has to act surprised. {Target.he} is a terrible actor. Everyone is disappointed in {target.him}.",
+          "emoji": "🎉",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "remember": "Ruined {target}'s surprise party by spoiling it."
+            }
+          ]
+        },
+        "fail": {
+          "text": "{target} doesn't believe you and thinks you're inviting {target.him} to a trap. Fair.",
+          "emoji": "🙄",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "hijack",
+        "label": "Change the party theme to “1980s aerobics”, anonymously",
+        "tags": [
+          "lie",
+          "brave"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "{target} arrives in a suit. Everyone else is in leotards. The photos live forever.",
+          "emoji": "🩱",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -2
+            },
+            {
+              "fame": 1
+            },
+            {
+              "secret": {
+                "id": "leotards",
+                "text": "You changed {target}'s party theme to aerobics",
+                "years": 2,
+                "reveal": {
+                  "text": "Someone checks the chat history. The leotards lead back to you.",
+                  "emoji": "🩱",
+                  "effects": [
+                    {
+                      "rel": "target",
+                      "n": -2
+                    },
+                    {
+                      "rep": -5
+                    }
+                  ]
+                },
+                "about": "target"
+              }
+            },
+            {
+              "remember": "Turned {target}'s party into 1980s aerobics."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You change it, but your name shows up as “changed the group theme”. Every single person sees it.",
+          "emoji": "🫣",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -3
+            },
+            {
+              "rep": -10
+            },
+            {
+              "remember": "Got caught changing {target}'s party theme."
+            }
+          ]
+        }
+      },
+      {
+        "id": "leave",
+        "label": "Leave the chat quietly",
+        "tags": [
+          "calm"
+        ],
+        "ok": {
+          "text": "You leave. Twelve people see “You left”. Twelve people wonder why you were there.",
+          "emoji": "🚪",
+          "effects": [
+            {
+              "rep": -5
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "rumour",
+    "kind": "revenge",
+    "title": "The Rumour",
+    "text": "You could start a small rumour about {target}. Nothing big. Just that {target.he} once cried at a cooking show. (True.)",
+    "choices": [
+      {
+        "id": "spread",
+        "label": "Start the rumour at the bakery",
+        "tags": [
+          "lie"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "By lunch, the whole town knows. {target} can't buy bread without the baker patting {target.his} hand.",
+          "emoji": "🥐",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "remember": "Started a rumour about {target}. It stuck."
+            }
+          ]
+        },
+        "fail": {
+          "text": "By lunch, the whole town knows. By dinner, {target} has been offered a cooking show.",
+          "emoji": "🎬",
+          "effects": [
+            {
+              "rep": -5
+            },
+            {
+              "remember": "Started a rumour about {target}. It backfired, kind of."
+            }
+          ]
+        }
+      },
+      {
+        "id": "cover",
+        "label": "Cover your tracks: tell only the most gossipy person in town, anonymously",
+        "tags": [
+          "lie",
+          "calm"
+        ],
+        "base": 75,
+        "ok": {
+          "text": "You buy Mrs Kovač a coffee cake. She does the rest. Nobody ever finds out it started with you.",
+          "emoji": "🤫",
+          "effects": [
+            {
+              "money": -5
+            },
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "remember": "Started a rumour about {target} through Mrs Kovač. Never traced."
+            }
+          ]
+        },
+        "fail": {
+          "text": "Mrs Kovač recognises your voice on the phone. She tells {target} who called. And your mum.",
+          "emoji": "📞",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -2
+            },
+            {
+              "rep": -5
+            }
+          ]
+        }
+      },
+      {
+        "id": "accomplice",
+        "label": "Ask {friend} to start it for you",
+        "ask": "I want to get back at {target}. Will you start a rumour for me?",
+        "cast": "friend",
+        "ok": {
+          "text": "{friend} spreads it with real talent. You stay clean. {target} never knows.",
+          "emoji": "🤝",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "rel": "friend",
+              "n": 1
+            },
+            {
+              "remember": "Had {friend} start a rumour about {target}."
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "spread it like a professional"
+          }
+        },
+        "fail": {
+          "text": "{friend} goes straight to {target} and tells {target.him} you asked. Then asks for {target.his} autograph.",
+          "emoji": "🗣️",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -2
+            },
+            {
+              "rel": "friend",
+              "n": -1
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "warned {target}"
+          }
+        }
+      },
+      {
+        "id": "let_go",
+        "label": "Let it go",
+        "tags": [
+          "calm"
+        ],
+        "ok": {
+          "text": "You let it go. A week later {target} cries at the cooking show on live TV anyway. Karma is efficient.",
+          "emoji": "📺",
+          "effects": [
+            {
+              "remember": "Let a grudge against {target} go. Karma did the rest."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "fake_review",
+    "kind": "revenge",
+    "title": "The Review",
+    "text": "{target} has just opened something {target.he}'s very proud of: a little café. You could leave a review. A very honest review. Possibly too honest.",
+    "choices": [
+      {
+        "id": "one_star",
+        "label": "Leave a one-star review under a fake name",
+        "tags": [
+          "lie"
+        ],
+        "base": 70,
+        "ok": {
+          "text": "“The coffee tasted of regret.” It goes viral. The café gets busier. People come to taste the regret.",
+          "emoji": "⭐",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "secret": {
+                "id": "review",
+                "text": "You wrote the one-star review of {target}'s café",
+                "years": 2,
+                "reveal": {
+                  "text": "The fake name you used is your pet's name. {target} knows your pet.",
+                  "emoji": "🐶",
+                  "effects": [
+                    {
+                      "rel": "target",
+                      "n": -2
+                    },
+                    {
+                      "rep": -5
+                    }
+                  ]
+                },
+                "about": "target"
+              }
+            },
+            {
+              "remember": "Wrote a fake one-star review of {target}'s café."
+            }
+          ]
+        },
+        "fail": {
+          "text": "The website asks you to verify your identity. You give up halfway, but your name is already there.",
+          "emoji": "😳",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -2
+            },
+            {
+              "rep": -5
+            }
+          ]
+        }
+      },
+      {
+        "id": "wait",
+        "label": "Wait for the right moment: review it on opening day, when the critic is there",
+        "tags": [
+          "brave"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "You loudly find a hair in your soup in front of the food critic. It was your hair. The critic doesn't know that.",
+          "emoji": "🍜",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -2
+            },
+            {
+              "remember": "Ruined {target}'s opening day in front of the food critic."
+            }
+          ]
+        },
+        "fail": {
+          "text": "The critic loves the soup so much that your complaint is left out of the review. {target} sends you a thank-you card.",
+          "emoji": "💌",
+          "effects": [
+            {
+              "rel": "target",
+              "n": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "five_star",
+        "label": "Leave a five-star review instead, to confuse {target.him}",
+        "tags": [
+          "modest"
+        ],
+        "ok": {
+          "text": "{target} reads it six times, looking for the trap. There isn't one. {Target.he} starts saying hello to you in the street.",
+          "emoji": "🌟",
+          "effects": [
+            {
+              "rel": "target",
+              "n": 3
+            },
+            {
+              "remember": "Gave {target}'s café five stars. It ended a war."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "wedding_speech",
+    "kind": "revenge",
+    "title": "The Wedding Speech",
+    "text": "{target} is getting married and, through some awful mistake, you've been asked to give a speech. You have a microphone and ten years of material.",
+    "choices": [
+      {
+        "id": "roast",
+        "label": "Roast {target.him}. Gently. Mostly.",
+        "tags": [
+          "brave"
+        ],
+        "base": 55,
+        "ok": {
+          "text": "The room cries laughing. {target} laughs too, eventually. Your speech is quoted at every wedding in town for years.",
+          "emoji": "🎤",
+          "effects": [
+            {
+              "fame": 1
+            },
+            {
+              "rel": "target",
+              "n": -1
+            },
+            {
+              "remember": "Roasted {target} at {target.his} own wedding."
+            }
+          ]
+        },
+        "fail": {
+          "text": "Gently goes wrong at story four. Somebody's aunt faints. The band starts playing to drown you out.",
+          "emoji": "🎺",
+          "effects": [
+            {
+              "rep": -10
+            },
+            {
+              "rel": "target",
+              "n": -2
+            },
+            {
+              "remember": "Gave a wedding speech for {target} that stopped the band."
+            }
+          ]
+        }
+      },
+      {
+        "id": "kind",
+        "label": "Give a genuinely kind speech",
+        "tags": [
+          "calm"
+        ],
+        "base": 80,
+        "ok": {
+          "text": "You say nice things and mean them. {target} hugs you at the cake table. You both cry. It's very confusing.",
+          "emoji": "🤗",
+          "effects": [
+            {
+              "rel": "target",
+              "n": 3
+            },
+            {
+              "remember": "Gave a kind speech at {target}'s wedding. You both cried."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You try to be kind, but the microphone squeals on every compliment. People think you're being sarcastic.",
+          "emoji": "🔊",
+          "effects": [
+            {
+              "rel": "target",
+              "n": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "secret",
+        "label": "Reveal one tiny secret about {target} in the speech",
+        "tags": [
+          "brave",
+          "lie"
+        ],
+        "ok": {
+          "text": "“…and that's how {target} got stuck in a dog flap.” The room screams. {target} doesn't speak to you for a year.",
+          "emoji": "🐕",
+          "effects": [
+            {
+              "fame": 1
+            },
+            {
+              "rel": "target",
+              "n": -2
+            },
+            {
+              "rep": -5
+            },
+            {
+              "remember": "Told the dog flap story at {target}'s wedding."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

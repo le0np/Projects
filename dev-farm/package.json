@@ -1,0 +1,16 @@
+{
+  "name": "dev-farm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small browser farming game for developers to play between tasks.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "balance": "node tools/balance.js",
+    "itch": "node tools/itch.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

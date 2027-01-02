@@ -1,0 +1,730 @@
+[
+  {
+    "id": "side_hustle",
+    "kind": "business",
+    "title": "The Side Hustle",
+    "text": "Everyone in town has a side hustle. Your mum sells candles that smell of “Tuesday”. Time you had one too.",
+    "choices": [
+      {
+        "id": "cakes",
+        "label": "Sell cakes from your window",
+        "tags": [
+          "effort"
+        ],
+        "base": 65,
+        "ok": {
+          "text": "Your lemon drizzle becomes a town legend. People queue in the rain. Your mum is jealous.",
+          "emoji": "🍋",
+          "effects": [
+            {
+              "money": 15
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "rep": 5
+            },
+            {
+              "remember": "Started a cake business from your window."
+            }
+          ]
+        },
+        "fail": {
+          "text": "The cakes are fine. The kitchen fire is less fine.",
+          "emoji": "🔥",
+          "effects": [
+            {
+              "money": -5
+            },
+            {
+              "rep": -5
+            }
+          ]
+        }
+      },
+      {
+        "id": "crush_partner",
+        "label": "Go into business with {crush}",
+        "ask": "I want to start a little business on the side. Go into it with me?",
+        "cast": "crush",
+        "ok": {
+          "text": "You sell {crush}'s bread and your nonsense. It works. You both pretend it's only business.",
+          "emoji": "🥖",
+          "effects": [
+            {
+              "money": 15
+            },
+            {
+              "rel": "crush",
+              "n": 2
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Started a side business with {crush}."
+            }
+          ],
+          "cast": {
+            "who": "crush",
+            "did": "said yes and brought an apron"
+          }
+        },
+        "fail": {
+          "text": "{crush} says yes, then sells the business idea to {rival} for 50 €.",
+          "emoji": "😑",
+          "effects": [
+            {
+              "rel": "crush",
+              "n": -1
+            }
+          ],
+          "cast": {
+            "who": "crush",
+            "did": "sold your idea to {rival}"
+          }
+        }
+      },
+      {
+        "id": "weekend_cars",
+        "label": "Fix cars in your mum's driveway at weekends",
+        "career": "mechanic",
+        "ok": {
+          "text": "By spring the whole street brings their cars to you. Your mum charges them for parking.",
+          "emoji": "🔧",
+          "effects": [
+            {
+              "money": 20
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Ran a weekend garage in your mum's driveway."
+            }
+          ]
+        }
+      },
+      {
+        "id": "app",
+        "label": "Launch an app that tells you when the bakery has fresh bread",
+        "career": "entrepreneur",
+        "ok": {
+          "text": "4,000 downloads in a week. The bakery hates it. You're in business.",
+          "emoji": "📱",
+          "effects": [
+            {
+              "money": 20
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "fame": 1
+            },
+            {
+              "remember": "Launched the town's most useful app."
+            }
+          ]
+        }
+      },
+      {
+        "id": "dropship",
+        "label": "Sell fake designer sunglasses online",
+        "tags": [
+          "lie"
+        ],
+        "ok": {
+          "text": "They sell like crazy. They also melt in the sun, which is a problem for sunglasses.",
+          "emoji": "🕶️",
+          "effects": [
+            {
+              "money": 25
+            },
+            {
+              "secret": {
+                "id": "sunglasses",
+                "text": "Your designer sunglasses are fake",
+                "years": 2,
+                "reveal": {
+                  "text": "A customer's sunglasses melt on live TV at the beach. The reporter finds your website. And your address.",
+                  "emoji": "🫠",
+                  "effects": [
+                    {
+                      "money": -20
+                    },
+                    {
+                      "rep": -15
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "remember": "Sold fake sunglasses. They melted later."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "loan",
+    "kind": "business",
+    "title": "The Bank Loan",
+    "text": "You need money for your business idea. The bank manager is {rival}'s uncle. He has a photo of {rival} on his desk. Several.",
+    "choices": [
+      {
+        "id": "pitch",
+        "label": "Pitch it seriously, with charts",
+        "tags": [
+          "effort"
+        ],
+        "base": 55,
+        "mods": [
+          {
+            "when": {
+              "stats": {
+                "rel.rival": {
+                  "min": 1
+                }
+              }
+            },
+            "add": 20,
+            "note": "{rival} put in a good word"
+          }
+        ],
+        "ok": {
+          "text": "The charts go up and to the right. So does his eyebrow. You get the loan.",
+          "emoji": "📈",
+          "effects": [
+            {
+              "flag": "business_loan"
+            },
+            {
+              "money": 15
+            },
+            {
+              "remember": "Got a business loan from {rival}'s uncle."
+            }
+          ]
+        },
+        "fail": {
+          "text": "He says your charts are “a bit optimistic” and shows you {rival}'s charts. They're better.",
+          "emoji": "📉",
+          "effects": [
+            {
+              "rep": -5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ask_rival",
+        "label": "Ask {rival} to vouch for you",
+        "ask": "The bank wants someone to vouch for me, and you know everyone. Will you vouch for me?",
+        "cast": "rival",
+        "ok": {
+          "text": "{rival} calls {rival.his} uncle: “Give it to them. I want to watch.” You get the loan.",
+          "emoji": "🏦",
+          "effects": [
+            {
+              "flag": "business_loan"
+            },
+            {
+              "money": 15
+            },
+            {
+              "rel": "rival",
+              "n": 1
+            },
+            {
+              "remember": "{rival} vouched for you at the bank."
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "vouched for you, out of curiosity"
+          }
+        },
+        "fail": {
+          "text": "{rival} calls {rival.his} uncle too. You hear the laughter through the wall.",
+          "emoji": "😂",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": -1
+            },
+            {
+              "rep": -5
+            }
+          ],
+          "cast": {
+            "who": "rival",
+            "did": "laughed you out of the bank"
+          }
+        }
+      },
+      {
+        "id": "small_print",
+        "label": "Read the contract and fix three illegal clauses",
+        "career": "lawyer",
+        "ok": {
+          "text": "The uncle is so impressed he gives you a better rate and asks for your number. For his own divorce.",
+          "emoji": "⚖️",
+          "effects": [
+            {
+              "flag": "business_loan"
+            },
+            {
+              "money": 20
+            },
+            {
+              "remember": "Fixed the bank's own contract and got a cheaper loan."
+            }
+          ]
+        }
+      },
+      {
+        "id": "piggy",
+        "label": "Skip the bank and use the money under your mattress",
+        "tags": [
+          "modest"
+        ],
+        "ok": {
+          "text": "You count it. It's 31 €. You buy one very good chair. It's a start.",
+          "emoji": "🪑",
+          "effects": [
+            {
+              "money": -10
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Funded your business from under the mattress. Bought a chair."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "food_truck",
+    "kind": "business",
+    "title": "The Food Truck",
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "side_hustle"
+          ]
+        },
+        "text": "Your side hustle is doing well enough that a man offers you his old food truck. It has a giant fibreglass sausage on the roof. The sausage is negotiable.",
+        "callback": true
+      },
+      {
+        "text": "A man offers you his old food truck. It has a giant fibreglass sausage on the roof. The sausage is negotiable."
+      }
+    ],
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Buy it, sausage and all",
+        "when": {
+          "stats": {
+            "money": {
+              "min": 15
+            }
+          }
+        },
+        "base": 55,
+        "ok": {
+          "text": "The sausage becomes a landmark. People give directions by it. Business booms.",
+          "emoji": "🌭",
+          "effects": [
+            {
+              "money": 10
+            },
+            {
+              "fame": 1
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Bought a food truck with a giant sausage on the roof."
+            }
+          ]
+        },
+        "fail": {
+          "text": "The engine dies on the first day, in the middle of the roundabout. The sausage stays there for a week.",
+          "emoji": "🛞",
+          "effects": [
+            {
+              "money": -15
+            },
+            {
+              "rep": -5
+            },
+            {
+              "remember": "Bought a food truck. It died on the roundabout."
+            }
+          ]
+        }
+      },
+      {
+        "id": "haggle",
+        "label": "Haggle him down hard",
+        "tags": [
+          "calm"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "You get it for half. He throws in the sausage and a lifetime supply of mustard.",
+          "emoji": "🤝",
+          "effects": [
+            {
+              "money": 5
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Haggled a food truck down to half price."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You haggle so aggressively that he sells it to {rival} instead, out of spite.",
+          "emoji": "😤",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": -1
+            }
+          ],
+          "byFlaw": {
+            "hothead": {
+              "text": "You call his sausage “an insult to sausages”. He calls the police. You call his mum. Nobody sells anything.",
+              "emoji": "🌶️",
+              "effects": [
+                {
+                  "rep": -10
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "pass",
+        "label": "Politely pass",
+        "tags": [
+          "refuse"
+        ],
+        "ok": {
+          "text": "He sells it to {rival}. You hear the sausage horn every morning at 7.",
+          "emoji": "📯",
+          "effects": [
+            {
+              "rel": "rival",
+              "n": -1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "big_order",
+    "kind": "business",
+    "title": "The Big Order",
+    "text": [
+      {
+        "when": {
+          "flags": [
+            "side_hustle"
+          ]
+        },
+        "text": "Your side hustle gets an order that's ten times bigger than anything before: the town fair wants 2,000 of whatever you make, by Saturday.",
+        "callback": true
+      },
+      {
+        "text": "The town fair needs 2,000 cupcakes by Saturday and their baker just quit. They ask you, because you once said you could bake."
+      }
+    ],
+    "choices": [
+      {
+        "id": "all_nighter",
+        "label": "Take it and work three nights straight",
+        "tags": [
+          "effort"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "2,000 delivered at 9:59. You sleep through Sunday. The money is very real.",
+          "emoji": "🧁",
+          "effects": [
+            {
+              "money": 30
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Delivered 2,000 orders for the town fair in three nights."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You deliver 1,200. The fair pays for 1,200 and tells everyone about the other 800.",
+          "emoji": "😮‍💨",
+          "effects": [
+            {
+              "money": 10
+            },
+            {
+              "rep": -10
+            }
+          ]
+        }
+      },
+      {
+        "id": "friend_help",
+        "label": "Hire {friend} to help",
+        "ask": "I just got the biggest order of my life and can't do it alone. Come work for me this week?",
+        "cast": "friend",
+        "ok": {
+          "text": "{friend} turns up with four cousins and a van. You deliver early. You split the money and become a team.",
+          "emoji": "🚐",
+          "effects": [
+            {
+              "money": 20
+            },
+            {
+              "rel": "friend",
+              "n": 1
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Delivered the big order with {friend} and four cousins."
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "brought four cousins and a van"
+          }
+        },
+        "fail": {
+          "text": "{friend} eats 300 of them. You deliver 1,700 and a very full {friend}.",
+          "emoji": "😋",
+          "effects": [
+            {
+              "money": 10
+            },
+            {
+              "rel": "friend",
+              "n": -1
+            }
+          ],
+          "cast": {
+            "who": "friend",
+            "did": "ate the profits"
+          }
+        }
+      },
+      {
+        "id": "shop_bought",
+        "label": "Buy them from the supermarket and relabel them",
+        "tags": [
+          "lie"
+        ],
+        "ok": {
+          "text": "Nobody notices. You make a fortune for a week's work of peeling stickers.",
+          "emoji": "🏷️",
+          "effects": [
+            {
+              "money": 35
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "secret": {
+                "id": "relabel",
+                "text": "You relabelled supermarket cupcakes as your own",
+                "years": 2,
+                "reveal": {
+                  "text": "Someone at the fair finds a supermarket sticker under yours. Then everyone checks theirs.",
+                  "emoji": "🏷️",
+                  "effects": [
+                    {
+                      "money": -20
+                    },
+                    {
+                      "rep": -15
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "remember": "Relabelled 2,000 supermarket cupcakes as your own."
+            }
+          ]
+        }
+      },
+      {
+        "id": "forecast",
+        "label": "Turn it into a proper supply chain with three suppliers",
+        "career": "entrepreneur",
+        "ok": {
+          "text": "Spreadsheets, three suppliers, one van. You deliver early and sign a contract for every fair next year.",
+          "emoji": "📊",
+          "effects": [
+            {
+              "money": 30
+            },
+            {
+              "flag": "business_loan"
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Built a supply chain overnight for the town fair."
+            }
+          ]
+        }
+      },
+      {
+        "id": "staff",
+        "label": "Bring in your whole Kwik Mart shift to help",
+        "career": "civilian",
+        "ok": {
+          "text": "Eight shop assistants, one weekend, perfect stock rotation. They want a staff discount forever. Fair enough.",
+          "emoji": "🛒",
+          "effects": [
+            {
+              "money": 25
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Delivered the big order with your whole Kwik Mart shift."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "partner",
+    "kind": "business",
+    "title": "The Business Partner",
+    "text": "{friend} wants to go into business with you: “You've got the brains, I've got… enthusiasm.” {Friend.he} has drawn the logo already. It's a duck.",
+    "choices": [
+      {
+        "id": "yes",
+        "label": "Say yes and shake on it",
+        "tags": [
+          "brave"
+        ],
+        "base": 60,
+        "ok": {
+          "text": "The duck logo becomes famous. You fight about money twice and about the duck once. It works.",
+          "emoji": "🦆",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": 2
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "money": 10
+            },
+            {
+              "remember": "Went into business with {friend}. The duck logo stayed."
+            }
+          ]
+        },
+        "fail": {
+          "text": "{friend}'s enthusiasm runs out in week three. The duck logo stays on the van for years.",
+          "emoji": "🦆",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": -1
+            },
+            {
+              "money": -10
+            }
+          ]
+        }
+      },
+      {
+        "id": "contract",
+        "label": "Say yes, but with a proper contract",
+        "tags": [
+          "effort",
+          "calm"
+        ],
+        "base": 75,
+        "ok": {
+          "text": "{friend} is offended for exactly one day, then signs. Five years later the contract saves you both.",
+          "emoji": "📝",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": 1
+            },
+            {
+              "flag": "side_hustle"
+            },
+            {
+              "remember": "Went into business with {friend}, with a contract."
+            }
+          ]
+        },
+        "fail": {
+          "text": "You start drafting the contract and get carried away. It's 40 pages. {friend} goes into business with {friend.his} cousin instead.",
+          "emoji": "📚",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "no",
+        "label": "Say no: business and friendship don't mix",
+        "tags": [
+          "refuse"
+        ],
+        "failTo": "yes",
+        "ok": {
+          "text": "{friend} is hurt, then relieved. Two years later {friend.he} thanks you. {Friend.his} duck business collapsed.",
+          "emoji": "🙅",
+          "effects": [
+            {
+              "rel": "friend",
+              "n": -1
+            },
+            {
+              "remember": "Turned down {friend}'s duck business. Wisely."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
