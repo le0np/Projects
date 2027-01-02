@@ -117,7 +117,7 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, bo
 18. #166 oznaka smjera pri prolazu s krive strane (P2, niska) ✅ (PM prihvatio)
 19. #167 provjera neuspjeha i ponavljanja Sky Triala (P2, srednja) ✅ (PM prihvatio)
 20. #168 odgovor neprijatelja na gađanje izdaleka (P2, srednja) ✅ (PM prihvatio)
-21. #169 prelet ne uzbunjuje kamp i ne blokira novi Sky Trial (P2, niska)
+21. #169 prelet ne uzbunjuje kamp i ne blokira novi Sky Trial (P2, niska) ✅ (PM prihvatio)
 22. #170 noge prate smjer kretanja pri ciljanju lukom (P2, srednja)
 23. #171 prostorni zvuk borbe i okoline (P2, srednja)
 
