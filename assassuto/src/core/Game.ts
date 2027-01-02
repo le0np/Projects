@@ -1175,6 +1175,7 @@ export class Game {
     trial.last = now;
     for (const e of trial.state.step(from, now, this.loop.step)) {
       if (e.type === 'ring') this.fx.ring(new THREE.Vector3(m.x, m.y, m.z), 0xffd479, 3, 0.4);
+      else if (e.type === 'wrongWay') trial.view.showDirection(e.index);
       else if (e.type === 'complete') this.completeSkyTrial(e.time);
       else this.failSkyTrial('Time is up. Try again at the shrine.');
     }

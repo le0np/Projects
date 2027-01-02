@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ringArrow, type RingArrow } from '../ui/ringArrow';
 import { ellipsoid } from '../animation/SpiritCreatures';
-import { skywing as cfg } from '../config/mounts';
+import { skyTrialConfig, skywing as cfg } from '../config/mounts';
 import { toonMaterial } from '../render/ToonMaterials';
 import type { Player } from './Player';
 
@@ -136,6 +136,14 @@ export class SkyTrialView {
   private clip = new THREE.Vector4();
   private projection = new THREE.Matrix4();
   private frustum = new THREE.Frustum();
+  private direction = new THREE.Group();
+  private directionTime = 0;
+  private chevron = new THREE.MeshBasicMaterial({ color: 0xffde60 });
+  private edge = new THREE.MeshBasicMaterial({ color: 0x572a15 });
+  private chevronShape = new THREE.ExtrudeGeometry(new THREE.Shape([
+    new THREE.Vector2(-0.5, -0.48), new THREE.Vector2(0, -0.14), new THREE.Vector2(0.5, -0.48),
+    new THREE.Vector2(0.5, -0.1), new THREE.Vector2(0, 0.28), new THREE.Vector2(-0.5, -0.1),
+  ]), { depth: 0.05, bevelSegments: 1, bevelSize: 0.045, bevelThickness: 0.035 }).rotateX(Math.PI / 2);
   private meshes: THREE.Mesh[] = [];
   private next = new THREE.MeshBasicMaterial({ color: 0xffd479, transparent: true, opacity: 0.95, depthWrite: false });
   private later = new THREE.MeshBasicMaterial({ color: 0x9fe2ff, transparent: true, opacity: 0.45, depthWrite: false });
@@ -143,6 +151,15 @@ export class SkyTrialView {
 
   constructor(rings: { x: number; y: number; z: number; nx: number; nz: number; radius: number }[]) {
     this.group.name = 'SkyTrial';
+    // Each ring's local +Z is the scoring direction. Leave the centre clear for the rider.
+    this.direction.name = 'SkyTrialDirection';
+    for (let i = 0; i < 8; i++) {
+      const a = (i + 0.5) * Math.PI / 4;
+      const mark = new THREE.Mesh(this.chevronShape, [this.chevron, this.edge]);
+      mark.rotation.z = a;
+      mark.position.set(-Math.sin(a), Math.cos(a), 0).multiplyScalar(skyTrialConfig.radius - 0.55);
+      this.direction.add(mark);
+    }
     for (const r of rings) {
       const mesh = new THREE.Mesh(new THREE.TorusGeometry(r.radius, 0.18, 10, 40), this.later);
       mesh.position.set(r.x, r.y, r.z);
@@ -168,7 +185,22 @@ export class SkyTrialView {
     return arrow;
   }
 
+  showDirection(index: number): void {
+    this.meshes[index].add(this.direction);
+    this.directionTime = skyTrialConfig.wrongWaySeconds;
+  }
+
   update(dt: number, next: number) {
+    if (this.direction.parent) {
+      this.directionTime -= dt;
+      if (this.directionTime <= 0 || this.direction.parent !== this.meshes[next]) {
+        this.direction.removeFromParent();
+      } else {
+        const progress = 1 - this.directionTime / skyTrialConfig.wrongWaySeconds;
+        this.direction.position.z = ((progress * 3) % 1 - 0.5) * 2.4;
+      }
+    }
+    this.next.color.setHex(this.direction.parent ? 0xff7146 : 0xffd479);
     this.time += dt;
     this.meshes.forEach((m, i) => {
       m.visible = i >= next;
@@ -180,6 +212,9 @@ export class SkyTrialView {
   dispose() {
     this.group.removeFromParent();
     for (const m of this.meshes) m.geometry.dispose();
+    this.chevron.dispose();
+    this.edge.dispose();
+    this.chevronShape.dispose();
     this.next.dispose();
     this.later.dispose();
   }

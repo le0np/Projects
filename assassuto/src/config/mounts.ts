@@ -32,5 +32,5 @@ export const mountNames: Record<MountId, string> = { dunemane: 'Dunemane', skywi
 export const skyTrialConfig = {
   region: 'galecrest', rings: 10, timeLimit: 90, radius: 3.2,
   loopRadius: 48, startDistance: 14, altitude: 14, altitudeSwing: 7,
-  xp: 120,
+  xp: 120, wrongWaySeconds: 1.5,
 };

@@ -3,6 +3,8 @@ import { discoveryConfig } from '../src/config/discovery';
 import { skywing as sky, skyTrialConfig } from '../src/config/mounts';
 import { CharacterMotor } from '../src/physics/CharacterMotor';
 import { Mount } from '../src/entities/Mount';
+import { SkyTrialView } from '../src/entities/SkywingView';
+import { Vector3 } from 'three';
 import { crosses, SkyTrial, skyTrialCourse, type Ring } from '../src/world/SkyTrial';
 import { flat } from './fixtures/playerHarness';
 
@@ -110,6 +112,51 @@ describe('Sky Trial', () => {
       const n = rings[(i + 1) % rings.length];
       expect((n.x - r.x) * r.nx + (n.z - r.z) * r.nz).toBeGreaterThan(0);
     }
+  });
+
+  it('signals a backward crossing once, without scoring or blocking a correct retry', () => {
+    const trial = new SkyTrial([ring]);
+    const front = { x: 0, y: 10, z: -2 }, back = { ...front, z: 2 };
+    const plane = { ...front, z: 0 };
+    expect(trial.step(back, plane, dt)).toEqual([]);
+    expect(trial.step(plane, front, dt)).toEqual([{ type: 'wrongWay', index: 0 }]);
+    expect(trial.next).toBe(0);
+    expect(trial.done).toBe(false);
+    expect(trial.elapsed).toBeCloseTo(2 * dt);
+    expect(trial.step(front, back, dt).map(e => e.type)).toEqual(['ring', 'complete']);
+  });
+
+  it('ignores backward misses and later rings, and keeps the original time limit', () => {
+    const trial = new SkyTrial([ring, { ...ring, z: 10 }], 1);
+    const flyBack = (x: number, y: number, z: number) =>
+      trial.step({ x, y, z: z + 1 }, { x, y, z: z - 1 }, 0.25);
+    expect(flyBack(3.01, 10, 0)).toEqual([]);
+    expect(flyBack(0, 13.01, 0)).toEqual([]);
+    expect(flyBack(0, 10, 10)).toEqual([]);
+    expect(flyBack(0, 10, 0)).toEqual([{ type: 'wrongWay', index: 0 }, { type: 'timeout' }]);
+    expect(trial.next).toBe(0);
+    expect(trial.done).toBe(true);
+  });
+
+  it('moves the cue through the tilted ring in the scoring direction and clears it on expiry or success', () => {
+    const rings = skyTrialCourse({ x: 0, z: 0 }, () => 0);
+    const view = new SkyTrialView(rings);
+    const cue = () => view.group.getObjectByName('SkyTrialDirection');
+    view.showDirection(0);
+    view.update(0, 0);
+    const start = cue()!.getWorldPosition(new Vector3());
+    view.update(0.2, 0);
+    const direction = cue()!.getWorldPosition(new Vector3()).sub(start).normalize();
+    expect(direction.x).toBeCloseTo(rings[0].nx);
+    expect(direction.z).toBeCloseTo(rings[0].nz);
+    view.update(1.25, 0);
+    expect(cue()).toBeDefined();
+    view.update(0.1, 0);
+    expect(cue()).toBeUndefined();
+    view.showDirection(0);
+    view.update(dt, 1);
+    expect(cue()).toBeUndefined();
+    view.dispose();
   });
 
   it('needs the rings in order and ends on the last ring or the clock', () => {

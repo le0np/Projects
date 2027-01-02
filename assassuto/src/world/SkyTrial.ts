@@ -31,7 +31,7 @@ export function skyTrialCourse(center: { x: number; z: number }, heightAt: (x: n
   return rings;
 }
 
-export type TrialEvent = { type: 'ring'; index: number } | { type: 'complete'; time: number } | { type: 'timeout' };
+export type TrialEvent = { type: 'ring' | 'wrongWay'; index: number } | { type: 'complete'; time: number } | { type: 'timeout' };
 
 /** Pure ring-course state: rings must be flown in order, through the ring's plane, inside its radius. */
 export class SkyTrial {
@@ -58,6 +58,9 @@ export class SkyTrial {
         events.push({ type: 'complete', time: this.elapsed });
         return events;
       }
+    } else if (ring && crosses(ring, curr, prev)) {
+      // Reverse the same swept segment so the opening and edge rules match.
+      events.push({ type: 'wrongWay', index: this.next });
     }
     if (this.elapsed >= this.timeLimit) {
       this.done = true;

@@ -808,6 +808,33 @@ async function checkSkyTrial() {
     rig.pitch = 0;
   });
   check(await poll(() => arrow.isHidden()), 'Sky Trial: turning to face the ring hides the arrow');
+  // Go around the second ring, then through its centre from the wrong side.
+  const placeRider = async (side, offset) => {
+    await page.evaluate(([side, offset]) => {
+      const { trial, player, rig } = window.__fourfold, ring = trial.state.rings[1];
+      const x = ring.x + side * ring.nx - offset * ring.nz;
+      const z = ring.z + side * ring.nz + offset * ring.nx;
+      player.motor.teleport(x, ring.y, z);
+      player.syncRender();
+      player.facing = Math.atan2(ring.x - x, ring.z - z);
+      rig.snapBehind(player.facing);
+      rig.pitch = 0.14;
+    }, [side, offset]);
+    await page.waitForFunction(([side, offset]) => {
+      const { state, last } = window.__fourfold.trial, ring = state.rings[1];
+      return Math.hypot(last.x - ring.x - side * ring.nx + offset * ring.nz,
+        last.z - ring.z - side * ring.nz - offset * ring.nx) < 0.1;
+    }, [side, offset]);
+  };
+  const marked = () => page.evaluate(() => !!window.__fourfold.trial.view.group.getObjectByName('SkyTrialDirection'));
+  await placeRider(-2, 6);
+  await placeRider(2, 6);
+  await placeRider(2, -3);
+  check(!(await marked()) && (await state()).trial.next === 1, 'Sky Trial: going around the rim does not trigger a marker');
+  await placeRider(-4, 6);
+  check(await marked() && (await state()).trial.next === 1, 'Sky Trial: backward crossing marks the same ring without scoring');
+  await page.screenshot({ path: out + 'sky-wrong-way.jpg', quality: 92 });
+  check(await poll(async () => !(await marked()), 60, 100), 'Sky Trial: the direction marker clears on its own');
   // For the remaining rings place the rider just before and then just after the disc.
   for (let i = 1; i < 10; i++) {
     for (const side of [-1.5, 1.5]) {
