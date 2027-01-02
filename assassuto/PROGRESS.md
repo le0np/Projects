@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+Sky Trial je provjeren i nakon neuspjeha i ponovnog prolaska (#167). Novi pokušaj počinje s 90 sekundi, a drugi uspjeh čuva bolje vrijeme i ne ponavlja nagradu.
+
 Ako igrač proleti kroz sljedeći prsten s krive strane, prsten nakratko postane narančast i strelice kroz otvor pokažu ispravan smjer (#166).
 
 U Sky Trialu zlatna strelica uz rub zaslona vodi do sljedećeg prstena kad se on nalazi izvan kadra (#165).
@@ -503,9 +505,16 @@ Claude je napravio luk nakon Leonove upute da se rad nastavi. Od ovog zadatka Co
 - `SkyTrialView` na 1,5 s promijeni boju prstena i pomiče osam zlatnih strelica u smjeru prolaska. Tamni obrub pomaže na svijetloj pozadini. Ispravan prolazak odmah uklanja oznaku. Pauza zaustavlja animaciju. Prikaz je izrađen u kodu bez novih modela i kredita.
 - Testovi pokrivaju i zaustavljanje na ravnini prstena, istek vremena u istom koraku, smjer animacije i uklanjanje oznake. U Chromiumu je nakon obilaska i obrnutog prolaska [brojač ostao na drugom prstenu](docs/sky-wrong-way.jpg). Nakon ispravnog pokušaja kušnja je završena sa svih deset prstenova i uobičajenom nagradom.
 
+### Neuspjeh i ponavljanje Sky Triala (#167, 2. siječnja 2027.)
+
+- U Playwrightu se dva pokušaja prekidaju nakon prvog prstena. Za istek se sat kušnje pomakne na 0,05 s prije kraja, a za silazak se pritisne M. Oba puta igra sama vraća lika pješice do svetišta, uklanja stazu, strelicu i brojač te zadržava Dunemanea bez novog XP-a, rekorda ili otključavanja.
+- Oba ponovna pokušaja pokreću se tipkom E na mjestu povratka. Provjera traži deset vidljivih prstenova, prvi aktivan prsten i punih 90 sekundi. Za prolazak kroz prsten test čeka da simulacija obradi položaje s obje strane. Brojač pomiče igra.
+- Nakon prve pobjede svetište prikazuje rekord. U drugom prolasku sat kreće od prvog rezultata uvećanog za pet sekundi kako bi drugi rezultat sigurno bio sporiji. Nakon obje pobjede i ponovnog učitavanja zapisa ostaju točno jedno otključavanje Skywinga, ukupno 120 dodatnih XP-a i brže vrijeme.
+- Prvi pokušaj ponavljanja zaustavila je postojeća zabrana polijetanja tijekom borbe. Prelet je uzbunio Raidera i Archera. Test prije drugog leta vraća kamp u mirno stanje kao i prije poziva Skywinga nakon učitavanja zapisa. Pravila igre i format spremanja nisu mijenjani.
+
 ## Zadnja automatizirana provjera
 
-2. siječnja 2027. (#166)
+2. siječnja 2027. (#167)
 
 | Provjera | Rezultat |
 | --- | --- |
@@ -513,12 +522,14 @@ Claude je napravio luk nakon Leonove upute da se rad nastavi. Od ovog zadatka Co
 | `npm test` | 295/295 u 29 datoteka |
 | `npm run e2e:bow` | 21/21 bez grešaka u konzoli pri provjeri #164 |
 | `npm run build` | prolazi |
-| `E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 185/185, bez grešaka u konzoli. Prošli su izravan let kroz prvi prsten, svih deset prstenova, otključavanje, nagrada, slijetanje i nastavak igre. |
-| Izdvojeni `checkSkyTrial` u Chromiumu (`E2E_ONLY=sky`, niska kvaliteta, `deviceScaleFactor=1`) | 19/19, snimke u punoj rezoluciji |
+| `E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 194/194, bez grešaka u konzoli. |
+| `E2E_ONLY=sky E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 28/28, uključujući dva neuspjeha i dva uspješna prolaska |
 
 Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 npm run e2e:saves` na svježem produkcijskom buildu s grane `dev` (52/52 na četiri stara zapisa). Uz luk (#164) ponovno su prošli cijeli `e2e` (175/175, prije spajanja s #162), `e2e:prod` (52/52) i `e2e:saves` (52/52). Nakon spajanja ponovljeni su `E2E_ONLY=sky` i `e2e:bow`. Posljednja provjera `e2e:hud` (24 snimke) bila je 29. prosinca 2026.
 
 ## Poznata ograničenja
+
+- Prelet iznad kampa u Galecrestu može uzbuniti neprijatelje. Ako svetište javi da je borba u tijeku, izađi iz izbornika i završi borbu ili se udalji dok potjera ne prestane prije novog pokušaja.
 
 - Oznaka pogrešnog prolaska nalazi se na samom prstenu. Kad igrač odleti dalje i prsten izađe iz kadra, do njega vodi strelica uz rub zaslona iz #165.
 
@@ -567,7 +578,7 @@ Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 np
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Izravan ulaz u prvi prsten ispravljen je u #162. PM je prihvatio #162 i #163. PM je prihvatio provjeru luka (#164). PM je prihvatio strelicu prema prstenu (#165). Nakon oznake smjera (#166) slijede provjera neuspjeha i ponavljanja kušnje (#167) te odgovor neprijatelja na gađanje izdaleka (#168).
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Izravan ulaz u prvi prsten ispravljen je u #162. PM je prihvatio #162 i #163. PM je prihvatio provjeru luka (#164). PM je prihvatio strelicu prema prstenu (#165). PM je prihvatio oznaku smjera (#166). Nakon provjere neuspjeha i ponavljanja kušnje (#167) slijedi odgovor neprijatelja na gađanje izdaleka (#168).
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -611,3 +622,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 26. Za #164 pogledaj `Player.lowerBow`, `BowDraw.cancel`, `EchoFollow.step`, `PlaceholderHumanoid.applyBow` i poziv pojačanja u `Enemy.step`. Regresije pokrivaju `tests/bow.test.ts`, `tests/chief.test.ts`, `tests/echoFollow.test.ts` i `npm run e2e:bow`. Za puni Chromium postavi `E2E_CHANNEL=chromium`.
 27. Za #165 vidi `src/ui/ringArrow.ts`, `SkyTrialView.guide`, `Hud.setRingArrow` i `.ring-arrow` u `src/style.css`. Smjer je pokriven u `tests/ringArrow.test.ts`, a prikaz u `checkSkyTrial` u `tools/e2e/smoke.mjs`. Nakon promjene položaja traka zdravlja i vremena ponovno provjeri obje rezolucije.
 28. Za #166 trajanje određuje `skyTrialConfig.wrongWaySeconds` u `src/config/mounts.ts`. Događaj `wrongWay` iz `SkyTrial.step` obrađuje `Game.stepSkyTrial`. Lokalna os +Z prstena u `SkyTrialView` pokazuje smjer u kojem prolazak vrijedi. Provjere su u `tests/skywing.test.ts` i `checkSkyTrial` u `tools/e2e/smoke.mjs`.
+29. Za #167 pokreni `E2E_ONLY=sky npm run e2e`. U `checkSkyTrial` u `tools/e2e/smoke.mjs` funkcija `crossRing` vodi jahača kroz prsten, `retryAfter` provjerava povratak bez premještanja lika u testu, a `recordIntact` uspoređuje XP, otključavanje i rekord prije i nakon učitavanja.

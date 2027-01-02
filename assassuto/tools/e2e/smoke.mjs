@@ -741,11 +741,11 @@ async function checkSkyTrial() {
     p.syncRender();
   });
   const openShrine = async () => {
-    await toShrine();
     await poll(async () => (await page.locator('.interact:not([hidden])').count()) > 0, 30, 150);
     await page.keyboard.press('KeyE');
     return poll(async () => (await state()).shrineOpen, 20, 150);
   };
+  await toShrine();
   await openShrine();
   check(await page.locator('[data-shrine=skytrial]').isDisabled(), 'Sky Trial: locked until Dunemane is unlocked');
   await page.evaluate(() => {
@@ -754,11 +754,66 @@ async function checkSkyTrial() {
     g.save.mount.selected = 'dunemane';
     g.shrinePanel.render(g.shrineView());
   });
-  await page.click('[data-shrine=skytrial]');
+  // Flying over Galecrest alerts the camp. Replays and mount calls are
+  // deliberately blocked in combat, so start those checks out of combat.
+  const calmCamp = () => page.evaluate(() => {
+    for (const e of window.__fourfold.director.enemies) e.reset();
+  });
+  const xp = (await state()).skills.xp;
+  const trialButton = page.locator('[data-shrine=skytrial]');
+  // Place the rider either side of the disc, waiting for the simulation to
+  // handle each position. Only real crossings advance the course.
+  const crossRing = async index => {
+    for (const side of [-1.5, 1.5]) {
+      await page.evaluate(([index, side]) => {
+        const { trial, player } = window.__fourfold, r = trial.state.rings[index];
+        player.motor.teleport(r.x + r.nx * side, r.y, r.z + r.nz * side);
+        player.facing = Math.atan2(r.nx, r.nz);
+      }, [index, side]);
+      await page.waitForFunction(([index, side]) => {
+        const { trial } = window.__fourfold;
+        if (side > 0) return index === 9 ? !trial : trial?.state.next === index + 1;
+        const r = trial.state.rings[index];
+        return trial.state.next === index &&
+          Math.hypot(trial.last.x - r.x - r.nx * side, trial.last.z - r.z - r.nz * side) < 0.1;
+      }, [index, side]);
+    }
+  };
+  const retryAfter = async reason => {
+    // No teleport here: the game must return us within reach of the shrine.
+    check(await poll(() => page.evaluate(() => {
+      const g = window.__fourfold;
+      return !g.trial && !g.player.mount.riding && !g.scene.getObjectByName('SkyTrial') &&
+        document.querySelector('.notice').hidden && document.querySelector('.ring-arrow').hidden &&
+        document.querySelector('.interact:not([hidden])')?.textContent.includes('Shrine of Air');
+    }), 80, 150), `Sky Trial: ${reason} returns to the shrine on foot and removes the course`);
+    check(await page.evaluate(xp => {
+      const { mount, progression } = window.__fourfold.save;
+      return progression.xp === xp && mount.skyTrialBest === null && mount.selected === 'dunemane' &&
+        !mount.unlocked.includes('skywing');
+    }, xp), `Sky Trial: ${reason} grants no XP, best time or unlock`);
+    await openShrine();
+    await trialButton.click();
+    check(await poll(() => page.evaluate(() => {
+      const { trial, player } = window.__fourfold;
+      return player.mount.flying && trial?.state.next === 0 && Math.ceil(trial.state.remaining) === 90 &&
+        trial.view.group.children.length === 10 && trial.view.group.children.every(r => r.visible);
+    })), `Sky Trial: retry after ${reason} starts on ring one with all 90 seconds`);
+  };
+  await trialButton.click();
   check(await poll(async () => (await state()).trial?.rings === 10 && (await state()).mount.flying, 20, 150), 'Sky Trial: a lent Skywing lifts off into a ten-ring course');
   check(await poll(async () => (await state()).position.y - await page.evaluate(() => {
     const g = window.__fourfold, m = g.player.motor; return g.region.terrain.heightAt(m.x, m.z);
   }) > 2, 40, 200), 'Sky Trial: Skywing climbs on its own');
+  await crossRing(0);
+  await page.evaluate(() => {
+    const { state } = window.__fourfold.trial;
+    state.elapsed = state.timeLimit - 0.05;
+  });
+  await retryAfter('timeout');
+  await crossRing(0);
+  await page.keyboard.press('KeyM');
+  await retryAfter('dismount');
   // As with Dunemane, Chromium recentres the mouse when the shrine gives back pointer lock.
   // Align the camera with the rider once, without changing the rider's position or heading.
   await page.evaluate(() => {
@@ -766,7 +821,6 @@ async function checkSkyTrial() {
     rig.snapBehind(player.facing);
   });
   await page.screenshot({ path: out + '30-sky-trial.jpg', quality: 85 });
-  const xp = (await state()).skills.xp;
   // Use the actual launch heading, independent of the first ring's normal (#162).
   // Allow for the climb that continues while Skywing slows to a hover.
   await page.keyboard.down('Space');
@@ -835,17 +889,8 @@ async function checkSkyTrial() {
   check(await marked() && (await state()).trial.next === 1, 'Sky Trial: backward crossing marks the same ring without scoring');
   await page.screenshot({ path: out + 'sky-wrong-way.jpg', quality: 92 });
   check(await poll(async () => !(await marked()), 60, 100), 'Sky Trial: the direction marker clears on its own');
-  // For the remaining rings place the rider just before and then just after the disc.
   for (let i = 1; i < 10; i++) {
-    for (const side of [-1.5, 1.5]) {
-      await page.evaluate(([i, side]) => {
-        const g = window.__fourfold, r = g.trial.state.rings[i], m = g.player.motor;
-        m.x = r.x + r.nx * side; m.y = r.y; m.z = r.z + r.nz * side;
-        g.player.facing = Math.atan2(r.nx, r.nz);
-      }, [i, side]);
-      await page.evaluate(() => new Promise(requestAnimationFrame));
-      await page.evaluate(() => new Promise(requestAnimationFrame));
-    }
+    await crossRing(i);
     if (i === 4) await page.screenshot({ path: out + '31-sky-rings.jpg', quality: 85 });
   }
   check(await poll(async () => (await state()).trial === null && (await state()).mount.unlocked.includes('skywing'), 40, 150),
@@ -857,6 +902,28 @@ async function checkSkyTrial() {
   // Land with M, then save, reload and Continue keeps Skywing.
   await page.keyboard.press('KeyM');
   check(await poll(async () => !(await state()).mount.flying, 80, 200), 'Skywing: M lands and the rider steps off');
+  const best = await page.evaluate(() => window.__fourfold.save.mount.skyTrialBest);
+  // Return to the shrine for a deliberately slower second win. A last-time
+  // overwrite must not masquerade as a best time after Continue.
+  await toShrine();
+  await calmCamp();
+  await openShrine();
+  const replay = await trialButton.textContent();
+  check(replay.includes('Fly again') && replay.includes(`best ${best.toFixed(1)} s`),
+    'Sky Trial: shrine offers a replay with the first record');
+  await trialButton.click();
+  await page.waitForFunction(() => window.__fourfold.trial?.state.next === 0);
+  await page.evaluate(best => { window.__fourfold.trial.state.elapsed = best + 5; }, best);
+  for (let i = 0; i < 10; i++) await crossRing(i);
+  const recordIntact = () => page.evaluate(({ best, xp }) => {
+    const { mount, progression } = window.__fourfold.save;
+    return mount.skyTrialBest === best && progression.xp === xp + 120 &&
+      mount.unlocked.filter(id => id === 'skywing').length === 1;
+  }, { best, xp });
+  check((await state()).mount.flying && await recordIntact(),
+    'Sky Trial: slower second win preserves the record and only awards XP once');
+  await page.keyboard.press('KeyM');
+  await page.waitForFunction(() => !window.__fourfold.player.mount.riding);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.pause:not([hidden])');
   await page.click('[data-action=menu]');
@@ -868,16 +935,16 @@ async function checkSkyTrial() {
     const m = window.__fourfold.save.mount;
     return m.selected === 'skywing' && m.unlocked.includes('skywing') && m.unlocked.includes('dunemane') && !window.__fourfold.player.mount.riding;
   }), 'Skywing: Continue keeps both mounts and does not load in the air');
+  check(await recordIntact(), 'Sky Trial: Continue keeps the faster time, one unlock and one XP reward');
   await page.waitForFunction(() => window.__fourfold.save.playTime > 1, null, { timeout: low ? 180000 : 90000 });
-  // The Galecrest camp may still be on alert from the flight; calm it so M is not refused for combat.
+  // Open ground beside the shrine: Skywing needs room for its wings.
   await page.evaluate(() => {
     const g = window.__fourfold;
-    for (const e of g.director.enemies) e.reset();
-    // Open ground beside the shrine: Skywing needs room for its wings.
     const r = g.region, p = g.player, x = r.landmark.x + 9, z = r.landmark.z + 9;
     p.motor.teleport(x, r.terrain.heightAt(x, z), z);
     p.syncRender();
   });
+  await calmCamp();
   await page.keyboard.press('KeyM');
   check(await poll(async () => (await state()).mount.flying, 20, 150), 'Skywing: M calls Skywing after Continue');
   await page.keyboard.down('Space');
