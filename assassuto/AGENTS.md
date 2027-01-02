@@ -115,8 +115,11 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, bo
 16. #164 provjera luka i elementalnih strijela (P1, srednja) ✅ (PM prihvatio)
 17. #165 strelica prema sljedećem prstenu Sky Triala (P2, niska) ✅ (PM prihvatio)
 18. #166 oznaka smjera pri prolazu s krive strane (P2, niska) ✅ (PM prihvatio)
-19. #167 provjera neuspjeha i ponavljanja Sky Triala (P2, srednja)
+19. #167 provjera neuspjeha i ponavljanja Sky Triala (P2, srednja) ✅ (PM prihvatio)
 20. #168 odgovor neprijatelja na gađanje izdaleka (P2, srednja)
+21. #169 prelet ne uzbunjuje kamp i ne blokira novi Sky Trial (P2, niska)
+22. #170 noge prate smjer kretanja pri ciljanju lukom (P2, srednja)
+23. #171 prostorni zvuk borbe i okoline (P2, srednja)
 
 > **2. 1. 2027. (Leon): Codex je opet glavni developer, a Claude project manager.** Luk je još napravio Claude, a Codex ga provjerava u #164. Novi `npm run e2e:bow` provjerava luk u igri.
 >
