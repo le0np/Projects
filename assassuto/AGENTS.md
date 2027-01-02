@@ -113,7 +113,7 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, bo
 
 15. #162 Sky Trial: prvi prsten pri izravnom letu (P2, srednja) ✅ (PM prihvatio)
 16. #164 provjera luka i elementalnih strijela (P1, srednja) ✅ (PM prihvatio)
-17. #165 strelica prema sljedećem prstenu Sky Triala (P2, niska)
+17. #165 strelica prema sljedećem prstenu Sky Triala (P2, niska) ✅ (PM prihvatio)
 18. #166 oznaka smjera pri prolazu s krive strane (P2, niska)
 19. #167 provjera neuspjeha i ponavljanja Sky Triala (P2, srednja)
 20. #168 odgovor neprijatelja na gađanje izdaleka (P2, srednja)
