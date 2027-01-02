@@ -172,6 +172,14 @@ try {
   await hurt(t.id, t.hp);
   check(calm === 'idle' && await until((id) => window.__fourfold.director.enemies.find((x) => x.id === id).engaged, t.id), 'an enemy shot from beyond its notice range comes after the archer');
 
+  check(await until(id => {
+    const { director, player } = window.__fourfold;
+    const { motor, home } = director.enemies.find(e => e.id === id);
+    const dx = player.motor.x - home.x, dz = player.motor.z - home.z;
+    const lateral = Math.abs((motor.x - home.x) * dz - (motor.z - home.z) * dx) / Math.hypot(dx, dz);
+    return lateral > 0.4 && Math.hypot(motor.x - player.motor.x, motor.z - player.motor.z) < 29;
+  }, t.id), 'the wounded Raider advances sideways after recovering from the arrow');
+
   for (const [el, second, name] of [['fire', null, 'burning'], ['water', null, 'soaked'], ['air', 'fire', 'burning']]) {
     t = await stage(10);
     await page.evaluate(([el, second]) => { window.__fourfold.player.abilities.imbue = { element: el, second, power: 1, duration: 30, remaining: 30 }; }, [el, second]);

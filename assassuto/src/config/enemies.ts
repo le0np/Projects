@@ -53,6 +53,9 @@ export interface EnemyDef {
   boss?: { threshold: number; attackSpeed: number; cooldownScale: number; callDuration: number };
   walkSpeed: number;
   runSpeed: number;
+  pursuitSpeed: number;
+  /** Continue the pursuit sprint into the first slash at this distance. */
+  runningSlashRange?: number;
   noticeRange: number;
   /** Preferred distance while waiting for an attack token. */
   circleRange: [number, number];
@@ -77,7 +80,7 @@ export const raider: EnemyDef = {
   poiseRegenPerSec: 14,
   superArmor: false,
   walkSpeed: 2.0,
-  runSpeed: 4.6,
+  runSpeed: 4.6, pursuitSpeed: 9.2, runningSlashRange: 6.6,
   noticeRange: 20,
   circleRange: [3.2, 4.6],
   attackRange: 2.3,
@@ -110,7 +113,7 @@ export const archer: EnemyDef = {
   poiseRegenPerSec: 12,
   superArmor: false,
   walkSpeed: 2.3,
-  runSpeed: 5.0,
+  runSpeed: 5.0, pursuitSpeed: 7.5,
   noticeRange: 26,
   circleRange: [8, 15],
   attackRange: 20,
@@ -140,7 +143,7 @@ export const brute: EnemyDef = {
   poiseRegenPerSec: 22,
   superArmor: true,
   walkSpeed: 1.7,
-  runSpeed: 3.6,
+  runSpeed: 3.6, pursuitSpeed: 7.2,
   noticeRange: 18,
   circleRange: [3.6, 5.2],
   attackRange: 3.3,
@@ -169,7 +172,7 @@ export const bandit: EnemyDef = {
   poiseRegenPerSec: 12,
   superArmor: false,
   walkSpeed: 2.6,
-  runSpeed: 5.6,
+  runSpeed: 5.6, pursuitSpeed: 9.2,
   noticeRange: 20,
   circleRange: [2.8, 4.1],
   attackRange: 2.2,
@@ -204,7 +207,7 @@ export const banditLeader: EnemyDef = {
   superArmor: false,
   boss: { threshold: 0.5, attackSpeed: 1.25, cooldownScale: 0.65, callDuration: 1.35 },
   walkSpeed: 1.85,
-  runSpeed: 4.1,
+  runSpeed: 4.1, pursuitSpeed: 6.15,
   noticeRange: 24,
   circleRange: [3.4, 5],
   attackRange: 3.1,
@@ -249,6 +252,15 @@ export const chiefCamp = {
 export const campRoster: string[] = ['raider', 'bandit', 'archer', 'brute'];
 
 export const aiConfig = {
+  homeRange: 32,
+  arrowPursuit: {
+    triggerRange: 22, closeRange: 7.5, maxRange: 96, chaseMargin: 10,
+    interval: 0.48, angle: 0.65,
+    archerInterval: 0.38, archerAngle: 0.9,
+    chiefInterval: 1.65, chiefDuration: 0.45, chiefAngle: 1.05,
+    lookAhead: 2.2, clearance: 0.55, avoidAngle: 1.1,
+    warningRange: 16, warningHeight: 2, warningMargin: 0.2,
+  },
   bandit: {
     rollRange: [0.81, 0.12] as [number, number],
     impactDuration: 0.5, deathDuration: 2.2, knockdownDuration: 0.9,

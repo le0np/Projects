@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CharacterView, LocomotionState } from '../animation/CharacterView';
+import { pursuitAngle } from '../ai/ArrowPursuit';
 import { AttackTokens } from '../ai/AttackTokens';
 import { Combatant } from '../combat/Combatant';
 import { StatusEffects } from '../combat/Status';
@@ -44,6 +45,8 @@ export class Enemy implements Targetable {
   private called = false;
   private cooldown = 1;
   private stateT = 0;
+  private pursuitLimit = 0;
+  private sprinting = false;
   private circleDir = Math.random() < 0.5 ? 1 : -1;
   private wanderTarget: { x: number; z: number } | null = null;
   private reaction: string | null = null;
@@ -145,6 +148,20 @@ export class Enemy implements Targetable {
     if (this.alive && !this.engaged) this.setBrain('alert');
   }
 
+  /** Only a distant arrow extends the chase. Anchor the limit to the first
+   * engagement so repeated shots cannot pull the camp across the region. */
+  pursueArcher(player: { x: number; z: number }): void {
+    const cfg = aiConfig.arrowPursuit;
+    if (!this.alive || this.pursuitLimit || Math.hypot(player.x - this.motor.x, player.z - this.motor.z) < cfg.triggerRange) return;
+    const range = Math.hypot(player.x - this.home.x, player.z - this.home.z);
+    if (range > cfg.maxRange) return;
+    this.pursuitLimit = Math.min(cfg.maxRange, Math.max(aiConfig.homeRange, range + cfg.chaseMargin));
+    if (!this.attack && this.rollT <= 0) {
+      this.sprinting = true;
+      if (this.brain !== 'calling') this.setBrain('approach');
+    }
+  }
+
   cancelAttack(tokens?: AttackTokens): void {
     this.attack = null;
     this.combatant.heavySwing = false;
@@ -181,7 +198,8 @@ export class Enemy implements Targetable {
     // Soaked enemies move and swing slower.
     const speedK = this.status.speed;
     this.cooldown -= dt * speedK;
-    this.stateT += dt;
+    // Start the first diagonal when the arrow's stagger actually ends.
+    if (c.free || !this.sprinting) this.stateT += dt;
     this.rollCooldown -= dt;
 
     const p = ctx.player;
@@ -190,6 +208,9 @@ export class Enemy implements Targetable {
     const dist = Math.hypot(dx, dz);
     const toPlayer = Math.atan2(dx, dz);
     const fromHome = Math.hypot(this.motor.x - this.home.x, this.motor.z - this.home.z);
+    const chase = aiConfig.arrowPursuit;
+    const lost = !p.alive || fromHome > (this.pursuitLimit || aiConfig.homeRange) ||
+      (this.pursuitLimit > 0 && Math.hypot(p.x - this.home.x, p.z - this.home.z) > this.pursuitLimit);
     let moveX = 0;
     let moveZ = 0;
     let speed = 0;
@@ -271,16 +292,25 @@ export class Enemy implements Targetable {
           break;
         case 'approach':
           face = toPlayer;
-          if (!p.alive || fromHome > 32) this.setBrain('return');
+          if (lost) this.setBrain('return');
           else if (dist > (this.def.role === 'ranged' ? this.def.attackRange - 2 : this.def.circleRange[1])) {
-            moveX = dx / dist;
-            moveZ = dz / dist;
-            speed = this.def.runSpeed;
+            if (this.sprinting) {
+              face = pursuitAngle(this.motor, toPlayer, this.stateT, this.circleDir, this.def, ctx.world, dist > chase.closeRange);
+            }
+            moveX = face === toPlayer ? dx / dist : Math.sin(face);
+            moveZ = face === toPlayer ? dz / dist : Math.cos(face);
+            speed = this.sprinting ? this.def.pursuitSpeed : this.def.runSpeed;
+            // Finish a long run with the usual telegraphed, interruptible slash.
+            if (this.sprinting && face === toPlayer && this.def.runningSlashRange && dist <= this.def.runningSlashRange &&
+                this.cooldown <= 0 && tokens.request(this.id, ctx.now)) {
+              const slash = this.def.attacks[0];
+              this.startSwing({ ...slash, lunge: speed * slash.hitStart });
+            }
           } else this.setBrain('circle');
           break;
         case 'circle': {
           face = toPlayer;
-          if (!p.alive || fromHome > 32) {
+          if (lost) {
             this.setBrain('return');
             break;
           }
@@ -377,6 +407,8 @@ export class Enemy implements Targetable {
   }
 
   private setBrain(s: BrainState): void {
+    if (s === 'return' || s === 'idle') this.pursuitLimit = 0;
+    if (s !== 'approach' && s !== 'calling') this.sprinting = false;
     this.brain = s;
     this.stateT = 0;
   }

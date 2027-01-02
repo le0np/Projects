@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+Nakon promjene ponašanja neprijatelja (#168) nepomični strijelac s 35 m dobio je bez štete 26 od 200 borbi, prije 166. U pokretu je i dalje mogao pobijediti sve četiri vrste meta.
+
 Sky Trial je provjeren i nakon neuspjeha i ponovnog prolaska (#167). Novi pokušaj počinje s 90 sekundi, a drugi uspjeh čuva bolje vrijeme i ne ponavlja nagradu.
 
 Ako igrač proleti kroz sljedeći prsten s krive strane, prsten nakratko postane narančast i strelice kroz otvor pokažu ispravan smjer (#166).
@@ -512,18 +514,35 @@ Claude je napravio luk nakon Leonove upute da se rad nastavi. Od ovog zadatka Co
 - Nakon prve pobjede svetište prikazuje rekord. U drugom prolasku sat kreće od prvog rezultata uvećanog za pet sekundi kako bi drugi rezultat sigurno bio sporiji. Nakon obje pobjede i ponovnog učitavanja zapisa ostaju točno jedno otključavanje Skywinga, ukupno 120 dodatnih XP-a i brže vrijeme.
 - Prvi pokušaj ponavljanja zaustavila je postojeća zabrana polijetanja tijekom borbe. Prelet je uzbunio Raidera i Archera. Test prije drugog leta vraća kamp u mirno stanje kao i prije poziva Skywinga nakon učitavanja zapisa. Pravila igre i format spremanja nisu mijenjani.
 
+### Odgovor na gađanje izdaleka (#168, 2. siječnja 2027.)
+
+- Od 22 m pogođeni borci kreću u cik-cak čim se oporave od pogotka. Vođa povremeno skrene u stranu. Na putu zaobilaze debla i stijene, zatim nastavljaju prema igraču. Posljednjih 7,5 m trče ravno ako je put slobodan. Raider može od 6,6 m zadržati zalet kroz prvi zamah. Ostaju najava, prekid pogotkom, jedno mjesto za napadača i postojeća šteta.
+- Archer može primijetiti nadolazeću strijelu na zadnjih 16 m putanje i krenuti prema strijelcu prije pogotka. Provjerava smjer, visinu i vrijeme leta jer mu jedan puni pogodak već slomi gard. Puca tek u svom dometu. Početna borba izbliza, šteta luka i otpornost svih meta ostaju iste.
+- Udaljenost potjere određuje prvi udaljeni hitac. Granica od doma mete je udaljenost do igrača u tom trenutku uvećana za 10 m, najmanje 32 i najviše 96 m. Igrač koji izađe iz tog kruga prekida potjeru. Povratak i ponovno postavljanje kampa brišu proširenje.
+- Usporedba s `b07c228` ponavlja uvjete iz #164 na ravnom, 60 koraka/s, razina 1, zrak, bez premaza, do 46 s po borbi. Naredba `npx tsx tools/bench/arrowPursuit.mjs 50` pokreće 50 pokušaja po paru s istim početnim brojevima na obje verzije. Mač prilazi i veže lake udarce. Luk puca punom snagom, s pomoći pri gađanju običnih meta do 35 m i praćenjem prsa nišanom na 55 i 75 m te protiv vođe s dva moguća pojačanja. Nakon prekida strijelac otpusti tipku i ponovno napne luk kad može. Time se izbjegava trajno držanje prekinutog hica u staroj simulaciji.
+
+| Meta | 12 m, medijan pobjede u s, luk / mač, obje verzije | 35 m, bez štete prije → poslije | 55 m, bez štete | 75 m, bez štete | 35 m u pokretu, pobjede |
+| --- | --- | --- | --- | --- | --- |
+| Raider | 3,35 / 3,10 | 50 → 11 | 50 → 50 | 50 → 50 | 50 → 50 |
+| Archer | 2,27 / 2,98 | 50 → 15 | 50 → 50 | 50 → 50 | 50 → 50 |
+| Brute | 9,52 / 12,41 | 50 → 0 | 50 → 50 | 50 → 50 | 50 → 50 |
+| Vođa | bez pobjede s oba oružja | 16 → 0 | 50 → 0 | 50 → 0 | 50 → 50 |
+
+- Od 200 borbi iz mjesta na 35 m broj pobjeda bez štete pao je sa 166 na 26. U prosjeku je igrač nakon izmjene izgubio 10,9 zdravlja protiv Raidera, 8,4 protiv Archera, 41,5 protiv Brutea i 147,1 protiv vođe. Protiv vođe iz mjesta pobijedio je 23/50 na 35 m, 32/50 na 55 m i 42/50 na 75 m. U pokretu se igrač kreće bočno, na manje od 8 m uzmiče, a na manje od 4 m izmiče najavljenom napadu. Dobio je 200/200 borbi, od toga 142 bez štete.
+- Testovi provjeravaju odabir ponašanja, nastavak prilaska nakon prepreke, rezervaciju napada, domet Archera i povratak kući. U Chromiumu pogođeni Raider na 30 m nakon posrtanja skreće u stranu i smanjuje udaljenost. Bez novih modela, kredita i promjena zapisa igre.
+
 ## Zadnja automatizirana provjera
 
-2. siječnja 2027. (#167)
+2. siječnja 2027. (#168)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 295/295 u 29 datoteka |
-| `npm run e2e:bow` | 21/21 bez grešaka u konzoli pri provjeri #164 |
+| `npm test` | 306/306 u 30 datoteka |
+| `npm run e2e:bow` | 22/22 bez grešaka u konzoli, uključujući bočni prilaz Raidera |
 | `npm run build` | prolazi |
 | `E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 194/194, bez grešaka u konzoli. |
-| `E2E_ONLY=sky E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 28/28, uključujući dva neuspjeha i dva uspješna prolaska |
+| `E2E_ONLY=sky E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 28/28 pri provjeri #167, uključujući dva neuspjeha i dva uspješna prolaska |
 
 Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 npm run e2e:saves` na svježem produkcijskom buildu s grane `dev` (52/52 na četiri stara zapisa). Uz luk (#164) ponovno su prošli cijeli `e2e` (175/175, prije spajanja s #162), `e2e:prod` (52/52) i `e2e:saves` (52/52). Nakon spajanja ponovljeni su `E2E_ONLY=sky` i `e2e:bow`. Posljednja provjera `e2e:hud` (24 snimke) bila je 29. prosinca 2026.
 
@@ -568,7 +587,7 @@ Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 np
 - Muški lik nema borbene clipove, pa za njega kombinacije padaju na proceduralne zamjene.
 - Bandit i vođa povezuju dva zamaha. Ostali neprijatelji biraju pojedinačne napade.
 - Bacanje koplja nema posebnu animaciju bacanja (overlay na dijelu `slash` clipa).
-- Luk: pri ciljanju u hodu unatrag ili bočno noge i dalje igraju hod prema naprijed. Na ravnom bez zaklona sve tri obične mete na 35 m i vođu uz precizno praćenje na 55 i 75 m moguće je pobijediti bez primljene štete. PM-u je predloženo da prvo razmotri zaklon ili odgovor na daljinu. Strijele se ne zabadaju u tijela.
+- Luk: pri ciljanju u hodu unatrag ili bočno noge i dalje igraju hod prema naprijed. Na otvorenom s preciznim praćenjem prsa obične mete na 55 i 75 m i dalje padaju bez štete u svih 50 pokušaja po paru. Izmjena #168 pokriva prvenstveno 35 m i vođu. Zaobilaženje prepreka je lokalno i ne planira put kroz gustu skupinu stijena. Strijele se ne zabadaju u tijela.
 - Nove poze (salto, iskorak, gesta, klizanje, stup, lebdenje) su overlayi na idle clipu, pa nemaju zamah pravog mocapa. Gesta preko oštrice je približna: lijeva ruka prelazi preko oštrice, ali je ne dodiruje točno.
 - Ledena ljuska je jednostavan prozirni ikosaedar oko neprijatelja, a ne led koji prati oblik tijela.
 - Spajanje elemenata zbraja učinke oba elementa. Spojevi nemaju posebne efekte (npr. Flame Vortex nema vlastiti vrtlog vatre), samo ime i izmjenu boja.
@@ -578,7 +597,7 @@ Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 np
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Izravan ulaz u prvi prsten ispravljen je u #162. PM je prihvatio #162 i #163. PM je prihvatio provjeru luka (#164). PM je prihvatio strelicu prema prstenu (#165). PM je prihvatio oznaku smjera (#166). Nakon provjere neuspjeha i ponavljanja kušnje (#167) slijedi odgovor neprijatelja na gađanje izdaleka (#168).
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Izravan ulaz u prvi prsten ispravljen je u #162. PM je prihvatio #162 i #163. PM je prihvatio provjeru luka (#164). PM je prihvatio strelicu prema prstenu (#165). PM je prihvatio oznaku smjera (#166). PM je prihvatio provjeru neuspjeha i ponavljanja kušnje (#167). Nakon odgovora na gađanje izdaleka (#168) slijede prelet iznad kampa u Sky Trialu (#169), noge pri ciljanju lukom (#170) i prostorni zvuk (#171).
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -623,3 +642,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 27. Za #165 vidi `src/ui/ringArrow.ts`, `SkyTrialView.guide`, `Hud.setRingArrow` i `.ring-arrow` u `src/style.css`. Smjer je pokriven u `tests/ringArrow.test.ts`, a prikaz u `checkSkyTrial` u `tools/e2e/smoke.mjs`. Nakon promjene položaja traka zdravlja i vremena ponovno provjeri obje rezolucije.
 28. Za #166 trajanje određuje `skyTrialConfig.wrongWaySeconds` u `src/config/mounts.ts`. Događaj `wrongWay` iz `SkyTrial.step` obrađuje `Game.stepSkyTrial`. Lokalna os +Z prstena u `SkyTrialView` pokazuje smjer u kojem prolazak vrijedi. Provjere su u `tests/skywing.test.ts` i `checkSkyTrial` u `tools/e2e/smoke.mjs`.
 29. Za #167 pokreni `E2E_ONLY=sky npm run e2e`. U `checkSkyTrial` u `tools/e2e/smoke.mjs` funkcija `crossRing` vodi jahača kroz prsten, `retryAfter` provjerava povratak bez premještanja lika u testu, a `recordIntact` uspoređuje XP, otključavanje i rekord prije i nakon učitavanja.
+30. Za #168 pogledaj `src/ai/ArrowPursuit.ts`, `Enemy.pursueArcher`, `CombatDirector.stepProjectiles` i `aiConfig.arrowPursuit` u `src/config/enemies.ts`. Pokreni `tests/arrowPursuit.test.ts` kroz Vitest, `npm run e2e:bow` i `npx tsx tools/bench/arrowPursuit.mjs 50`. Za usporedbu s ranijom verzijom kopiraj istu skriptu u njezin `tools/bench/`.

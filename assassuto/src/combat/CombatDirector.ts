@@ -11,6 +11,7 @@ import { elements, type ElementId } from '../config/elements';
 import type { EventBus, GameEvents } from '../core/EventBus';
 import type { CompanionFollow } from '../creatures/companion';
 import { companionConfig } from '../config/creatures';
+import { incomingArrow } from '../ai/ArrowPursuit';
 import { AttackTokens } from '../ai/AttackTokens';
 import { GltfCharacter } from '../animation/GltfCharacter';
 import { PlaceholderHumanoid } from '../animation/PlaceholderHumanoid';
@@ -866,7 +867,7 @@ export class CombatDirector {
   }
 
   /** The player's arrow strikes: headshots, and the coat it left the bow with. A full draw counts as a heavy hit. */
-  private arrowHit({ projectile: p, target, y }: ProjectileHit, e: Enemy, now: number): void {
+  private arrowHit({ projectile: p, target, y }: ProjectileHit, e: Enemy, now: number, player: Player): void {
     const { full, imbue } = p.arrow!;
     const im = weaponHitMods(imbue, full);
     const head = y >= target.y + target.height * bowConfig.headHeight;
@@ -883,6 +884,7 @@ export class CombatDirector {
     const at = new THREE.Vector3(e.motor.x, e.motor.y, e.motor.z);
     if (shatter) this.abilityFx.iceShards(at.clone().add(new THREE.Vector3(0, 1, 0)), elements.water.glow);
     if (!landed) return;
+    e.pursueArcher(player.motor);
     this.bus.emit('weaponHit', { weapon: 'bow' });
     this.applyImbue(e, im);
     const look = full && imbue ? fusionLook(imbue.element, imbue.second) : null;
@@ -917,8 +919,13 @@ export class CombatDirector {
         }
       } else {
         const e = this.enemies.find((x) => x.id === target.id);
-        if (e && p.arrow) this.arrowHit(struck, e, now);
+        if (e && p.arrow) this.arrowHit(struck, e, now, player);
         else if (e) this.hitEnemy(e, { instance: p.instance, damage: p.damage, poise: p.poise * 3, knockback: p.knockback, kind: 'projectile' }, { x: p.x - p.vx, z: p.z - p.vz }, now, { label: 'RETURNED', hitstop: 0.08 });
+      }
+    }
+    for (const e of this.enemies) {
+      if (e.def.role === 'ranged' && e.alive && this.projectiles.list.some(p => incomingArrow(p, e.motor, e.def.radius))) {
+        e.pursueArcher(player.motor);
       }
     }
     for (const p of this.projectiles.prune()) {
