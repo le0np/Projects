@@ -754,11 +754,21 @@ async function checkSkyTrial() {
     g.save.mount.selected = 'dunemane';
     g.shrinePanel.render(g.shrineView());
   });
-  // Flying over Galecrest alerts the camp. Replays and mount calls are
-  // deliberately blocked in combat, so start those checks out of combat.
-  const calmCamp = () => page.evaluate(() => {
-    for (const e of window.__fourfold.director.enemies) e.reset();
-  });
+  // Use the same camp in the trial and in free flight. Wait for the game
+  // to process the pass before inspecting the enemies, without resetting them.
+  const flyOverCamp = async height => {
+    const start = await page.evaluate(height => {
+      const g = window.__fourfold;
+      const { x, y, z } = g.director.enemies.find(e => e.def.id === 'raider').motor;
+      g.player.motor.teleport(x + 3, y + height, z);
+      return g.save.playTime;
+    }, height);
+    await page.waitForFunction(t => window.__fourfold.save.playTime > t + 0.25, start);
+    return page.evaluate(() => {
+      const g = window.__fourfold;
+      return { flying: g.player.mount.flying, engaged: g.director.enemies.some(e => e.engaged) };
+    });
+  };
   const xp = (await state()).skills.xp;
   const trialButton = page.locator('[data-shrine=skytrial]');
   // Place the rider either side of the disc, waiting for the simulation to
@@ -806,6 +816,8 @@ async function checkSkyTrial() {
     const g = window.__fourfold, m = g.player.motor; return g.region.terrain.heightAt(m.x, m.z);
   }) > 2, 40, 200), 'Sky Trial: Skywing climbs on its own');
   await crossRing(0);
+  const trialPass = await flyOverCamp(3);
+  check(trialPass.flying && !trialPass.engaged, 'Sky Trial: a low pass over the camp raises no alarm');
   await page.evaluate(() => {
     const { state } = window.__fourfold.trial;
     state.elapsed = state.timeLimit - 0.05;
@@ -899,14 +911,32 @@ async function checkSkyTrial() {
   const after = await state();
   check(after.mount.selected === 'skywing' && after.skills.xp === xp + 120 && await page.evaluate(() => window.__fourfold.save.mount.skyTrialBest > 0),
     'Sky Trial: Skywing answers M, XP awarded and best time saved');
-  // Land with M, then save, reload and Continue keeps Skywing.
-  await page.keyboard.press('KeyM');
+  // The last ring is within Archer range. Fly back before landing:
+  // descending into camp after the race should start a real fight.
+  const landByShrine = async () => {
+    await page.evaluate(() => {
+      const { player, region, rig } = window.__fourfold;
+      const { x, z } = region.landmark;
+      player.facing = Math.atan2(x + 3.5 - player.motor.x, z + 3 - player.motor.z);
+      rig.snapBehind(player.facing);
+    });
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(() => {
+      const { player, region } = window.__fourfold;
+      const { x, z } = region.landmark;
+      return Math.hypot(x + 3.5 - player.motor.x, z + 3 - player.motor.z) < 11;
+    });
+    await page.keyboard.up('KeyW');
+    await page.waitForFunction(() => window.__fourfold.player.motor.horizontalSpeed < 0.01);
+    check(await page.evaluate(() => !window.__fourfold.director.enemies.some(e => e.engaged)),
+      'Sky Trial: the flight back to the shrine leaves the camp calm');
+    await page.keyboard.press('KeyM');
+  };
+  await landByShrine();
   check(await poll(async () => !(await state()).mount.flying, 80, 200), 'Skywing: M lands and the rider steps off');
   const best = await page.evaluate(() => window.__fourfold.save.mount.skyTrialBest);
   // Return to the shrine for a deliberately slower second win. A last-time
   // overwrite must not masquerade as a best time after Continue.
-  await toShrine();
-  await calmCamp();
   await openShrine();
   const replay = await trialButton.textContent();
   check(replay.includes('Fly again') && replay.includes(`best ${best.toFixed(1)} s`),
@@ -922,7 +952,7 @@ async function checkSkyTrial() {
   }, { best, xp });
   check((await state()).mount.flying && await recordIntact(),
     'Sky Trial: slower second win preserves the record and only awards XP once');
-  await page.keyboard.press('KeyM');
+  await landByShrine();
   await page.waitForFunction(() => !window.__fourfold.player.mount.riding);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.pause:not([hidden])');
@@ -944,7 +974,6 @@ async function checkSkyTrial() {
     p.motor.teleport(x, r.terrain.heightAt(x, z), z);
     p.syncRender();
   });
-  await calmCamp();
   await page.keyboard.press('KeyM');
   check(await poll(async () => (await state()).mount.flying, 20, 150), 'Skywing: M calls Skywing after Continue');
   await page.keyboard.down('Space');
@@ -954,6 +983,14 @@ async function checkSkyTrial() {
   await page.keyboard.up('KeyW');
   await page.keyboard.up('Space');
   await page.screenshot({ path: out + '32-skywing.jpg', quality: 85 });
+  const high = await flyOverCamp(16);
+  check(high.flying && !high.engaged, 'Skywing: a high free flight passes unnoticed');
+  const lowPass = await flyOverCamp(3);
+  check(lowPass.flying && lowPass.engaged, 'Skywing: a low free flight alerts the camp');
+  check(await page.evaluate(() => {
+    const g = window.__fourfold;
+    return !g.startSkyTrial() && !g.trial && g.director.enemies.some(e => e.engaged);
+  }), 'Sky Trial: actual combat still blocks a new attempt');
 }
 
 try {

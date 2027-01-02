@@ -851,7 +851,7 @@ export class Game {
           else if (input.wasPressed('nextCompanion')) this.chooseCompanion(true);
         }
         const pressed = input.wasPressed('interact');
-        this.director.step(this.loop.step, now, player, input, camForward, this.region!, pressed && target === 'spear', this.companion);
+        this.director.step(this.loop.step, now, player, input, camForward, this.region!, pressed && target === 'spear', this.companion, !!this.trial);
         if (this.trial) this.stepSkyTrial(player);
         if (this.wild) this.stepEncounter(this.wild, pressed && target === 'hand');
         input.endStep();

@@ -353,7 +353,7 @@ export class CombatDirector {
 
   // ------------------------------------------------------------------ simulation
 
-  step(dt: number, now: number, player: Player, input: InputManager, camForward: { x: number; z: number }, region: Region, pickUpSpear: boolean, companion: CompanionFollow | null): void {
+  step(dt: number, now: number, player: Player, input: InputManager, camForward: { x: number; z: number }, region: Region, pickUpSpear: boolean, companion: CompanionFollow | null, skyTrial = false): void {
     this.time = now;
     if (player.mount.riding) this.lockTarget = null;
     else if (input.wasPressed('lockOn')) this.toggleLock(player, camForward);
@@ -369,7 +369,13 @@ export class CombatDirector {
     if (this.lockTarget && (!this.lockTarget.alive || dist2(this.lockTarget, player) > combatConfig.lockOn.breakRange ** 2)) this.lockTarget = null;
 
     const pAlive = player.combatant.alive;
-    for (const e of this.enemies) e.step(dt, { now, player: { x: player.motor.x, z: player.motor.z, alive: pAlive }, tokens: this.tokens, shooters: this.shooters, world: region.collision, onCall: this.callBandits });
+    const target = {
+      x: player.motor.x, z: player.motor.z, alive: pAlive, skyTrial,
+      flightY: player.mount.flying ? player.motor.y : undefined,
+    };
+    for (const e of this.enemies) e.step(dt, {
+      now, player: target, tokens: this.tokens, shooters: this.shooters, world: region.collision, onCall: this.callBandits,
+    });
 
     if (player.abilityEvent) this.applyAbility(player.abilityEvent, now);
     if (player.rushSpinEvent) this.rushSpin(player, now);

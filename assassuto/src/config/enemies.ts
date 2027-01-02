@@ -253,6 +253,8 @@ export const campRoster: string[] = ['raider', 'bandit', 'archer', 'brute'];
 
 export const aiConfig = {
   homeRange: 32,
+  /** Metres above an enemy at which a flying rider passes unnoticed. */
+  flyoverHeight: 6,
   arrowPursuit: {
     triggerRange: 22, closeRange: 7.5, maxRange: 96, chaseMargin: 10,
     interval: 0.48, angle: 0.65,

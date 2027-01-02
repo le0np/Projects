@@ -16,7 +16,7 @@ let nextSwing = 1_000_000;
 
 export interface EnemyContext {
   now: number;
-  player: { x: number; z: number; alive: boolean };
+  player: { x: number; z: number; alive: boolean; flightY?: number; skyTrial?: boolean };
   tokens: AttackTokens;
   /** Separate tokens for ranged attackers. */
   shooters: AttackTokens;
@@ -208,6 +208,9 @@ export class Enemy implements Targetable {
     const dist = Math.hypot(dx, dz);
     const toPlayer = Math.atan2(dx, dz);
     const fromHome = Math.hypot(this.motor.x - this.home.x, this.motor.z - this.home.z);
+    // Flight only affects spotting. A provoked enemy still fights and uses its normal leash.
+    const visible = !p.skyTrial &&
+      (p.flightY === undefined || p.flightY - this.motor.y < aiConfig.flyoverHeight);
     const chase = aiConfig.arrowPursuit;
     const lost = !p.alive || fromHome > (this.pursuitLimit || aiConfig.homeRange) ||
       (this.pursuitLimit > 0 && Math.hypot(p.x - this.home.x, p.z - this.home.z) > this.pursuitLimit);
@@ -221,7 +224,7 @@ export class Enemy implements Targetable {
       tokens.release(this.id);
       this.rollT = 0;
       if (this.brain === 'retreat' || this.brain === 'calling') this.setBrain('circle');
-    } else if (boss && this.phaseTwo && !this.called && !this.attack && p.alive && (this.engaged || dist < this.def.noticeRange)) {
+    } else if (boss && this.phaseTwo && !this.called && !this.attack && p.alive && (this.engaged || (visible && dist < this.def.noticeRange))) {
       this.called = true;
       this.setBrain('calling');
       tokens.release(this.id);
@@ -263,7 +266,7 @@ export class Enemy implements Targetable {
     } else {
       switch (this.brain) {
         case 'idle': {
-          if (p.alive && dist < this.def.noticeRange) {
+          if (p.alive && visible && dist < this.def.noticeRange) {
             this.setBrain('alert');
             if (this.def.reactions) this.view.playAction('stance', aiConfig.bandit.alertDuration, { overlay: aiConfig.bandit.alertOverlay });
             else this.view.playAction('angry', 0.9, { range: [0, 0.6] });
@@ -361,7 +364,7 @@ export class Enemy implements Targetable {
             speed = this.def.runSpeed;
             face = Math.atan2(hx, hz);
           }
-          if (p.alive && dist < this.def.noticeRange * 0.6 && fromHome < 20) this.setBrain('approach');
+          if (p.alive && visible && dist < this.def.noticeRange * 0.6 && fromHome < 20) this.setBrain('approach');
           break;
         }
       }
