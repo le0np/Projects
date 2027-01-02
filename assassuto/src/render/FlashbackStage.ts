@@ -7,7 +7,7 @@ import { bandit } from '../config/enemies';
 import { cameraConfig } from '../config/camera';
 import { angleDelta, damp, smoothstep } from '../core/math';
 import { LivingEchoView } from '../entities/LivingEchoView';
-import type { Player } from '../entities/Player';
+import type { Player, Targetable } from '../entities/Player';
 import type { EchoConfig } from '../save/SaveSchema';
 import type { Flashback, Observation } from '../story/Flashback';
 import type { Region } from '../world/Region';
@@ -61,6 +61,14 @@ export class FlashbackStage {
   }
 
   /** Only one contact per weapon swing, during its actual hit window. */
+  /** Training dummies for aim assist, so a long lunge turns into the dummy instead of sliding past it. */
+  get dummies(): Targetable[] {
+    if (!this.field.targets.visible) return [];
+    return this.field.targets.children.map((d, i) => ({
+      id: `dummy_${i}`, alive: true, position: () => ({ x: this.region.spawn.x + d.position.x, z: this.region.spawn.z + d.position.z }),
+    }));
+  }
+
   dummyHit(p: Player): Observation['hit'] {
     const a = p.runner.current;
     if (!a?.input || !p.runner.hitActive || a.instance === this.lastAttack) return;

@@ -38,6 +38,8 @@ export type GameEvents = {
   uiHover: Record<string, never>;
   weaponHit: { weapon: string };
   weaponSwing: Record<string, never>;
+  bowDrawn: Record<string, never>;
+  arrowShot: Record<string, never>;
   blocked: Record<string, never>;
   dodged: Record<string, never>;
   footstep: Record<string, never>;

@@ -29,6 +29,7 @@ export class AbilityFx {
   private arrowMat = new THREE.MeshBasicMaterial({ color: 0x4a3626 });
   private arrowGlow = additive(0xffe0a0, 0.9);
   private arrows = new Map<number, THREE.Group>();
+  private coatGlow = new Map<number, THREE.MeshBasicMaterial>();
   private warnings = new Map<string, THREE.Mesh>();
 
   constructor() {
@@ -326,19 +327,41 @@ export class AbilityFx {
     (m.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.5 * k;
   }
 
+  private buildArrow(color?: number): THREE.Group {
+    const g = new THREE.Group();
+    let glow = this.arrowGlow;
+    if (color !== undefined) {
+      glow = this.coatGlow.get(color) ?? additive(color, 0.95);
+      this.coatGlow.set(color, glow);
+    }
+    const head = new THREE.Mesh(this.arrowHeadGeo, glow);
+    head.position.y = 0.42;
+    if (color !== undefined) head.scale.setScalar(2);
+    g.add(new THREE.Mesh(this.arrowGeo, this.arrowMat), head);
+    return g;
+  }
+
+  /** Leaves an arrow where it hit the ground or a trunk for a while. */
+  stickArrow(p: { x: number; y: number; z: number; vx: number; vy: number; vz: number }, seconds: number): void {
+    const g = new THREE.Group();
+    // Own geometry and material: finished effects dispose theirs.
+    g.add(new THREE.Mesh(this.arrowGeo.clone(), this.arrowMat.clone()));
+    const v = new THREE.Vector3(p.vx, p.vy, p.vz).normalize();
+    g.position.set(p.x, p.y, p.z).addScaledVector(v, -0.25);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+    this.group.add(g);
+    this.items.push({ obj: g, t: 0, dur: seconds, update: (k) => g.scale.setScalar(Math.min(1, (1 - k) * 12)) });
+  }
+
   /** Syncs arrow meshes with live projectiles. */
-  syncArrows(list: { id: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; reflected: boolean; dead: boolean }[]): void {
+  syncArrows(list: { id: number; x: number; y: number; z: number; vx: number; vy: number; vz: number; color?: number; reflected: boolean; dead: boolean }[]): void {
     const live = new Set<number>();
     for (const p of list) {
       if (p.dead) continue;
       live.add(p.id);
       let g = this.arrows.get(p.id);
       if (!g) {
-        g = new THREE.Group();
-        const shaft = new THREE.Mesh(this.arrowGeo, this.arrowMat);
-        const head = new THREE.Mesh(this.arrowHeadGeo, this.arrowGlow);
-        head.position.y = 0.42;
-        g.add(shaft, head);
+        g = this.buildArrow(p.color);
         this.arrows.set(p.id, g);
         this.group.add(g);
       }

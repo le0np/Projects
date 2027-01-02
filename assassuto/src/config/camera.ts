@@ -23,6 +23,8 @@ export const cameraConfig = {
     terrainSteps: 10, terrainBackoff: 0.9,
   },
   finisher: { distance: 4.4, minDistance: 3.6, height: 0.5, actorRadius: 0.52, actorHeight: 2.1 },
+  /** Aiming the bow: closer, further over the shoulder, narrower, and looking a little less downward. */
+  aim: { distance: 2.5, shoulder: 0.75, fov: -12, pitch: -0.2, rate: 10 },
   /** Extra FOV while sprinting, for a sense of speed. */
   sprintFovBoost: 6,
 } as const;

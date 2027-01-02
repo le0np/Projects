@@ -119,6 +119,11 @@ describe('Web Audio event routing', () => {
     bus.emit('guardianEmbrace', {});
     bus.emit('uiClick', {});
     bus.emit('uiHover', {});
+    bus.emit('bowDrawn', {});
+    bus.emit('arrowShot', {});
+    await flush();
+    // Let these end first: together with the casts they would exceed the voice limit.
+    for (const s of sources) s.onended!();
     for (const element of elementOrder) bus.emit('abilityCast', { element });
     await flush();
     expect(sources).toHaveLength(Object.keys(effects).length + Object.keys(casts).length);

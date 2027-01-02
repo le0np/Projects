@@ -198,6 +198,8 @@ body:has(.boss-bar:not([hidden])) .help { bottom: 96px; }
 .enemy-bar.locked .eb-name { color: var(--gold-strong); }
 .reticle { position: absolute; left: 0; top: 0; width: 34px; height: 34px; border: 2px solid var(--gold-strong); border-radius: 50%; box-shadow: 0 0 12px rgba(233,201,138,.7); animation: spin 3s linear infinite; }
 .reticle::after { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: var(--gold-strong); }
+.crosshair { --draw: 0; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: radial-gradient(circle, #fff 3px, #0000 0), conic-gradient(#fff calc(var(--draw) * 1turn), rgba(255,255,255,.28) 0); -webkit-mask: radial-gradient(circle, #0000 17px, #000 18px 20px, #0000 21px), radial-gradient(circle, #000 2px, #0000 3px); mask: radial-gradient(circle, #0000 17px, #000 18px 20px, #0000 21px); filter: drop-shadow(0 0 2px rgba(0,0,0,.8)); }
+.crosshair.full { background: var(--gold-strong); }
 @keyframes spin { to { rotate: 360deg; } }
 .prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,14,4,.75); border: 1px solid var(--gold); font: 700 15px var(--font-display); letter-spacing: .1em; color: var(--gold-strong); display: flex; gap: 8px; align-items: center; animation: pulse 0.8s ease-in-out infinite alternate; }
 @keyframes pulse { from { box-shadow: 0 0 0 rgba(233,201,138,.0); } to { box-shadow: 0 0 22px rgba(233,201,138,.6); } }

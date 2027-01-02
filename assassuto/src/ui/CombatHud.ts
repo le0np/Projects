@@ -51,6 +51,7 @@ export class CombatHud {
     h('div', { class: 'boss-title' }, this.bossPhase, this.bossName, this.bossHealth),
     h('div', { class: 'boss-track' }, this.bossFill));
   private reticle: HTMLElement;
+  private crosshair = h('div', { class: 'crosshair', attrs: { hidden: '' } });
   private prompt: HTMLElement;
   private combo: HTMLElement;
   private popups: { el: HTMLElement; pos: THREE.Vector3; t: number }[] = [];
@@ -100,6 +101,7 @@ export class CombatHud {
       this.subtitle,
       this.bossBar,
       this.reticle,
+      this.crosshair,
       this.prompt,
       this.combo,
       this.defeat,
@@ -202,7 +204,7 @@ export class CombatHud {
       ? 'Skywing  ·  Space climb  ·  Ctrl dive  ·  Shift boost'
       : player.mount.riding
       ? 'Dunemane  ·  Ctrl Walk  ·  Space Jump'
-      : `${player.weapon.name}  ·  1/2/3 weapon  ·  X sheathe${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : ''}`;
+      : `${player.weapon.name}  ·  1/2/3/4 weapon  ·  X sheathe${player.spearAway ? '  ·  Spear thrown: walk over it or press E' : player.weapon.id === 'spear' ? '  ·  G Throw' : player.weapon.id === 'bow' ? '  ·  Hold LMB Draw  ·  RMB Aim' : ''}`;
     this.updateAbilities(player);
     this.updateEcho(dt, player);
 
@@ -242,6 +244,9 @@ export class CombatHud {
       this.bars.delete(id);
     }
 
+    this.crosshair.hidden = !player.aiming || !!lock;
+    this.crosshair.style.setProperty('--draw', String(player.bowDraw));
+    this.crosshair.classList.toggle('full', player.bowDraw >= 1);
     this.reticle.hidden = true;
     if (lock) {
       const p = this.project(this.v.set(lock.renderPosition.x, lock.renderPosition.y + 1.2, lock.renderPosition.z), camera, w, hgt);

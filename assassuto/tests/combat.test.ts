@@ -59,7 +59,7 @@ describe('AttackRunner (randomised combo strings)', () => {
   });
 
   it('never picks the same string twice in a row, and uses every string over time', () => {
-    for (const w of Object.values(weapons)) {
+    for (const w of Object.values(weapons).filter((x) => x.id !== 'bow')) {
       for (const input of ['light', 'heavy'] as const) {
         const r = new AttackRunner(w, rng(11));
         const seen = new Set<number>();
@@ -100,9 +100,10 @@ describe('AttackRunner (randomised combo strings)', () => {
     expect(a).not.toBe(b);
   });
 
-  it('every weapon has five strings per button, all moves exist and have sane timings', () => {
+  it('every melee weapon has five strings per button, all moves exist and have sane timings', () => {
     for (const w of Object.values(weapons)) {
-      for (const input of ['light', 'heavy'] as const) {
+      // The bow draws and aims instead of swinging (tests/bow.test.ts).
+      for (const input of w.id === 'bow' ? [] : (['light', 'heavy'] as const)) {
         expect(w.combos[input].length, `${w.id} ${input}`).toBeGreaterThanOrEqual(5);
         for (const c of w.combos[input]) for (const id of c) expect(w.attacks[id], `${w.id}:${id}`).toBeDefined();
       }
@@ -128,13 +129,14 @@ describe('AttackRunner (randomised combo strings)', () => {
 describe('weapon styles', () => {
   it('armed styles only swing the weapon; punches and kicks are unarmed only', () => {
     for (const w of Object.values(weapons)) {
-      const allowed = w.id === 'fists' ? unarmedClips : armedClips;
+      // The bow finisher is a shot built on the neutral stance.
+      const allowed = w.id === 'fists' ? unarmedClips : w.id === 'bow' ? [...armedClips, 'stance'] : armedClips;
       for (const a of Object.values(w.attacks)) expect(allowed, `${w.id}:${a.id} uses ${a.clip}`).toContain(a.clip);
     }
   });
 
-  it('keys 1-3 are unarmed, sword, spear', () => {
-    expect(weaponOrder).toEqual(['fists', 'sword', 'spear']);
+  it('keys 1-4 are unarmed, sword, spear, bow', () => {
+    expect(weaponOrder).toEqual(['fists', 'sword', 'spear', 'bow']);
   });
 });
 

@@ -12,13 +12,14 @@ import { Combatant } from '../combat/Combatant';
 import type { AnyAbilityDef } from '../config/abilities';
 import type { ElementId } from '../config/elements';
 import { InputBuffer } from '../combat/InputBuffer';
-import { combatConfig, weapons, type AttackInput, type WeaponDef } from '../config/combat';
+import { BowDraw, bowShot, type AimRay } from '../combat/Bow';
+import { bowConfig, combatConfig, weapons, type AttackInput, type WeaponDef } from '../config/combat';
 import { dunemane } from '../config/mounts';
 import { attackCost } from './Progression';
 import { progressionConfig } from '../config/progression';
 import { playerConfig } from '../config/player';
 import type { EventBus, GameEvents } from '../core/EventBus';
-import { angleDelta, damp } from '../core/math';
+import { angleDelta, clamp, damp } from '../core/math';
 import type { InputManager } from '../input/InputManager';
 import { CharacterMotor, type CollisionWorld } from '../physics/CharacterMotor';
 import { Mount } from './Mount';
@@ -35,6 +36,8 @@ export interface PlayerStepContext {
   now: number;
   flashback?: boolean;
   camForward: { x: number; z: number };
+  /** Camera ray through the crosshair (bow). */
+  aim?: AimRay;
   world: CollisionWorld;
   /** Current lock-on target, if any. */
   lockTarget: Targetable | null;
@@ -193,6 +196,53 @@ export class Player {
   /** Game time of the last attempt to draw a spear that is not in hand (HUD hint). */
   spearMissingAt = -Infinity;
 
+  private bow = new BowDraw();
+  /** RMB with the bow in hand: the camera closes in and a crosshair shows. */
+  aiming = false;
+  /** Aim height of the bow arm, radians. */
+  private aimPitch = 0;
+  /** Set on the step an arrow leaves the bow (consumed by the combat director). */
+  shotEvent: { facing: number; charge: number; aim: AimRay | null } | null = null;
+
+  /** How far the bowstring is pulled, 0..1 (HUD and rendering). */
+  get bowDraw(): number {
+    const atk = this.runner.current;
+    if (atk?.def.id === 'bo_finisher') return atk.t < atk.def.hitStart ? Math.min(1, atk.t / 0.5) : 0;
+    return this.bow.draw;
+  }
+
+  /** Bow in hand: hold LMB to draw, release to shoot; RMB aims. Anything else the fighter does lowers the bow. */
+  private stepBow(dt: number, input: InputManager, ctx: PlayerStepContext, free: boolean): void {
+    const ready = free && this.weapon.id === 'bow' && !this.runner.busy;
+    this.aiming = ready && input.isDown('attackHeavy');
+    if (!ready) {
+      this.bow.cancel();
+      return;
+    }
+    const was = this.bow.drawing;
+    const shot = this.bow.step(dt, {
+      pressed: input.wasPressed('attackLight'), held: input.isDown('attackLight'), ready: this.stamina.value >= bowConfig.stamina[0],
+    });
+    if (!was && this.bow.drawing) this.bus.emit('bowDrawn', {});
+    if (!this.aiming && !this.bow.drawing && shot === null) return;
+
+    const t = ctx.lockTarget?.alive ? ctx.lockTarget.position() : null;
+    const yaw = t ? Math.atan2(t.x - this.motor.x, t.z - this.motor.z) : Math.atan2(ctx.camForward.x, ctx.camForward.z);
+    if (shot === null) this.turnTowards(yaw, dt, 1.6);
+    else this.facing = yaw;
+    const pitch = this.aiming && !t && ctx.aim ? clamp(Math.asin(clamp(ctx.aim.dir.y, -1, 1)), -0.9, 0.9) : 0;
+    this.aimPitch += (pitch - this.aimPitch) * damp(14, dt);
+    if (shot === null) return;
+    // Too tired for the full pull: the arrow leaves as a quick shot.
+    let charge = shot;
+    if (!this.spendAttack(bowShot(charge).stamina)) {
+      charge = 0;
+      if (!this.spendAttack(bowShot(0).stamina)) return;
+    }
+    this.shotEvent = { facing: yaw, charge, aim: this.aiming && !t ? ctx.aim ?? null : null };
+    this.bus.emit('arrowShot', {});
+  }
+
   setWeapon(id: string): void {
     if (!weapons[id]) return;
     if (id === 'spear' && this.spearAway) return;
@@ -250,6 +300,12 @@ export class Player {
     this.edodge = null;
     this.gestureT = 0;
     this.gliding = false;
+    this.lowerBow();
+  }
+
+  private lowerBow(): void {
+    this.bow.cancel();
+    this.aiming = false;
   }
 
   /** Ends Stone Aegis (expiry or respawn). */
@@ -327,7 +383,7 @@ export class Player {
     c.tick(dt);
     this.echoProtection.tick(dt);
     this.abilities.tick(dt);
-    this.abilityEvent = this.imbueEvent = this.rushSpinEvent = this.dodgeEvent = this.throwEvent = null;
+    this.abilityEvent = this.imbueEvent = this.rushSpinEvent = this.dodgeEvent = this.throwEvent = this.shotEvent = null;
     if (this.aegisT > 0) {
       this.aegisT -= dt;
       if (this.aegisT <= 0) this.endAegis();
@@ -340,6 +396,7 @@ export class Player {
       }
       c.blockPressedAt = -Infinity;
       this.buffer.clear();
+      this.lowerBow();
       this.chargeStart = -1;
       this.sprinting = c.blocking = c.heavySwing = false;
       this.stamina.tick(dt, false);
@@ -358,14 +415,20 @@ export class Player {
     if (!ctx.flashback && input.wasPressed('spiritWard') && c.free && !this.scripted && this.echoProtection.castWard())
       this.bus.emit('spiritWard', {});
     this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
-    if (input.wasPressed('attackLight')) this.buffer.push('light', ctx.now);
-    if (input.wasPressed('attackHeavy')) this.buffer.push('heavy', ctx.now);
+    // The bow draws instead of swinging, except for the counter after a deflected arrow.
+    const counter = ctx.now <= this.counterUntil;
+    if (this.weapon.id !== 'bow' || counter) {
+      if (input.wasPressed('attackLight')) this.buffer.push('light', ctx.now);
+      if (input.wasPressed('attackHeavy') && this.weapon.id !== 'bow') this.buffer.push('heavy', ctx.now);
+    }
     if (input.wasPressed('weapon1')) this.setWeapon('fists');
     if (input.wasPressed('weapon2')) this.setWeapon('sword');
     if (input.wasPressed('weapon3')) {
       if (this.spearAway) this.spearMissingAt = ctx.now;
       this.setWeapon('spear');
     }
+    // The training memory only teaches the melee weapons.
+    if (input.wasPressed('weapon4') && !ctx.flashback) this.setWeapon('bow');
     if (input.wasPressed('sheathe')) this.setWeapon(this.intendedWeapon === 'fists' ? this.lastArmed : 'fists');
     if (this.pendingWeapon && !this.runner.busy) this.setWeapon(this.pendingWeapon);
     if (input.wasPressed('cycleAbility')) this.abilities.cycle();
@@ -458,6 +521,9 @@ export class Player {
         }
       }
     }
+
+    this.stepBow(dt, input, ctx, canAct && !this.cast && !this.edodge && this.dodgeT < 0 && !c.blocking && this.gestureT <= 0 && !this.mount.riding);
+    const shooting = this.aiming || this.bow.drawing;
 
     // ---- spear throw (G)
     if (canAct && input.wasPressed('throwWeapon') && this.weapon.id === 'spear' && !this.spearAway && !this.cast && this.dodgeT < 0 && this.runner.cancelable) {
@@ -564,9 +630,9 @@ export class Player {
         speed = cur.def.lunge / cur.def.hitStart;
       }
     } else if (c.free && !this.scripted) {
-      const wantSprint = moving && input.isDown('sprint') && this.motor.grounded && !c.blocking;
+      const wantSprint = moving && input.isDown('sprint') && this.motor.grounded && !c.blocking && !shooting;
       this.sprinting = wantSprint && this.stamina.canSprint();
-      speed = input.isDown('walk') || c.blocking ? cfg.walkSpeed : this.sprinting ? cfg.sprintSpeed : cfg.runSpeed;
+      speed = input.isDown('walk') || c.blocking ? cfg.walkSpeed : shooting ? bowConfig.moveSpeed : this.sprinting ? cfg.sprintSpeed : cfg.runSpeed;
       moveX = mx;
       moveZ = mz;
       jump = this.jumpInput(input, ctx.now);
@@ -600,6 +666,8 @@ export class Player {
     if (ctx.lockTarget && (c.blocking || this.runner.busy) && ctx.lockTarget.alive) {
       const t = ctx.lockTarget.position();
       this.turnTowards(Math.atan2(t.x - this.motor.x, t.z - this.motor.z), dt, 1.4);
+    } else if (shooting || this.shotEvent) {
+      // stepBow faces the target.
     } else if (moving && !this.runner.busy && this.dodgeT < 0 && c.free) {
       this.turnTowards(Math.atan2(mx, mz), dt, this.motor.grounded ? 1 : 0.35);
     } else if (this.dodgeT >= 0) {
@@ -685,7 +753,7 @@ export class Player {
     if (this.motor.grounded) this.airHold = false;
     else if (input.wasPressed('jump')) this.airHold = true;
     if (!input.isDown('jump')) this.airHold = false;
-    const free = this.combatant.free && !this.scripted && !this.runner.busy && !this.cast && !this.edodge && this.dodgeT < 0;
+    const free = this.combatant.free && !this.scripted && !this.runner.busy && !this.bow.drawing && !this.cast && !this.edodge && this.dodgeT < 0;
     const want = free && this.airHold && !this.motor.grounded && this.motor.vy < 0 && this.glideLeft > 0 && now >= this.flipUntil;
     if (want) {
       this.glideLeft -= dt;
@@ -789,6 +857,9 @@ export class Player {
       vy: this.motor.vy,
       sprinting: this.sprinting,
       landing: this.landing,
+      // Aiming holds the bow up; after a shot the string hand stays back for a moment.
+      bow: this.weapon.id === 'bow' && !this.runner.busy && (this.aiming || this.bow.drawing || this.bow.recovering)
+        ? { hand: this.bow.drawing ? this.bow.draw : this.bow.recovering ? 1 : 0, pitch: this.aimPitch } : null,
     };
     this.view.update(dt, this.mount.riding
       ? { riding: true, grounded: true, speed: 0, vy: 0, sprinting: false, landing: 0 }

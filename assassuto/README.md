@@ -25,6 +25,7 @@ npm test             # jedinični testovi (Vitest): fizika, save, Tripo, pipelin
 npm run e2e          # Playwright: izbornik i zvuk → kreator → flashback → intro → igra → save/continue → borba → sposobnost, Archer, Brute → shrine, waystone, putovanje → sve 4 regije i stvorenja → Bandit → Emberfox → promjena pratitelja, putovanje, jahanje do waystonea i Continue, screenshotovi u tools/e2e/out/
 npm run e2e:prod     # produkcijska verzija (build + vite preview), bez razvojnih prečaca: kreator → cijeli flashback → intro → prvo svetište → borba u kampu → save → reload → Continue, za vodu i vatru; tablica trajanja i snimke u tools/e2e/out/prod/
 npm run e2e:saves    # stari saveovi iz tests/fixtures/saves/ (v1 i v2) u produkcijskoj verziji: Continue, putovanje, save, reload
+npm run e2e:bow      # luk u igri: napinjanje, ciljanje, pogodak u glavu, pogodak izdaleka, strijele s elementom i finisher, snimke u tools/e2e/out/bow/ (oko minute)
 npm run e2e:hud      # snimke HUD-a za #151: 1280×720 i 1920×1080, sve četiri regije, istraživanje, borba i telegraf, u tools/e2e/out/hud/
 npm run build        # provjera tipova + produkcijski build u dist/
 ```
@@ -99,11 +100,13 @@ Prva naredba lokalno spaja sedam animacija u `assets-src/incoming/enemy_bandit/r
   - **Guardian's Embrace** automatski spašava igrača od smrtonosnog izravnog udarca ili strijele. Echo se pojavi ispred igrača, odbaci obližnje neprijatelje i izgovori repliku prema svojoj osobnosti. Igrač ostaje na 15 % zdravlja i dvije je sekunde neranjiv. Sljedeće spašavanje dostupno je nakon deset minuta igre.
   - Zaštite ne zaustavljaju štetu od okoliša ili postupnu štetu. Odbrojavanja se nastavljaju nakon spremanja i učitavanja. Privremeni štit ne prenosi se u drugu regiju.
 - **Borba** (GDD 8):
-  - **Tri stila na tipkama 1, 2 i 3**: 1 je uvijek borba bez oružja, 2 mač, 3 koplje. X sprema ili vadi zadnje oružje. Promjena oružja usred napada izvrši se čim napad završi.
-  - **Nasumične kombinacije**: svaki stil ima 5 kombinacija na LMB (J) i 5 na RMB (K). Prvi pritisak bira kombinaciju nasumično (nikad istu dvaput zaredom), a svaki sljedeći pritisak u combo prozoru igra idući udarac. Pritisak druge tipke usred kombinacije nastavlja se u kombinaciju te tipke. Zadnji udarac kombinacije udara jače. Input buffer je 0,25 s, uz napad u zraku, iskorak u napad i pomoć pri ciljanju.
+  - **Četiri stila na tipkama 1, 2, 3 i 4**: 1 je uvijek borba bez oružja, 2 mač, 3 koplje, 4 luk. X sprema ili vadi zadnje oružje. Promjena oružja usred napada izvrši se čim napad završi.
+  - **Nasumične kombinacije**: svaki stil osim luka ima 5 kombinacija na LMB (J) i 5 na RMB (K). Prvi pritisak bira kombinaciju nasumično (nikad istu dvaput zaredom), a svaki sljedeći pritisak u combo prozoru igra idući udarac. Pritisak druge tipke usred kombinacije nastavlja se u kombinaciju te tipke. Zadnji udarac kombinacije udara jače. Input buffer je 0,25 s, uz napad u zraku, iskorak u napad i pomoć pri ciljanju.
   - **Bez oružja** LMB su udarci rukama (direkt lijevom i desnom, kroše, aperkat), a RMB udarci nogama (prednji udarac, koljeno, roundhouse lijevom i desnom, okretni udarac, salto-udarac). Brže je i jeftinije, ali ima kraći doseg i manju štetu.
   - **S oružjem lik koristi samo oružje**, nikad šake ni noge. Mač: dijagonalni rezovi s obje strane, uzlazni rez, široki zamah, udarac odozgo, ubod, okret i lansiranje. Koplje: ubodi, brzi ubodi, široki zamasi, udarac odozgo, okret i dugi iskorak.
   - **Bacanje koplja (G)**: koplje leti prema meti (lock-on ili najbliži neprijatelj ispred), pogađa prvog na putu i zabija se u tlo. Dok je bačeno, lik se bori rukama. Podiže se prolaskom preko njega ili s E u blizini, i tada se vraća u ruku.
+  - **Luk (4)** ([snimka](docs/bow.jpg)): **drži LMB** za napinjanje i pusti za hitac. Kratki pritisak je brza strijela (9 štete), a puni nategnuti luk pogađa s 34 štete. **Drži RMB** za ciljanje: kamera se približi, a nišan pokazuje koliko je tetiva napeta. Bez ciljanja strijela ide na lock-on metu ili na neprijatelja najbližeg smjeru pogleda. Pogodak u glavu nosi 50 % više štete. Strijela je neograničeno, a hitac troši 4–10 izdržljivosti. Strijele se zabadaju u tlo i stabla. Pogođeni neprijatelj i njegovi suborci u blizini kreću na igrača i kad su predaleko da ga primijete.
+  - **Element na strijelama (Z)**: vatra pali i pri punom hicu eksplodira, voda usporava i trećim pogotkom zaleđuje, a puni hitac razbija led. Zemlja punim hicem ruši, a zrak probija još dva neprijatelja iza prvog. Spojevi na razini 5 rade kao i na ostalom oružju.
   - **Obrana**: izmicanje (C/Alt) s i-frameovima. **Držanje Q** je blok koji troši staminu i može se slomiti. **Pritisak Q tik prije udarca** (0,2 s) je parry, čak i kao kratki tap: udarac se odbija, vrijeme uspori, a lik **sam uzvrati** counter udarcem (u stilu Assassin's Creeda). Ranjene obične neprijatelje (35 % zdravlja ili manje) counter odmah ubija. Promašen pritisak zaključa parry na 0,5 s, pa lupanje po Q ne pomaže. Strijele se parryjem vraćaju strijelcu.
   - Nove kretnje nastaju bez novih Tripo animacija: postojeći clipovi se zrcale (desni direkt iz lijevog), režu na dijelove, puštaju unatrag (uzlazni rez) i dobivaju sloj rotacija kostiju (aperkat, kroše, koljeno, ubod), u `config/moves.ts`.
   - Neprijatelji imaju poise: kad se slomi, postaju ranjivi i dobiju zlatni prsten, a F pokreće finisher s kinematografskim kadrom.
@@ -176,7 +179,7 @@ Uz zdravlje vidiš razinu lika, ukupni XP i prag sljedeće razine. Traka prati n
 
 Uz [**Level Up**](docs/level-up.jpg) dobivaš **1 bod vještine**, **3 zdravlja** i **2 izdržljivosti**. Maksimumi rastu za isti iznos. Primjerice, ako svladaš Bandit Chiefa s početnih 0 XP, njegovih 180 XP podiže te na drugu razinu, 163 zdravlja i 102 izdržljivosti. Tipkom **E** na svetištu otvori nadogradnje. Pri učitavanju starog lika razina se ponovno izračuna iz ukupnog XP-a. Već kupljene vještine i nepotrošeni bodovi ostaju.
 
-Pritisni **H** za pregled vještine sa šakama, mačem i kopljem. Svako oružje napreduje zasebno. Nakon **6, 18 i 36** izravnih pogodaka napadi tim oružjem troše **3 %, 6 % i 9 %** manje izdržljivosti. Računaju se i završni udarci te pogoci bačenim kopljem. Trening u sjećanju, promašaji i dodatna šteta od elemenata ne povećavaju brojač.
+Pritisni **H** za pregled vještine sa šakama, mačem, kopljem i lukom. Svako oružje napreduje zasebno. Nakon **6, 18 i 36** izravnih pogodaka napadi tim oružjem troše **3 %, 6 % i 9 %** manje izdržljivosti. Računaju se i završni udarci te pogoci bačenim kopljem. Trening u sjećanju, promašaji i dodatna šteta od elemenata ne povećavaju brojač.
 
 ## Kontrole
 
@@ -188,12 +191,12 @@ Pritisni **H** za pregled vještine sa šakama, mačem i kopljem. Svako oružje 
 | Ctrl | hodanje |
 | Space | skok, u zraku dupli skok (klasa zraka, ostali s Wind razinom 4), držati u zraku: lebdenje (Wind razina 3) |
 | C ili Alt | izmicanje (s vatrom, vodom ili zemljom: elementalno izmicanje) |
-| LMB / J | lagani napad |
-| RMB / K | teški napad |
+| LMB / J | lagani napad (luk: drži za napinjanje, pusti za hitac) |
+| RMB / K | teški napad (luk: ciljanje) |
 | Q (držati) / L | blok, tik prije udarca parry |
 | Tab ili srednji klik | lock-on |
 | F | finisher (kad je neprijatelj "BROKEN") |
-| 1 / 2 / 3 | bez oružja / mač / koplje |
+| 1 / 2 / 3 / 4 | bez oružja / mač / koplje / luk |
 | X | spremi ili izvadi oružje |
 | G | baci koplje |
 | R | elementalna sposobnost (zrak: Gale Rush) |

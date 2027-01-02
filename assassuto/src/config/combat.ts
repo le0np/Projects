@@ -3,7 +3,7 @@
  * Times are in seconds of game time; distances in metres.
  */
 import type { PoseOverlay } from '../animation/clipTools';
-import { poses } from './moves';
+import { bowPose, poses } from './moves';
 
 export type AttackInput = 'light' | 'heavy';
 
@@ -52,6 +52,7 @@ export interface WeaponDef {
   /**
    * Combo strings per button. Starting a string picks one at random (never the same one twice in a row),
    * like a fighter mixing up their attacks. Each further press of the same button plays the next move.
+   * The bow has none: its buttons draw and aim instead (see bowConfig).
    */
   combos: Record<AttackInput, string[][]>;
   air: string;
@@ -188,14 +189,61 @@ export const spear: WeaponDef = {
   },
 };
 
-/** Keys 1-3: 1 is always unarmed, 2 the sword, 3 the spear. */
-export const weaponOrder = ['fists', 'sword', 'spear'] as const;
+/** Bow (key 4): hold LMB to draw, release to shoot, hold RMB to aim. Only the parry counter and the finisher are attacks. */
+export const bow: WeaponDef = {
+  id: 'bow',
+  name: 'Skyreed Bow',
+  combos: { light: [], heavy: [] },
+  air: 'bo_counter',
+  counter: 'bo_counter',
+  finisher: 'bo_finisher',
+  attacks: {
+    bo_counter: A({ id: 'bo_counter', clip: 'slash_m', duration: 0.5, clipRange: [0.18, 0.55], hitStart: 0.14, hitEnd: 0.28, comboWindow: [0.3, 0.5], cancelAfter: 0.3, damage: 20, poise: 70, knockback: 8, reach: 2.5, arc: 90, lunge: 0.6, stamina: 0, hitstop: 0.12, shake: 0.35 }),
+    // A full-draw shot at point-blank range.
+    bo_finisher: A({ id: 'bo_finisher', clip: 'stance', duration: 1.3, clipRange: [0, 0.04], hitStart: 0.8, hitEnd: 0.95, comboWindow: [2, 2], cancelAfter: 1.3, damage: 9999, poise: 999, knockback: 12, launch: 4, reach: 3.2, arc: 120, lunge: 0, stamina: 0, hitstop: 0.2, shake: 0.7, knockdown: true, overlay: bowPose(0, 1) }),
+  },
+};
+
+/** Bow tuning. Pairs are [quick tap, full draw]; anything between is interpolated by how far the string is drawn. */
+export const bowConfig = {
+  /** A tap still draws this long before the arrow leaves. */
+  minDraw: 0.18,
+  fullDraw: 0.85,
+  /** Pause between shots. */
+  cooldown: 0.28,
+  damage: [9, 34],
+  poise: [8, 34],
+  knockback: [1.5, 5],
+  speed: [28, 48],
+  stamina: [4, 10],
+  gravity: 7,
+  life: 2.4,
+  /** Hits above this share of the target's height are headshots. */
+  headHeight: 0.8,
+  headshot: 1.5,
+  /** Wind coat: extra bodies an arrow flies through. */
+  windPierce: 2,
+  moveSpeed: 2.8,
+  /** Shooting without aiming picks the enemy closest to the line of fire inside this cone. */
+  assist: { range: 38, arc: 16 },
+  /** How far the crosshair ray looks for something to hit. */
+  aimRange: 90,
+  /** Extra hit radius around bodies. */
+  hitPadding: 0.15,
+  /** Arrows stay in the ground or a tree trunk this long. */
+  stickTime: 6,
+  /** Hitting an enemy alerts its companions within this range. */
+  alertRange: 12,
+} as const;
+
+/** Keys 1-4: 1 is always unarmed, 2 the sword, 3 the spear, 4 the bow. */
+export const weaponOrder = ['fists', 'sword', 'spear', 'bow'] as const;
 
 /** Clips that only make sense with a blade in hand / with empty hands. Used to verify the rule in tests. */
 export const armedClips = ['slash', 'slash_m', 'chop'];
 export const unarmedClips = ['box_01', 'box_01_m', 'box_02', 'box_02_m', 'front_kick_01', 'front_kick_01_m', 'flip', 'flip_m', 'stance'];
 
-export const weapons: Record<string, WeaponDef> = { sword, spear, fists };
+export const weapons: Record<string, WeaponDef> = { sword, spear, fists, bow };
 
 export const combatConfig = {
   inputBuffer: 0.25,

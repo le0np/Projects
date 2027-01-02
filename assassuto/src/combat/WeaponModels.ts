@@ -1,6 +1,24 @@
 import * as THREE from 'three';
 import { toonMaterial } from '../render/ToonMaterials';
 
+/** Bow shape in metres: string rest and full-draw positions along the weapon's Y. */
+const BOW = { halfSpan: 0.62, rest: -0.2, drawn: -0.6, arrow: 0.8 };
+
+/** Pulls the bowstring (0..1) and shows the nocked arrow while it is drawn. */
+export function poseBow(bow: THREE.Object3D, draw: number): void {
+  const nock = BOW.rest + (BOW.drawn - BOW.rest) * draw;
+  for (const side of [-1, 1]) {
+    const half = bow.getObjectByName(side < 0 ? 'string:low' : 'string:high')!;
+    const dy = BOW.rest - nock, dz = side * BOW.halfSpan;
+    half.position.set(0, (BOW.rest + nock) / 2, dz / 2);
+    half.scale.y = Math.hypot(dy, dz);
+    half.rotation.x = Math.atan2(dz, dy);
+  }
+  const arrow = bow.getObjectByName('nocked')!;
+  arrow.visible = draw > 0;
+  arrow.position.y = nock;
+}
+
 /**
  * Procedural weapon meshes (until Tripo weapon_sword / weapon_spear are generated).
  * Built pointing along +Y from the grip, so a hand socket only needs one rotation.
@@ -13,14 +31,37 @@ export function buildWeapon(id: string, accent: number, dark = false): THREE.Gro
   const wrap = toonMaterial({ color: dark ? 0x2a1d18 : 0x3b2a22 });
   if (id === 'bow') {
     // Limbs span the weapon's local Z (vertical in the hand), bulging forward along +Y; the grip is at the origin.
-    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, -0.2, -0.62), new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(0, -0.2, 0.62));
-    const limb = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.018, 6), wrap);
-    const string = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1.24, 4), toonMaterial({ color: 0xe8e2d0 }));
-    string.rotation.x = Math.PI / 2;
-    string.position.y = -0.2;
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.14, 8), trim);
+    // The hero's bow (not `dark`) is a recurve: its tips flick forward again.
+    const span = BOW.halfSpan;
+    const curve = dark
+      ? new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, BOW.rest, -span), new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(0, BOW.rest, span))
+      : new THREE.CatmullRomCurve3([[-0.15, -0.72], [BOW.rest, -span], [-0.06, -0.38], [0.02, -0.1], [0.02, 0.1], [-0.06, 0.38], [BOW.rest, span], [-0.15, 0.72]].map(([y, z]) => new THREE.Vector3(0, y, z)));
+    const limb = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, dark ? 0.018 : 0.02, 6), dark ? wrap : toonMaterial({ color: 0x8a5a34 }));
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 8), trim);
     grip.rotation.x = Math.PI / 2;
-    g.add(limb, string, grip);
+    g.add(limb, grip);
+    const cord = toonMaterial({ color: 0xe8e2d0 });
+    for (const side of [-1, 1]) {
+      const half = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 4), cord);
+      half.name = side < 0 ? 'string:low' : 'string:high';
+      g.add(half);
+      if (dark) continue;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 8), trim);
+      band.rotation.x = Math.PI / 2;
+      band.position.set(0, -0.06, side * 0.38);
+      g.add(band);
+    }
+    const arrow = new THREE.Group();
+    arrow.name = 'nocked';
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, BOW.arrow, 5), toonMaterial({ color: 0x6a4a30 }));
+    shaft.position.y = BOW.arrow / 2;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.09, 4), metal);
+    tip.position.y = BOW.arrow + 0.03;
+    const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.12, 0.06), trim);
+    fletch.position.y = 0.09;
+    arrow.add(shaft, tip, fletch);
+    g.add(arrow);
+    poseBow(g, 0);
   } else if (id === 'scimitar') {
     const brass = toonMaterial({ color: 0xf1b34c, emissive: 0x8a420e, emissiveIntensity: 0.22 });
     const crescent = new THREE.Shape();

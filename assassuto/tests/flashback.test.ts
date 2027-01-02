@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { combatConfig } from '../src/config/combat';
+import { combatConfig, sword } from '../src/config/combat';
+import { inArc } from '../src/combat/resolveHit';
 import { chapters, lessons, storyText, training, type Lesson } from '../src/config/story';
 import { defaultAppearance } from '../src/entities/appearance';
 import { MemoryBackend, SaveManager } from '../src/save/SaveManager';
 import { defaultEcho, newSave } from '../src/save/SaveSchema';
 import { Flashback, type Observation } from '../src/story/Flashback';
+import { flat, makePlayer } from './fixtures/playerHarness';
 
 const fresh = () => newSave({ name: 'Aria', element: 'water', appearance: defaultAppearance },
   { ...defaultEcho, name: 'Dara', relationship: 'Sister' }, 'glacemere');
@@ -115,5 +117,24 @@ describe('playable memory', () => {
     save.echo.memory = '<b>{echo}</b> $&';
     expect(storyText('{echo}, {relationship} of {player} · {ability} · {memory}', save))
       .toBe('Dara, Sister of Aria · Tidal Surge · <b>{echo}</b> $&');
+  });
+});
+
+describe('training dummies and aim assist', () => {
+  it('every opening sword move reaches the dummy, including the long thrust', () => {
+    const [x, z] = training.dummies[0];
+    for (const input of ['light', 'heavy'] as const) for (const [id] of sword.combos[input]) {
+      const h = makePlayer('sword');
+      h.p.facing = Math.PI;
+      const dummy = { id: 'dummy', alive: true, position: () => ({ x, z }) };
+      h.p.beginAttack(id, { now: 0, camForward: { x: 0, z: -1 }, world: flat, lockTarget: null, targets: [dummy] }, null);
+      let hit = false;
+      for (let i = 0; i < 60; i++) {
+        h.step();
+        const a = h.p.runner.current;
+        if (a && h.p.runner.hitActive) hit ||= inArc({ x: h.p.motor.x, z: h.p.motor.z, facing: h.p.facing }, { x, z, radius: training.dummyRadius }, a.def.reach, a.def.arc);
+      }
+      expect(hit, id).toBe(true);
+    }
   });
 });

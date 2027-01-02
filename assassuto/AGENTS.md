@@ -92,7 +92,7 @@ Plan s onim što još nije napravljeno je u [`docs/PLAN.md`](docs/PLAN.md). Pokr
 | 7 | Zvuk (#142 ✅), progresija (#144 ✅), polish (#145 ✅, #146 ✅), igrivi flashback na početku i priča (#143 ✅), ostatak progresije, polish | ⏳ |
 | 8 | Završna provjera vertical slicea (#149 ✅, #150 ✅, #151 ✅), sitnice u #155 ✅ | ✅ provjereno |
 
-Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, luk za igrača i element na strijelama, borbene animacije za muški lik (Tripo krediti).
+Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, borbene animacije za muški lik (Tripo krediti).
 
 ## Redoslijed zadataka
 
@@ -111,6 +111,11 @@ Otvorene teme koje čekaju Leona (ne radi ih bez issuea): let za klasu zraka, lu
 13. #154 faza 6: Sky Trial u Galecrestu otključava Skywinga (P2, visoka) ✅ (Claude)
 14. #155 HUD sitnice iz #151 (P2, niska) ✅ (Claude)
 
+15. #162 Sky Trial: prvi prsten pri izravnom letu (P2, srednja) ✅
+16. #164 provjera luka i elementalnih strijela (P1, srednja)
+
+> **2. 1. 2027. (Leon): Codex je opet glavni developer, a Claude project manager.** Luk je još napravio Claude, a Codex ga provjerava u #164. Novi `npm run e2e:bow` provjerava luk u igri.
+>
 > 29. 12. 2026.: Codex je bio zauzet drugim projektom, pa je po Leonovoj odluci Claude napravio #149–#151 kao developer. Nove provjere: `npm run e2e:prod`, `npm run e2e:saves`, `npm run e2e:hud` (vidi `README.md`).
 
 Nakon toga, ako PM nije otvorio nove zadatke, otvori "Prijedlog:" issue prema `docs/PLAN.md`.

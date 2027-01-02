@@ -9,6 +9,8 @@ export interface LocomotionState {
   speed: number;
   vy: number;
   sprinting: boolean;
+  /** Bow drawn or aimed: `hand` 0..1 is the string hand's travel to the cheek, `pitch` the aim height (radians). */
+  bow?: { hand: number; pitch: number } | null;
   /** 0..1 landing impact, decays over time. */
   landing: number;
 }

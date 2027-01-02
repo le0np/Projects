@@ -4,7 +4,7 @@ import type { AssetRegistry } from '../assets/AssetRegistry';
 import { characterModels } from '../config/characters';
 import { echoDefaults as echoCfg } from '../config/echo';
 import { EchoShield } from '../render/EchoShield';
-import { combatConfig } from '../config/combat';
+import { bowConfig, combatConfig } from '../config/combat';
 import { aiConfig, campRoster, chiefCamp, enemyDefs, type EnemyDef } from '../config/enemies';
 import { abilities, type AnyAbilityDef } from '../config/abilities';
 import { elements, type ElementId } from '../config/elements';
@@ -18,7 +18,9 @@ import type { CharacterView } from '../animation/CharacterView';
 import { Enemy } from '../entities/Enemy';
 import type { AbilityEvent, Player } from '../entities/Player';
 import { AbilityFx } from '../render/AbilityFx';
-import { aimVelocity, Projectiles, type CapsuleTarget } from './Projectiles';
+import { aimVelocity, Projectiles, type CapsuleTarget, type ProjectileHit } from './Projectiles';
+import { assistTarget, bowShot, crosshairPoint, insideSolid } from './Bow';
+import type { CollisionWorld } from '../physics/CharacterMotor';
 import { ThrownSpear } from './ThrownSpear';
 import type { Imbue } from './Abilities';
 import { fusionLook, galeRush, imbueConfig } from '../config/skills';
@@ -30,7 +32,7 @@ import type { Fx } from '../render/Fx';
 import type { Region } from '../world/Region';
 import { training } from '../config/story';
 import { inArc, isInFront, resolveHit, type HitInfo } from './resolveHit';
-import { attachBuckler, attachWeapon, buildWeapon } from './WeaponModels';
+import { attachBuckler, attachWeapon, buildWeapon, poseBow } from './WeaponModels';
 
 export interface CombatFeedback {
   /** Freeze time briefly (seconds, real time). */
@@ -80,6 +82,7 @@ export class CombatDirector {
   private element: ElementId = 'earth';
   private tmpV = new THREE.Vector3();
   private lastJumpBurst = -1;
+  private lastDraw = 0;
   private lastImbue: Imbue | null = null;
   private lastImbueSecond: string | null = null;
   readonly imbueFx = new ImbueVisuals();
@@ -375,9 +378,10 @@ export class CombatDirector {
     this.playerHits(player, now);
     this.statusTicks(dt, now);
     this.fireArrows(player);
+    this.shootBow(player, region.collision);
     this.stepSpear(dt, player, now, pickUpSpear);
     const follower = companion?.placed ? companion : null;
-    this.stepProjectiles(dt, player, now, follower);
+    this.stepProjectiles(dt, player, now, follower, region.collision);
     if (pAlive) this.enemyHits(player, now, follower);
     this.separate(player);
 
@@ -415,6 +419,8 @@ export class CombatDirector {
     const { outcome } = resolveHit(e.combatant, hit, { now, stamina: 0, fromFront: true });
     if (outcome.result !== 'hit') return false;
     e.lastHurt = now;
+    // Nobody stands idle while arrows come in from beyond their notice range.
+    for (const o of this.enemies) if (o === e || Math.hypot(o.motor.x - e.motor.x, o.motor.z - e.motor.z) <= bowConfig.alertRange) o.provoke();
     const dir = new THREE.Vector3(e.motor.x - from.x, 0, e.motor.z - from.z);
     if (dir.lengthSq() < 1e-6) dir.set(Math.sin(e.facing + Math.PI), 0, Math.cos(e.facing + Math.PI));
     dir.normalize();
@@ -825,7 +831,66 @@ export class CombatDirector {
     }
   }
 
-  private stepProjectiles(dt: number, player: Player, now: number, fox: CompanionFollow | null): void {
+  private enemyCapsules(padding: number): CapsuleTarget[] {
+    return this.enemies.filter((e) => e.alive).map((e) => ({ id: e.id, team: 'enemy', x: e.motor.x, y: e.motor.y, z: e.motor.z, radius: e.def.radius + padding, height: 1.8 * e.def.look.scale }));
+  }
+
+  /** The player's arrow leaves the bow: at the lock target, the crosshair, or whoever stands in the line of fire. */
+  private shootBow(player: Player, world: CollisionWorld): void {
+    const ev = player.shotEvent;
+    if (!ev) return;
+    const m = player.motor;
+    const shot = bowShot(ev.charge);
+    const from = { x: m.x + Math.sin(ev.facing) * 0.6, y: m.y + 1.45, z: m.z + Math.cos(ev.facing) * 0.6 };
+    let to: { x: number; y: number; z: number };
+    const body = this.lockTarget?.alive ? this.lockTarget
+      : ev.aim ? null
+      : this.enemies.find((e) => e.id === assistTarget({ x: m.x, z: m.z, facing: ev.facing }, this.enemyCapsules(0))?.id);
+    if (body) {
+      // Chest height, led by the target's own movement.
+      const lead = Math.hypot(body.motor.x - from.x, body.motor.z - from.z) / shot.speed;
+      to = { x: body.motor.x + body.motor.vx * lead, y: body.motor.y + 1.1 * body.def.look.scale, z: body.motor.z + body.motor.vz * lead };
+    } else if (ev.aim) to = crosshairPoint(ev.aim, from, world, this.enemyCapsules(0));
+    else to = { x: from.x + Math.sin(ev.facing) * 30, y: from.y, z: from.z + Math.cos(ev.facing) * 30 };
+    const coat = player.abilities.imbue;
+    const els = imbueElements(coat);
+    const fury = passiveDamage(player.abilities.passive, player.combatant.health / player.combatant.opts.maxHealth);
+    this.projectiles.spawn({
+      instance: nextDot++, owner: 'player', team: 'player', ...from, ...aimVelocity(from, to, shot.speed, bowConfig.gravity),
+      gravity: bowConfig.gravity, life: bowConfig.life, damage: shot.damage * fury, poise: shot.poise, knockback: shot.knockback,
+      arrow: { full: shot.full, imbue: coat ? { ...coat } : null },
+      color: els.length ? elements[els[els.length - 1]].glow : undefined,
+      pierce: els.includes('air') ? bowConfig.windPierce : 0,
+    });
+    this.fx.burst(new THREE.Vector3(from.x, from.y, from.z), els.length ? elements[els[0]].glow : 0xffffff, shot.full ? 12 : 5, 3);
+  }
+
+  /** The player's arrow strikes: headshots, and the coat it left the bow with. A full draw counts as a heavy hit. */
+  private arrowHit({ projectile: p, target, y }: ProjectileHit, e: Enemy, now: number): void {
+    const { full, imbue } = p.arrow!;
+    const im = weaponHitMods(imbue, full);
+    const head = y >= target.y + target.height * bowConfig.headHeight;
+    const shatter = e.status.frozen && im.shatter > 1;
+    if (shatter) e.thaw();
+    const hit: HitInfo = {
+      instance: p.instance,
+      damage: Math.round(p.damage * im.damage * (head ? bowConfig.headshot : 1) * (shatter ? im.shatter : 1)),
+      poise: p.poise * im.poise * (shatter ? 2 : 1), knockback: p.knockback * im.knockback, knockdown: im.knockdown, kind: 'projectile',
+    };
+    const landed = this.hitEnemy(e, hit, { x: p.x - p.vx, z: p.z - p.vz }, now, {
+      label: shatter ? 'SHATTER' : head ? `HEADSHOT ${hit.damage}` : undefined, color: p.color, hitstop: full || head ? 0.07 : 0.03, shake: full ? 0.22 : 0.08,
+    });
+    const at = new THREE.Vector3(e.motor.x, e.motor.y, e.motor.z);
+    if (shatter) this.abilityFx.iceShards(at.clone().add(new THREE.Vector3(0, 1, 0)), elements.water.glow);
+    if (!landed) return;
+    this.bus.emit('weaponHit', { weapon: 'bow' });
+    this.applyImbue(e, im);
+    const look = full && imbue ? fusionLook(imbue.element, imbue.second) : null;
+    if (look) this.abilityFx.fusionImpact(at, look);
+    if (im.explode) this.explode(at, imbue!.power, now);
+  }
+
+  private stepProjectiles(dt: number, player: Player, now: number, fox: CompanionFollow | null, world: CollisionWorld): void {
     if (!this.projectiles.list.length) return;
     const targets: CapsuleTarget[] = [];
     if (fox) targets.push({
@@ -834,8 +899,10 @@ export class CombatDirector {
       onPass: p => fox.recoil({ x: p.x - p.vx, z: p.z - p.vz }),
     });
     if (player.combatant.alive) targets.push({ id: 'player', team: 'player', x: player.motor.x, y: player.motor.y, z: player.motor.z, radius: PLAYER_RADIUS + 0.1, height: 1.75 });
-    for (const e of this.enemies) if (e.alive) targets.push({ id: e.id, team: 'enemy', x: e.motor.x, y: e.motor.y, z: e.motor.z, radius: e.def.radius + 0.1, height: 1.8 * e.def.look.scale });
-    for (const { projectile: p, target } of this.projectiles.step(dt, this.groundAt, targets)) {
+    targets.push(...this.enemyCapsules(bowConfig.hitPadding));
+    const solid = (x: number, y: number, z: number) => insideSolid(world, x, y, z);
+    for (const struck of this.projectiles.step(dt, this.groundAt, targets, solid)) {
+      const { projectile: p, target } = struck;
       if (target.id === 'player') {
         const shooter = this.enemies.find((e) => e.id === p.owner);
         const res = this.damagePlayer(player, { instance: p.instance, damage: p.damage, poise: p.poise, knockback: p.knockback, kind: 'projectile' }, { x: p.x - p.vx, z: p.z - p.vz }, now, shooter ?? null);
@@ -850,10 +917,17 @@ export class CombatDirector {
         }
       } else {
         const e = this.enemies.find((x) => x.id === target.id);
-        if (e) this.hitEnemy(e, { instance: p.instance, damage: p.damage, poise: p.poise * 3, knockback: p.knockback, kind: 'projectile' }, { x: p.x - p.vx, z: p.z - p.vz }, now, { label: 'RETURNED', hitstop: 0.08 });
+        if (e && p.arrow) this.arrowHit(struck, e, now);
+        else if (e) this.hitEnemy(e, { instance: p.instance, damage: p.damage, poise: p.poise * 3, knockback: p.knockback, kind: 'projectile' }, { x: p.x - p.vx, z: p.z - p.vz }, now, { label: 'RETURNED', hitstop: 0.08 });
       }
     }
-    for (const p of this.projectiles.prune()) if (p.age < p.life) this.fx.burst(new THREE.Vector3(p.x, p.y + 0.1, p.z), 0xc8b89a, 4, 2);
+    for (const p of this.projectiles.prune()) {
+      if (p.age < p.life) this.fx.burst(new THREE.Vector3(p.x, p.y + 0.1, p.z), 0xc8b89a, 4, 2);
+      if (!p.stuck || !p.arrow) continue;
+      this.abilityFx.stickArrow(p, bowConfig.stickTime);
+      // A full-draw flame arrow bursts where it lands, like the spear.
+      if (p.arrow.full && imbueElements(p.arrow.imbue).includes('fire')) this.explode(p, p.arrow.imbue!.power, now);
+    }
   }
 
   // ------------------------------------------------------------------ enemy attacks
@@ -1082,6 +1156,15 @@ export class CombatDirector {
       (this.ward.material as THREE.MeshBasicMaterial).opacity = (blocking ? 0.22 : 0) + this.wardFlash * 0.5;
     }
     this.abilityFx.syncArrows(this.projectiles.list);
+    for (const p of this.projectiles.list) if (p.arrow && !p.dead) this.fx.burst(this.tmpV.set(p.x, p.y, p.z), p.color ?? 0xffffff, p.color ? 2 : 1, p.color ? 0.8 : 0.2);
+    const bow = player.view.weaponSocket.getObjectByName('weapon:bow');
+    if (bow) {
+      const draw = player.bowDraw;
+      poseBow(bow, draw);
+      // A glint at the grip says the string is fully drawn.
+      if (draw >= 1 && this.lastDraw < 1) this.fx.burst(bow.getWorldPosition(this.tmpV), 0xffe7a8, 14, 2.5);
+      this.lastDraw = draw;
+    }
     // Imbued weapon: glowing blade, aura, swing trail, and embers / droplets / grit / wisps from the hand.
     const imbue = player.abilities.imbue;
     const els = player.combatant.alive ? imbueElements(imbue) : [];

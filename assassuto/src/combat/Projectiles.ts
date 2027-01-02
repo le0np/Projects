@@ -1,3 +1,5 @@
+import type { Imbue } from './Abilities';
+
 /** Arrows and other projectiles: straight flight with gravity, hit tests against vertical capsules. Pure logic. */
 export interface Projectile {
   id: number;
@@ -21,6 +23,22 @@ export interface Projectile {
   /** Set when parried back toward enemies. */
   reflected: boolean;
   dead: boolean;
+  /** The player's own arrow: full draw, and the weapon coat it left the bow with. */
+  arrow?: { full: boolean; imbue: Imbue | null };
+  /** Tints the arrowhead. */
+  color?: number;
+  /** Bodies it can still fly through. */
+  pierce?: number;
+  struck?: Set<string>;
+  /** Stopped by the ground or a solid, not by a body or old age. */
+  stuck?: boolean;
+}
+
+export interface ProjectileHit {
+  projectile: Projectile;
+  target: CapsuleTarget;
+  /** Height of the contact. */
+  y: number;
 }
 
 export interface CapsuleTarget {
@@ -59,10 +77,11 @@ export class Projectiles {
 
   /**
    * Moves every projectile with sub-steps (so fast arrows cannot tunnel through a body), kills those that hit
-   * the ground or expire, and reports capsule hits. A projectile hits at most one target and then stops.
+   * the ground or expire, and reports capsule hits. A projectile stops at its first target unless it pierces.
+   * `solidAt` (trees, rocks) only stops the player's own arrows.
    */
-  step(dt: number, groundAt: (x: number, z: number) => number, targets: CapsuleTarget[]): { projectile: Projectile; target: CapsuleTarget }[] {
-    const hits: { projectile: Projectile; target: CapsuleTarget }[] = [];
+  step(dt: number, groundAt: (x: number, z: number) => number, targets: CapsuleTarget[], solidAt?: (x: number, y: number, z: number) => boolean): ProjectileHit[] {
+    const hits: ProjectileHit[] = [];
     for (const p of this.list) {
       if (p.dead) continue;
       const speed = Math.hypot(p.vx, p.vy, p.vz);
@@ -81,11 +100,17 @@ export class Projectiles {
             t.onPass(p);
             continue;
           }
-          hits.push({ projectile: p, target: t });
+          if (p.struck?.has(t.id)) continue;
+          hits.push({ projectile: p, target: t, y: p.y });
+          if (p.pierce) {
+            p.pierce--;
+            (p.struck ??= new Set()).add(t.id);
+            continue;
+          }
           p.dead = true;
           break;
         }
-        if (!p.dead && p.y < groundAt(p.x, p.z)) p.dead = true;
+        if (!p.dead && (p.y < groundAt(p.x, p.z) || (p.arrow && solidAt?.(p.x, p.y, p.z)))) p.dead = p.stuck = true;
       }
       p.age += dt;
       if (p.age > p.life) p.dead = true;

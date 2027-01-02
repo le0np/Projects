@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { dunemane, skywing } from '../config/mounts';
 import { cameraConfig } from '../config/camera';
-import { clamp, damp, smoothstep } from '../core/math';
+import { clamp, damp, lerp, smoothstep } from '../core/math';
 import type { CollisionWorld } from '../physics/CharacterMotor';
 import { cameraLimit, cylinderLimit } from '../physics/cameraCollision';
 
@@ -28,6 +28,9 @@ export class CameraRig {
   sensitivity: number = cameraConfig.mouseSensitivity;
   private shakeAmount = 0;
   private shakeTime = 0;
+  /** Bow raised (RMB). */
+  aiming = false;
+  private aimWeight = 0;
   /** World position the camera should keep in view (lock-on); null when free. */
   lockTarget: THREE.Vector3 | null = null;
 
@@ -78,15 +81,20 @@ export class CameraRig {
     } else {
       this.focus.lerp(goal, damp(cameraConfig.followRate, dt));
     }
+    const aim = cameraConfig.aim;
+    this.aimWeight += ((this.aiming ? 1 : 0) - this.aimWeight) * damp(aim.rate, dt);
+    const k = this.aimWeight;
     this.distance += (this.targetDistance + (riding ? mount.distance : 0) - this.distance) * damp(cameraConfig.zoomRate, dt);
-    this.fovBoost += ((riding ? mount.fov : sprinting ? cameraConfig.sprintFovBoost : 0) - this.fovBoost) * damp(4, dt);
+    this.fovBoost += ((riding ? mount.fov : this.aiming ? aim.fov : sprinting ? cameraConfig.sprintFovBoost : 0) - this.fovBoost) * damp(4, dt);
 
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     const pivot = this.pivot.copy(this.focus);
-    pivot.x += cos * cameraConfig.shoulderOffset;
-    pivot.z -= sin * cameraConfig.shoulderOffset;
-    const cp = Math.cos(this.pitch);
-    const pos = this.desired.set(sin * cp, Math.sin(this.pitch), cos * cp).multiplyScalar(this.distance).add(pivot);
+    const shoulder = lerp(cameraConfig.shoulderOffset, aim.shoulder, k);
+    pivot.x += cos * shoulder;
+    pivot.z -= sin * shoulder;
+    const pitch = Math.max(cameraConfig.pitchMin, this.pitch + aim.pitch * k);
+    const cp = Math.cos(pitch);
+    const pos = this.desired.set(sin * cp, Math.sin(pitch), cos * cp).multiplyScalar(lerp(this.distance, Math.min(this.distance, aim.distance), k)).add(pivot);
     // Include shake and shoulder offset in the sweep from the actual player, not the lagging pivot.
     let roll = 0;
     if (this.shakeAmount > 0.001) {

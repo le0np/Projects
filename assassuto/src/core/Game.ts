@@ -601,7 +601,7 @@ export class Game {
       if (story.lesson || story.chapter === 'fight') {
         const camForward = rig.forward();
         p.step(step, input, { now, camForward, world: region.collision, flashback: true,
-          lockTarget: this.director.lockTarget, targets: this.director.enemies });
+          lockTarget: this.director.lockTarget, targets: [...this.director.enemies, ...stage.dummies] });
         this.director.step(step, now, p, input, camForward, region, input.wasPressed('interact'), null);
         // The fatal blow belongs to the scripted interception, never to normal combat.
         p.combatant.health = Math.max(training.healthFloor, p.combatant.health);
@@ -727,7 +727,7 @@ export class Game {
       equipment: {
         ...this.save.equipment,
         weapon: this.player.weapon.id,
-        unlockedWeapons: [...new Set([...this.save.equipment.unlockedWeapons, 'sword', 'spear', 'fists'])],
+        unlockedWeapons: [...new Set([...this.save.equipment.unlockedWeapons, 'sword', 'spear', 'bow', 'fists'])],
         ability: this.player.abilities.selected,
       },
       progression: { ...this.save.progression, unlockedElements: this.player.abilities.list, skills: this.player.abilities.levelsToSave() },
@@ -818,7 +818,7 @@ export class Game {
     }
     if (input.wasPressed('toggleDebug')) this.hud.toggleDebug();
     // The controls card covers the lower left; step it aside while a fight is on (#151).
-    this.hud.setHelpSuppressed(this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget || player.mount.flying ||
+    this.hud.setHelpSuppressed(this.director.enemies.some(e => e.engaged) || !!this.director.lockTarget || player.mount.flying || player.aiming ||
       (!this.helpPinned && this.helpShownFor > hudConfig.helpAutoHide));
     const mouse = input.consumeMouse();
     if (!this.paused && !this.shrinePanel.isOpen) {
@@ -843,7 +843,8 @@ export class Game {
           else if (player.mount.riding) player.view.stopAction(0);
         }
         this.jumped = false;
-        player.step(this.loop.step, input, { now, camForward, world: this.region!.collision, lockTarget: this.director.lockTarget, targets: this.director.enemies });
+        const aimDir = this.renderer.camera.getWorldDirection(new THREE.Vector3());
+        player.step(this.loop.step, input, { now, camForward, aim: { origin: this.renderer.camera.position, dir: aimDir }, world: this.region!.collision, lockTarget: this.director.lockTarget, targets: this.director.enemies });
         if (player.combatant.alive && !player.scripted) {
           if (input.wasPressed('companion')) this.chooseCompanion(false);
           else if (input.wasPressed('nextCompanion')) this.chooseCompanion(true);
@@ -883,6 +884,7 @@ export class Game {
     } else input.endStep();
     const lock = this.director.lockTarget;
     rig.lockTarget = lock ? lock.renderPosition : null;
+    rig.aiming = player.aiming;
     rig.update(realDt, player.renderPosition, player.sprinting, player.mount.riding, player.mount.flying);
     if (this.shot) rig.finisher(this.shot, this.director.enemies);
     if (!this.paused && !this.shrinePanel.isOpen) {
@@ -1324,6 +1326,7 @@ export class Game {
       playerState: this.player?.combatant.state ?? null,
       weapon: this.player?.weapon.id ?? null,
       attack: this.player?.runner.current?.def.id ?? null,
+      bow: this.player ? { draw: this.player.bowDraw, aiming: this.player.aiming } : null,
       spear: { away: this.player?.spearAway ?? false, state: this.director.spear.state, x: this.director.spear.x, z: this.director.spear.z },
       imbue: this.player?.abilities.imbue?.element ?? null,
       imbueInfo: this.player?.abilities.imbue ? { ...this.player.abilities.imbue } : null,

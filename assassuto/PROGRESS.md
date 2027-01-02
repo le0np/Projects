@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+Igrač ima luk kao četvrto oružje (tipka 4), a premaz elementa radi i na strijelama (#164).
+
 U Sky Trialu (#162) prvi prsten sada prihvaća izravan let od svetišta u Galecrestu sa svih mjesta na kojima se kušnja može pokrenuti.
 
 Svaka klasa sada ima svoj vizualni znak za pasiv (#146). Efekt ovisi o klasi odabranoj pri izradi lika, čak i kad igrač na svetištu nauči drugi element.
@@ -460,19 +462,35 @@ Ograničenja: prasak se crta i kad cilj nije na tlu, a čestice su jednostavni i
 - U Playwrightu prvi prsten sada traži penjanje tipkom Space i let tipkom W u početnom smjeru kamere. Prijašnji test postavljao je igrača s obje strane prstena prema smjeru samog prstena i zato nije otkrio grešku. Za ostalih devet ostaje provjera redoslijeda istim postupkom.
 - Chromium Headless Shell pri povratku iz svetišta zabilježio je pomak miša od −640 piksela po širini i −330 po visini. Poput provjere Dunemanea, test jednom poravnava kameru s jahačem nakon polijetanja. Položaj i smjer jahača ostaju isti. Za usporedbu se puni Chromium može odabrati s `E2E_CHANNEL=chromium`.
 
+### Luk i elementalne strijele (#164)
+
+Claude je napravio luk nakon Leonove upute da se rad nastavi. Od ovog zadatka Codex je opet glavni developer.
+
+- `config/combat.ts`: `bow` (samo counter i finisher su napadi) i `bowConfig` sa svim brojkama. Parovi su [kratki pritisak, puni hitac].
+- `combat/Bow.ts`, čista logika: `BowDraw` (napinjanje i otpuštanje), `bowShot`, `crosshairPoint` (što je pod nišanom), `assistTarget` (pomoć bez ciljanja) i `insideSolid`.
+- `entities/Player.ts`: `stepBow`. Sve što lik radi osim hodanja i skoka spušta luk bez hica. Izdržljivost se troši pri hicu. `shotEvent` preuzima `CombatDirector.shootBow`, a pogotke `arrowHit`.
+- `combat/Projectiles.ts`: probijanje (`pierce`), zabadanje (`stuck`) i prepreke. Stabla i stijene zaustavljaju samo igračeve strijele. Strijele Archera rade kao prije.
+- `entities/Enemy.ts`: `provoke()`. **Promjena za sva oružja**: pogođeni neprijatelj i suborci do 12 m kreću u borbu i izvan dometa primjećivanja. Prije su mogli mirno stajati dok ih igrač gađa kopljem.
+- Animacija bez novih clipova i kredita: `bowPose` u `config/moves.ts` ide preko hodanja i trčanja. `clipTools.ts` je dobio `point` (usmjeri kost) i `up` (zakreni oružje oko njegove osi). Luk drži desna ruka, jer je ondje utor za oružje.
+- Luk je proceduralni model s tetivom koja se napinje (`poseBow`). Novi zvukovi su `bowDrawn` i `arrowShot`.
+- U igrivom sjećanju (flashbacku) luk je isključen, jer trening uči borbu izbliza.
+- **Popravak u treningu (stariji bug):** teški ubod mačem prošao je pokraj lutke, pa je vježba ponekad brojila promašaj. Lutke su sada mete za pomoć pri ciljanju (`FlashbackStage.dummies`).
+- Testovi: `tests/bow.test.ts` i nova provjera `npm run e2e:bow`.
+
 ## Zadnja automatizirana provjera
 
-2. siječnja 2027. (#162)
+2. siječnja 2027. (#162, #164)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 263/263 u 27 datoteka |
+| `npm test` | 277/277 u 28 datoteka |
+| `npm run e2e:bow` | 15/15 bez grešaka u konzoli |
 | `npm run build` | prolazi |
 | `E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 176/176, bez grešaka u konzoli. Prošli su izravan let kroz prvi prsten, svih deset prstenova, otključavanje, nagrada, slijetanje i nastavak igre. |
 | `E2E_ONLY=sky E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 10/10 u zadanom Chromium Headless Shellu |
 
-Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 npm run e2e:saves` na svježem produkcijskom buildu s grane `dev` (52/52 na četiri stara zapisa). Posljednja provjera `e2e:prod` (52/52 za vodu i vatru) i `e2e:hud` (24 snimke) bila je 29. prosinca 2026.
+Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 npm run e2e:saves` na svježem produkcijskom buildu s grane `dev` (52/52 na četiri stara zapisa). Uz luk (#164) ponovno su prošli cijeli `e2e` (175/175, prije spajanja s #162), `e2e:prod` (52/52) i `e2e:saves` (52/52). Nakon spajanja ponovljeni su `E2E_ONLY=sky` i `e2e:bow`. Posljednja provjera `e2e:hud` (24 snimke) bila je 29. prosinca 2026.
 
 ## Poznata ograničenja
 
@@ -509,7 +527,8 @@ Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 np
 - Nove kretnje su sastavljene od postojećih Tripo clipova (zrcaljenje, dijelovi, overlay kostiju), pa nisu glatke kao pravi mocap. Najslabiji su kroše (ruka ne ide u pravi luk) i udarci mačem, jer je osnovni `slash` nizak, dvoručni rez. Overlayi se lako mijenjaju u `config/moves.ts`.
 - Muški lik nema borbene clipove, pa za njega kombinacije padaju na proceduralne zamjene.
 - Bandit i vođa povezuju dva zamaha. Ostali neprijatelji biraju pojedinačne napade.
-- Bacanje koplja nema posebnu animaciju bacanja (overlay na dijelu `slash` clipa). Strijele i luk za igrača još ne postoje, pa element na strijelama (led, vatra) čeka luk.
+- Bacanje koplja nema posebnu animaciju bacanja (overlay na dijelu `slash` clipa).
+- Luk: pri ciljanju u hodu unatrag ili bočno noge i dalje igraju hod prema naprijed. Echo kod ciljanja može stajati blizu ruba nišana. Strijele se ne zabadaju u tijela.
 - Nove poze (salto, iskorak, gesta, klizanje, stup, lebdenje) su overlayi na idle clipu, pa nemaju zamah pravog mocapa. Gesta preko oštrice je približna: lijeva ruka prelazi preko oštrice, ali je ne dodiruje točno.
 - Ledena ljuska je jednostavan prozirni ikosaedar oko neprijatelja, a ne led koji prati oblik tijela.
 - Spajanje elemenata zbraja učinke oba elementa. Spojevi nemaju posebne efekte (npr. Flame Vortex nema vlastiti vrtlog vatre), samo ime i izmjenu boja.
@@ -527,7 +546,7 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 4. Vlasnik pogleda efekte spojeva (#156) u igri; boje, gustoća čestica i veličina praska su u `fusionFx` u `config/skills.ts`.
 5. Vlasnik isproba proširenje borbe: osjećaj kombinacija (brojke su u `config/combat.ts`, izgled u `config/moves.ts`), tajming parryja (`combatConfig.block.parryWindow`), bacanje koplja, dupli i visoki skok (`config/skills.ts`) i razine vještina na shrineu.
 6. Ako neki udarac izgleda loše, prilagoditi overlay ili dodati Tripo clipove `box_03` i `front_kick_02` (oko 20–30 kredita, samo uz dogovor).
-7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
+7. Vlasnik isproba luk (#164): brzinu napinjanja, štetu i osjećaj ciljanja. Brojke su u `bowConfig` u `config/combat.ts`, a kamera pri ciljanju u `cameraConfig.aim`.
 8. Isprobati razmak između replika pri istraživanju, položaj Echoa u kampu i ravnotežu zaštite (T i automatsko spašavanje).
 9. Vlasnik isproba Sky Trial (osjećaj leta, vremenski limit od 90 s, raspored prstenova). Brojke su u `config/mounts.ts` (`skywing`, `skyTrialConfig`).
 10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk, progresija, kamera i efekti pasivnih sposobnosti. Završna provjera faze 8 dovršena je 29. prosinca 2026.

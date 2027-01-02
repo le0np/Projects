@@ -197,6 +197,27 @@ export const poses = {
   glide,
 } satisfies Record<string, PoseOverlay>;
 
+/**
+ * Archer's stance, laid over whatever the legs are doing: bow arm straight at the target, string hand
+ * travelling from the bow (`hand` 0) to the cheek (1). `pitch` is the aim height in radians.
+ */
+export function bowPose(pitch: number, hand: number): PoseOverlay {
+  const cos = Math.cos(pitch), sin = Math.sin(pitch);
+  const dir = (x: number, y: number, z: number) => [x * cos - y * sin, x * sin + y * cos, z] as const;
+  const mix = (a: number, b: number) => a + (b - a) * hand;
+  const held = { from: -1, to: 0, curve: 'hold' } as const;
+  return [
+    { bone: 'Spine01', axis: 'yaw', deg: 30, ...held },
+    { bone: 'Spine02', axis: 'yaw', deg: 22, ...held },
+    { bone: 'Head', axis: 'yaw', deg: -44, ...held },
+    { bone: 'R_Upperarm', child: 'R_Forearm', point: dir(1, 0.05, -0.02), ...held },
+    { bone: 'R_Forearm', child: 'R_Hand', point: dir(1, 0.04, -0.1), ...held },
+    { bone: 'R_Hand', aim: dir(1, 0, 0), up: dir(0, 1, 0), ...held },
+    { bone: 'L_Upperarm', child: 'L_Forearm', point: dir(mix(0.75, -0.35), mix(-0.35, -0.08), mix(0.1, -0.75)), ...held },
+    { bone: 'L_Forearm', child: 'L_Hand', point: dir(mix(0.9, 0.72), mix(0.3, -0.02), mix(0.35, 0.68)), ...held },
+  ];
+}
+
 /** Held over the looping idle. Open the thighs, bend the knees and reach for the reins. */
 export const ridingPose: PoseOverlay = [
   { bone: 'Spine01', axis: 'pitch', deg: 10 },

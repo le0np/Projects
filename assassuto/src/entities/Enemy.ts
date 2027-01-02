@@ -140,6 +140,11 @@ export class Enemy implements Targetable {
     if (this.combatant.state === 'staggered') this.combatant.stateTimer = Math.min(this.combatant.stateTimer, 0.35);
   }
 
+  /** Hurt, or a companion was: go after the attacker even from beyond the notice range. */
+  provoke(): void {
+    if (this.alive && !this.engaged) this.setBrain('alert');
+  }
+
   cancelAttack(tokens?: AttackTokens): void {
     this.attack = null;
     this.combatant.heavySwing = false;

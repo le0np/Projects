@@ -34,7 +34,7 @@ Leonov originalni GDD ("Project Fourfold Game Design Document v1.0") poslan je u
 
 ### Teme koje čekaju Leonovu odluku
 - Let za klasu zraka.
-- Luk za igrača i element na strijelama.
+- ~~Luk za igrača i element na strijelama.~~ ✅ #164 (2. 1. 2027.).
 - ~~Posebni efekti spojeva elemenata.~~ ✅ #156 (proceduralno, bez kredita).
 - Pravi modeli za ostale neprijatelje (Leon šalje Mixamo modele).
 - Povezivanje regija u jedan svijet.

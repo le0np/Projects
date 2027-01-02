@@ -174,7 +174,7 @@ export class ImbueVisuals {
 
   /**
    * @param socket the hand the weapon hangs from
-   * @param weaponId 'fists' | 'sword' | 'spear'
+   * @param weaponId 'fists' | 'sword' | 'spear' | 'bow' (the bow glows, but has no blade for the aura and trail)
    * @param colors element glow colours (empty = no imbue)
    * @param swinging an attack is in progress
    * @param ember Ember Heart adds a faint sleeve unless an active imbue owns the colour
@@ -200,7 +200,7 @@ export class ImbueVisuals {
       (this.aura.material as THREE.MeshBasicMaterial).color.copy(this.c1);
       (this.aura.material as THREE.MeshBasicMaterial).opacity = (imbued ? 0.35 : passiveFx.fire.bladeOpacity) * pulse;
     } else this.aura.removeFromParent();
-    if (imbued && weapon && span) {
+    if (imbued && weapon) {
       weapon.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
         if (!m || o.name === 'imbueAura' || !('emissive' in m)) return;

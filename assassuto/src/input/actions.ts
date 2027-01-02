@@ -2,7 +2,7 @@
 export type Action =
   | 'moveForward' | 'moveBack' | 'moveLeft' | 'moveRight'
   | 'sprint' | 'walk' | 'jump' | 'mount'
-  | 'attackLight' | 'attackHeavy' | 'block' | 'dodge' | 'lockOn' | 'finisher' | 'weapon1' | 'weapon2' | 'weapon3' | 'sheathe' | 'throwWeapon' | 'imbue'
+  | 'attackLight' | 'attackHeavy' | 'block' | 'dodge' | 'lockOn' | 'finisher' | 'weapon1' | 'weapon2' | 'weapon3' | 'weapon4' | 'sheathe' | 'throwWeapon' | 'imbue'
   | 'ability' | 'spiritWard' | 'cycleAbility' | 'interact' | 'companion' | 'nextCompanion'
   | 'toggleHelp' | 'toggleDebug' | 'pause';
 
@@ -25,6 +25,7 @@ export const defaultBindings: Record<Action, string[]> = {
   weapon1: ['Digit1'],
   weapon2: ['Digit2'],
   weapon3: ['Digit3'],
+  weapon4: ['Digit4'],
   sheathe: ['KeyX'],
   throwWeapon: ['KeyG'],
   imbue: ['KeyZ'],

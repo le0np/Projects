@@ -45,6 +45,14 @@ export class PlaceholderHumanoid implements CharacterView {
     this.act = null;
   }
 
+  private applyBow(bow: NonNullable<LocomotionState['bow']>): void {
+    const j = this.j;
+    j.shoulderR.rotation.set(-Math.PI / 2 - bow.pitch, 0, 0);
+    j.elbowR.rotation.set(0, 0, 0);
+    j.shoulderL.rotation.set(-Math.PI / 2 - bow.pitch, 0, 0.3 + bow.hand * 0.9);
+    j.elbowL.rotation.set(-0.4 - bow.hand * 1.7, 0, 0);
+  }
+
   private applyAction(): void {
     const a = this.act;
     if (!a) return;
@@ -328,6 +336,7 @@ export class PlaceholderHumanoid implements CharacterView {
       this.j.shoulderL.rotation.x = this.j.shoulderR.rotation.x = -0.86;
       this.j.spine.rotation.x = 0.16;
     } else this.applyAction();
+    if (s.bow && !this.act) this.applyBow(s.bow);
   }
 
   dispose(): void {

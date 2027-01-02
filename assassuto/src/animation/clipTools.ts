@@ -20,6 +20,11 @@ export interface PoseKey {
    * +X forward, +Y up, +Z right). Used for thrusts, where the clip holds the weapon upright.
    */
   aim?: readonly [number, number, number];
+  /** With `aim`: turn the weapon around its length until its flat side (a bow's limbs) points this way. */
+  up?: readonly [number, number, number];
+  /** Instead of a fixed rotation: swing the bone until its `child` lies in this direction (character frame). */
+  point?: readonly [number, number, number];
+  child?: string;
   /** Window inside the action, as fractions of its duration. Default 0..1. */
   from?: number;
   to?: number;
@@ -67,6 +72,8 @@ const _mq = new THREE.Quaternion();
 const _axis = new THREE.Vector3();
 const _bq = new THREE.Quaternion();
 const _from = new THREE.Vector3();
+const _up = new THREE.Vector3();
+const _twist = new THREE.Quaternion();
 const _id = new THREE.Quaternion();
 
 /**
@@ -81,6 +88,8 @@ export function applyOverlay(
   scale = 1,
   /** Weapon axis in the hand bone's local frame (for `aim` keys). */
   weaponAxis: THREE.Vector3 = new THREE.Vector3(0, 0, 1),
+  /** The weapon's local Z in the same frame (for `up`). */
+  weaponUp: THREE.Vector3 = new THREE.Vector3(0, -1, 0),
 ): void {
   model.getWorldQuaternion(_mq);
   for (const k of overlay) {
@@ -92,6 +101,19 @@ export function applyOverlay(
       bone.getWorldQuaternion(_bq);
       _from.copy(weaponAxis).applyQuaternion(_bq).normalize();
       _axis.set(k.aim[0], k.aim[1], k.aim[2]).normalize().applyQuaternion(_mq);
+      _q.setFromUnitVectors(_from, _axis);
+      if (k.up) {
+        _up.copy(weaponUp).applyQuaternion(_bq).applyQuaternion(_q).projectOnPlane(_axis).normalize();
+        _from.set(k.up[0], k.up[1], k.up[2]).applyQuaternion(_mq).projectOnPlane(_axis).normalize();
+        const angle = Math.atan2(_up.clone().cross(_from).dot(_axis), _up.dot(_from));
+        _q.premultiply(_twist.setFromAxisAngle(_axis, angle));
+      }
+      _q.slerpQuaternions(_id, _q.clone(), Math.min(1, w));
+    } else if (k.point) {
+      const child = bones.get(k.child ?? '');
+      if (!child) continue;
+      _from.copy(child.getWorldPosition(_from)).sub(bone.getWorldPosition(_up)).normalize();
+      _axis.set(k.point[0], k.point[1], k.point[2]).normalize().applyQuaternion(_mq);
       _q.setFromUnitVectors(_from, _axis);
       _q.slerpQuaternions(_id, _q.clone(), Math.min(1, w));
     } else {

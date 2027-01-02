@@ -8,11 +8,12 @@ import { buildScales, greyAmount, type CharacterModelConfig } from '../config/ch
 import type { Appearance } from '../entities/appearance';
 import { applyOverlay, sortOverlay, withMirroredClips, type PoseOverlay } from './clipTools';
 import { gripPose } from '../combat/WeaponModels';
-import { mirroredClips, ridingPose } from '../config/moves';
+import { bowPose, mirroredClips, ridingPose } from '../config/moves';
 import { locomotionRef, type ActionOptions, type CharacterView, type LocomotionState } from './CharacterView';
 
 /** Where a held weapon points, in the R_Hand bone frame (see WeaponModels.gripPose: weapon +Y). */
 const WEAPON_AXIS = new THREE.Vector3(0, 1, 0).applyEuler(gripPose.gltf.rotation);
+const WEAPON_UP = new THREE.Vector3(0, 0, 1).applyEuler(gripPose.gltf.rotation);
 const MIXAMO_AXIS = new THREE.Vector3(0, 1, 0).applyEuler(gripPose.mixamo.rotation);
 
 /** Logical locomotion states mapped onto clip names, in order of preference. */
@@ -275,12 +276,22 @@ export class GltfCharacter implements CharacterView {
   // The mixer can skip unchanged tracks. Restore the underlying pose before applying a new frame.
   private ridingBones = new Map<THREE.Bone, THREE.Quaternion>();
   private ridingApplied = false;
+  private bowBones = new Map<THREE.Bone, THREE.Quaternion>();
+  private bowApplied = false;
+  private bowWeight = 0;
+  private bowState = { hand: 0, pitch: 0 };
 
   update(dt: number, s: LocomotionState): void {
     if (this.ridingApplied) {
       for (const [bone, rotation] of this.ridingBones) bone.quaternion.copy(rotation);
       this.ridingApplied = false;
     }
+    if (this.bowApplied) {
+      for (const [bone, rotation] of this.bowBones) bone.quaternion.copy(rotation);
+      this.bowApplied = false;
+    }
+    if (s.bow) this.bowState = s.bow;
+    this.bowWeight += ((s.bow ? 1 : 0) - this.bowWeight) * damp(s.bow ? 18 : 9, dt);
     if (s.riding) {
       this.play('idle', 0);
       this.mixer.update(dt);
@@ -300,7 +311,7 @@ export class GltfCharacter implements CharacterView {
       if (this.actionTime >= this.actionEnd && !this.actionHold) this.stopAction();
       else {
         this.mixer.update(dt);
-        if (this.overlay) applyOverlay(this.model, this.bones, this.overlay, Math.min(1, this.actionTime / Math.max(1e-3, this.actionEnd)), 1, this.cfg?.rig === 'mixamo' ? MIXAMO_AXIS : WEAPON_AXIS);
+        if (this.overlay) applyOverlay(this.model, this.bones, this.overlay, Math.min(1, this.actionTime / Math.max(1e-3, this.actionEnd)), 1, this.cfg?.rig === 'mixamo' ? MIXAMO_AXIS : WEAPON_AXIS, WEAPON_UP);
         return;
       }
     }
@@ -318,6 +329,19 @@ export class GltfCharacter implements CharacterView {
       a.timeScale = this.cfg?.stride ? s.speed / ref : Math.max(0.6, Math.min(1.6, s.speed / ref));
     }
     this.mixer.update(dt);
+    this.applyBow();
+  }
+
+  /** Upper body over the running legs. Like riding, the clip's own pose is restored before the next frame. */
+  private applyBow(): void {
+    if (this.bowWeight < 0.01) return;
+    const pose = sortOverlay(bowPose(this.bowState.pitch, this.bowState.hand), this.bones);
+    for (const key of pose) {
+      const bone = this.bones.get(key.bone);
+      if (bone) this.bowBones.set(bone, (this.bowBones.get(bone) ?? new THREE.Quaternion()).copy(bone.quaternion));
+    }
+    this.bowApplied = true;
+    applyOverlay(this.model, this.bones, pose, 1, this.bowWeight, WEAPON_AXIS, WEAPON_UP);
   }
 
   dispose(): void {

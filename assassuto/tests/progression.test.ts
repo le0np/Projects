@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combatConfig, weaponOrder } from '../src/config/combat';
+import { combatConfig } from '../src/config/combat';
 import { playerConfig } from '../src/config/player';
 import { progressionConfig as cfg } from '../src/config/progression';
 import { attackCost, gainXp, levelForXp, masteryRank, xpProgress } from '../src/entities/Progression';
@@ -77,7 +77,7 @@ describe('weapon mastery', () => {
     expect(attackCost(100, 200)).toBeCloseTo(91);
   });
 
-  it.each(weaponOrder)('uses the current weapon rank for a real %s attack', weapon => {
+  it.each(['fists', 'sword', 'spear'] as const)('uses the current weapon rank for a real %s attack', weapon => {
     const { p, input, step } = makePlayer(weapon);
     p.weaponMastery = { sword: 6, spear: 18, fists: 36 };
     const costScale = { sword: 0.97, spear: 0.94, fists: 0.91 }[weapon];
