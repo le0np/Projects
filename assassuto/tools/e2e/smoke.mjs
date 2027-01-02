@@ -780,6 +780,34 @@ async function checkSkyTrial() {
   await page.keyboard.up('KeyW');
   check((await state()).trial?.next === 1, 'Sky Trial: straight flight from the shrine counts the first ring');
   await page.waitForFunction(() => window.__fourfold.player.motor.horizontalSpeed < 0.01);
+  // Ring two is behind and to the left of the launch heading.
+  const arrow = page.locator('.ring-arrow');
+  const clearOfHud = () => page.evaluate(() => {
+    const guide = document.querySelector('.ring-arrow');
+    const a = guide.getBoundingClientRect();
+    return !guide.hidden && a.x > 0 && a.right < innerWidth / 2 && a.y > 0 && a.bottom < innerHeight &&
+      ['.notice', '.hp-bar'].every(selector => {
+        const b = document.querySelector(selector).getBoundingClientRect();
+        return a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom;
+      });
+  });
+  for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    check(await poll(clearOfHud), `Sky Trial: left turn clears the HUD at ${width}x${height}`);
+    await page.screenshot({ path: out + `sky-guide-${width}.jpg`, quality: 90 });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.keyboard.press('Escape');
+  check(await poll(async () => (await state()).paused && await arrow.isHidden()), 'Sky Trial: pause hides the arrow');
+  await page.click('[data-action=resume]');
+  check(await poll(clearOfHud), 'Sky Trial: resume restores the arrow');
+  await page.evaluate(() => {
+    const { rig, trial, player } = window.__fourfold;
+    const ring = trial.state.rings[trial.state.next], m = player.motor;
+    rig.snapBehind(Math.atan2(ring.x - m.x, ring.z - m.z));
+    rig.pitch = 0;
+  });
+  check(await poll(() => arrow.isHidden()), 'Sky Trial: turning to face the ring hides the arrow');
   // For the remaining rings place the rider just before and then just after the disc.
   for (let i = 1; i < 10; i++) {
     for (const side of [-1.5, 1.5]) {
@@ -795,6 +823,7 @@ async function checkSkyTrial() {
   }
   check(await poll(async () => (await state()).trial === null && (await state()).mount.unlocked.includes('skywing'), 40, 150),
     'Sky Trial: ten rings in order unlock Skywing');
+  check(await arrow.isHidden(), 'Sky Trial: completion clears the arrow');
   const after = await state();
   check(after.mount.selected === 'skywing' && after.skills.xp === xp + 120 && await page.evaluate(() => window.__fourfold.save.mount.skyTrialBest > 0),
     'Sky Trial: Skywing answers M, XP awarded and best time saved');

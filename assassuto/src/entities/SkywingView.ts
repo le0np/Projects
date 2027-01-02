@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ringArrow, type RingArrow } from '../ui/ringArrow';
 import { ellipsoid } from '../animation/SpiritCreatures';
 import { skywing as cfg } from '../config/mounts';
 import { toonMaterial } from '../render/ToonMaterials';
@@ -132,6 +133,9 @@ export class SkywingView {
 /** Glowing rings of the Sky Trial; the next ring is gold and pulses, passed rings disappear. */
 export class SkyTrialView {
   readonly group = new THREE.Group();
+  private clip = new THREE.Vector4();
+  private projection = new THREE.Matrix4();
+  private frustum = new THREE.Frustum();
   private meshes: THREE.Mesh[] = [];
   private next = new THREE.MeshBasicMaterial({ color: 0xffd479, transparent: true, opacity: 0.95, depthWrite: false });
   private later = new THREE.MeshBasicMaterial({ color: 0x9fe2ff, transparent: true, opacity: 0.45, depthWrite: false });
@@ -146,6 +150,22 @@ export class SkyTrialView {
       this.group.add(mesh);
       this.meshes.push(mesh);
     }
+  }
+
+  guide(camera: THREE.Camera, next: number, width: number, height: number): RingArrow | null {
+    const mesh = this.meshes[next];
+    if (!mesh) return null;
+    camera.updateMatrixWorld();
+    this.projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const { x, y, z } = mesh.position;
+    this.clip.set(x, y, z, 1).applyMatrix4(this.projection);
+    const arrow = ringArrow(this.clip, width, height);
+    // A partially visible rim already guides the rider, even with its centre off screen.
+    if (arrow && this.clip.w > 0) {
+      mesh.updateWorldMatrix(true, false);
+      if (this.frustum.setFromProjectionMatrix(this.projection).intersectsObject(mesh)) return null;
+    }
+    return arrow;
   }
 
   update(dt: number, next: number) {

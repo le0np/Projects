@@ -1,3 +1,4 @@
+import type { RingArrow } from './ringArrow';
 import type { ElementId } from '../config/elements';
 import { masteryRank } from '../entities/Progression';
 import { progressionConfig } from '../config/progression';
@@ -13,6 +14,7 @@ export class Hud {
   private helpEl: HTMLElement;
   private debugEl: HTMLElement;
   private pauseEl: HTMLElement;
+  private guideEl = el('div', 'ring-arrow');
   private noticeEl: HTMLElement;
   private interactEl: HTMLElement;
   private bannerTimer = 0;
@@ -75,7 +77,9 @@ export class Hud {
     this.noticeEl.hidden = true;
     this.interactEl = el('div', 'interact');
     this.interactEl.hidden = true;
-    this.root.append(this.interactEl, this.staminaEl, this.bannerEl, this.helpEl, this.debugEl, this.noticeEl, this.pauseEl);
+    this.guideEl.hidden = true;
+    this.guideEl.setAttribute('aria-hidden', 'true');
+    this.root.append(this.guideEl, this.interactEl, this.staminaEl, this.bannerEl, this.helpEl, this.debugEl, this.noticeEl, this.pauseEl);
     parent.append(this.root);
   }
 
@@ -108,6 +112,15 @@ export class Hud {
       this.interactEl.dataset.text = text;
       this.interactEl.replaceChildren(Object.assign(document.createElement('kbd'), { textContent: 'E' }), document.createTextNode(text));
     }
+  }
+
+  setRingArrow(arrow: RingArrow | null): void {
+    if (!arrow) {
+      if (!this.guideEl.hidden) this.guideEl.hidden = true;
+      return;
+    }
+    this.guideEl.hidden = false;
+    this.guideEl.style.transform = `translate(${arrow.x}px, ${arrow.y}px) translate(-50%, -50%) rotate(${arrow.angle}rad)`;
   }
 
   notice(text: string | null): void {

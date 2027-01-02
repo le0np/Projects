@@ -139,6 +139,18 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); }
 .help.suppressed { transition: opacity .35s; }
 .help-title { font: 700 12px var(--font-display); letter-spacing: .25em; color: var(--gold); }
 .debug { position: absolute; right: 12px; top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--panel-strong); font: 12px/1.5 ui-monospace, monospace; white-space: pre; }
+.ring-arrow {
+  position: absolute; left: 0; top: 0; width: 42px; height: 36px;
+  pointer-events: none; filter: drop-shadow(0 1px 2px #21152c) drop-shadow(0 0 6px #ffc354aa);
+}
+.ring-arrow::before, .ring-arrow::after {
+  content: ''; position: absolute; inset: 0;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%, 36% 50%);
+  background: #462b19;
+}
+.ring-arrow::after {
+  inset: 4px 5px; background: linear-gradient(#fff9d6, #ffe290 49%, #f5aa2c 51%, #ffd976);
+}
 .notice { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: var(--panel-strong); font-size: 13px; }
 .pause { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6,8,14,.5); backdrop-filter: blur(4px); pointer-events: auto; }
 .pause-card { min-width: min(360px, calc(100% - 32px)); }

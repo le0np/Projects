@@ -888,6 +888,11 @@ export class Game {
     rig.aiming = player.aiming;
     rig.update(realDt, player.renderPosition, player.sprinting, player.mount.riding, player.mount.flying);
     if (this.shot) rig.finisher(this.shot, this.director.enemies);
+    if (this.trial) {
+      const { view, state } = this.trial;
+      this.hud.setRingArrow(this.paused || this.shrinePanel.isOpen ? null :
+        view.guide(this.renderer.camera, state.next, this.hud.root.clientWidth, this.hud.root.clientHeight));
+    }
     if (!this.paused && !this.shrinePanel.isOpen) {
       this.updateEcho(dt);
       if (this.companion) this.updateCompanion(dt, this.companion);
@@ -1206,6 +1211,7 @@ export class Game {
 
   private endSkyTrial(): void {
     if (!this.trial) return;
+    this.hud.setRingArrow(null);
     this.trial.view.dispose();
     this.trial = null;
     this.hud.notice(null);
