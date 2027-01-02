@@ -33,7 +33,7 @@ const low = process.env.E2E_QUALITY === 'low';
 const base = 'http://localhost:5199/' + (low ? '?quality=low' : '');
 const play = element => base + (low ? '&' : '?') + `element=${element}&play`;
 const browser = await chromium.launch({
-  executablePath: findChromium(),
+  ...(process.env.E2E_CHANNEL === 'chromium' ? { channel: 'chromium' } : { executablePath: findChromium() }),
   args: [process.env.E2E_ANGLE === 'gl-egl' ? '--use-angle=gl-egl' : '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: low ? 0.5 : 1 });
@@ -758,10 +758,29 @@ async function checkSkyTrial() {
   check(await poll(async () => (await state()).position.y - await page.evaluate(() => {
     const g = window.__fourfold, m = g.player.motor; return g.region.terrain.heightAt(m.x, m.z);
   }) > 2, 40, 200), 'Sky Trial: Skywing climbs on its own');
+  // As with Dunemane, Chromium recentres the mouse when the shrine gives back pointer lock.
+  // Align the camera with the rider once, without changing the rider's position or heading.
+  await page.evaluate(() => {
+    const { rig, player } = window.__fourfold;
+    rig.snapBehind(player.facing);
+  });
   await page.screenshot({ path: out + '30-sky-trial.jpg', quality: 85 });
   const xp = (await state()).skills.xp;
-  // Fly each ring: place the rider just before it, let one frame pass, then just after it.
-  for (let i = 0; i < 10; i++) {
+  // Use the actual launch heading, independent of the first ring's normal (#162).
+  // Allow for the climb that continues while Skywing slows to a hover.
+  await page.keyboard.down('Space');
+  await page.waitForFunction(() => {
+    const g = window.__fourfold;
+    return g.player.motor.y >= g.trial.state.rings[0].y - 2;
+  });
+  await page.keyboard.up('Space');
+  await page.keyboard.down('KeyW');
+  await page.waitForFunction(() => window.__fourfold.trial?.state.next === 1);
+  await page.keyboard.up('KeyW');
+  check((await state()).trial?.next === 1, 'Sky Trial: straight flight from the shrine counts the first ring');
+  await page.waitForFunction(() => window.__fourfold.player.motor.horizontalSpeed < 0.01);
+  // For the remaining rings place the rider just before and then just after the disc.
+  for (let i = 1; i < 10; i++) {
     for (const side of [-1.5, 1.5]) {
       await page.evaluate(([i, side]) => {
         const g = window.__fourfold, r = g.trial.state.rings[i], m = g.player.motor;

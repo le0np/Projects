@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { discoveryConfig } from '../src/config/discovery';
 import { skywing as sky, skyTrialConfig } from '../src/config/mounts';
 import { CharacterMotor } from '../src/physics/CharacterMotor';
 import { Mount } from '../src/entities/Mount';
@@ -84,6 +85,21 @@ describe('Sky Trial', () => {
     expect(crosses(ring, { x: 0, y: 10, z: 1 }, { x: 0, y: 10, z: -1 })).toBe(false);
     expect(crosses(ring, { x: 4, y: 10, z: -1 }, { x: 4, y: 10, z: 1 })).toBe(false);
     expect(crosses(ring, { x: 0, y: 14, z: -1 }, { x: 0, y: 14, z: 1 })).toBe(false);
+  });
+
+  it('accepts a straight approach from anywhere in the shrine area, never the return pass', () => {
+    const shrine = { x: 8, z: -22 };
+    const [first] = skyTrialCourse(shrine, () => 0);
+    // The full interaction disc must lie on the approach side of the first ring.
+    const distance = (first.x - shrine.x) * first.nx + (first.z - shrine.z) * first.nz;
+    expect(Math.hypot(first.nx, first.nz)).toBeCloseTo(1);
+    expect(distance).toBeGreaterThan(discoveryConfig.shrineRadius);
+    for (const offset of [-3.5, 0, 3.5]) {
+      const start = { x: shrine.x + offset, y: first.y, z: shrine.z + 3 };
+      const exit = { x: 2 * first.x - start.x, y: first.y, z: 2 * first.z - start.z };
+      expect(crosses(first, start, exit)).toBe(true);
+      expect(crosses(first, exit, start)).toBe(false);
+    }
   });
 
   it('builds the course above the terrain, every ring facing the next', () => {

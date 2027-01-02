@@ -4,6 +4,8 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
+U Sky Trialu (#162) prvi prsten sada prihvaća izravan let od svetišta u Galecrestu sa svih mjesta na kojima se kušnja može pokrenuti.
+
 Svaka klasa sada ima svoj vizualni znak za pasiv (#146). Efekt ovisi o klasi odabranoj pri izradi lika, čak i kad igrač na svetištu nauči drugi element.
 
 Kamera pri kretanju i završnim udarcima sada provjerava čvrste prepreke u blizini lika (#145).
@@ -448,19 +450,29 @@ Provjera 29. 12.: `npx tsc --noEmit` u redu, `npm test` 262/262, `npm run build`
 
 Ograničenja: prasak se crta i kad cilj nije na tlu, a čestice su jednostavni ikosaedri bez tekstura.
 
+## Napravljeno 2. siječnja 2027.
+
+### Prilaz prvom prstenu u Sky Trialu (#162)
+
+- Prvi prsten bio je postavljen bočno prema svetištu. Let kroz sredinu iz smjera u kojem kamera gleda nakon polijetanja mogao se računati kao prolaz unatrag. Na osi svetišta prolaz se nije bilježio ni u jednom smjeru.
+- Prvi prsten sada je okrenut 45° između smjera od svetišta i tangente staze. Ravnina je udaljena 9,90 m od središta svetišta, pa je cijelo područje polijetanja polumjera 6,5 m na ulaznoj strani. Zadržani su položaji svih prstenova, smjer ostalih devet, rok od 90 s i nagrada.
+- Novi test prije popravka izmjerio je 0 m umjesto udaljenosti veće od 6,5 m. Provjerava i jednosmjerni prolaz s obje strane svetišta i iz sredine. Zasebna lokalna simulacija leta na visinskoj karti Galecresta prihvatila je svih 217 izravnih prilaza s različitih polazišta.
+- U Playwrightu prvi prsten sada traži penjanje tipkom Space i let tipkom W u početnom smjeru kamere. Prijašnji test postavljao je igrača s obje strane prstena prema smjeru samog prstena i zato nije otkrio grešku. Za ostalih devet ostaje provjera redoslijeda istim postupkom.
+- Chromium Headless Shell pri povratku iz svetišta zabilježio je pomak miša od −640 piksela po širini i −330 po visini. Poput provjere Dunemanea, test jednom poravnava kameru s jahačem nakon polijetanja. Položaj i smjer jahača ostaju isti. Za usporedbu se puni Chromium može odabrati s `E2E_CHANNEL=chromium`.
+
 ## Zadnja automatizirana provjera
 
-29. prosinca 2026. (#149, #150, #151, #154, #155, #156)
+2. siječnja 2027. (#162)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 262/262 u 27 datoteka |
+| `npm test` | 263/263 u 27 datoteka |
 | `npm run build` | prolazi |
-| `E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 175/175 bez grešaka u konzoli (s korakom Sky Triala i sklapanjem panela) |
-| `E2E_ANGLE=gl-egl npm run e2e:prod` | 52/52 (voda i vatra) bez grešaka u konzoli |
-| `E2E_ANGLE=gl-egl npm run e2e:saves` | 52/52 (četiri stara zapisa) bez grešaka u konzoli |
-| `E2E_ANGLE=gl-egl npm run e2e:hud` | 24 snimke, bez grešaka u konzoli |
+| `E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 176/176, bez grešaka u konzoli. Prošli su izravan let kroz prvi prsten, svih deset prstenova, otključavanje, nagrada, slijetanje i nastavak igre. |
+| `E2E_ONLY=sky E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 10/10 u zadanom Chromium Headless Shellu |
+
+Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 npm run e2e:saves` na svježem produkcijskom buildu s grane `dev` (52/52 na četiri stara zapisa). Posljednja provjera `e2e:prod` (52/52 za vodu i vatru) i `e2e:hud` (24 snimke) bila je 29. prosinca 2026.
 
 ## Poznata ograničenja
 
@@ -468,7 +480,7 @@ Ograničenja: prasak se crta i kad cilj nije na tlu, a čestice su jednostavni i
 
 - Pri klizanju uvodni titl Echoa može nakratko prekriti trag pri nogama lika na 1280 × 720. Snimke pasiva pregledane su na niskoj kvaliteti bez blooma.
 - U prvih 30 s igre panel kontrola na 1280 × 720 još prekriva lijevi kraj titla Echoa, a zatim se sam sklopi (#155).
-- Skywing nema sudara u zraku: može proći kroz krošnje i stijene, a kamera se pri tome može naći u krošnji. Nema borbe iz zraka. Staza je ista petlja oko svetišta Galecresta. Lebdeći otoci nisu prava prepreka.
+- Skywing nema sudara u zraku pa može proći kroz krošnje i stijene, a kamera se pri tome može naći u krošnji. Nema borbe iz zraka. Staza je ista petlja oko svetišta Galecresta. Lebdeći otoci nisu prava prepreka.
 
 - Kamera koristi približne oblike prepreka. Rubovi krošnji i sitno raslinje mogu nakratko zakloniti dio kadra. Borac koji naknadno uđe u već odabrani kadar završnog udarca može proći ispred kamere.
 
@@ -507,7 +519,7 @@ Ograničenja: prasak se crta i kad cilj nije na tlu, a čestice su jednostavni i
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Ostale zadatke određuje PM.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Izravan ulaz u prvi prsten ispravljen je u #162. Ostale zadatke određuje PM.
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -518,7 +530,7 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 7. Luk za igrača, pa element na strijelama (zaleđena, zapaljena).
 8. Isprobati razmak između replika pri istraživanju, položaj Echoa u kampu i ravnotežu zaštite (T i automatsko spašavanje).
 9. Vlasnik isproba Sky Trial (osjećaj leta, vremenski limit od 90 s, raspored prstenova). Brojke su u `config/mounts.ts` (`skywing`, `skyTrialConfig`).
-10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk, progresija, kamera i efekti pasivnih sposobnosti. Faza 8 donosi završnu provjeru.
+10. U fazi 7 dovršeni su igrivi tutorial, osnovni zvuk, progresija, kamera i efekti pasivnih sposobnosti. Završna provjera faze 8 dovršena je 29. prosinca 2026.
 11. Kad se krediti odobre: `enemy_archer` i `enemy_brute` (promijeniti `assetId`), Tripo propsi i borbene animacije za muški lik.
 
 ## Handoff za novi chat
@@ -547,3 +559,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 22. Za #144 pragovi i bonusi su u `src/config/progression.ts`. `entities/Progression.ts` računa razine i popust, `Game.awardXp` obrađuje nagrade, a `Player.applyLevel` postavlja maksimume. `CombatDirector` šalje `weaponHit` samo za uspješne izravne pogotke. `CombatHud.setProgress` prikazuje XP, a `Hud.setMastery` prikazuje vještine oružja. Za provjere vidi `tests/progression.test.ts` i `checkChief` u `tools/e2e/smoke.mjs`.
 23. Za #145 vidi `src/physics/cameraCollision.ts` za presjek dužine i konačnog cilindra te upit u mrežu. Postavke su u `src/config/camera.ts`. `CameraRig.update` vodi orbitu, a `CameraRig.finisher` bira filmski kadar pri rezu. Provjere su u `tests/camera.test.ts` i `checkForestCamera` u `tools/e2e/smoke.mjs`.
 24. Za #146 postavke efekata su u `passiveFx` u `src/config/passives.ts`. `CombatDirector.damagePlayer` pokreće Stoneskin, a `CombatDirector.render` povezuje ostale pasive s `AbilityFx` i `ImbueVisuals`. Prozirnost traga vode određuje `SwingTrail`.
+25. Za #162 vidi `skyTrialCourse` u `src/world/SkyTrial.ts`, `tests/skywing.test.ts` i `checkSkyTrial` u `tools/e2e/smoke.mjs`. Pokreni `E2E_ONLY=sky npm run e2e` za izdvojenu provjeru leta. Kod promjene radijusa svetišta ili položaja starta provjeri da sva polazišta ostaju ispred prvog prstena.

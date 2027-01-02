@@ -23,8 +23,10 @@ export function skyTrialCourse(center: { x: number; z: number }, heightAt: (x: n
     const x = center.x + Math.sin(a) * r;
     const z = center.z + cfg.startDistance + Math.cos(a) * r - cfg.loopRadius;
     const y = heightAt(x, z) + cfg.altitude + Math.sin(a * 2) * cfg.altitudeSwing;
-    // Tangent of the loop (clockwise seen from above).
-    rings.push({ x, y, z, nx: Math.cos(a), nz: -Math.sin(a), radius: cfg.radius });
+    // At the entry, bisect the approach from the shrine (+Z) and the loop tangent (+X).
+    // Using just the tangent leaves the shrine on the ring plane, splitting the launch area.
+    const facing = i === 0 ? -Math.PI / 4 : a;
+    rings.push({ x, y, z, nx: Math.cos(facing), nz: -Math.sin(facing), radius: cfg.radius });
   }
   return rings;
 }
