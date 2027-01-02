@@ -706,13 +706,14 @@ async function checkChief() {
     return p.xp === before.xp + reward && p.level === 2 && p.skillPoints === before.points + 1 &&
       player.combatant.opts.maxHealth > before.health && player.stamina.max > before.stamina;
   }, { before, reward: leader.xp }), 'progression: defeating the chief grants XP, a skill point and both stat increases');
-  check(await page.evaluate(() => {
+  // The XP bar scales from zero over 250 ms. Wait for a painted frame.
+  check(await poll(() => page.evaluate(() => {
     const xp = window.__fourfold.save.progression.xp;
     return document.querySelector('.xp-level').textContent === 'Lv 2' &&
       document.querySelector('.xp-text').textContent.startsWith(xp + ' / ') &&
       document.querySelector('.level-up.visible strong')?.textContent.includes('Level Up') &&
       document.querySelector('.xp-track i').getBoundingClientRect().width > 0;
-  }), 'progression: HUD shows level, XP progress and Level Up');
+  }), 20, 100), 'progression: HUD shows level, XP progress and Level Up');
   check(await page.evaluate(previous => {
     const hits = window.__fourfold.save.progression.weaponMastery;
     return hits.sword >= previous + 3 && hits.spear === 0 && hits.fists === 0 &&
@@ -1001,24 +1002,29 @@ try {
   }
   await shot('13-combat');
   check(await poll(async () => (await state()).enemies.reduce((s, e) => s + e.hp, 0) < hpBefore, 40, 250), 'combat: attacks damage raiders');
-  await page.evaluate(() => {
-    const g = window.__fourfold;
-    const e = g.director.enemies.find((x) => x.alive);
-    const p = g.player;
-    const x = p.motor.x + Math.sin(p.facing) * 2, z = p.motor.z + Math.cos(p.facing) * 2;
-    e.motor.teleport(x, g.region.terrain.heightAt(x, z), z);
-    e.syncRender();
-    e.combatant.poise = 0;
-    e.combatant.setState('vulnerable', 30);
-    e.react('vulnerable');
+  // Let the last combo finish before placing the broken enemy. A queued strike
+  // could otherwise knock it out of range before the prompt gets a frame.
+  await page.waitForFunction(() => !window.__fourfold.player.busy);
+  const brokenId = await page.evaluate(() => {
+    const { director, player, region } = window.__fourfold;
+    const enemy = director.enemies.find(e => e.alive);
+    for (const e of director.enemies) if (e !== enemy) e.reset();
+    const x = player.motor.x + Math.sin(player.facing) * 1.5;
+    const z = player.motor.z + Math.cos(player.facing) * 1.5;
+    enemy.motor.teleport(x, region.terrain.heightAt(x, z), z);
+    enemy.syncRender();
+    enemy.combatant.poise = 0;
+    enemy.combatant.setState('vulnerable', 30);
+    enemy.react('vulnerable');
+    return enemy.id;
   });
-  check(await poll(async () => page.locator('.prompt:not([hidden])').count().then((n) => n > 0), 20, 200), 'combat: finisher prompt appears for a broken enemy');
-  // Other enemies (archer arrows, the brute) can stagger the player; keep pressing F while the prompt shows.
-  let finished = false;
-  for (let i = 0; i < 8 && !finished; i++) {
-    await page.keyboard.press('KeyF');
-    finished = await poll(async () => (await state()).enemies.some((e) => e.state === 'dead'), 12, 250);
-  }
+  const ready = await poll(() => page.evaluate(id => {
+    const { director, player } = window.__fourfold;
+    return director.finisherCandidate(player)?.id === id && !!document.querySelector('.prompt:not([hidden])');
+  }, brokenId), 60, 100);
+  check(ready, 'combat: finisher prompt appears for a broken enemy');
+  await page.keyboard.press('KeyF');
+  const finished = await poll(async () => (await state()).enemies.some(e => e.id === brokenId && e.state === 'dead'), 90, 100);
   await shot('14-finisher');
   check(finished, 'combat: finisher kills the enemy');
 

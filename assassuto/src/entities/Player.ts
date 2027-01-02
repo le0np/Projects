@@ -197,6 +197,7 @@ export class Player {
   spearMissingAt = -Infinity;
 
   private bow = new BowDraw();
+  private aimCancelled = false;
   /** RMB with the bow in hand: the camera closes in and a crosshair shows. */
   aiming = false;
   /** Aim height of the bow arm, radians. */
@@ -214,11 +215,12 @@ export class Player {
   /** Bow in hand: hold LMB to draw, release to shoot; RMB aims. Anything else the fighter does lowers the bow. */
   private stepBow(dt: number, input: InputManager, ctx: PlayerStepContext, free: boolean): void {
     const ready = free && this.weapon.id === 'bow' && !this.runner.busy;
-    this.aiming = ready && input.isDown('attackHeavy');
     if (!ready) {
-      this.bow.cancel();
+      this.lowerBow();
       return;
     }
+    if (!input.isDown('attackHeavy') || input.wasPressed('attackHeavy')) this.aimCancelled = false;
+    this.aiming = !this.aimCancelled && input.isDown('attackHeavy');
     const was = this.bow.drawing;
     const shot = this.bow.step(dt, {
       pressed: input.wasPressed('attackLight'), held: input.isDown('attackLight'), ready: this.stamina.value >= bowConfig.stamina[0],
@@ -286,7 +288,10 @@ export class Player {
       preventDeath: () => this.echoProtection.preventDeath(this.combatant),
     });
     // Even a non-staggering hit knocks the rider off. Apply knockback after the dismount.
-    if (result.outcome.result === 'hit') this.mount.dismount(this.motor);
+    if (result.outcome.result === 'hit') {
+      this.mount.dismount(this.motor);
+      this.lowerBow();
+    }
     return result;
   }
 
@@ -303,9 +308,12 @@ export class Player {
     this.lowerBow();
   }
 
-  private lowerBow(): void {
+  /** Cancel only the bow, including when a menu suspends simulation before the next step. */
+  lowerBow(): void {
     this.bow.cancel();
+    if (this.aiming) this.aimCancelled = true;
     this.aiming = false;
+    this.aimPitch = 0;
   }
 
   /** Ends Stone Aegis (expiry or respawn). */
@@ -861,6 +869,10 @@ export class Player {
       bow: this.weapon.id === 'bow' && !this.runner.busy && (this.aiming || this.bow.drawing || this.bow.recovering)
         ? { hand: this.bow.drawing ? this.bow.draw : this.bow.recovering ? 1 : 0, pitch: this.aimPitch } : null,
     };
+    // The procedural rig has no bone overlay for the cinematic shot.
+    if (this.view.source === 'placeholder' && this.runner.current?.def.id === 'bo_finisher') {
+      state.bow = { hand: this.bowDraw, pitch: 0 };
+    }
     this.view.update(dt, this.mount.riding
       ? { riding: true, grounded: true, speed: 0, vy: 0, sprinting: false, landing: 0 }
       : state);

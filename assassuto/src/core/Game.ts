@@ -750,6 +750,7 @@ export class Game {
   // ---------------------------------------------------------------- pause
 
   private setPaused(p: boolean): void {
+    if (p) this.player?.lowerBow();
     this.paused = p;
     this.bus.emit('pauseChanged', { paused: p });
     if (this.memory) {
@@ -1018,7 +1019,7 @@ export class Game {
     }
     const motion = this.echoFollow;
     const { initial, snapped, presence } = motion.step(dt, {
-      player: p, forward: this.rig!.forward(), camera: this.renderer.camera.position,
+      aiming: player.aiming, player: p, forward: this.rig!.forward(), camera: this.renderer.camera.position,
       fast: player.mount.riding || player.sprinting || !!player.dash, enemies, sights: region.sights, world: region.collision,
     });
     const ground = region.collision.heightAt(motion.x, motion.z);
@@ -1211,6 +1212,7 @@ export class Game {
   }
 
   private openShrine(): void {
+    this.player!.lowerBow();
     this.player!.mount.dismount(this.player!.motor);
     this.hud.setInteract(null);
     this.input.exitPointerLock();

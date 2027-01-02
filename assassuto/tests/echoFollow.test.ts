@@ -32,6 +32,18 @@ describe('Echo movement', () => {
     expect(Math.abs(echo.vz)).toBeLessThan(0.01);
   });
 
+  it('fades beyond the player along the bow sightline, even when standing still', () => {
+    const { echo, frame, tick } = setup();
+    frame.camera = { x: 0.75, z: 2.5 };
+    echo.x = 0.75;
+    echo.z = -3;
+    expect(tick(0).presence).toBe(1);
+    frame.aiming = true;
+    expect(tick(0).presence).toBe(0);
+    echo.x += 2;
+    expect(tick(0).presence).toBe(1);
+  });
+
   it('steers around a trunk without crossing it even during fast movement', () => {
     const trunk = { x: -cfg.side, z: -4, radius: 0.7, bottom: 0, top: 8 };
     const { echo, frame, tick } = setup([trunk]);

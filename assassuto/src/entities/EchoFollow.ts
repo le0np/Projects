@@ -8,6 +8,7 @@ interface Frame {
   player: Point;
   forward: Point;
   camera: Point;
+  aiming?: boolean;
   fast: boolean;
   enemies: Point[];
   sights: Point[];
@@ -98,7 +99,12 @@ export class EchoFollow {
       this.move(world, dx + this.vx * dt, dz + this.vz * dt);
     }
     this.last = { x: p.x, z: p.z };
-    const closeness = segmentDistance(camera, p, this);
+    let closeness = segmentDistance(camera, p, this);
+    if (frame.aiming) {
+      // During over-the-shoulder aiming Echo can cross the sightline beyond the player.
+      const end = { x: camera.x + frame.forward.x * cfg.snapDistance, z: camera.z + frame.forward.z * cfg.snapDistance };
+      closeness = Math.min(closeness, segmentDistance(camera, end, this));
+    }
     return { initial, snapped, presence: smoothstep(cfg.cameraClear, cfg.cameraFade, closeness) };
   }
 

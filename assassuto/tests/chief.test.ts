@@ -29,7 +29,7 @@ function setup(id = 'chief_sweep') {
     expect(done()).toBe(true);
     return n;
   }
-  return { chief, swing, tokens, onCall, step, until };
+  return { chief, player, swing, tokens, onCall, step, until };
 }
 
 describe('Bandit Chief', () => {
@@ -64,6 +64,20 @@ describe('Bandit Chief', () => {
     chief.combatant.health = 1;
     step();
     expect(onCall).toHaveBeenCalledTimes(2);
+  });
+
+  it('calls once when provoked from beyond the normal notice range in phase II', () => {
+    const { chief, player, step, onCall } = setup();
+    player.z = 75;
+    chief.combatant.health = chief.def.maxHealth / 2 - 1;
+    step();
+    expect(chief.phaseTwo).toBe(true);
+    expect(onCall).not.toHaveBeenCalled();
+    chief.provoke();
+    step();
+    expect(onCall).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 180; ++i) step();
+    expect(onCall).toHaveBeenCalledTimes(1);
   });
 
   it('shortens both swing and recovery in phase II', () => {

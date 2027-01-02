@@ -4,7 +4,7 @@ Ovaj dokument bilježi završeni posao, provedene provjere, poznata ograničenja
 
 ## Trenutno stanje
 
-Igrač ima luk kao četvrto oružje (tipka 4), a premaz elementa radi i na strijelama (#164).
+Igrač ima luk kao četvrto oružje (tipka 4), a premaz elementa radi i na strijelama (#164). Nakon prekida treba ponovno pritisnuti tipke za napinjanje i ciljanje. Provjera je obuhvatila sve četiri regije.
 
 U Sky Trialu (#162) prvi prsten sada prihvaća izravan let od svetišta u Galecrestu sa svih mjesta na kojima se kušnja može pokrenuti.
 
@@ -477,15 +477,25 @@ Claude je napravio luk nakon Leonove upute da se rad nastavi. Od ovog zadatka Co
 - **Popravak u treningu (stariji bug):** teški ubod mačem prošao je pokraj lutke, pa je vježba ponekad brojila promašaj. Lutke su sada mete za pomoć pri ciljanju (`FlashbackStage.dummies`).
 - Testovi: `tests/bow.test.ts` i nova provjera `npm run e2e:bow`.
 
+### Provjera luka i elementalnih strijela (#164)
+
+- Kolutanje, blok, sposobnost, promjena oružja, pogodak (i bez posrtanja), smrt, jahanje, pauza i svetište prekidaju napinjanje. Držanje tipke kroz prekid više ne pokreće drugi hitac ni ponovno zumiranje. Pauza i svetište spuštaju luk prije zaustavljanja simulacije.
+- U Chromiumu je svih 12 punih hitaca u postavljene nepomične mete pogodilo za 34 štete. U svakoj regiji isprobani su 2 i 33 m bez zaključavanja te 16 m sa zaključavanjem. Na 33 m meta je bila uzbrdo u [Emberreachu](docs/bow-emberreach.jpg) i Galecrestu, nizbrdo u Glacemereu i [Thornwallu](docs/bow-thornwall.jpg). Nišan počinje provjeru 25 cm ispred tetive kako ne bi preskočio blisku metu. Zaklon ima prednost kad isti korak strijele zahvati i tijelo i prepreku. Dodatno su provjereni sudari na deset stabala i deset stijena po regiji. Echo blijedi i na dijelu linije nišana ispred igrača.
+- U simulaciji je prošlo 20 kombinacija (četiri elementa i šest spojeva, kratki i puni hitac). Zrak pogađa tri mete u nizu. Tri kratka vodena hica zaledila su Brutea, a puni je razbio led.
+- Pogodak preko zajedničke obrade štete uzbunjuje i suborce do 12 m. Nakon udaljavanja obični neprijatelji vratili su se kući. Pogođeni vođa sada jednom poziva dva bandita ispod pola zdravlja i kad je strijelac izvan dometa opažanja. Ranije je na 75 m izostao cijeli poziv.
+- Usporedba na ravnom, 60 koraka/s, razina 1, bez premaza, obrane i izmicanja. Sedam pokušaja s 12 m, s prilaskom i lakim kombinacijama mača ili punim hicima iz mjesta. Medijani pobjeda u sekundama (luk / mač) bili su Raider 3,35 / 3,05, Archer 2,27 / 3,00 i Brute 9,52 / 12,88. Protiv Brutea luk je dobio samo 4 od 7 borbi, ostali parovi 7 od 7. Šteta nije mijenjana.
+- Muški model izvodi završni hitac. Kod proceduralnog lika ispravljeni su smjer strijele i zamjena završnog hica udarcem nogom. Test treninga provjerava svih pet lakih i pet teških početaka kombinacija mačem, uključujući ubod. Nisu potrošeni krediti.
+- U testu luka nakon svetišta igrač se vraća na početni položaj da stup ne zakloni metu. U testu kampa čeka se kraj kombinacije, a F mora poraziti upravo ranjivog neprijatelja. Provjera trake iskustva čeka da se iscrta pomak jer CSS animacija traje 250 ms.
+
 ## Zadnja automatizirana provjera
 
-2. siječnja 2027. (#162, #164)
+2. siječnja 2027. (provjera #164)
 
 | Provjera | Rezultat |
 | --- | --- |
 | `npx tsc --noEmit` | bez grešaka |
-| `npm test` | 277/277 u 28 datoteka |
-| `npm run e2e:bow` | 15/15 bez grešaka u konzoli |
+| `npm test` | 290/290 u 28 datoteka |
+| `npm run e2e:bow` | 21/21 bez grešaka u konzoli |
 | `npm run build` | prolazi |
 | `E2E_CHANNEL=chromium E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 176/176, bez grešaka u konzoli. Prošli su izravan let kroz prvi prsten, svih deset prstenova, otključavanje, nagrada, slijetanje i nastavak igre. |
 | `E2E_ONLY=sky E2E_ANGLE=gl-egl E2E_QUALITY=low npm run e2e` | 10/10 u zadanom Chromium Headless Shellu |
@@ -528,7 +538,7 @@ Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 np
 - Muški lik nema borbene clipove, pa za njega kombinacije padaju na proceduralne zamjene.
 - Bandit i vođa povezuju dva zamaha. Ostali neprijatelji biraju pojedinačne napade.
 - Bacanje koplja nema posebnu animaciju bacanja (overlay na dijelu `slash` clipa).
-- Luk: pri ciljanju u hodu unatrag ili bočno noge i dalje igraju hod prema naprijed. Echo kod ciljanja može stajati blizu ruba nišana. Strijele se ne zabadaju u tijela.
+- Luk: pri ciljanju u hodu unatrag ili bočno noge i dalje igraju hod prema naprijed. Na ravnom bez zaklona sve tri obične mete na 35 m i vođu uz precizno praćenje na 55 i 75 m moguće je pobijediti bez primljene štete. PM-u je predloženo da prvo razmotri zaklon ili odgovor na daljinu. Strijele se ne zabadaju u tijela.
 - Nove poze (salto, iskorak, gesta, klizanje, stup, lebdenje) su overlayi na idle clipu, pa nemaju zamah pravog mocapa. Gesta preko oštrice je približna: lijeva ruka prelazi preko oštrice, ali je ne dodiruje točno.
 - Ledena ljuska je jednostavan prozirni ikosaedar oko neprijatelja, a ne led koji prati oblik tijela.
 - Spajanje elemenata zbraja učinke oba elementa. Spojevi nemaju posebne efekte (npr. Flame Vortex nema vlastiti vrtlog vatre), samo ime i izmjenu boja.
@@ -538,7 +548,7 @@ Prije izmjene staze ponovljena je provjera `E2E_ANGLE=gl-egl E2E_SKIP_BUILD=1 np
 
 ## Sljedeći koraci
 
-PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Izravan ulaz u prvi prsten ispravljen je u #162. Ostale zadatke određuje PM.
+PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu prema Leonovoj uputi obrađen je samo #19. PM je prihvatio #16, #19 i #17. PM je prihvatio i #18 i #143. PM je prihvatio #140, #141, #142 i #144. Implementirani su kamera (#145) i efekti pasiva (#146). Faza 8 (#149, #150, #151) je provjerena 29. prosinca. Sky Trial sa Skywingom napravljen je u #154, pa je faza 6 gotova. HUD sitnice su riješene u #155. Efekti spojeva elemenata napravljeni su u #156. Izravan ulaz u prvi prsten ispravljen je u #162. PM je prihvatio #162 i #163. Nakon provjere luka (#164) slijede strelica prema prstenu (#165), prikaz ispravnog smjera (#166) i provjera neuspjeha te ponavljanja kušnje (#167).
 
 1. Vlasnik isproba Gale Rush s 10 s i pasive, posebno osjećaj klase zraka (dupli skok, upravljanje u zraku, ulančavanje skoka i Gale Rusha). Brojke su u `config/passives.ts`, a cooldown u `config/abilities.ts`. Ako vlasnik ipak želi 2 iskoraka zaredom, to je `dashCharges` u `config/skills.ts`. Ako i ostale prve vještine trebaju 10 s, to je jedna promjena po elementu (`cooldown` i `fixedCooldown`).
 2. Let za klasu zraka (vlasnik: "kasnije"), nadogradnja Windborna.
@@ -579,3 +589,4 @@ PM je prihvatio #15 i otvorio #16–#18 za fazu 6. U prethodnom ručnom prolazu 
 23. Za #145 vidi `src/physics/cameraCollision.ts` za presjek dužine i konačnog cilindra te upit u mrežu. Postavke su u `src/config/camera.ts`. `CameraRig.update` vodi orbitu, a `CameraRig.finisher` bira filmski kadar pri rezu. Provjere su u `tests/camera.test.ts` i `checkForestCamera` u `tools/e2e/smoke.mjs`.
 24. Za #146 postavke efekata su u `passiveFx` u `src/config/passives.ts`. `CombatDirector.damagePlayer` pokreće Stoneskin, a `CombatDirector.render` povezuje ostale pasive s `AbilityFx` i `ImbueVisuals`. Prozirnost traga vode određuje `SwingTrail`.
 25. Za #162 vidi `skyTrialCourse` u `src/world/SkyTrial.ts`, `tests/skywing.test.ts` i `checkSkyTrial` u `tools/e2e/smoke.mjs`. Pokreni `E2E_ONLY=sky npm run e2e` za izdvojenu provjeru leta. Kod promjene radijusa svetišta ili položaja starta provjeri da sva polazišta ostaju ispred prvog prstena.
+26. Za #164 pogledaj `Player.lowerBow`, `BowDraw.cancel`, `EchoFollow.step`, `PlaceholderHumanoid.applyBow` i poziv pojačanja u `Enemy.step`. Regresije pokrivaju `tests/bow.test.ts`, `tests/chief.test.ts`, `tests/echoFollow.test.ts` i `npm run e2e:bow`. Za puni Chromium postavi `E2E_CHANNEL=chromium`.

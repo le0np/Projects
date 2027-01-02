@@ -92,6 +92,11 @@ export class Projectiles {
         p.x += p.vx * h;
         p.y += p.vy * h;
         p.z += p.vz * h;
+        // An arrow cannot pierce cover, even when a body overlaps the same sample.
+        if (p.arrow && (p.y < groundAt(p.x, p.z) || solidAt?.(p.x, p.y, p.z))) {
+          p.dead = p.stuck = true;
+          break;
+        }
         for (const t of targets) {
           if (t.team === p.team) continue;
           if (p.y < t.y || p.y > t.y + t.height) continue;
@@ -110,7 +115,7 @@ export class Projectiles {
           p.dead = true;
           break;
         }
-        if (!p.dead && (p.y < groundAt(p.x, p.z) || (p.arrow && solidAt?.(p.x, p.y, p.z)))) p.dead = p.stuck = true;
+        if (!p.dead && !p.arrow && p.y < groundAt(p.x, p.z)) p.dead = p.stuck = true;
       }
       p.age += dt;
       if (p.age > p.life) p.dead = true;

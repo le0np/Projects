@@ -200,7 +200,7 @@ export class Enemy implements Targetable {
       tokens.release(this.id);
       this.rollT = 0;
       if (this.brain === 'retreat' || this.brain === 'calling') this.setBrain('circle');
-    } else if (boss && this.phaseTwo && !this.called && !this.attack && p.alive && dist < this.def.noticeRange) {
+    } else if (boss && this.phaseTwo && !this.called && !this.attack && p.alive && (this.engaged || dist < this.def.noticeRange)) {
       this.called = true;
       this.setBrain('calling');
       tokens.release(this.id);

@@ -19,6 +19,7 @@ export class BowDraw {
   /** A press that came during the cooldown still counts. */
   private wanted = false;
   private released = false;
+  private cancelled = false;
 
   get drawing(): boolean {
     return this.t >= 0;
@@ -37,6 +38,9 @@ export class BowDraw {
   /** Returns the charge of the arrow that leaves on this step, or null. */
   step(dt: number, input: { pressed: boolean; held: boolean; ready: boolean }): number | null {
     this.cooldown = Math.max(0, this.cooldown - dt);
+    // A held trigger from an interrupted draw must not start another shot.
+    if (input.pressed || !input.held) this.cancelled = false;
+    if (this.cancelled) return null;
     if (input.pressed) this.wanted = true;
     if (this.t < 0) {
       if (!input.ready) this.wanted = false;
@@ -54,6 +58,7 @@ export class BowDraw {
   }
 
   cancel(): void {
+    if (this.drawing || this.wanted) this.cancelled = true;
     this.t = -1;
     this.wanted = false;
   }
@@ -76,8 +81,10 @@ export function insideSolid(world: CollisionWorld, x: number, y: number, z: numb
 export function crosshairPoint(ray: AimRay, from: Point, world: CollisionWorld, targets: readonly CapsuleTarget[]): Point {
   const { origin: o, dir: d } = ray;
   const at = (t: number) => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
-  const start = Math.max(0, (from.x - o.x) * d.x + (from.y - o.y) * d.y + (from.z - o.z) * d.z) + 1;
-  for (let t = start; t < bowConfig.aimRange; t += 0.25) {
+  // Start at the first sample beyond the string so point-blank bodies are not skipped.
+  const stride = 0.25;
+  const start = Math.max(0, (from.x - o.x) * d.x + (from.y - o.y) * d.y + (from.z - o.z) * d.z) + stride;
+  for (let t = start; t < bowConfig.aimRange; t += stride) {
     const p = at(t);
     if (p.y <= world.heightAt(p.x, p.z) || insideSolid(world, p.x, p.y, p.z)) return p;
     for (const c of targets) if (p.y >= c.y && p.y <= c.y + c.height && Math.hypot(p.x - c.x, p.z - c.z) <= c.radius) return p;

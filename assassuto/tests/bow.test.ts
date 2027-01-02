@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { Vector3 } from 'three';
+import { PlaceholderHumanoid } from '../src/animation/PlaceholderHumanoid';
+import { defaultAppearance } from '../src/entities/appearance';
+import { attachWeapon, buildWeapon } from '../src/combat/WeaponModels';
+import { describe, expect, it, vi } from 'vitest';
 import { assistTarget, BowDraw, bowShot, crosshairPoint, insideSolid } from '../src/combat/Bow';
 import { Projectiles, type CapsuleTarget } from '../src/combat/Projectiles';
 import { bowConfig, combatConfig } from '../src/config/combat';
@@ -18,6 +22,36 @@ describe('drawing the bow', () => {
     }
     return shots;
   };
+
+  it('poses the procedural archer during the finisher draw and release', () => {
+    const { p, view } = makePlayer('bow');
+    const update = vi.spyOn(view, 'update');
+    const atk = p.runner.start(p.weapon.finisher);
+    atk.t = 0.55;
+    p.render(dt, 1);
+    expect(update.mock.lastCall?.[1].bow).toEqual({ hand: 1, pitch: 0 });
+    atk.t = atk.def.hitStart;
+    p.render(dt, 1);
+    expect(update.mock.lastCall?.[1].bow).toEqual({ hand: 0, pitch: 0 });
+  });
+
+  it('keeps the procedural arrow pointed forward in aim and during the cinematic stance', () => {
+    const view = new PlaceholderHumanoid({ appearance: defaultAppearance, element: 'water' });
+    const bow = buildWeapon('bow', 0xffffff);
+    attachWeapon(view.weaponSocket, view.source, bow);
+    const idle = { grounded: true, speed: 0, sprinting: false, vy: 0, landing: 0 };
+    for (const pitch of [0.3, 0]) {
+      if (!pitch) view.playAction('stance', 1.3);
+      view.update(dt, { ...idle, bow: { hand: 1, pitch } });
+      bow.updateWorldMatrix(true, false);
+      const dir = new Vector3(0, 1, 0).transformDirection(bow.matrixWorld);
+      expect(dir.z).toBeGreaterThan(0.9);
+      expect(Math.abs(dir.y - Math.sin(pitch))).toBeLessThan(0.1);
+    }
+    view.update(dt, idle);
+    expect(view.weaponSocket.rotation.x).toBe(0);
+    view.dispose();
+  });
 
   it('a tap shoots one quick arrow after the minimum draw', () => {
     const b = new BowDraw();
@@ -98,6 +132,41 @@ describe('the player with a bow', () => {
     expect(shots).toBe(0);
   });
 
+  it.each(['dodge', 'block', 'ability', 'weapon2', 'hit', 'mount', 'death'] as const)(
+    '%s cancels draw and aim even if the buttons stay down through recovery', (action) => {
+      const { p, input, step } = makePlayer('bow', 'air');
+      input.hold('attackLight');
+      input.hold('attackHeavy');
+      step(40);
+      expect(p.bowDraw).toBeGreaterThan(0);
+      expect(p.aiming).toBe(true);
+      if (action === 'hit') {
+        const { outcome } = p.receiveHit({ instance: 123, damage: 4, knockback: 1, poise: 1, kind: 'melee' }, 1, true);
+        expect(outcome).toMatchObject({ result: 'hit', staggered: false });
+      } else if (action === 'death') p.combatant.setState('dead');
+      else if (action === 'mount') p.mount.mountUp('dunemane', p.motor);
+      else input.press(action);
+      step();
+      expect(p.bowDraw).toBe(0);
+      expect(p.aiming).toBe(false);
+      if (action === 'weapon2') input.press('weapon4');
+      if (action === 'mount') p.mount.dismount(p.motor);
+      if (action === 'death') p.combatant.revive();
+      step(100);
+      expect(p.aiming).toBe(false);
+      expect(p.bowDraw).toBe(0);
+      input.release('attackLight');
+      input.release('attackHeavy');
+      for (let n = 0; n < 20; n++) {
+        step();
+        expect(p.shotEvent).toBeNull();
+      }
+      input.press('attackLight');
+      step();
+      step(Math.ceil(bowConfig.minDraw / dt));
+      expect(p.shotEvent?.charge).toBe(0);
+    });
+
   it('a tired archer shoots a quick arrow instead of a full one', () => {
     const h = makePlayer('bow');
     h.input.hold('attackLight');
@@ -156,6 +225,19 @@ describe('arrows and aiming', () => {
     expect(crosshairPoint(ray, from, trunk, [body('a', 0, 9)]).z).toBeCloseTo(4.6, 0);
     const down = { origin: ray.origin, dir: { x: 0, y: -0.1, z: Math.sqrt(0.99) } };
     expect(crosshairPoint(down, from, flat, []).y).toBeCloseTo(0, 1);
+  });
+
+  it('aims at a close target less than a metre beyond the bow', () => {
+    const ray = { origin: { x: 0, y: 1.5, z: -3 }, dir: { x: 0, y: 0, z: 1 } };
+    const point = crosshairPoint(ray, { x: 0, y: 1.5, z: 0.6 }, flat, [body('close', 0, 1, { radius: 0.45 })]);
+    expect(point.z).toBeLessThanOrEqual(1.45);
+  });
+
+  it('a solid takes precedence over a target in the same projectile substep', () => {
+    const list = new Projectiles();
+    const p = shoot(list, 2);
+    expect(fly(list, [body('covered', 0, 5.11)], (x, y, z) => insideSolid(trunk, x, y, z))).toEqual([]);
+    expect(p.stuck).toBe(true);
   });
 
   it('hip shots pick the body nearest the line of fire, never one off to the side', () => {

@@ -20,7 +20,7 @@ function findChromium() {
 const server = await createServer({ server: { port: 5198, strictPort: true }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({
-  executablePath: findChromium(),
+  ...(process.env.E2E_CHANNEL === 'chromium' ? { channel: 'chromium' } : { executablePath: findChromium() }),
   args: [process.env.E2E_ANGLE === 'gl-egl' ? '--use-angle=gl-egl' : '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 const errors = [];
@@ -89,6 +89,43 @@ try {
   await page.keyboard.press('KeyH');
   await page.keyboard.press('Digit4');
   check(await until(() => window.__fourfold.debugState().weapon === 'bow'), '4 takes the bow');
+
+  // Menu input must never release a charged shot into the world after returning.
+  const start = await page.evaluate(() => {
+    const g = window.__fourfold;
+    const { x: px, y: py, z: pz } = g.player.motor;
+    g.shots = 0;
+    g.bus.on('arrowShot', () => g.shots++);
+    const { landmark, terrain } = g.region;
+    const x = landmark.x + 3.5, z = landmark.z + 3;
+    g.player.motor.teleport(x, terrain.heightAt(x, z), z);
+    g.player.syncRender();
+    return [px, py, pz];
+  });
+  for (const menu of ['pause', 'shrine']) {
+    await page.keyboard.down('KeyK');
+    await page.keyboard.down('KeyJ');
+    check(await fullDraw(), `full draw before ${menu}`);
+    await page.keyboard.press(menu === 'pause' ? 'Escape' : 'KeyE');
+    check(await until(menu => {
+      const g = window.__fourfold;
+      const open = menu === 'pause' ? g.paused : g.shrinePanel.isOpen;
+      return open && !g.player.bowDraw && !g.player.aiming && !g.rig.aiming && document.querySelector('.crosshair').hidden;
+    }, menu), `${menu} cancels draw, zoom and crosshair`);
+    await page.keyboard.up('KeyJ');
+    await page.keyboard.up('KeyK');
+    await page.keyboard.press('Escape');
+    const t = await page.evaluate(() => window.__fourfold.save.playTime);
+    check(await until(t => window.__fourfold.save.playTime > t + 0.4, t) &&
+      await page.evaluate(() => window.__fourfold.shots === 0), `no stray arrow after ${menu}`);
+  }
+
+  // Leave the shrine pillars behind before measuring unobstructed shots.
+  await page.evaluate(pos => {
+    const { player } = window.__fourfold;
+    player.motor.teleport(...pos);
+    player.syncRender();
+  }, start);
 
   let t = await stage(12);
   await page.keyboard.press('KeyJ');
